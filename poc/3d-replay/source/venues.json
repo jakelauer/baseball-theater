@@ -1,0 +1,561 @@
+[
+	{
+		"id": 2529,
+		"name": "Sutter Health Park",
+		"team": "ATH",
+		"lat": 38.57994,
+		"lon": -121.51246,
+		"azimuth": 46.0,
+		"elevationFt": 24,
+		"roof": "Open",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 330,
+			"leftCenter": 380,
+			"center": 403,
+			"rightCenter": 380,
+			"rightLine": 325
+		}
+	},
+	{
+		"id": 4705,
+		"name": "Truist Park",
+		"team": "ATL",
+		"lat": 33.890672,
+		"lon": -84.467641,
+		"azimuth": 145.0,
+		"elevationFt": 1001,
+		"roof": "Open",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 335,
+			"left": 375,
+			"leftCenter": 385,
+			"center": 400,
+			"rightCenter": 375,
+			"rightLine": 325
+		}
+	},
+	{
+		"id": 15,
+		"name": "Chase Field",
+		"team": "AZ",
+		"lat": 33.445302,
+		"lon": -112.066687,
+		"azimuth": 0.0,
+		"elevationFt": 1086,
+		"roof": "Retractable",
+		"turf": "Artificial Turf",
+		"dims": {
+			"leftLine": 328,
+			"left": 376,
+			"leftCenter": 412,
+			"center": 407,
+			"rightCenter": 414,
+			"right": 376,
+			"rightLine": 335
+		}
+	},
+	{
+		"id": 2,
+		"name": "Oriole Park at Camden Yards",
+		"team": "BAL",
+		"lat": 39.283787,
+		"lon": -76.621689,
+		"azimuth": 31.0,
+		"elevationFt": 33,
+		"roof": "Open",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 333,
+			"left": 363,
+			"leftCenter": 376,
+			"center": 410,
+			"rightCenter": 373,
+			"rightLine": 318
+		}
+	},
+	{
+		"id": 3,
+		"name": "Fenway Park",
+		"team": "BOS",
+		"lat": 42.346456,
+		"lon": -71.097441,
+		"azimuth": 45.0,
+		"elevationFt": 21,
+		"roof": "Open",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 310,
+			"left": 379,
+			"leftCenter": 390,
+			"center": 420,
+			"rightCenter": 380,
+			"rightLine": 302
+		}
+	},
+	{
+		"id": 17,
+		"name": "Wrigley Field",
+		"team": "CHC",
+		"lat": 41.948171,
+		"lon": -87.655503,
+		"azimuth": 37.0,
+		"elevationFt": 595,
+		"roof": "Open",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 355,
+			"leftCenter": 368,
+			"center": 400,
+			"rightCenter": 368,
+			"rightLine": 353
+		}
+	},
+	{
+		"id": 2602,
+		"name": "Great American Ball Park",
+		"team": "CIN",
+		"lat": 39.097389,
+		"lon": -84.506611,
+		"azimuth": 122.0,
+		"elevationFt": 535,
+		"roof": "Open",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 328,
+			"leftCenter": 379,
+			"center": 404,
+			"rightCenter": 370,
+			"rightLine": 325
+		}
+	},
+	{
+		"id": 5,
+		"name": "Progressive Field",
+		"team": "CLE",
+		"lat": 41.495861,
+		"lon": -81.685255,
+		"azimuth": 0.0,
+		"elevationFt": 653,
+		"roof": "Open",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 325,
+			"left": 370,
+			"leftCenter": 410,
+			"center": 405,
+			"rightCenter": 375,
+			"rightLine": 325
+		}
+	},
+	{
+		"id": 19,
+		"name": "Coors Field",
+		"team": "COL",
+		"lat": 39.756042,
+		"lon": -104.994136,
+		"azimuth": 4.0,
+		"elevationFt": 5190,
+		"roof": "Open",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 347,
+			"left": 390,
+			"leftCenter": 420,
+			"center": 415,
+			"rightCenter": 424,
+			"right": 375,
+			"rightLine": 350
+		}
+	},
+	{
+		"id": 4,
+		"name": "Rate Field",
+		"team": "CWS",
+		"lat": 41.83,
+		"lon": -87.634167,
+		"azimuth": 127.0,
+		"elevationFt": 595,
+		"roof": "Open",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 330,
+			"leftCenter": 377,
+			"center": 400,
+			"rightCenter": 372,
+			"rightLine": 335
+		}
+	},
+	{
+		"id": 2394,
+		"name": "Comerica Park",
+		"team": "DET",
+		"lat": 42.3391151,
+		"lon": -83.048695,
+		"azimuth": 150.0,
+		"elevationFt": 600,
+		"roof": "Open",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 345,
+			"leftCenter": 370,
+			"center": 420,
+			"rightCenter": 365,
+			"rightLine": 330
+		}
+	},
+	{
+		"id": 2392,
+		"name": "Daikin Park",
+		"team": "HOU",
+		"lat": 29.756967,
+		"lon": -95.355509,
+		"azimuth": 343.0,
+		"elevationFt": 45,
+		"roof": "Retractable",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 315,
+			"leftCenter": 362,
+			"center": 409,
+			"rightCenter": 373,
+			"rightLine": 326
+		}
+	},
+	{
+		"id": 7,
+		"name": "Kauffman Stadium",
+		"team": "KC",
+		"lat": 39.051567,
+		"lon": -94.480483,
+		"azimuth": 46.0,
+		"elevationFt": 856,
+		"roof": "Open",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 347,
+			"left": 364,
+			"leftCenter": 379,
+			"center": 410,
+			"rightCenter": 379,
+			"right": 364,
+			"rightLine": 344
+		}
+	},
+	{
+		"id": 1,
+		"name": "Angel Stadium",
+		"team": "LAA",
+		"lat": 33.80019044,
+		"lon": -117.8823996,
+		"azimuth": 43.61,
+		"elevationFt": 151,
+		"roof": "Open",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 330,
+			"left": 347,
+			"leftCenter": 389,
+			"center": 396,
+			"rightCenter": 365,
+			"right": 348,
+			"rightLine": 330
+		}
+	},
+	{
+		"id": 22,
+		"name": "UNIQLO Field at Dodger Stadium",
+		"team": "LAD",
+		"lat": 34.07368,
+		"lon": -118.24053,
+		"azimuth": 26.0,
+		"elevationFt": 515,
+		"roof": "Open",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 330,
+			"leftCenter": 385,
+			"center": 395,
+			"rightCenter": 385,
+			"rightLine": 330
+		}
+	},
+	{
+		"id": 4169,
+		"name": "loanDepot park",
+		"team": "MIA",
+		"lat": 25.77796236,
+		"lon": -80.21951795,
+		"azimuth": 128.0,
+		"elevationFt": 10,
+		"roof": "Retractable",
+		"turf": "Artificial Turf",
+		"dims": {
+			"leftLine": 344,
+			"leftCenter": 386,
+			"center": 407,
+			"rightCenter": 392,
+			"rightLine": 335
+		}
+	},
+	{
+		"id": 32,
+		"name": "American Family Field",
+		"team": "MIL",
+		"lat": 43.02838,
+		"lon": -87.97099,
+		"azimuth": 129.0,
+		"elevationFt": 597,
+		"roof": "Retractable",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 344,
+			"leftCenter": 371,
+			"center": 400,
+			"rightCenter": 374,
+			"rightLine": 345
+		}
+	},
+	{
+		"id": 3312,
+		"name": "Target Field",
+		"team": "MIN",
+		"lat": 44.981829,
+		"lon": -93.277891,
+		"azimuth": 129.0,
+		"elevationFt": 828,
+		"roof": "Open",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 339,
+			"leftCenter": 377,
+			"center": 404,
+			"rightCenter": 367,
+			"rightLine": 328
+		}
+	},
+	{
+		"id": 3289,
+		"name": "Citi Field",
+		"team": "NYM",
+		"lat": 40.75753012,
+		"lon": -73.84559155,
+		"azimuth": 13.0,
+		"elevationFt": 10,
+		"roof": "Open",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 335,
+			"left": 358,
+			"leftCenter": 370,
+			"center": 408,
+			"rightCenter": 380,
+			"right": 370,
+			"rightLine": 330
+		}
+	},
+	{
+		"id": 3313,
+		"name": "Yankee Stadium",
+		"team": "NYY",
+		"lat": 40.82919482,
+		"lon": -73.9264977,
+		"azimuth": 75.0,
+		"elevationFt": 55,
+		"roof": "Open",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 318,
+			"leftCenter": 399,
+			"center": 408,
+			"rightCenter": 385,
+			"rightLine": 314
+		}
+	},
+	{
+		"id": 2681,
+		"name": "Citizens Bank Park",
+		"team": "PHI",
+		"lat": 39.90539086,
+		"lon": -75.16716957,
+		"azimuth": 9.0,
+		"elevationFt": 20,
+		"roof": "Open",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 329,
+			"left": 369,
+			"leftCenter": 381,
+			"center": 401,
+			"rightCenter": 398,
+			"right": 369,
+			"rightLine": 330
+		}
+	},
+	{
+		"id": 31,
+		"name": "PNC Park",
+		"team": "PIT",
+		"lat": 40.446904,
+		"lon": -80.005753,
+		"azimuth": 116.0,
+		"elevationFt": 780,
+		"roof": "Open",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 325,
+			"left": 389,
+			"leftCenter": 410,
+			"center": 399,
+			"rightCenter": 375,
+			"rightLine": 320
+		}
+	},
+	{
+		"id": 2680,
+		"name": "Petco Park",
+		"team": "SD",
+		"lat": 32.707861,
+		"lon": -117.157278,
+		"azimuth": 0.0,
+		"elevationFt": 23,
+		"roof": "Open",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 336,
+			"leftCenter": 386,
+			"center": 396,
+			"rightCenter": 391,
+			"rightLine": 322
+		}
+	},
+	{
+		"id": 680,
+		"name": "T-Mobile Park",
+		"team": "SEA",
+		"lat": 47.591333,
+		"lon": -122.33251,
+		"azimuth": 49.0,
+		"elevationFt": 10,
+		"roof": "Retractable",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 331,
+			"leftCenter": 390,
+			"center": 405,
+			"rightCenter": 387,
+			"rightLine": 327
+		}
+	},
+	{
+		"id": 2395,
+		"name": "Oracle Park",
+		"team": "SF",
+		"lat": 37.778383,
+		"lon": -122.389448,
+		"azimuth": 85.0,
+		"elevationFt": 0,
+		"roof": "Open",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 339,
+			"leftCenter": 399,
+			"center": 391,
+			"rightCenter": 415,
+			"rightLine": 309
+		}
+	},
+	{
+		"id": 2889,
+		"name": "Busch Stadium",
+		"team": "STL",
+		"lat": 38.62256667,
+		"lon": -90.19286667,
+		"azimuth": 62.0,
+		"elevationFt": 460,
+		"roof": "Open",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 336,
+			"leftCenter": 375,
+			"center": 400,
+			"rightCenter": 375,
+			"rightLine": 335
+		}
+	},
+	{
+		"id": 12,
+		"name": "Tropicana Field",
+		"team": "TB",
+		"lat": 27.767778,
+		"lon": -82.6525,
+		"azimuth": 359.0,
+		"elevationFt": 15,
+		"roof": "Dome",
+		"turf": "Artificial Turf",
+		"dims": {
+			"leftLine": 315,
+			"left": 370,
+			"leftCenter": 410,
+			"center": 404,
+			"rightCenter": 404,
+			"right": 370,
+			"rightLine": 322
+		}
+	},
+	{
+		"id": 5325,
+		"name": "Globe Life Field",
+		"team": "TEX",
+		"lat": 32.747299,
+		"lon": -97.081818,
+		"azimuth": 30.0,
+		"elevationFt": 545,
+		"roof": "Retractable",
+		"turf": "Artificial Turf",
+		"dims": {
+			"leftLine": 329,
+			"leftCenter": 372,
+			"center": 407,
+			"rightCenter": 374,
+			"rightLine": 326
+		}
+	},
+	{
+		"id": 14,
+		"name": "Rogers Centre",
+		"team": "TOR",
+		"lat": 43.64155,
+		"lon": -79.38915,
+		"azimuth": 345.0,
+		"elevationFt": 270,
+		"roof": "Retractable",
+		"turf": "Artificial Turf",
+		"dims": {
+			"leftLine": 328,
+			"leftCenter": 375,
+			"center": 404,
+			"rightCenter": 375,
+			"rightLine": 328
+		}
+	},
+	{
+		"id": 3309,
+		"name": "Nationals Park",
+		"team": "WSH",
+		"lat": 38.872861,
+		"lon": -77.007501,
+		"azimuth": 28.0,
+		"elevationFt": 35,
+		"roof": "Open",
+		"turf": "Grass",
+		"dims": {
+			"leftLine": 336,
+			"leftCenter": 377,
+			"center": 402,
+			"rightCenter": 370,
+			"rightLine": 335
+		}
+	}
+]

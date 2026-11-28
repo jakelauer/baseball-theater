@@ -1,0 +1,22 @@
+{
+	"19": {
+		"source": "Open-Meteo historical archive (ERA5 reanalysis, CC BY 4.0), 2025-08-06 19:00 UTC at 39.756, -104.994",
+		"tempF": 96,
+		"windMph": 2.9,
+		"windFromDeg": 309,
+		"pressureHpa": 852.5,
+		"humidityPct": 8,
+		"cloudPct": 100,
+		"condition": "Hot and overcast"
+	},
+	"4169": {
+		"source": "MLB live feed fixture (gameData.weather): Roof Closed, 72 F, 0 mph; sea-level pressure assumed",
+		"tempF": 72,
+		"windMph": 0,
+		"windFromDeg": 0,
+		"pressureHpa": 1013,
+		"humidityPct": 50,
+		"cloudPct": 0,
+		"condition": "Roof closed"
+	}
+}

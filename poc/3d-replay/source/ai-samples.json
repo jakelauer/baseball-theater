@@ -1,0 +1,52 @@
+{
+	"776836-84": {
+		"call": "Three and one to Schneider. Nola lobs another one in, fifty-three miles an hour, and Schneider has waited the whole at-bat for it. Deep to center field. Way back. Gone! Four hundred fifty-four feet, a three-run homer, and Toronto leads nineteen to one.",
+		"why": "All five pitches were eephus lobs between 48 and 53 mph, each dropping eight to nine feet on the way in. The first four worked the edges: one at the knees that Schneider fouled off, then three balls. Behind 3-1 the pitcher had to throw a strike, and the fifth came in belt-high over the plate at his fastest speed of the at-bat. A pitch that slow adds almost nothing to the hit, so the 106 mph exit speed is nearly all swing.",
+		"ask": ["How far would this go at sea level?", "Why is slow pitching so hard to hit far?"]
+	},
+	"776836-60": {
+		"call": "Tenth pitch of the at-bat, two and two. Anderson sets and deals. Fastball upstairs, swung on and missed! He finally gets him with ninety-five above the zone, after Schneider had fouled off five in a row.",
+		"why": "Anderson got to 0-2 with two curveballs at 83, then needed eight more pitches to finish. The pattern was high fastball at 96, low curveball at 84, and Schneider kept fouling them off. The pitch that ended it was a fastball about eight inches above the top of the zone. Turn on the previous pitch's path to see why it works: the two look alike out of the hand and only split late.",
+		"ask": ["Which pitches did he chase?", "Show the fastball and curveball together"]
+	},
+	"776836-41": {
+		"call": "First pitch to Lukes, and he lifts one to deep left center. Beck going back, at the track, at the wall, and it is off the wall! Two runs score, Lukes ends up at third, and it's five to one Blue Jays.",
+		"why": "A first-pitch cutter at 87 mph that stayed over the plate at belt height, about six inches higher than Freeland's cutters averaged in this game. Lukes hit it 99 mph at 32 degrees, which in Denver's thin air carried 417 feet to the deepest part of the park. The model says the same swing in sea-level air travels about 20 feet less and stays in the park in 28 of the 30.",
+		"ask": ["How much did the altitude add?", "Where would this be a home run?"]
+	},
+	"776836-34": {
+		"call": "Fastball, and Fernández scorches it on the ground to first. France has it, and Fernández is out. One hundred eight miles an hour off the bat, right at the first baseman.",
+		"why": "Gausman started him with a 93 mph fastball at the bottom edge of the zone, half a foot lower than his fastballs averaged in this game. A pitch that low is hard to lift: Fernández hit it 108 mph, but at a launch angle of zero, so it reached the ground 50 feet from the plate.",
+		"ask": ["What would 108 mph do at 25 degrees?", "How hard was this to field?"]
+	},
+	"823823-64": {
+		"call": "Two and one to Stowers. Thornton with the curveball, and Stowers hammers it to center field! Back goes the center fielder, he's out of room, it is gone! Four hundred forty-two feet, number nineteen for Kyle Stowers, and the Marlins are within a run.",
+		"why": "Thornton fell behind 2-0 with a sweeper and a cutter that both missed inside, then got a foul on a 96 mph fastball. At 2-1 he took 15 mph off with a curveball. It was meant to finish below the zone and instead stayed thigh-high over the plate, and Stowers hit it 109 mph.",
+		"ask": ["What if the roof had been open?", "How far in Denver?"]
+	},
+	"823823-17": {
+		"call": "One ball, two strikes on Crow-Armstrong. Gusto with the curveball, swung on and missed! It bounced in front of the plate, and Crow-Armstrong went down after it.",
+		"why": "Four pitches, four different pitch types. A cutter and a sinker at the knees for called strikes one and two, then a 96 mph fastball almost two feet above the zone to change his eye level. The curveball that followed finished an inch off the ground, five feet lower than the fastball before it.",
+		"ask": ["Where do the fastball and curveball split?", "How often does he throw four types in a row?"]
+	},
+	"823823-69": {
+		"call": "Two and two. The sinker, low, and it's called ball three. But the catcher taps his helmet, the Marlins will challenge. Here's the replay on the board. It caught the bottom edge! The call is overturned, strike three, and Crow-Armstrong is out.",
+		"why": "A 95.7 mph sinker whose centre crossed 1.68 feet off the ground, against a zone whose bottom edge was set at 1.62 feet for this batter: the middle of the ball was less than an inch above the line. Rotate the view to the side to see how little of the ball caught the zone.",
+		"ask": ["How close was it?", "How many challenges were left?"]
+	},
+	"823823-3": {
+		"call": "Runners on, one out. First pitch to Bregman, grounded to third. Pauley to second for one, on to first, double play! The inning is over on one pitch.",
+		"why": "With a runner on first and one out, Gusto wanted a ground ball and threw a first-pitch sweeper at 82 mph. Bregman hit the top of the ball: 90 mph, but at six degrees below level, so it bounced 22 feet in front of the plate and went straight to the third baseman.",
+		"ask": ["What's a good launch angle?", "How long did the third baseman have?"]
+	},
+	"823823-73": {
+		"call": "First pitch to Ruiz, he gets under a slider and drives it to deep left center. Crow-Armstrong back, back, at the wall, and it is off the fence! Ruiz cruises into second with a double.",
+		"why": "Rolison's first-pitch slider was at the knees, a pitch that usually produces a ground ball. Ruiz got under it instead: 101 mph at 33 degrees, 391 feet. That reached the wall here, and the model has the same swing leaving about half of the 30 parks.",
+		"ask": ["Which parks would it leave?", "How close was it to going out?"]
+	},
+	"823823-55": {
+		"call": "One and two to Caissie. Sweeper, popped up, a mile high on the third-base side. Bregman drifts into foul ground, waits, waits, and squeezes it for the out.",
+		"why": "After two swinging strikes on sliders, Thielbar threw a slower sweeper at the top of the zone. Caissie swung under it and sent it almost straight up at 77 degrees. The model has it about 165 feet high and in the air for more than six seconds while travelling only 76 feet from the plate.",
+		"ask": ["How high was it?", "How does a pop-up curve on the way down?"]
+	}
+}
