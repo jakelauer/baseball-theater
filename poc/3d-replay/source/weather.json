@@ -18,5 +18,15 @@
 		"humidityPct": 50,
 		"cloudPct": 0,
 		"condition": "Roof closed"
+	},
+	"3309": {
+		"source": "Open-Meteo historical archive (ERA5 reanalysis, CC BY 4.0), 2024-07-04 17:00 UTC at 38.873, -77.008",
+		"tempF": 91,
+		"windMph": 1.5,
+		"windFromDeg": 117,
+		"pressureHpa": 1012.5,
+		"humidityPct": 52,
+		"cloudPct": 42,
+		"condition": "Hot, some cloud"
 	}
 }

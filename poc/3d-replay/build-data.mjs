@@ -20,6 +20,7 @@ const venues = readJson(join(here, "source/venues.json"));
 const osm = readJson(join(here, "source/osm-parks.json"));
 const weather = readJson(join(here, "source/weather.json"));
 const ai = readJson(join(here, "source/ai-samples.json"));
+const defense = readJson(join(here, "source/savant-defense.json"));
 
 // ---------------------------------------------------------------------------------------
 // Which at-bats the demo carries: [gamePk, atBatIndex, short label].
@@ -34,6 +35,8 @@ const PICKS = [
 	["823823", 3, "Double-play grounder"],
 	["823823", 73, "Double off the wall"],
 	["823823", 55, "77° pop-up"],
+	["744834", 55, "407 ft home run to right centre"],
+	["744834", 14, "384 ft fly out to the track"],
 ];
 
 // ---------------------------------------------------------------------------------------
@@ -145,37 +148,21 @@ function calibrate(base, targetFt)
 	return { spinRpm: best };
 }
 
-// POC physics: after the first landing, hop and roll to where the ball was fielded.
-function bounceAndRoll(landing, landV, sprayDeg, toFt)
+// After the modelled flight ends, the only thing known is where the ball was fielded. This joins the
+// two with a straight run along the ground, slowing down; it is drawn as a guess, not as a path.
+function groundTo(from, to, startSpeed)
 {
-	const sp = (sprayDeg * Math.PI) / 180;
-	const [t0, x0, y0] = landing;
-	const d0 = Math.hypot(x0, y0);
-	const gap = toFt - d0;
-	if (gap < 3) return [];
-	let vh = Math.hypot(landV[0], landV[1]) * 0.68;
-	let vz = Math.abs(landV[2]) * 0.45;
-	// Slow at a steady rate, eased so the ball still reaches the fielder moving.
-	const decel = Math.min(14, (vh * vh - 12 * 12) / (2 * gap));
+	const [t0, x0, y0, z0] = from;
+	const dist = Math.hypot(to[0] - x0, to[1] - y0);
+	if (dist < 3) return [];
+	const duration = dist / Math.max(18, startSpeed * 0.55);
 	const pts = [];
-	let d = d0;
-	let z = 0;
-	let t = t0;
-	const dt = 0.01;
-	while (d < toFt && t - t0 < 8)
+	for (let i = 1; i <= 24; i++)
 	{
-		vh = Math.max(8, vh - decel * dt);
-		d += vh * dt;
-		vz -= G * dt;
-		z += vz * dt;
-		if (z < 0)
-		{
-			z = 0;
-			vz = Math.abs(vz) * 0.5;
-			if (vz < 2.5) vz = 0;
-		}
-		t += dt;
-		pts.push([t, x0 + Math.sin(sp) * (d - d0), y0 + Math.cos(sp) * (d - d0), z]);
+		const u = i / 24;
+		// Ease out: fast at first, slower at the end.
+		const e = 1 - (1 - u) * (1 - u);
+		pts.push([t0 + duration * u, x0 + (to[0] - x0) * e, y0 + (to[1] - y0) * e, Math.max(0, z0 * (1 - u * 4))]);
 	}
 	return pts;
 }
@@ -234,25 +221,32 @@ function fenceFromOutline(poly)
 		return best;
 	};
 }
-// Wall heights aren't in MLB's data. These are approximate published figures for the walls that
-// differ most from the usual 8 ft; a real version needs a checked table for all 30 parks.
+// Wall heights aren't in MLB's data, and no open source I could reach lists them (Wikipedia
+// answered 429, so it was not asked again). These are published figures as recalled, not checked
+// against a source in this session; `WALL_NOTES` says so on the page for the parks it draws.
 const WALLS = {
 	BOS: (a) => (a < -18 ? 37 : a > 25 ? 4 : 10),
-	COL: (a) => (a < -35 ? 13 : a < 4 ? 8 : a < 28 ? 16.5 : 14),
+	COL: (a) => (a < -35 ? 13 : a < 4 ? 8 : 16.5),
 	HOU: (a) => (a < -25 ? 19 : 9),
 	SF: (a) => (a > 22 ? 24 : 8),
 	PIT: (a) => (a > 18 ? 21 : 6),
 	MIN: (a) => (a > 20 ? 23 : 8),
 	BAL: (a) => (a < -15 ? 8 : a > 20 ? 21 : 7),
-	NYM: () => 8,
+	WSH: (a) => (a > 14 ? 14 : 8),
+	MIA: () => 7,
 };
 const wallHeight = (team, deg) => (WALLS[team] ? WALLS[team](deg) : 8);
+const WALL_NOTES = {
+	19: { heights: "13 ft by the left-field line, 8 ft from left to centre, 16.5 ft from right centre to the right-field line (the bullpen fence and the scoreboard wall)", heightConfidence: "Medium: published figures from memory, not checked this session" },
+	3309: { heights: "8 ft in left and centre, 14 ft in right (the scoreboard wall)", heightConfidence: "Low: from memory, and where the tall section starts is a guess" },
+	4169: { heights: "7 ft all the way round", heightConfidence: "Low: from memory; the walls were lowered and moved in more than once" },
+};
 
 // ---------------------------------------------------------------------------------------
 // Parks.
-const parkOf = { "776836": 19, "823823": 4169 };
+const parkOf = { "776836": 19, "823823": 4169, "744834": 3309 };
 const parks = {};
-for (const id of [19, 4169])
+for (const id of [19, 3309, 4169])
 {
 	const v = venues.find((x) => x.id === id);
 	const w = weather[id];
@@ -264,6 +258,11 @@ for (const id of [19, 4169])
 		...v,
 		azimuth: o.fit.azimuth,
 		fenceSource: o.boundary ? "OpenStreetMap's mapped wall, fitted to MLB's three published distances" : "a curve through MLB's five published distances",
+		walls: {
+			line: o.boundary ? `The wall as OpenStreetMap maps it, placed so it is MLB's published distance from the plate down both lines and to centre (fit within ${o.fit.residualFt} ft)` : "A smooth curve through the five distances MLB publishes; OpenStreetMap does not map this park's field",
+			lineConfidence: o.boundary ? "High for the shape; as good as the mapper's tracing (a few feet)" : "Low: right at five points, a guess between them",
+			...WALL_NOTES[id],
+		},
 		fenceLine,
 		weather: w,
 		rho: round(airDensity(w.pressureHpa, w.tempF, w.humidityPct), 4),
@@ -279,6 +278,14 @@ const allParks = venues.map((v) => ({
 	rho: airDensity(standardPressure(v.elevationFt), 70, 50),
 	fence: v.id === 19 ? parks[19].fence : fenceFromDims(v.dims),
 }));
+
+// MLB's own "home run in how many parks" figure, where BT has Savant's game feed for the game.
+const savantHr = {};
+for (const g of ["823823"])
+{
+	const feed = readJson(join(root, `fixtures/raw/savant-gf-${g}.json`));
+	for (const r of feed.exit_velocity ?? []) if (r.contextMetrics?.homeRunBallparks !== undefined) savantHr[r.play_id] = r.contextMetrics.homeRunBallparks;
+}
 
 // ---------------------------------------------------------------------------------------
 // At-bats.
@@ -365,6 +372,12 @@ for (const [gamePk, index, label] of PICKS)
 		};
 	});
 
+	// Who stood at each position (Savant's search CSV, where the demo has it) and the alignment label.
+	const def = defense[gamePk]?.[index] ?? null;
+	const names = {};
+	for (const side of ["home", "away"]) for (const list of ["batting", "pitching"]) for (const pl of game.boxscore?.teams?.[side]?.[list] ?? []) names[pl.id] = pl.lastName ?? pl.fullName;
+	const POSN = { 2: "C", 3: "1B", 4: "2B", 5: "3B", 6: "SS", 7: "LF", 8: "CF", 9: "RF" };
+	const fielders = def ? Object.fromEntries(Object.entries(def.fielders).map(([k, id]) => [POSN[k], names[id] ?? null])) : null;
 	let hit = null;
 	const last = ab.pitches.at(-1);
 	if (last?.hitData && last.hitData.launchSpeed > 0)
@@ -374,6 +387,9 @@ for (const [gamePk, index, label] of PICKS)
 		// The feed's hit coordinates are coarse; a ball the play calls fair is kept just inside the lines.
 		const spray = /foul territory/.test(ab.result.description) ? rawSpray : Math.max(-44, Math.min(44, rawSpray));
 		const fieldedFt = 2.5 * Math.hypot(h.coordinates.coordX - HC_X0, HC_Y0 - h.coordinates.coordY);
+		const sprayRad = (spray * Math.PI) / 180;
+		const dirX = Math.sin(sprayRad);
+		const dirY = Math.cos(sprayRad);
 		const pc = last.pitchData.coordinates;
 		const w = park.weather;
 		// Wind as a vector in field axes (it blows *from* windFromDeg, a compass bearing).
@@ -386,14 +402,23 @@ for (const [gamePk, index, label] of PICKS)
 		const isHr = event === "Home Run";
 		const fenceFt = park.fence(spray);
 		const wallFt = wallHeight(park.team, spray);
+		// Measured: where the feed says the ball was fielded (never beyond the wall it did not clear).
+		// A ground ball's fielded point that is nearer than its measured first bounce contradicts the
+		// better measurement, so it is not drawn (the feed's hit coordinates are coarse).
+		const fieldedConflict = !isHr && !AIR_OUTS.has(event) && fieldedFt < h.totalDistance - 3 && h.launchAngle < 8;
+		const fieldedAt = isHr || fieldedConflict ? null : [dirX * Math.min(fieldedFt, fenceFt - 2), dirY * Math.min(fieldedFt, fenceFt - 2)];
 		let path = air.pts;
+		let after = [];
 		let ending = "landed";
 		if (AIR_OUTS.has(event))
 		{
-			// Caught: stop at glove height on the way down.
+			// Caught: the modelled arc stops where it reaches the measured catch spot on the way down,
+			// or at glove height if it never gets that far.
 			const apexI = path.findIndex((q) => q[3] === Math.max(...path.map((r) => r[3])));
-			const cut = path.findIndex((q, i) => i > apexI && q[3] < 5);
-			if (cut > 0) path = path.slice(0, cut + 1);
+			const atSpot = path.findIndex((q, i) => i > apexI && Math.hypot(q[1], q[2]) >= fieldedFt && q[3] < 9);
+			const atGlove = path.findIndex((q, i) => i > apexI && q[3] < 5);
+			const cutAt = atSpot > 0 && (atGlove < 0 || atSpot <= atGlove) ? atSpot : atGlove;
+			if (cutAt > 0) path = path.slice(0, cutAt + 1);
 			ending = "caught";
 		}
 		else if (!isHr)
@@ -401,42 +426,23 @@ for (const [gamePk, index, label] of PICKS)
 			const cross = path.findIndex((q) => Math.hypot(q[1], q[2]) >= fenceFt - 1.5);
 			if (cross > 0)
 			{
-				// Reached the wall without being a home run: it hit the wall. Drop and kick back a little.
+				// Reached the wall without being a home run, so it hit the wall. What it did next is not
+				// measured: only where it was picked up is.
 				path = path.slice(0, cross + 1);
-				const [t0, x0, y0] = path.at(-1);
-				let z0 = Math.min(path.at(-1)[3], wallFt - 1);
-				path[path.length - 1] = [t0, x0, y0, z0];
-				const d0 = Math.hypot(x0, y0);
-				let vz = 0;
-				let back = 22;
-				let d = d0;
-				let t = t0;
-				while (t - t0 < 3 && back > 2)
-				{
-					vz -= G * 0.02;
-					z0 += vz * 0.02;
-					if (z0 < 0)
-					{
-						z0 = 0;
-						vz = Math.abs(vz) * 0.4;
-					}
-					back *= 0.985;
-					d -= back * 0.02;
-					t += 0.02;
-					path.push([t, (x0 / d0) * d, (y0 / d0) * d, z0]);
-				}
+				const end = path.at(-1);
+				path[path.length - 1] = [end[0], end[1], end[2], Math.min(end[3], wallFt - 1)];
+				if (fieldedAt) after = groundTo(path.at(-1), fieldedAt, 45);
 				ending = "wall";
 			}
 			else
 			{
-				// The feed sometimes puts the fielded point short of the first bounce (its hit coordinates are
-				// coarse). Then roll on to the usual depth of the infielder nearest that direction.
-				const nearest = [[34, 106], [13, 150], [-13, 150], [-34, 108]].reduce((m, f) => (Math.abs(f[0] - spray) < Math.abs(m[0] - spray) ? f : m));
-				const rollTo = fieldedFt > air.range + 15 ? fieldedFt : nearest[1];
-				path = [...path, ...bounceAndRoll(path.at(-1), air.landV, spray, Math.min(rollTo, fenceFt - 3))];
+				if (fieldedAt) after = groundTo(path.at(-1), fieldedAt, Math.hypot(air.landV[0], air.landV[1]));
 				ending = "fielded";
 			}
 		}
+		// Who the play says handled it, from the feed's own description.
+		const POS = { pitcher: "P", catcher: "C", "first baseman": "1B", "second baseman": "2B", "third baseman": "3B", shortstop: "SS", "left fielder": "LF", "center fielder": "CF", "right fielder": "RF" };
+		const named = [...ab.result.description.matchAll(/(pitcher|catcher|first baseman|second baseman|third baseman|shortstop|left fielder|center fielder|right fielder) ((?:[A-ZÀ-Þ][\p{L}'.-]*)(?: (?:[A-ZÀ-Þ][\p{L}'.-]*|de|De|la|La))*)/gu)].map((m) => ({ pos: POS[m[1]], name: m[2].split(". ")[0].replace(/\.$/, "") }));
 		// The same swing in every park: still 70 F air at each park's altitude, its own fence.
 		const perPark = allParks.map((p) =>
 		{
@@ -461,12 +467,20 @@ for (const [gamePk, index, label] of PICKS)
 			wallFt,
 			isHr,
 			ending,
+			landingAt: [round(dirX * h.totalDistance, 1), round(dirY * h.totalDistance, 1)],
+			fieldedAt: fieldedAt && fieldedAt.map((q) => round(q, 1)),
+			fieldedRawFt: Math.round(fieldedFt),
+			fieldedConflict,
+			fieldedBy: named[0] ?? null,
+			handledBy: named,
+			mlbHrParks: savantHr[last.playId] ?? null,
+			batSpeed: def?.batSpeed ?? null,
 			hang: round(air.hang, 2),
 			apex: round(air.apex, 0),
 			fitSpinRpm: Math.round(fit.spinRpm),
 			modelFt: Math.round(air.range),
 			path: pack(path, 90),
-			duration: round(path.at(-1)[0], 2),
+			after: pack(after, 25),
 			otherPark: { id: otherId, carry: Math.round(other.range), path: pack(other.pts, 40) },
 			vacuumFt: Math.round(vacuum.range),
 			perPark,
@@ -491,6 +505,8 @@ for (const [gamePk, index, label] of PICKS)
 		description: ab.result.description,
 		score: `${game.teams.away.abbreviation} ${ab.result.awayScore}, ${game.teams.home.abbreviation} ${ab.result.homeScore}`,
 		challenge: ab.challenge ?? null,
+		fielders,
+		alignment: def ? { infield: def.infield, outfield: def.outfield } : null,
 		pitches,
 		hit,
 		ai: ai[`${gamePk}-${index}`] ?? null,

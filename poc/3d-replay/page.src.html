@@ -80,8 +80,21 @@ input[type=range] { accent-color: var(--accent); }
 #transport select { padding: 7px 6px; background: rgba(255, 255, 255, 0.07); border: 1px solid var(--line); border-radius: 9px; max-width: 132px; }
 #play { width: 40px; height: 36px; font-size: 15px; }
 #scrub { width: 100%; }
-#credits { position: fixed; right: 12px; bottom: 76px; font-size: 10px; color: rgba(255, 255, 255, 0.55); text-align: right; max-width: 300px; text-shadow: 0 1px 2px #000; }
+#credits { position: fixed; right: 12px; bottom: 72px; font-size: 10px; color: rgba(255, 255, 255, 0.55); text-align: right; max-width: 300px; text-shadow: 0 1px 2px #000; }
 #sheetToggle { display: none; }
+#legend { position: fixed; right: 12px; bottom: 112px; padding: 8px 12px; font-size: 12px; display: grid; gap: 4px; }
+#legend div { display: flex; align-items: center; gap: 8px; }
+#legend svg { flex: 0 0 auto; }
+#camTag { position: fixed; left: 372px; top: 12px; padding: 4px 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; border-radius: 6px; background: rgba(8, 12, 16, 0.7); border: 1px solid var(--line); }
+#camTag b { color: #f87171; }
+#hud.sim { border-style: dashed; border-color: rgba(159, 216, 255, 0.7); }
+#hud.sim b { color: #cfeaff; }
+.model { border: 1px dashed rgba(159, 216, 255, 0.6); border-radius: 10px; padding: 9px 10px 2px; margin: 0 0 10px; }
+.model h5, .real h5 { margin: 0 0 7px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 700; }
+.model h5 { color: #9fd8ff; }
+.real h5 { color: var(--accent); }
+.real { border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px 2px; margin: 0 0 10px; }
+.lbl.sim { border-style: dashed; border-color: rgba(159, 216, 255, 0.7); color: #cfeaff; font-weight: 500; }
 
 @media (max-width: 760px) {
 	#side { top: auto; left: 8px; right: 8px; bottom: 70px; width: auto; max-height: 52%; border-radius: 14px; }
@@ -99,6 +112,8 @@ input[type=range] { accent-color: var(--accent); }
 	#restart { display: none; }
 	#transport select { max-width: 86px; padding: 7px 2px; font-size: 12px; }
 	#credits { display: none; }
+	#legend { right: 8px; top: 62px; bottom: auto; padding: 5px 9px; font-size: 11px; gap: 2px; }
+	#camTag { left: 8px; top: 62px; }
 	#sheetToggle { display: block; background: none; border: 0; color: var(--dim); font-size: 12px; padding: 0; }
 }
 </style>
@@ -140,7 +155,8 @@ input[type=range] { accent-color: var(--accent); }
 		<option value="0.1">⅒ speed</option>
 	</select>
 	<select id="camSelect" aria-label="Camera">
-		<option value="auto">Auto camera</option>
+		<option value="broadcast">Broadcast (fixed cameras)</option>
+		<option value="auto">Director (moving)</option>
 		<option value="catcher">Catcher</option>
 		<option value="batter">Batter's eyes</option>
 		<option value="pitcher">Pitcher</option>
@@ -152,6 +168,11 @@ input[type=range] { accent-color: var(--accent); }
 		<option value="free">Free (drag)</option>
 	</select>
 </footer>
+<div id="legend" class="glass">
+	<div><svg width="34" height="12"><line x1="0" y1="6" x2="22" y2="6" stroke="#fff" stroke-width="2"/><circle cx="28" cy="6" r="4.5" fill="#fff"/></svg>Measured by MLB</div>
+	<div><svg width="34" height="12"><line x1="0" y1="6" x2="22" y2="6" stroke="#9fd8ff" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/><circle cx="28" cy="6" r="4" fill="rgba(159,216,255,.25)" stroke="#9fd8ff" stroke-dasharray="2 2"/></svg>BT's model or a typical spot</div>
+</div>
+<div id="camTag"></div>
 <div id="credits"></div>
 
 <script type="importmap">
@@ -171,7 +192,9 @@ const HALF_PLATE = 17 / 24;
 const V = (x, y, z = 0) => new THREE.Vector3(x, z, -y);
 const PITCH_COLORS = { FF: "#ef4444", SI: "#f97316", FC: "#d6a05a", SL: "#eab308", ST: "#f472b6", CU: "#22d3ee", CH: "#22c55e", EP: "#a78bfa" };
 const pitchColor = (type) => PITCH_COLORS[type] ?? "#94a3b8";
-const TZ = { 19: { offset: -6, name: "MDT" }, 4169: { offset: -4, name: "EDT" } };
+const TZ = { 19: { offset: -6, name: "MDT" }, 4169: { offset: -4, name: "EDT" }, 3309: { offset: -4, name: "EDT" } };
+/** The colour of everything BT models or places by convention, as opposed to what MLB measured. */
+const SIM = 0x9fd8ff;
 
 // ---------------------------------------------------------------------------------------------
 // Renderer, scene, camera.
@@ -407,7 +430,7 @@ function buildPark(p)
 	if (o.infieldDirt)
 	{
 		add(flat(o.infieldDirt.slice(0, -1), mats.dirt, 0.2));
-		add(flat(o.infieldGrass.slice(0, -1), mats.grass, 0.3));
+		add(flat(o.infieldGrass ? o.infieldGrass.slice(0, -1) : [[0, 15], [53, 63.6], [0, 112], [-53, 63.6]], mats.grass, 0.3));
 	}
 	else
 	{
@@ -674,7 +697,17 @@ function buildPark(p)
 		}
 		add(range.mesh(new THREE.MeshBasicMaterial({ color: 0x4a5f7a, side: THREE.DoubleSide, fog: false })));
 	}
-	return { ...p, boundary, surface, sectionAt, roof, banks, mats };
+	// Fixed broadcast camera positions. They never move; each shot only chooses where one points.
+	const corner = (a, d) => V(Math.sin(a * RAD) * d, Math.cos(a * RAD) * d, 95);
+	const cams = {
+		cf: { name: "Centre field", pos: V(-22, fenceDistAt(p, -3) - 6, 48) },
+		highHome: { name: "High home", pos: V(0, -170, 125) },
+		highThird: { name: "High third", pos: V(-190, -35, 115) },
+		highFirst: { name: "High first", pos: V(190, -35, 115) },
+		leftCorner: { name: "Left-field corner", pos: corner(-45, fenceL + 22) },
+		rightCorner: { name: "Right-field corner", pos: corner(45, fenceR + 22) },
+	};
+	return { ...p, boundary, surface, sectionAt, roof, banks, mats, cams };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -683,18 +716,30 @@ const peopleGroup = new THREE.Group();
 scene.add(peopleGroup);
 function figure(color, crouch = false)
 {
+	// Mannequins for scale: where the pitcher, batter, catcher and umpire stand is convention, so
+	// they are drawn see-through like everything else that is not measured.
 	const g = new THREE.Group();
-	const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.9 });
-	const skin = new THREE.MeshStandardMaterial({ color: 0xd9a47a, roughness: 0.9 });
-	const legs = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, crouch ? 0.6 : 2.2, 4, 8), new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.9 }));
+	const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.9, transparent: true, opacity: 0.5 });
+	const legs = new THREE.Mesh(new THREE.CapsuleGeometry(0.42, crouch ? 0.6 : 2.2, 4, 8), mat);
 	legs.position.y = crouch ? 0.9 : 1.55;
 	const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.58, 1.3, 4, 8), mat);
 	body.position.y = crouch ? 2.3 : 4.0;
-	const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 8), skin);
+	const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 8), mat);
 	head.position.y = crouch ? 3.7 : 5.75;
-	const cap = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat);
-	cap.position.y = head.position.y + 0.05;
-	g.add(legs, body, head, cap);
+	g.add(legs, body, head);
+	return g;
+}
+/** A fielder's typical spot: a faint post and a dotted ring. Nothing tracks where fielders really stood. */
+function fielderMarker()
+{
+	const g = new THREE.Group();
+	const post = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 6, 8), new THREE.MeshBasicMaterial({ color: SIM, transparent: true, opacity: 0.28, depthWrite: false }));
+	post.position.y = 3;
+	const pts = [];
+	for (let i = 0; i < 40; i++) pts.push(new THREE.Vector3(Math.cos((i / 40) * Math.PI * 2) * 5, 0.6, Math.sin((i / 40) * Math.PI * 2) * 5));
+	const ringLine = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: SIM, dashSize: 1.2, gapSize: 1.2, transparent: true, opacity: 0.8 }));
+	ringLine.computeLineDistances();
+	g.add(post, ringLine);
 	return g;
 }
 const FIELDERS = [["1B", 34, 106], ["2B", 13, 150], ["SS", -13, 150], ["3B", -34, 108], ["LF", -26, 295], ["CF", 0, 318], ["RF", 26, 295]];
@@ -703,15 +748,15 @@ let nearFigures = [];
 function buildPeople(ab)
 {
 	peopleGroup.clear();
-	const fieldCol = ab.half === "top" ? 0xf3f4f6 : 0x6b7280;
-	const batCol = ab.half === "top" ? 0x6b7280 : 0xf3f4f6;
+	const fieldCol = ab.half === "top" ? 0xf3f4f6 : 0x9ca3af;
+	const batCol = ab.half === "top" ? 0x9ca3af : 0xf3f4f6;
 	const place = (f, x, y, z = 0) => (f.position.copy(V(x, y, z)), peopleGroup.add(f), f);
 	place(figure(fieldCol), ab.pitchHand === "L" ? 0.6 : -0.6, 60.2, 1.2);
 	nearFigures = [place(figure(batCol), ab.batSide === "L" ? 3.1 : -3.1, 1.0), place(figure(fieldCol, true), 0, -5.6), place(figure(0x111827), 0, -8.6)];
 	fielders = FIELDERS.map(([pos, a, d]) =>
 	{
 		const home = [Math.sin(a * RAD) * d, Math.cos(a * RAD) * d];
-		const f = place(figure(fieldCol), ...home);
+		const f = place(fielderMarker(), ...home);
 		f.userData = { pos, home };
 		return f;
 	});
@@ -724,18 +769,41 @@ scene.add(playGroup);
 const ball = new THREE.Mesh(new THREE.SphereGeometry(0.121, 20, 14), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, emissive: 0x555555 }));
 const shadow = new THREE.Mesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }));
 shadow.rotation.x = -Math.PI / 2;
-scene.add(ball, shadow);
+const solidBallMat = ball.material;
+const ghostBallMat = new THREE.MeshStandardMaterial({ color: SIM, roughness: 0.5, emissive: 0x244a66, transparent: true, opacity: 0.42, depthWrite: false });
+// The modelled ball wears a dotted outline so it can't be mistaken for a tracked one.
+const ghostRing = new THREE.Sprite(new THREE.SpriteMaterial({
+	map: (() =>
+	{
+		const c = document.createElement("canvas");
+		c.width = c.height = 128;
+		const g = c.getContext("2d");
+		g.strokeStyle = "#cfeaff";
+		g.lineWidth = 7;
+		g.setLineDash([13, 12]);
+		g.beginPath();
+		g.arc(64, 64, 54, 0, Math.PI * 2);
+		g.stroke();
+		const t = new THREE.CanvasTexture(c);
+		t.colorSpace = THREE.SRGBColorSpace;
+		return t;
+	})(),
+	transparent: true,
+	depthTest: false,
+}));
+ghostRing.visible = false;
+scene.add(ball, shadow, ghostRing);
 
 const labelsEl = $("labels");
 let labels = [];
-function addLabel(text, pos, cls = "", color = null)
+function addLabel(text, pos, cls = "", color = null, dy = 0)
 {
 	const el = document.createElement("div");
 	el.className = `lbl ${cls}`;
 	el.textContent = text;
 	if (color) el.style.background = color;
 	labelsEl.appendChild(el);
-	const l = { el, pos, visible: true, near: cls.includes("num") };
+	const l = { el, pos, visible: true, near: cls.includes("num"), far: cls.includes("far"), dy };
 	labels.push(l);
 	return l;
 }
@@ -808,6 +876,34 @@ function makeTrail(path, radius, color, opacity = 1)
 	};
 	return { group, setTime };
 }
+/** A dotted trail for a modelled path: evenly spaced dots that appear as the ball passes. */
+function makeDots(path, spacing, radius, opacity)
+{
+	const at = [];
+	const times = [];
+	let acc = 0;
+	let next = spacing * 0.5;
+	for (let i = 1; i < path.length; i++)
+	{
+		const a = path[i - 1];
+		const b = path[i];
+		const len = Math.hypot(b[1] - a[1], b[2] - a[2], b[3] - a[3]);
+		while (len > 0 && next <= acc + len)
+		{
+			const f = (next - acc) / len;
+			at.push(V(a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f));
+			times.push(a[0] + (b[0] - a[0]) * f);
+			next += spacing;
+		}
+		acc += len;
+	}
+	const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(radius, 8, 6), new THREE.MeshBasicMaterial({ color: SIM, transparent: true, opacity, depthWrite: false }), Math.max(1, at.length));
+	const m = new THREE.Matrix4();
+	at.forEach((q, i) => mesh.setMatrixAt(i, m.makeTranslation(q.x, q.y, q.z)));
+	mesh.frustumCulled = false;
+	mesh.count = 0;
+	return { mesh, setTime: (t) => { mesh.count = times.filter((q) => q <= t).length; } };
+}
 function dashed(path, color, dash = 6, gap = 5)
 {
 	const g = new THREE.BufferGeometry().setFromPoints(path.map((q) => V(q[1], q[2], q[3])));
@@ -853,10 +949,10 @@ function zoneLines(top, bot)
 // State.
 const S = {
 	ab: null, pitchIdx: 0, clock: 0, playing: false, hold: 0,
-	speed: "auto", cam: "auto", tab: "pitch",
+	speed: "auto", cam: "broadcast", tab: "pitch",
 	showAll: false, showGhost: false, showNorm: true, showDecision: true, showFielders: true, showOther: true, showPrev: true,
 	hour: null, roofOpen: false, playAll: false, parkPick: null,
-	tp: 0, th: 0, hitPath: null, trail: null, hitTrail: null, landing: null,
+	tp: 0, th: 0, hitPath: null, trail: null, hitTrail: null, landing: null, shots: null, launch: null,
 };
 const PITCH_RATE = 0.3; // In "Auto speed" the pitch runs at 30% so it can be seen; the hit runs in real time.
 const pitchRate = () => (S.speed === "auto" ? PITCH_RATE : 1);
@@ -880,7 +976,7 @@ function selectAtBat(id, pitchIdx = null)
 	$("result").textContent = ab.description;
 	const p = DATA.parks[ab.park];
 	$("context").textContent = `${ab.half === "top" ? "Top" : "Bottom"} ${ab.inning} · ${ab.away} at ${ab.home} · ${p.name} · ${ab.date}`;
-	$("credits").innerHTML = `Pitch and hit measurements: MLB. Ballpark outline${p.osm.sections ? " and seating" : ""}: © OpenStreetMap contributors (ODbL). Weather: ${p.id === 19 ? "Open-Meteo (CC BY 4.0)" : "MLB game feed"}. A prototype, not affiliated with MLB.`;
+	$("credits").innerHTML = `Pitch and hit measurements: MLB. Ballpark outline${p.osm.sections ? " and seating" : ""}: © OpenStreetMap contributors (ODbL). Weather: ${p.weather.source.startsWith("Open-Meteo") ? "Open-Meteo (CC BY 4.0)" : "MLB game feed"}. A prototype, not affiliated with MLB.`;
 	if (ab.hit && S.tab === "pitch" && ab.pitches.length === 1) S.tab = "hit";
 	if (!ab.hit && (S.tab === "hit" || S.tab === "parks")) S.tab = "pitch";
 	selectPitch(pitchIdx ?? ab.pitches.length - 1);
@@ -917,10 +1013,10 @@ function selectPitch(i, autoplay = true)
 	playGroup.add(S.trail.group);
 	if (S.showGhost)
 	{
-		playGroup.add(dashed(pitch.noSpin, 0xffffff, 0.7, 0.6));
+		playGroup.add(dashed(pitch.noSpin, SIM, 0.7, 0.6));
 		const end = pitch.noSpin.at(-1);
-		playGroup.add(ring(end[1], end[2], end[3], 0.16, 0xffffff));
-		addLabel("no spin", V(end[1], end[2], end[3]), "soft");
+		playGroup.add(ring(end[1], end[2], end[3], 0.16, SIM));
+		addLabel("no spin", V(end[1], end[2], end[3]), "soft sim");
 	}
 	if (S.showNorm && pitch.norm)
 	{
@@ -931,9 +1027,16 @@ function selectPitch(i, autoplay = true)
 	{
 		// Roughly when a hitter has to commit: about 175 ms before the ball arrives.
 		const d = sample(pitch.flight, S.tp - 0.175);
-		const r = ring(d[0], d[1], d[2], 0.2, 0xffd166);
+		const r = ring(d[0], d[1], d[2], 0.2, SIM);
 		playGroup.add(r);
-		addLabel("decide", V(d[0], d[1], d[2] + 0.35), "soft");
+		addLabel("decide", V(d[0], d[1], d[2] + 0.35), "soft sim");
+	}
+
+	// Fielders: a marker at each position's typical spot, named where Savant says who played there.
+	for (const f of fielders)
+	{
+		f.visible = S.showFielders;
+		if (S.showFielders) addLabel(`${f.userData.pos}${ab.fielders?.[f.userData.pos] ? ` ${ab.fielders[f.userData.pos]}` : ""}`, V(...f.userData.home, 9), "soft sim far");
 	}
 
 	// The batted ball, if this pitch was put in play.
@@ -941,38 +1044,78 @@ function selectPitch(i, autoplay = true)
 	S.hitPath = null;
 	S.hitTrail = null;
 	S.landing = null;
+	S.launch = null;
+	S.shots = null;
 	const h = pitch.inPlay ? ab.hit : null;
 	if (h)
 	{
-		let path = h.path;
+		// Modelled: the arc from the bat to where it came down. Drawn dotted, with a ghost ball.
+		let air = h.path;
 		let where = null;
 		if (h.isHr)
 		{
-			// A home run flies until it meets the seats (or the ground beyond them).
-			const cut = path.findIndex((q) => Math.hypot(q[1], q[2]) > h.fenceFt + 2 && q[3] <= park.surface(q[1], q[2]));
-			if (cut > 0)
+			// A home run flies until the model meets the seats (or the ground beyond them).
+			const hitSeats = air.findIndex((q) => Math.hypot(q[1], q[2]) > h.fenceFt + 2 && q[3] <= park.surface(q[1], q[2]));
+			if (hitSeats > 0)
 			{
-				path = path.slice(0, cut + 1);
-				const sec = park.sectionAt(path.at(-1)[1], path.at(-1)[2]);
+				air = air.slice(0, hitSeats + 1);
+				const sec = park.sectionAt(air.at(-1)[1], air.at(-1)[2]);
 				where = sec ? (/^\d+$/.test(sec.ref) ? `section ${sec.ref}` : sec.ref) : null;
 			}
 		}
-		S.hitPath = path;
-		S.th = path.at(-1)[0];
-		S.hitTrail = makeTrail(path, 0.3, 0xffffff);
-		playGroup.add(S.hitTrail.group);
-		const end = path.at(-1);
-		S.landing = { pos: V(end[1], end[2], end[3]), where, label: null, mark: ring(end[1], end[2], end[3] + 0.6, 5, 0xffd166, false) };
-		S.landing.mark.visible = false;
-		playGroup.add(S.landing.mark);
+		const full = [...air, ...h.after];
+		S.hitPath = full;
+		S.th = full.at(-1)[0];
+		const airDots = makeDots(air, 7, 0.55, 0.85);
+		const afterDots = h.after.length ? makeDots([air.at(-1), ...h.after], 4.5, 0.3, 0.5) : null;
+		playGroup.add(airDots.mesh);
+		if (afterDots) playGroup.add(afterDots.mesh);
+		S.hitTrail = { setTime: (t) => { airDots.setTime(t); if (afterDots) afterDots.setTime(t); } };
+
+		// Measured: the launch (speed, angle, direction) as a solid arrow off the bat.
+		const start = air[0];
+		const la = h.la * RAD;
+		const sp = h.spray * RAD;
+		const dir = V(Math.cos(la) * Math.sin(sp), Math.cos(la) * Math.cos(sp), Math.sin(la)).normalize();
+		const arrow = new THREE.ArrowHelper(dir, V(start[1], start[2], start[3]), 13, 0xffd166, 3.2, 1.5);
+		arrow.visible = false;
+		playGroup.add(arrow);
+		const launchLabel = addLabel(`${h.ev.toFixed(1)} mph · ${h.la}°`, V(start[1], start[2], start[3]).add(dir.clone().multiplyScalar(15)));
+		S.launch = { arrow, label: launchLabel };
+
+		// Measured: where MLB says it landed (or would have), and where and by whom it was fielded.
+		const marks = [];
+		const lz = h.isHr ? park.surface(h.landingAt[0], h.landingAt[1]) + 0.8 : 0.7;
+		if (h.ending !== "caught")
+		{
+			const near = h.ending === "wall";
+			const at = near ? [air.at(-1)[1], air.at(-1)[2]] : h.landingAt;
+			const m = ring(at[0], at[1], lz, h.la < 8 ? 2.2 : 5, 0xffd166, false);
+			playGroup.add(m);
+			marks.push(m);
+			const text = h.la < 8 ? `First bounce · ${h.distance} ft` : near ? `Off the wall · ${h.distance} ft projected` : `${h.distance} ft${h.isHr ? " · projected" : ""}`;
+			marks.push(addLabel(text, V(at[0], at[1], lz + 3), "", null, -26));
+		}
+		if (h.fieldedAt)
+		{
+			const m = ring(h.fieldedAt[0], h.fieldedAt[1], 0.75, 3.2, 0x4ade80, false);
+			playGroup.add(m);
+			marks.push(m);
+			if (h.fieldedBy) marks.push(addLabel(`${h.ending === "caught" ? "Caught" : "Fielded"} · ${h.fieldedBy.pos} ${h.fieldedBy.name}`, V(h.fieldedAt[0], h.fieldedAt[1], 3)));
+		}
+		else if (h.fieldedBy) marks.push(addLabel(`Fielded · ${h.fieldedBy.pos} ${h.fieldedBy.name}`, V(full.at(-1)[1], full.at(-1)[2], 7)));
+		for (const m of marks) (m.el ? m : m).visible = false;
+		S.landing = { marks, where, whereLabel: null, end: V(full.at(-1)[1], full.at(-1)[2], full.at(-1)[3]) };
+
 		if (S.showOther && h.distance > 150)
 		{
 			const other = DATA.parks[h.otherPark.id];
-			const g = dashed(h.otherPark.path, 0x7dd3fc, 9, 7);
+			const g = dashed(h.otherPark.path, SIM, 9, 7);
 			playGroup.add(g);
 			const e = h.otherPark.path.at(-1);
-			addLabel(`same swing in ${other.team === "COL" ? "Denver" : "Miami"}'s air: ${h.otherPark.carry} ft`, V(e[1], e[2], 4), "soft");
+			addLabel(`${other.name}'s air: ${h.otherPark.carry} ft`, V(e[1], e[2], 2), "soft sim", null, 30);
 		}
+		S.shots = planBroadcast(h, air, full);
 	}
 	S.clock = 0;
 	S.hold = 0.35;
@@ -1099,6 +1242,60 @@ function cameraGoal(ballPos, inHit)
 		}
 	}
 }
+/** A fixed shot: one camera, one aim, and how wide it must be to hold these points. */
+function fitShot(cam, target, points, minFov, maxFov)
+{
+	const probe = new THREE.PerspectiveCamera();
+	probe.position.copy(cam.pos);
+	probe.lookAt(target);
+	probe.updateMatrixWorld();
+	let tx = 0;
+	let ty = 0;
+	for (const p of points)
+	{
+		const v = p.clone().applyMatrix4(probe.matrixWorldInverse);
+		if (v.z > -1) continue;
+		tx = Math.max(tx, Math.abs(v.x) / -v.z);
+		ty = Math.max(ty, Math.abs(v.y) / -v.z);
+	}
+	return { name: cam.name, pos: cam.pos, target, tx, ty, minFov, maxFov };
+}
+/** The zoom that keeps a shot's points inside the part of the screen the panels leave free. */
+function shotFov(s)
+{
+	if (s.fov) return s.fov;
+	const w = window.innerWidth;
+	const h = window.innerHeight;
+	const halfW = w > 760 ? w / 2 - 215 : w / 2 - 14;
+	const halfH = w > 760 ? h / 2 - 105 : h * 0.19;
+	const focal = Math.min(halfW / (s.tx * 1.15 || 1e-6), halfH / (s.ty * 1.15 || 1e-6));
+	return THREE.MathUtils.clamp((2 * Math.atan(h / 2 / focal)) / RAD, s.minFov, s.maxFov);
+}
+/**
+ * The broadcast's plan for a ball in play, made of fixed cameras only: after the centre-field
+ * shot of the pitch, one cut to a high camera aimed at the part of the field the ball went to
+ * (behind home for most, the base-line cameras for balls down a line), and for a long fly ball a
+ * second cut to the far outfield corner to see it come down.
+ */
+function planBroadcast(h, air, full)
+{
+	const P = (q) => V(q[1], q[2], q[3]);
+	const end = full.at(-1);
+	const a = Math.abs(h.spray);
+	const first = a <= 26 ? park.cams.highHome : a <= 60 ? (h.spray < 0 ? park.cams.highThird : park.cams.highFirst) : h.spray < 0 ? park.cams.highFirst : park.cams.highThird;
+	const long = h.distance >= 280 && h.hang >= 3.4 && h.la < 60;
+	const t2 = long ? air.at(-1)[0] - 1.9 : Infinity;
+	const seen1 = full.filter((q) => q[0] >= full.at(-1)[0] * 0.1 && q[0] <= (long ? t2 + 0.2 : Infinity)).map(P);
+	const mid = sample(full, Math.min(t2, full.at(-1)[0]) * 0.55);
+	const aim1 = V(end[1] * 0.6 + mid[0] * 0.4, end[2] * 0.6 + mid[1] * 0.4, mid[2] * 0.35);
+	const shot1 = fitShot(first, aim1, seen1, 14, 52);
+	if (!long) return { t2, shot1, shot2: null };
+	const second = h.spray <= 0 ? park.cams.rightCorner : park.cams.leftCorner;
+	const seen2 = full.filter((q) => q[0] >= t2 - 0.15).map(P);
+	seen2.push(V(h.landingAt[0], h.landingAt[1], 0));
+	const shot2 = fitShot(second, V(end[1], end[2], Math.max(8, end[3])), seen2, 12, 40);
+	return { t2, shot1, shot2 };
+}
 controls.addEventListener("start", () =>
 {
 	if (S.cam !== "free")
@@ -1170,38 +1367,45 @@ function renderTab()
 		<div style="margin-top:10px">
 			${toggle("showPrev", "Path of the pitch before")}
 			${toggle("showAll", "Every pitch of the at-bat")}
-			${toggle("showGhost", "The same pitch with no spin")}
+			${toggle("showGhost", "The same pitch with no spin (model)")}
 			${toggle("showNorm", "Where he usually put this pitch today")}
-			${toggle("showDecision", "The hitter's decision point")}
+			${toggle("showDecision", "The hitter's decision point (a rule of thumb)")}
 		</div>`;
 	}
 	else if (S.tab === "hit" && h)
 	{
-		const clear = h.isHr ? `Out by ${h.distance - h.fenceFt} ft` : h.ending === "wall" ? "Hit the wall" : `${h.fenceFt - h.distance > 0 ? h.fenceFt - h.distance : 0} ft short`;
-		html = `<dl class="facts">
-			${fact("Exit speed", `${fmt(h.ev, 1)} mph`)}
+		const clear = h.isHr ? `Clears it by about ${h.distance - h.fenceFt} ft of carry` : h.ending === "wall" ? "Reaches the wall" : h.distance > 200 ? `${Math.max(0, h.fenceFt - h.distance)} ft short` : "—";
+		const who = h.handledBy.length ? h.handledBy.map((f) => `${f.pos} ${f.name}`).join(" → ") : "—";
+		html = `<div class="real"><h5>Measured by MLB</h5><dl class="facts">
+			${fact("Exit speed", `${fmt(h.ev, 1)} mph`, h.batSpeed ? `bat ${fmt(h.batSpeed, 0)} mph` : "")}
 			${fact("Launch angle", `${fmt(h.la, 0)}°`)}
-			${fact("Distance", `${h.distance} ft`, h.la < 8 ? "to the first bounce" : "projected")}
-			${fact("Hang time", `${fmt(h.hang, 1)} s`, "modelled")}
-			${fact("Highest point", `${h.apex} ft`, "modelled")}
-			${fact("Direction", `${fmt(Math.abs(h.spray), 0)}° ${h.spray < 0 ? "to left" : "to right"}`, "of dead centre")}
+			${fact(h.la < 8 ? "First bounce" : "Distance", `${h.distance} ft`, h.la < 8 ? "" : h.isHr || h.ending === "caught" || h.ending === "wall" ? "projected to the ground" : "")}
+			${fact("Direction", `${fmt(Math.abs(h.spray), 0)}° ${h.spray < 0 ? "to left" : "to right"}`, "from coarse hit coordinates")}
+			${fact("Handled by", who)}
+			${fact("Fielded at", h.isHr ? "—" : `${h.fieldedRawFt} ft out`, h.fieldedConflict ? "contradicts the bounce; not drawn" : h.isHr ? "" : "coarse (a few feet either way)")}
+		</dl></div>
+		<div class="model"><h5>BT's model (drawn dotted)</h5><dl class="facts">
+			${fact("Hang time", `${fmt(h.hang, 1)} s`)}
+			${fact("Highest point", `${h.apex} ft`)}
 			${fact("Wall there", `${h.fenceFt} ft`, `${h.wallFt} ft high`)}
-			${fact("Against the wall", h.distance > 200 ? clear : "—")}
-		</dl>
-		<p class="note">${h.distance > 150 ? `MLB measures the speed, angle, direction and distance. The arc between is BT's model: gravity, air drag for ${park.name}'s air that day (${fmt(park.rho / 1.225 * 100, 0)}% of sea-level density) and a backspin of about ${Math.abs(h.fitSpinRpm).toLocaleString()} rpm, the one value fitted so the ball lands where MLB says. With no air at all this ball goes ${h.vacuumFt} ft.` : `MLB measures the speed, angle, direction, where it first touched down and roughly where it was fielded. The hops and the roll between those two points are an illustration, not a measurement.`}</p>
+			${fact("Against the wall", clear)}
+		</dl></div>
+		<p class="note">${h.distance > 150 ? `MLB does not publish the ball's path, its spin, its hang time or how high it went. The dotted arc is gravity plus air drag for ${park.name}'s air that day (${fmt(park.rho / 1.225 * 100, 0)}% of sea-level density) and about ${Math.abs(h.fitSpinRpm).toLocaleString()} rpm of backspin, the one value fitted so the arc comes down where MLB says. With no air at all this ball goes ${h.vacuumFt} ft.` : `MLB measures the launch, where the ball first touched down and roughly where it was fielded. Nothing between those points is measured, so it is drawn as a faint dotted line, not as hops.`}${h.after.length && h.distance > 150 ? " What the ball did after it came down is not measured either: the faint dots only join it to where it was picked up." : ""}</p>
 		<div style="margin-top:10px">
-			${toggle("showOther", `Arc in ${DATA.parks[h.otherPark.id].name}'s air`)}
-			${toggle("showFielders", "Fielders (typical positions, not tracked)")}
+			${toggle("showOther", `Arc in ${DATA.parks[h.otherPark.id].name}'s air (model)`)}
+			${toggle("showFielders", "Fielders' typical spots (not tracked)")}
 		</div>`;
 	}
 	else if (S.tab === "parks" && h)
 	{
 		const pick = h.perPark.find((p) => p.team === S.parkPick) ?? null;
 		html = h.distance < 250 ? `<p class="note">Not hit far enough to reach any wall. Pick a deep fly ball to compare parks.</p>` : `
+			${h.mlbHrParks !== null ? `<div class="real"><h5>MLB's own count</h5><div class="big" style="margin-bottom:8px">${h.mlbHrParks} of 30 <small>parks (Baseball Savant)</small></div></div>` : ""}
+			<div class="model"><h5>BT's model</h5>
 			<div class="big">${h.outIn} of 30 <small>parks, this swing is a home run</small></div>
 			<div class="parks">${h.perPark.map((p) => `<button class="${p.out ? "out" : ""} ${p.team === S.parkPick ? "sel" : ""}" data-park="${p.team}" title="${p.name}">${p.team}</button>`).join("")}</div>
-			<p class="note" style="color:var(--text)">${pick ? `<b>${pick.name}</b> (${pick.elev.toLocaleString()} ft up): carries ${pick.carry} ft; the wall in that direction is ${pick.fence} ft away and about ${pick.wall} ft high. ${pick.out ? `Gone, clearing it by about ${pick.clears} ft.` : pick.clears === null ? "It lands in front of the wall." : `It reaches the wall ${Math.abs(pick.clears)} ft below the top.`}` : "Tap a park."}</p>
-			<p class="note">The same exit speed, angle, direction and fitted spin, flown through still 70°F air at each park's altitude. Fences are curves through the distances MLB publishes (five to seven a park) and wall heights are approximate, so a ball within a few feet of a wall could go either way.</p>`;
+			<p class="note" style="color:var(--text);margin-bottom:8px">${pick ? `<b>${pick.name}</b> (${pick.elev.toLocaleString()} ft up): carries ${pick.carry} ft; the wall in that direction is ${pick.fence} ft away and about ${pick.wall} ft high. ${pick.out ? `Gone, clearing it by about ${pick.clears} ft.` : pick.clears === null ? "It lands in front of the wall." : `It reaches the wall ${Math.abs(pick.clears)} ft below the top.`}` : "Tap a park."}</p></div>
+			<p class="note">${h.mlbHrParks !== null && h.mlbHrParks !== h.outIn ? `The two counts differ by ${Math.abs(h.mlbHrParks - h.outIn)}. MLB's uses its real wall shapes and heights; ` : ""}BT's model flies the same launch through still 70°F air at each park's altitude against a curve through the five to seven distances MLB publishes, with approximate wall heights, so a ball within a few feet of a wall can go either way. Where MLB's count exists it is the one to trust.</p>`;
 	}
 	else if (S.tab === "ai")
 	{
@@ -1234,8 +1438,12 @@ function renderTab()
 				<input type="range" id="hour" min="6" max="23.5" step="0.25" value="${hr}" style="width:100%"></label>
 			<div class="row"><button class="btn ${S.hour === null ? "on" : ""}" id="gameTime">Game time</button>
 			${park.roof ? `<button class="btn ${S.roofOpen ? "on" : ""}" id="roof">${S.roofOpen ? "Close the roof" : "Open the roof"}</button>` : ""}</div>
-			<div style="margin-top:10px">${toggle("showFielders", "Fielders (typical positions, not tracked)")}</div>
-			<p class="note">${park.name}: fence from ${park.fenceSource}. ${park.osm.sections ? `${park.osm.sections.length} seating sections` : "Building outline"} from OpenStreetMap${park.osm.fit.plate ? "; where the plate sits inside that outline is an estimate, and the stands are generic" : `, lined up with MLB's distances to within ${park.osm.fit.residualFt} ft`}. The field points ${fmt(park.azimuth, 0)}° from north, so the sun and shadows fall as they did.</p>`;
+			<div style="margin-top:10px">${toggle("showFielders", "Fielders' typical spots (not tracked)")}</div>
+			<div class="real" style="margin-top:10px"><h5>This park's walls</h5>
+				<p class="note" style="margin:0 0 6px"><b style="color:var(--text)">Line.</b> ${park.walls.line}. <i>${park.walls.lineConfidence}.</i></p>
+				<p class="note" style="margin:0 0 8px"><b style="color:var(--text)">Heights.</b> ${park.walls.heights}. <i>${park.walls.heightConfidence}.</i></p>
+			</div>
+			<p class="note">${ab.alignment ? `Savant labels the defence here "${ab.alignment.infield}" in the infield and "${ab.alignment.outfield}" in the outfield, and names who played each position. It gives no positions on the field, so the markers sit at typical spots. ` : "For this game BT has no record of who played each position beyond the fielders the play names. "}${park.osm.sections ? `${park.osm.sections.length} seating sections` : "Building outline"} from OpenStreetMap${park.osm.fit.plate ? "; where the plate sits inside that outline is an estimate" : ""}; the stands' heights are BT's guess${park.osm.sections ? "" : " and their shape is generic"}. The field points ${fmt(park.azimuth, 0)}° from north, so the sun falls as it did.</p>`;
 	}
 	$("tabBody").innerHTML = html;
 }
@@ -1287,7 +1495,6 @@ $("side").addEventListener("change", (e) =>
 	const key = e.target.dataset.toggle;
 	if (!key) return;
 	S[key] = e.target.checked;
-	if (key === "showFielders") return;
 	const clock = S.clock;
 	const playing = S.playing;
 	selectPitch(S.pitchIdx, false);
@@ -1417,49 +1624,40 @@ function frame(now)
 	const span = Math.min(tt + 0.01, path.at(-1)[0]) - Math.max(tt - 0.01, path[0][0]);
 	const mph = span > 0 ? Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / span / 1.46667 : 0;
 
-	// Landing marker and label appear when the ball gets there.
+	// The modelled part of a ball in play is shown as a ghost: see-through, with a dotted outline.
+	ball.material = inHit ? ghostBallMat : solidBallMat;
+	ghostRing.visible = inHit;
+	if (S.launch)
+	{
+		S.launch.arrow.visible = inHit;
+		S.launch.label.visible = inHit && S.clock - S.tp < 1.6;
+	}
+	// Measured landing and fielding marks show from contact; the modelled seat appears at the end.
 	if (S.landing)
 	{
+		for (const m of S.landing.marks) m.visible = inHit;
 		const done = S.clock >= total - 1e-3;
-		S.landing.mark.visible = done;
-		if (done && !S.landing.label)
-		{
-			const h = S.ab.hit;
-			const txt = h.isHr ? `${h.distance} ft${S.landing.where ? ` · ${S.landing.where}` : ""}` : h.ending === "caught" ? "Caught" : h.ending === "wall" ? `Off the wall, ${h.fenceFt} ft` : "Fielded";
-			S.landing.label = addLabel(txt, S.landing.pos.clone().add(new THREE.Vector3(0, 8, 0)));
-		}
-		if (!done && S.landing.label)
-		{
-			S.landing.label.el.remove();
-			labels = labels.filter((l) => l !== S.landing.label);
-			S.landing.label = null;
-		}
+		if (done && S.landing.where && !S.landing.whereLabel) S.landing.whereLabel = addLabel(`model: ${S.landing.where}`, S.landing.end.clone().add(new THREE.Vector3(0, 3, 0)), "sim");
+		if (S.landing.whereLabel) S.landing.whereLabel.visible = done;
 	}
-	// A fielder runs to where the ball was caught or fielded, if a real one could get there.
 	// Figures the camera is standing in are hidden, so the catcher and batter views are clear.
 	for (const f of nearFigures) f.visible = Math.hypot(camera.position.x - f.position.x, camera.position.z - f.position.z) > 5.5;
-	for (const f of fielders) f.visible = S.showFielders;
-	if (S.hitPath && S.ab.hit.ending !== "landed" && S.ab.hit.ending !== "wall")
-	{
-		const end = S.hitPath.at(-1);
-		let best = null;
-		for (const f of fielders)
-		{
-			const d = Math.hypot(f.userData.home[0] - end[1], f.userData.home[1] - end[2]);
-			if (!best || d < best.d) best = { f, d };
-		}
-		for (const f of fielders) f.position.copy(V(...f.userData.home));
-		if (best && best.d / Math.max(S.th, 0.4) < 30)
-		{
-			const k = THREE.MathUtils.clamp((S.clock - S.tp) / S.th, 0, 1);
-			best.f.position.copy(V(best.f.userData.home[0] + (end[1] - best.f.userData.home[0]) * k, best.f.userData.home[1] + (end[2] - best.f.userData.home[1]) * k));
-		}
-	}
-	else for (const f of fielders) f.position.copy(V(...f.userData.home));
 
 	// Camera.
 	const goal = cameraGoal(ball.position, inHit);
-	if (S.cam !== "free")
+	let camName = "";
+	if (S.cam === "broadcast")
+	{
+		// Fixed cameras: a shot is set once and held. Nothing pans, tracks or eases.
+		const shot = !inHit || !S.shots ? { name: park.cams.cf.name, pos: park.cams.cf.pos, target: V(0, 22, 3.6), fov: 6.2 } : S.clock - S.tp < S.shots.t2 ? S.shots.shot1 : S.shots.shot2;
+		camera.position.copy(shot.pos);
+		controls.target.copy(shot.target);
+		camera.fov = shotFov(shot);
+		camera.updateProjectionMatrix();
+		camName = shot.name;
+		snapCamera = false;
+	}
+	else if (S.cam !== "free")
 	{
 		const k = snapCamera ? 1 : 1 - Math.pow(0.002, dt);
 		camera.position.lerp(goal.pos, k);
@@ -1469,10 +1667,14 @@ function frame(now)
 		snapCamera = false;
 	}
 	controls.update();
+	$("camTag").innerHTML = camName ? `<b>●</b> ${camName}` : "";
+	$("camTag").style.display = camName ? "" : "none";
 	// Keep the ball visible from far away: never smaller than about three pixels.
 	const dist = camera.position.distanceTo(ball.position);
 	const minR = dist * Math.tan((camera.fov * RAD) / 2) * 2 * (3.2 / renderer.domElement.clientHeight);
-	ball.scale.setScalar(Math.max(1, minR / 0.121));
+	ball.scale.setScalar(Math.max(1, minR / 0.121) * (inHit ? 1.25 : 1));
+	ghostRing.position.copy(ball.position);
+	ghostRing.scale.setScalar(Math.max(0.121, minR) * 2 * 2.3);
 	shadow.position.set(ball.position.x, 0.7, ball.position.z);
 	shadow.scale.setScalar(Math.max(0.3, Math.max(0.121, minR) * 1.6));
 	shadow.material.opacity = sunInfo.indoor ? 0.22 : 0.4;
@@ -1487,14 +1689,15 @@ function frame(now)
 	for (const l of labels)
 	{
 		tmp.copy(l.pos).project(camera);
-		const show = tmp.z < 1 && tmp.z > -1 && (!l.near || plateDist < 90) && (l.near || !l.el.classList.contains("soft") || plateDist < 140 || l.pos.length() > 100);
+		const show = l.visible && tmp.z < 1 && tmp.z > -1 && (!l.near || plateDist < 90) && (!l.far || plateDist > 110) && (l.near || l.far || !l.el.classList.contains("soft") || plateDist < 140 || l.pos.length() > 100);
 		l.el.style.display = show ? "" : "none";
-		if (show) l.el.style.transform = `translate(${(tmp.x * 0.5 + 0.5) * w}px, ${(-tmp.y * 0.5 + 0.5) * hgt}px) translate(-50%, ${l.near ? "-50%" : "-130%"})`;
+		if (show) l.el.style.transform = `translate(${(tmp.x * 0.5 + 0.5) * w}px, ${(-tmp.y * 0.5 + 0.5) * hgt}px) translate(-50%, ${l.near ? "-50%" : "-130%"}) translateY(${l.dy}px)`;
 	}
 	// Readouts.
 	const dFt = Math.hypot(p[0], p[1]);
+	$("hud").classList.toggle("sim", inHit);
 	$("hud").innerHTML = inHit
-		? `<div><b>${fmt(mph, 0)}</b><span>mph</span></div><div><b>${fmt(Math.max(0, p[2]), 0)}</b><span>ft high</span></div><div><b>${fmt(dFt, 0)}</b><span>ft from home</span></div><div><b>${fmt(S.clock - S.tp, 1)}</b><span>s in the air</span></div>`
+		? `<div><b>${fmt(mph, 0)}</b><span>mph</span></div><div><b>${fmt(Math.max(0, p[2]), 0)}</b><span>ft high</span></div><div><b>${fmt(dFt, 0)}</b><span>ft from home</span></div><div><b>${fmt(S.clock - S.tp, 1)}</b><span>s · modelled</span></div>`
 		: `<div><b>${fmt(mph, 1)}</b><span>mph</span></div><div><b>${fmt(Math.max(0, p[1] - PLATE_FRONT), 1)}</b><span>ft to the plate</span></div><div><b>${fmt(Math.min(S.clock, S.tp) * 1000, 0)}</b><span>ms since release</span></div><div><b style="color:${pitchColor(pitch.type)}">${pitch.type}</b><span>${pitch.name}</span></div>`;
 	if (document.activeElement !== $("scrub") || S.playing) $("scrub").value = String(Math.round(scrubValue() * 1000));
 	$("play").textContent = S.playing ? "⏸" : "▶";
