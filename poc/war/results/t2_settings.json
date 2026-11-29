@@ -1,0 +1,115 @@
+{
+	"ballast": {
+		"rWAR": {
+			"ballast_pa": 300,
+			"ballast_outs": 300
+		},
+		"fWAR": {
+			"ballast_pa": 300,
+			"ballast_outs": 50
+		},
+		"ours: neutral + FIP (fWAR design replica)": {
+			"ballast_pa": 300,
+			"ballast_outs": 100
+		},
+		"ours: neutral + runs allowed (rWAR design replica)": {
+			"ballast_pa": 300,
+			"ballast_outs": 200
+		},
+		"ours: context (RE24)": {
+			"ballast_pa": 200,
+			"ballast_outs": 200
+		},
+		"ours: context + reliever leverage": {
+			"ballast_pa": 200,
+			"ballast_outs": 200
+		},
+		"ours: context batting + FIP pitching": {
+			"ballast_pa": 200,
+			"ballast_outs": 100
+		},
+		"ours: context + 0.25 x timing": {
+			"ballast_pa": 200,
+			"ballast_outs": 200
+		},
+		"ours: context + 0.5 x timing": {
+			"ballast_pa": 300,
+			"ballast_outs": 200
+		},
+		"ours: context + 0.75 x timing": {
+			"ballast_pa": 300,
+			"ballast_outs": 200
+		},
+		"ours: context + 1.0 x timing": {
+			"ballast_pa": 450,
+			"ballast_outs": 300
+		}
+	},
+	"coefficients_const_pos_pit": {
+		"rWAR": [
+			55.878,
+			0.915,
+			0.95
+		],
+		"fWAR": [
+			52.933,
+			0.857,
+			1.071
+		],
+		"ours: neutral + FIP (fWAR design replica)": [
+			54.206,
+			0.838,
+			1.042
+		],
+		"ours: neutral + runs allowed (rWAR design replica)": [
+			55.863,
+			0.858,
+			0.921
+		],
+		"ours: context (RE24)": [
+			55.076,
+			0.855,
+			0.958
+		],
+		"ours: context + reliever leverage": [
+			55.43,
+			0.848,
+			0.935
+		],
+		"ours: context batting + FIP pitching": [
+			53.413,
+			0.872,
+			1.021
+		],
+		"ours: context + 0.25 x timing": [
+			55.084,
+			0.86,
+			0.952
+		],
+		"ours: context + 0.5 x timing": [
+			55.403,
+			0.91,
+			0.936
+		],
+		"ours: context + 0.75 x timing": [
+			55.69,
+			0.908,
+			0.918
+		],
+		"ours: context + 1.0 x timing": [
+			56.38,
+			0.971,
+			0.962
+		],
+		"fWAR position + rWAR pitching": [
+			56.054,
+			0.973,
+			0.892
+		],
+		"rWAR position + fWAR pitching": [
+			52.653,
+			0.801,
+			1.125
+		]
+	}
+}

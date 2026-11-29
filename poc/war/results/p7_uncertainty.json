@@ -1,0 +1,21 @@
+{
+	"timing weight 0.0": {
+		"hitters 500+ PA: median SE (wins)": 1.21,
+		"starters 150+ IP: median SE (wins)": 1.02,
+		"relievers 50+ IP: median SE (wins)": 0.59
+	},
+	"timing weight 0.5": {
+		"hitters 500+ PA: median SE (wins)": 1.24,
+		"starters 150+ IP: median SE (wins)": 1.04,
+		"relievers 50+ IP: median SE (wins)": 0.75
+	},
+	"timing weight 1.0": {
+		"hitters 500+ PA: median SE (wins)": 1.37,
+		"starters 150+ IP: median SE (wins)": 1.09,
+		"relievers 50+ IP: median SE (wins)": 1.01
+	},
+	"between-system disagreement (model uncertainty)": {
+		"hitters 500+ PA: SD of rWAR - fWAR": 0.82,
+		"starters 150+ IP: SD of rWAR - fWAR": 1.17
+	}
+}

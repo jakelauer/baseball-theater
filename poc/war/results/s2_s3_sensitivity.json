@@ -1,0 +1,27 @@
+{
+	"kappa_by_training_window": {
+		"1998-2014 (used)": 0.9299,
+		"1998-2006": 0.9492,
+		"2007-2014": 0.9038,
+		"2015-2025 (held out, for comparison only)": 0.8641
+	},
+	"held_out_team_rmse_context_war": {
+		"kappa = 1 (plain PythagenPat runs per win)": 4.49,
+		"kappa fitted 1998-2014": 4.16,
+		"kappa fitted 1998-2006": 4.23,
+		"kappa fitted 2007-2014": 4.1
+	},
+	"next_season_rmse_by_position_player_share_of_replacement_wins": {
+		"0.55": 9.598,
+		"0.57": 9.595,
+		"0.59": 9.592,
+		"0.62": 9.588
+	},
+	"ledger_sd_wins_per_team_season_2015_2023": {
+		"neutral player value (vs league mean)": 13.16,
+		"balls in play + base-out context": 3.8,
+		"timing": 4.13,
+		"unexplained": 1.01,
+		"actual wins": 13.13
+	}
+}

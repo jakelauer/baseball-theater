@@ -26,7 +26,8 @@ and batted-ball type are turned into runs.
 Whole-play WPA and RE24 are also kept per batter and pitcher, for the timing ("clutch")
 term and the context ladder in the evaluation.
 
-Output: data/credit/{bat,pit,fld}.parquet (one row per player-game).
+Output: data/credit/{bat,pit,fld}.parquet (one row per player-game) and def_means.parquet
+(league totals of each defensive piece against pitchers batting and against everyone else).
 """
 from __future__ import annotations
 
@@ -64,7 +65,7 @@ def pooled_tables(years: list[int]) -> dict[str, pd.DataFrame | pd.Series]:
 	return {"e_ev": e_ev, "off_ev": off_ev, "lw": lw, "e_bip": e_bip, "off_bip": off_bip, "lw_bbt": lw_bbt, "lw_bip": lw_bip}
 
 
-def season_credit(year: int, t: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def season_credit(year: int, t: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
 	d = pd.read_parquet(EV / f"{year}.parquet")
 	d = d.join(t["e_ev"], on=["ev", "s_pre"]).join(t["off_ev"], on=["season", "ev"]).join(t["lw"], on=["season", "ev0"])
 	d = d.join(t["e_bip"], on=["bbt", "s_pre"]).join(t["off_bip"], on=["season", "bbt"]).join(t["lw_bbt"], on=["season", "bbt"])
@@ -131,11 +132,22 @@ def season_credit(year: int, t: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.Da
 	d["outs_made"] = d.outs_post - d.outs_pre
 	d["bf"] = is_pa.astype(int)
 	d["bipn"] = is_bip.astype(int)
+	# Facing a pitcher at the plate is a different job from facing a hitter. Count those PAs so
+	# stage 3 can compare each pitcher with the league against the batters he actually faced.
+	vp = is_pa & (d.bat_f == 1)
+	d["bf_vp"] = vp.astype(int)
+	d["bip_vp"] = (is_bip & vp).astype(int)
+	d["ctx_pa"] = d.pit_nonbip + d.pit_bipexp
+	d["re_def_pa"] = d.re_def.where(is_pa, 0.0)
+	means = d[is_pa].groupby(vp[is_pa].rename("vp").astype(int))[["bf", "bipn", "ctx_pa", "pot", "fip_def", "type_def", "re_def_pa"]].sum().reset_index()
+	means["season"] = year
+	means["re_def_np"] = float(d.re_def[~is_pa].sum())
+	means["pit_np"] = float(d.pit_np.sum())
 	d["fipn"] = (is_pa & fip_ev).astype(int)
 	first_pitcher = d.groupby(["gid", "pitteam"], sort=False).pitcher.transform("first")
 	d["starter"] = (d.pitcher == first_pitcher).astype(int)
 	pit = d.groupby(["gid", "pitteam", "pitcher"], sort=False).agg(
-		bf=("bf", "sum"), outs=("outs_made", "sum"), starter=("starter", "max"), bip=("bipn", "sum"), pit_nonbip=("pit_nonbip", "sum"),
+		bf=("bf", "sum"), bf_vp=("bf_vp", "sum"), bip_vp=("bip_vp", "sum"), outs=("outs_made", "sum"), starter=("starter", "max"), bip=("bipn", "sum"), pit_nonbip=("pit_nonbip", "sum"),
 		pit_bipexp=("pit_bipexp", "sum"), pot=("pot", "sum"), pit_np=("pit_np", "sum"), fip_def=("fip_def", "sum"), type_def=("type_def", "sum"),
 		bipres_lw=("bipres_lw", "sum"), lw_def=("lw_def", "sum"), re_def=("re_def", "sum"), wpa_def=("wpa_def", "sum"), li_entry=("li", "first"),
 		li_sum=("li_pa", "sum"), runs=("runs", "sum"),
@@ -153,7 +165,9 @@ def season_credit(year: int, t: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.Da
 		fld_parts.append(g)
 	fld = pd.concat(fld_parts, ignore_index=True)
 
-	b = d[is_bip & d.bbt.isin(["G", "F", "L", "B"])].copy()
+	# Balls put in play by pitchers are left out of the fielder ratings (they are easier outs
+	# and only some teams' fielders see them); they still count in the pot.
+	b = d[is_bip & d.bbt.isin(["G", "F", "L", "B"]) & (d.bat_f != 1)].copy()
 	made = ((b.single + b.double + b.triple + b.roe) == 0).to_numpy()
 	firstf = b.firstf.fillna(0).astype(int).to_numpy()
 	err = np.column_stack([b[f"e{i}"].to_numpy() for i in range(1, 10)])
@@ -184,7 +198,7 @@ def season_credit(year: int, t: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.Da
 	tz = long.groupby(["gid", "pitteam", "player", "pos"], sort=False).agg(tz=("tz", "sum"), chances=("w", "sum")).reset_index().rename(columns={"pitteam": "team"})
 	fld = fld.merge(tz, on=["gid", "team", "player", "pos"], how="outer").fillna(0.0)
 	fld["season"] = year
-	return bat, pit, fld
+	return bat, pit, fld, means
 
 
 def main() -> None:
@@ -192,14 +206,15 @@ def main() -> None:
 	OUT.mkdir(parents=True, exist_ok=True)
 	t = pooled_tables(years)
 	t["lw"].unstack().round(4).to_csv(pathlib.Path(__file__).resolve().parent / "results" / "linear_weights_by_season.csv")
-	bats, pits, flds = [], [], []
+	bats, pits, flds, mns = [], [], [], []
 	for y in years:
-		bat, pit, fld = season_credit(y, t)
-		bats.append(bat), pits.append(pit), flds.append(fld)
+		bat, pit, fld, means = season_credit(y, t)
+		bats.append(bat), pits.append(pit), flds.append(fld), mns.append(means)
 		print(y, "bat %.0f run %.0f | pit %.0f pot %.0f cat %.0f | tz %.1f" % (bat.bat_exp.sum(), bat.br.sum(), (pit.pit_nonbip + pit.pit_bipexp + pit.pit_np).sum(), pit.pot.sum(), fld.cat_np.sum(), fld.tz.sum()), flush=True)
 	pd.concat(bats, ignore_index=True).to_parquet(OUT / "bat.parquet", index=False)
 	pd.concat(pits, ignore_index=True).to_parquet(OUT / "pit.parquet", index=False)
 	pd.concat(flds, ignore_index=True).to_parquet(OUT / "fld.parquet", index=False)
+	pd.concat(mns, ignore_index=True).to_parquet(OUT / "def_means.parquet", index=False)
 
 
 if __name__ == "__main__":

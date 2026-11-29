@@ -1,0 +1,37 @@
+{
+	"train_seasons": [
+		1998,
+		2014
+	],
+	"phi": 0.465,
+	"phi_ci95": [
+		0.302,
+		0.61
+	],
+	"var_pitcher": {
+		"a_vs_teammates_season_to_season": [
+			4.965149717054217e-05,
+			9.562170083341888e-06,
+			4418
+		],
+		"b_vs_teammates_odd_even_games": [
+			2.7526731897987e-05,
+			1.7259204431098787e-05,
+			6776
+		],
+		"c_raw_rate_team_changers": [
+			3.4337187796635244e-05,
+			2.0939996086919433e-05,
+			1223
+		]
+	},
+	"var_team_road_odd_even": [
+		4.7477041278502e-05,
+		9.890969039099679e-06,
+		510
+	],
+	"var_team_defence": 4.32046815527791e-05,
+	"pitcher_concentration_herfindahl": 0.086,
+	"sd_pitcher_runs_per_500_bip": 3.52,
+	"sd_team_defence_runs_per_4300_bip": 28.3
+}

@@ -1,0 +1,15 @@
+group,a,b,n,corr,rms_difference_wins,mean_a,mean_b
+"position players, 400+ PA",rWAR,fWAR,1656,0.921,0.8,2.54,2.41
+"position players, 400+ PA",ours neutral,rWAR,1656,0.916,0.86,2.43,2.54
+"position players, 400+ PA",ours neutral,fWAR,1656,0.911,0.87,2.43,2.41
+"position players, 400+ PA",ours context,rWAR,1656,0.877,1.0,2.37,2.54
+"position players, 400+ PA",ours context,fWAR,1656,0.888,0.91,2.37,2.41
+"position players, 400+ PA",ours context+0.5 timing,rWAR,1656,0.862,1.05,2.36,2.54
+"position players, 400+ PA",ours context+0.5 timing,fWAR,1656,0.871,0.97,2.36,2.41
+"pitchers, 120+ IP",rWAR,fWAR,874,0.826,1.1,2.33,2.47
+"pitchers, 120+ IP",ours FIP,fWAR,874,0.969,0.43,2.57,2.47
+"pitchers, 120+ IP",ours runs minus full fielding,rWAR,874,0.965,0.67,2.77,2.33
+"pitchers, 120+ IP",ours context,rWAR,874,0.964,0.66,2.74,2.33
+"pitchers, 120+ IP",ours context,fWAR,874,0.842,1.02,2.74,2.47
+"pitchers, 120+ IP",ours context,fWAR RA9,874,0.973,0.48,2.74,2.65
+"pitchers, 120+ IP",ours context+0.5 timing,rWAR,874,0.958,0.65,2.67,2.33

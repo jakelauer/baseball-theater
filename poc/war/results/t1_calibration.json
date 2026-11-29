@@ -1,0 +1,50 @@
+{
+	"rWAR": [
+		0.941,
+		4.8
+	],
+	"fWAR": [
+		1.001,
+		-0.2
+	],
+	"fWAR with RA9 pitching": [
+		0.814,
+		15.0
+	],
+	"ours: neutral + FIP (fWAR design replica)": [
+		0.919,
+		6.5
+	],
+	"ours: neutral + runs allowed (rWAR design replica)": [
+		0.9,
+		8.0
+	],
+	"ours: context (RE24)": [
+		0.96,
+		3.3
+	],
+	"ours: context + reliever leverage": [
+		0.948,
+		4.2
+	],
+	"ours: context + 0.25 x timing": [
+		0.976,
+		1.9
+	],
+	"ours: context + 0.5 x timing": [
+		0.979,
+		1.7
+	],
+	"ours: context + 0.75 x timing": [
+		0.97,
+		2.4
+	],
+	"ours: context + 1.0 x timing": [
+		0.95,
+		4.0
+	],
+	"baseline: run differential (PythagenPat)": [
+		1.002,
+		-0.2
+	]
+}

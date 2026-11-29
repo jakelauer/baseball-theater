@@ -1,0 +1,13 @@
+,rmse,lo,hi,vs_rWAR,vs_rWAR_lo,vs_rWAR_hi,vs_fWAR,vs_fWAR_lo,vs_fWAR_hi
+rWAR,4.9,4.47,5.34,0.0,0.0,0.0,-0.4,-0.83,0.06
+fWAR,5.3,4.78,5.79,0.4,-0.06,0.83,0.0,0.0,0.0
+fWAR with RA9 pitching,4.61,4.2,5.0,-0.29,-0.61,0.04,-0.68,-1.03,-0.33
+ours: neutral + FIP (fWAR design replica),5.5,5.01,6.0,0.6,0.06,1.11,0.2,-0.23,0.64
+ours: neutral + runs allowed (rWAR design replica),4.54,4.1,4.99,-0.36,-0.75,-0.01,-0.76,-1.17,-0.36
+ours: context (RE24),4.22,3.82,4.61,-0.68,-1.07,-0.28,-1.08,-1.53,-0.61
+ours: context + reliever leverage,4.04,3.67,4.4,-0.86,-1.22,-0.49,-1.26,-1.69,-0.79
+ours: context + 0.25 x timing,3.29,2.99,3.58,-1.61,-1.99,-1.21,-2.01,-2.47,-1.54
+ours: context + 0.5 x timing,2.34,2.13,2.54,-2.56,-2.95,-2.16,-2.96,-3.42,-2.49
+ours: context + 0.75 x timing,1.43,1.31,1.55,-3.47,-3.88,-3.06,-3.87,-4.34,-3.38
+ours: context + 1.0 x timing,0.82,0.75,0.88,-4.08,-4.52,-3.65,-4.48,-4.98,-3.96
+baseline: run differential (PythagenPat),4.32,3.9,4.72,-0.58,-0.99,-0.18,-0.98,-1.44,-0.54

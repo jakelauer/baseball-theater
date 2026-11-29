@@ -1,0 +1,19 @@
+pitchers,n,this_season_rating,corr_with_next_season_raw_runs_prevented,lo,hi
+changed teams,871,runs with 0.00 x team pot rate removed,0.253,0.191,0.324
+changed teams,871,runs with 0.25 x team pot rate removed,0.257,0.187,0.33
+changed teams,871,runs with 0.47 x team pot rate removed (as credited),0.259,0.198,0.321
+changed teams,871,runs with 0.75 x team pot rate removed,0.261,0.194,0.331
+changed teams,871,runs with 1.00 x team pot rate removed,0.262,0.196,0.329
+changed teams,871,runs minus full plays-made fielding,0.259,0.195,0.321
+changed teams,871,FIP events only,0.306,0.236,0.373
+stayed,2574,runs with 0.00 x team pot rate removed,0.384,0.348,0.418
+stayed,2574,runs with 0.25 x team pot rate removed,0.384,0.349,0.419
+stayed,2574,runs with 0.47 x team pot rate removed (as credited),0.383,0.348,0.418
+stayed,2574,runs with 0.75 x team pot rate removed,0.38,0.343,0.415
+stayed,2574,runs with 1.00 x team pot rate removed,0.375,0.342,0.409
+stayed,2574,runs minus full plays-made fielding,0.378,0.343,0.414
+stayed,2574,FIP events only,0.439,0.407,0.471
+changed teams,560,"B-R runs above average, defence adjustment taken back out",0.212,0.133,0.291
+changed teams,560,B-R runs above average (with its DRS-based defence adjustment),0.211,0.13,0.29
+stayed,1785,"B-R runs above average, defence adjustment taken back out",0.312,0.266,0.355
+stayed,1785,B-R runs above average (with its DRS-based defence adjustment),0.303,0.261,0.343

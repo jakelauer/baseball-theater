@@ -1,0 +1,6 @@
+phi,next_season_team_wins_rmse,pitcher_year_to_year_r,sd_fielding_runs_regulars,sd_pitcher_war_120ip
+0.0,9.673,0.36,0.7,1.94
+0.25,9.626,0.364,2.4,1.91
+0.465,9.595,0.367,4.3,1.89
+0.75,9.566,0.369,6.9,1.88
+1.0,9.548,0.371,9.2,1.88

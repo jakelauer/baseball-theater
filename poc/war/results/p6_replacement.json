@@ -1,0 +1,68 @@
+{
+	"position players, wins vs average per 600 PA (pool: under 150 PA the season before and after)": {
+		"wins_vs_average": -2.19,
+		"lo": -2.3,
+		"hi": -2.08,
+		"player_seasons": 3961,
+		"playing_time": 309098
+	},
+	"position players, convention (57% of 1,000 WAR)": -1.89,
+	"starters, wins vs average per 200 IP (pool: under 30 IP the season before and after)": {
+		"wins_vs_average": -2.47,
+		"lo": -2.86,
+		"hi": -2.12,
+		"player_seasons": 615,
+		"playing_time": 75507
+	},
+	"relievers, wins vs average per 200 IP (same pool rule)": {
+		"wins_vs_average": -1.64,
+		"lo": -1.89,
+		"hi": -1.42,
+		"player_seasons": 3454,
+		"playing_time": 165294
+	},
+	"starters, convention (FanGraphs .380, scaled to 43% of 1,000 WAR)": -2.73,
+	"relievers, convention (FanGraphs .470, same scaling)": -0.68,
+	"position players, pool cut 50 PA": {
+		"wins_vs_average": -2.7,
+		"lo": -2.89,
+		"hi": -2.53,
+		"player_seasons": 2210,
+		"playing_time": 125161
+	},
+	"position players, pool cut 100 PA": {
+		"wins_vs_average": -2.47,
+		"lo": -2.64,
+		"hi": -2.3,
+		"player_seasons": 3072,
+		"playing_time": 207294
+	},
+	"position players, pool cut 250 PA": {
+		"wins_vs_average": -1.77,
+		"lo": -1.85,
+		"hi": -1.69,
+		"player_seasons": 5620,
+		"playing_time": 579612
+	},
+	"position players, pool by the season BEFORE only (upper bracket)": {
+		"wins_vs_average": -0.92,
+		"lo": -1.03,
+		"hi": -0.83,
+		"player_seasons": 6203,
+		"playing_time": 820612
+	},
+	"starters, pool by the season before only (upper bracket)": {
+		"wins_vs_average": -0.84,
+		"lo": -0.95,
+		"hi": -0.74,
+		"player_seasons": 1529,
+		"playing_time": 303243
+	},
+	"relievers, pool by the season before only (upper bracket)": {
+		"wins_vs_average": -0.08,
+		"lo": -0.25,
+		"hi": 0.1,
+		"player_seasons": 4951,
+		"playing_time": 324488
+	}
+}

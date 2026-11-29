@@ -1,0 +1,16 @@
+,rmse,lo,hi,vs_rWAR,vs_rWAR_lo,vs_rWAR_hi,vs_fWAR,vs_fWAR_lo,vs_fWAR_hi,n
+rWAR,9.5,8.55,10.47,0.0,0.0,0.0,0.48,0.15,0.78,210
+fWAR,9.02,8.09,9.97,-0.48,-0.78,-0.15,0.0,0.0,0.0,210
+ours: neutral + FIP (fWAR design replica),9.0,8.09,9.91,-0.5,-0.84,-0.17,-0.02,-0.26,0.21,210
+ours: neutral + runs allowed (rWAR design replica),9.5,8.52,10.49,0.0,-0.22,0.22,0.49,0.2,0.76,210
+ours: context (RE24),9.59,8.62,10.61,0.1,-0.14,0.34,0.58,0.25,0.89,210
+ours: context + reliever leverage,9.58,8.61,10.58,0.08,-0.16,0.31,0.56,0.23,0.86,210
+ours: context batting + FIP pitching,9.13,8.18,10.07,-0.37,-0.7,-0.01,0.11,-0.15,0.38,210
+ours: context + 0.25 x timing,9.6,8.64,10.62,0.11,-0.14,0.34,0.59,0.26,0.88,210
+ours: context + 0.5 x timing,9.72,8.73,10.73,0.22,-0.03,0.47,0.7,0.37,1.0,210
+ours: context + 0.75 x timing,9.77,8.8,10.77,0.27,0.01,0.54,0.76,0.42,1.08,210
+ours: context + 1.0 x timing,9.98,9.0,11.01,0.49,0.18,0.79,0.97,0.61,1.32,210
+fWAR position + rWAR pitching,9.54,8.6,10.52,0.04,-0.17,0.24,0.52,0.27,0.75,210
+rWAR position + fWAR pitching,8.94,8.05,9.86,-0.55,-0.8,-0.29,-0.07,-0.25,0.12,210
+baseline: last season's wins,11.12,10.22,11.99,1.63,0.85,2.38,2.11,1.3,2.9,210
+baseline: last season's run differential,10.83,9.91,11.74,1.34,0.61,2.06,1.82,1.07,2.57,210

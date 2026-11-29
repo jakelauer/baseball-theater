@@ -1,0 +1,11 @@
+,rmse,lo,hi,vs_rWAR,vs_rWAR_lo,vs_rWAR_hi,bias,corr,n
+rWAR,4.73,3.71,5.83,0.0,0.0,0.0,0.01,0.918,60
+ours: neutral + FIP (fWAR design replica),5.05,3.96,6.15,0.32,-0.76,1.32,-0.0,0.918,60
+ours: neutral + runs allowed (rWAR design replica),4.78,3.88,5.66,0.05,-1.04,1.15,0.0,0.944,60
+ours: context (RE24),3.95,3.28,4.56,-0.78,-1.74,0.14,-0.0,0.952,60
+ours: context + reliever leverage,3.76,3.15,4.34,-0.97,-1.92,-0.04,-0.0,0.956,60
+ours: context + 0.25 x timing,2.98,2.49,3.43,-1.75,-2.74,-0.83,-0.0,0.972,60
+ours: context + 0.5 x timing,2.03,1.71,2.32,-2.7,-3.73,-1.74,-0.0,0.987,60
+ours: context + 0.75 x timing,1.13,0.96,1.29,-3.6,-4.69,-2.6,-0.0,0.996,60
+ours: context + 1.0 x timing,0.63,0.51,0.75,-4.1,-5.17,-3.14,-0.0,0.999,60
+baseline: run differential (PythagenPat),3.96,3.23,4.7,-0.77,-1.71,0.16,0.15,0.947,60

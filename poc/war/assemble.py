@@ -10,10 +10,17 @@ Variants (columns of the output, all in wins):
             (our replica of the FanGraphs design, from the same data as everything else)
   war_ra    neutral batting, full plays-made fielding, pitchers get all runs minus the
             team's fielding (our replica of the Baseball-Reference design)
-  war_ctx   THE PROPOSAL without the timing term: base-out-aware batting and pitching,
-            pot split PHI fielders / 1-PHI pitchers at the team rate, team-constrained fielding
-  war_lev   war_ctx with reliever leverage (1+gmLI)/2
-  clutch    timing wins: WPA minus RE24/runs-per-win (add lambda*clutch for the blends)
+  war_ctx   base-out-aware batting and pitching (RE24), pot split PHI fielders / 1-PHI
+            pitchers at the team rate, team-constrained fielding; no timing credit
+  war_lev   war_ctx with the sites' reliever leverage rule, (1+gmLI)/2
+  war_tNN   war_ctx blended NN% of the way to win probability added: every player, not
+            only relievers, gets NN% of the credit for *when* his plays happened.
+            war_t100 is WPA-based WAR; war_t50 is the proposal's headline.
+  clutch    the timing term itself: WPA minus what the same RE24 is worth on average
+
+Two constants are fitted on training seasons only (results/phi.json, results/kappa.json):
+PHI, the fielders' share of the ball-in-play pot, and KAPPA, the scale that makes summed
+runs above average line up with team wins.
 """
 from __future__ import annotations
 
@@ -37,6 +44,8 @@ DH_PA_PER_SEASON = 700.0
 REP_SHARE_POS = 0.57  # FanGraphs/B-R joint convention: 1,000 WAR per 2,430 games, 57% to position players
 SP_REP, RP_REP = 0.12, 0.03  # wins per 9 innings below average: FanGraphs' .380 and .470 replacement levels
 DEFAULT_PHI = 0.5
+LAMBDAS = (0.25, 0.5, 0.75, 1.0)
+TRAIN_END = 2014
 
 
 def league(team: pd.Series, season: pd.Series) -> np.ndarray:
@@ -47,6 +56,11 @@ def league(team: pd.Series, season: pd.Series) -> np.ndarray:
 def load_phi() -> float:
 	p = RES / "phi.json"
 	return json.loads(p.read_text())["phi"] if p.exists() else DEFAULT_PHI
+
+
+def load_kappa() -> float:
+	p = RES / "kappa.json"
+	return json.loads(p.read_text())["kappa"] if p.exists() else 1.0
 
 
 def games() -> pd.DataFrame:
@@ -97,6 +111,7 @@ class Baselines:
 		self.bat = pd.read_parquet(DATA / "credit" / "bat.parquet")
 		self.pit = pd.read_parquet(DATA / "credit" / "pit.parquet")
 		self.fld = pd.read_parquet(DATA / "credit" / "fld.parquet")
+		self.def_means = pd.read_parquet(DATA / "credit" / "def_means.parquet")
 		for t in (self.bat, self.pit, self.fld):
 			t["lg"] = league(t.team, t.season)
 			t["pf"] = t.gid.map(self.pf_game).fillna(1.0).to_numpy()
@@ -120,9 +135,11 @@ class Baselines:
 		rpw = bat.season.map(self.rpw)
 		bat["isp"] = bat.pa_p > bat.pa / 2
 		bat["clutch_raw"] = (bat.wpa_bat + bat.wpa_run) - (bat.re_bat + bat.re_run) * bat.season.map(self.wpr)
-		key = [bat.season, bat.lg, bat.isp]
+		# Baselines are MLB-wide (so a stronger league shows up as stronger), separately for
+		# pitchers batting and everyone else (so a pitcher's bat is judged against pitchers).
+		key = [bat.season, bat.isp]
 		for col in ("bat_exp", "bat_lw", "clutch_raw"):
-			m = bat.groupby(["season", "lg", "isp"])[col].sum() / bat.groupby(["season", "lg", "isp"]).pa.sum()
+			m = bat.groupby(["season", "isp"])[col].sum() / bat.groupby(["season", "isp"]).pa.sum()
 			bat[col + "_raa"] = bat[col] - bat.pa * pd.MultiIndex.from_arrays(key).map(m).to_numpy()
 		park = bat.pa * rpa * (bat.pf - 1)
 		bat["bat_ctx_raa"] = bat.bat_exp_raa - park
@@ -140,13 +157,30 @@ class Baselines:
 		rpw = pit.season.map(self.rpw)
 		pit["ctx_base"] = pit.pit_nonbip + pit.pit_bipexp + pit.pit_np
 		pit["clutch_raw"] = pit.wpa_def - pit.re_def * pit.season.map(self.wpr)
-		key = pd.MultiIndex.from_arrays([pit.season, pit.lg])
 		park = pit.bf * rpa * (pit.pf - 1)
-		for col in ("ctx_base", "fip_def", "re_def", "clutch_raw", "type_def"):
-			m = pit.groupby(["season", "lg"])[col].sum() / pit.groupby(["season", "lg"]).bf.sum()
-			pit[col + "_raa"] = pit[col] - pit.bf * key.map(m).to_numpy()
-		m = pit.groupby(["season", "lg"]).pot.sum() / pit.groupby(["season", "lg"]).bip.sum()
-		pit["pot_raa"] = pit.pot - pit.bip * key.map(m).to_numpy()
+		# Each pitcher is compared with the MLB average against the same mix of batters he
+		# faced: pitchers batting are much easier outs, and before 2022 only some teams saw them.
+		dm = self.def_means.set_index(["season", "vp"])
+		tot = self.def_means.groupby("season")[["bf"]].sum().bf
+		k1 = pd.MultiIndex.from_arrays([pit.season, np.ones(len(pit), dtype=int)])
+		k0 = pd.MultiIndex.from_arrays([pit.season, np.zeros(len(pit), dtype=int)])
+		bf_np, bip_np = pit.bf - pit.bf_vp, pit.bip - pit.bip_vp
+
+		def expected(col: str, per: str = "bf") -> np.ndarray:
+			rate = dm[col] / dm["bf" if per == "bf" else "bipn"]
+			n1, n0 = (pit.bf_vp, bf_np) if per == "bf" else (pit.bip_vp, bip_np)
+			return n1 * k1.map(rate).fillna(0.0).to_numpy() + n0 * k0.map(rate).to_numpy()
+
+		first = self.def_means.drop_duplicates("season").set_index("season")
+		np_ctx = pit.bf * pit.season.map(first.pit_np / tot)
+		np_re = pit.bf * pit.season.map(first.re_def_np / tot)
+		pit["ctx_base_raa"] = pit.ctx_base - expected("ctx_pa") - np_ctx
+		pit["fip_def_raa"] = pit.fip_def - expected("fip_def")
+		pit["type_def_raa"] = pit.type_def - expected("type_def")
+		pit["re_def_raa"] = pit.re_def - expected("re_def_pa") - np_re
+		pit["pot_raa"] = pit.pot - expected("pot", per="bip")
+		m = pit.groupby("season").clutch_raw.sum() / pit.groupby("season").bf.sum()
+		pit["clutch_raw_raa"] = pit.clutch_raw - pit.bf * pit.season.map(m)
 		# the park moves runs on every kind of play; book it against the non-pot part
 		pit["ctx_base_raa"] += park
 		pit["fip_def_raa"] += park
@@ -170,19 +204,20 @@ class Baselines:
 		m = fld.groupby(["season", "pos"]).tz_adj.sum() / fld.groupby(["season", "pos"]).chances.sum()
 		fld["tz_adj"] -= fld.chances * pd.MultiIndex.from_arrays([fld.season, fld.pos]).map(m).to_numpy()
 		c = fld[fld.pos == 2]
-		m = c.groupby(["season", "lg"]).cat_np.sum() / c.groupby(["season", "lg"]).pa_on.sum()
-		fld["cat_raa"] = np.where(fld.pos == 2, fld.cat_np - fld.pa_on * pd.MultiIndex.from_arrays([fld.season, fld.lg]).map(m).to_numpy(), 0.0)
+		m = c.groupby("season").cat_np.sum() / c.groupby("season").pa_on.sum()
+		fld["cat_raa"] = np.where(fld.pos == 2, fld.cat_np - fld.pa_on * fld.season.map(m), 0.0)
 		fld["pos_adj"] = fld.outs * fld.pos.map(POS_ADJ).fillna(0.0) / OUTS_PER_SEASON
 		fld["bip_on_range"] = np.where(fld.pos >= 3, fld.bip_on, 0.0)
 
 
-def build(b: Baselines, gids: set[str] | None = None, phi: float | None = None, by: list[str] | None = None) -> pd.DataFrame:
+def build(b: Baselines, gids: set[str] | None = None, phi: float | None = None, by: list[str] | None = None, kappa: float | None = None) -> pd.DataFrame:
 	"""Player-season-team WAR table from the games in `gids` (all games when None)."""
 	phi = load_phi() if phi is None else phi
+	kappa = load_kappa() if kappa is None else kappa
 	by = by or ["season", "team", "player"]
 	sel = (lambda t: t[t.gid.isin(gids)]) if gids is not None else (lambda t: t)
 	bat = sel(b.bat).groupby(by)[["pa", "pa_np", "pa_dh", "bat_ctx_raa", "bat_lw_raa", "dp_raa", "br_raa", "clutch_bat", "wpa_bat", "li_bat"]].sum()
-	pit = sel(b.pit).groupby(by)[["bf", "outs", "sp_outs", "rp_outs", "bip", "ctx_base_raa", "pot_raa", "fip_def_raa", "re_def_raa", "type_def_raa", "clutch_raw_raa", "rp_g", "rp_li", "wpa_def", "runs"]].sum()
+	pit = sel(b.pit).groupby(by)[["bf", "bf_vp", "outs", "sp_outs", "rp_outs", "bip", "ctx_base_raa", "pot_raa", "fip_def_raa", "re_def_raa", "type_def_raa", "clutch_raw_raa", "rp_g", "rp_li", "wpa_def", "runs"]].sum()
 	fld = sel(b.fld).groupby(by)[["outs", "tz_adj", "cat_raa", "pos_adj", "bip_on_range"]].sum().rename(columns={"outs": "fld_outs"})
 	# main position by outs (for reporting)
 	team_key = [k for k in by if k != "player"]
@@ -226,21 +261,36 @@ def build(b: Baselines, gids: set[str] | None = None, phi: float | None = None, 
 	df["gmli"] = gmli
 	lev = 1 + rp_share * ((1 + gmli) / 2 - 1)
 
-	df["clutch"] = df.clutch_bat + df.clutch_raw_raa
-	df["war_pos_ctx"] = (df.off_ctx + df.fld_ctx + df.posadj) / rpw + df.rep_pos
+	wpr = pd.Series(season.map(b.wpr).to_numpy(), index=df.index)
+	df["clutch_pit"] = df.clutch_raw_raa
+	df["clutch"] = df.clutch_bat + df.clutch_pit
+	df["raa_pos_ctx"] = df.off_ctx + df.fld_ctx + df.posadj
+	df["waa_pos_ctx"] = kappa * df.raa_pos_ctx / rpw
+	df["waa_pit_ctx"] = kappa * df.pit_ctx / rpw
+	df["war_pos_ctx"] = df.waa_pos_ctx + df.rep_pos
+	df["war_pit_ctx"] = df.waa_pit_ctx + df.rep_pit
 	df["war_pos_lw"] = (df.off_lw + df.fld_full + df.posadj) / rpw + df.rep_pos
-	df["war_pit_ctx"] = df.pit_ctx / rpw + df.rep_pit
-	df["war_pit_lev"] = (df.pit_ctx / rpw + df.rep_pit) * lev
+	df["war_pit_lev"] = df.war_pit_ctx * lev
 	# leverage must not mint wins: take the league's net excess back from relief innings pro rata
 	excess = (df.war_pit_lev - df.war_pit_ctx).groupby("season").transform("sum")
 	df["war_pit_lev"] -= excess * df.rp_outs / df.rp_outs.groupby("season").transform("sum")
 	df["war_pit_ra"] = df.pit_ra / rpw + df.rep_pit
 	df["war_pit_fip"] = df.pit_fip / rpw + df.rep_pit
-	df["war_pit_re"] = df.pit_re / rpw + df.rep_pit
+	df["war_pit_re"] = kappa * df.pit_re / rpw + df.rep_pit
 	df["war_ctx"] = df.war_pos_ctx + df.war_pit_ctx
 	df["war_lev"] = df.war_pos_ctx + df.war_pit_lev
 	df["war_ra"] = df.war_pos_lw + df.war_pit_ra
 	df["war_fip"] = df.war_pos_lw + df.war_pit_fip
+	# the neutral design on the proposal's own runs-to-wins scale, for the team ledger
+	df["war_neutral"] = kappa * (df.off_lw + df.fld_full + df.posadj + df.pit_fip) / rpw + df.rep_pos + df.rep_pit
+	# Timing blends. At lam = 1 a run is converted at the win model's own average rate (wpr)
+	# and the whole timing term is added, which makes a team's total equal its summed WPA.
+	for lam in LAMBDAS:
+		conv = (1 - lam) * kappa / rpw + lam * wpr
+		tag = f"t{int(lam * 100)}"
+		df[f"war_pos_{tag}"] = df.raa_pos_ctx * conv + df.rep_pos + lam * df.clutch_bat
+		df[f"war_pit_{tag}"] = df.pit_ctx * conv + df.rep_pit + lam * df.clutch_pit
+		df[f"war_{tag}"] = df[f"war_pos_{tag}"] + df[f"war_pit_{tag}"]
 	return df.reset_index()
 
 
@@ -254,11 +304,26 @@ def team_table(b: Baselines) -> pd.DataFrame:
 	return t
 
 
+def fit_kappa(b: Baselines) -> float:
+	"""Scale between summed runs above average (at PythagenPat runs per win) and team wins
+	above .500, fitted through the origin on training seasons. It is below 1 mainly because
+	good teams bat in fewer half innings (no bottom of the ninth when ahead at home), so
+	per-plate-appearance baselines stretch the gap between good and bad teams."""
+	ps = build(b, kappa=1.0)
+	t = team_table(b).merge(ps.groupby(["season", "team"])[["waa_pos_ctx", "waa_pit_ctx"]].sum().sum(axis=1).rename("waa").reset_index(), on=["season", "team"])
+	t = t[t.season <= TRAIN_END]
+	y = t.w - t.g / 2
+	return float((t.waa * y).sum() / (t.waa ** 2).sum())
+
+
 if __name__ == "__main__":
 	base = Baselines()
+	kappa = fit_kappa(base)
+	(RES / "kappa.json").write_text(json.dumps({"kappa": round(kappa, 4), "train_seasons": [1998, TRAIN_END]}, indent="\t") + "\n")
+	print("kappa", round(kappa, 4), "phi", load_phi())
 	ps = build(base)
 	ps.to_parquet(DATA / "player_season.parquet", index=False)
 	team_table(base).to_parquet(DATA / "team_season.parquet", index=False)
-	print(ps.groupby("season")[["war_ctx", "war_lev", "war_ra", "war_fip", "war_pos_ctx", "war_pit_ctx", "clutch"]].sum().round(1).tail(8))
-	top = ps[ps.season == 2019].sort_values("war_ctx", ascending=False).head(15)
-	print(top[["player", "team", "pa", "outs", "off_ctx", "fld_ctx", "posadj", "pit_ctx", "war_ctx", "war_ra", "war_fip", "clutch"]].round(1).to_string())
+	print(ps.groupby("season")[["war_ctx", "war_lev", "war_ra", "war_fip", "war_t50", "war_t100", "war_pos_ctx", "war_pit_ctx", "clutch"]].sum().round(1).tail(4))
+	top = ps[ps.season == 2019].sort_values("war_t50", ascending=False).head(12)
+	print(top[["player", "team", "pa", "outs", "off_ctx", "fld_ctx", "posadj", "pit_ctx", "war_ctx", "war_t50", "war_t100", "war_ra", "war_fip", "clutch"]].round(1).to_string())

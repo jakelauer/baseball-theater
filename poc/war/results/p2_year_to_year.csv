@@ -1,0 +1,15 @@
+group,system,r,lo,hi,n
+"position players, 400+ PA both seasons, WAR per 600 PA",rWAR,0.504,0.453,0.551,858
+"position players, 400+ PA both seasons, WAR per 600 PA",fWAR,0.512,0.462,0.559,858
+"position players, 400+ PA both seasons, WAR per 600 PA",ours: neutral,0.513,0.466,0.562,858
+"position players, 400+ PA both seasons, WAR per 600 PA",ours: context,0.455,0.399,0.504,858
+"position players, 400+ PA both seasons, WAR per 600 PA",ours: context + 0.5 timing,0.441,0.387,0.495,858
+"position players, 400+ PA both seasons, WAR per 600 PA",ours: context + 1.0 timing,0.388,0.33,0.445,858
+"pitchers, 120+ IP both seasons, WAR per 200 IP",rWAR,0.311,0.215,0.39,398
+"pitchers, 120+ IP both seasons, WAR per 200 IP",fWAR,0.526,0.456,0.598,398
+"pitchers, 120+ IP both seasons, WAR per 200 IP",fWAR RA9-WAR,0.341,0.257,0.425,398
+"pitchers, 120+ IP both seasons, WAR per 200 IP",ours: FIP,0.56,0.495,0.621,398
+"pitchers, 120+ IP both seasons, WAR per 200 IP",ours: runs minus full fielding,0.345,0.249,0.424,398
+"pitchers, 120+ IP both seasons, WAR per 200 IP",ours: context,0.367,0.28,0.443,398
+"pitchers, 120+ IP both seasons, WAR per 200 IP",ours: context + 0.5 timing,0.367,0.286,0.443,398
+"pitchers, 120+ IP both seasons, WAR per 200 IP",ours: context + 1.0 timing,0.356,0.268,0.442,398

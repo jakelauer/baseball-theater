@@ -1,0 +1,48 @@
+{
+	"player_corr_ours_vs_bref_fielding_runs_2003_on": {
+		"n": 3701,
+		"corr": 0.659
+	},
+	"year_to_year_corr_900_innings_both": {
+		"n": 2219,
+		"ours_plays_made": 0.333,
+		"bref_fielding_runs": 0.457
+	},
+	"oaa_rows_matched_share": 1.0,
+	"team_pot_on_bref_fielding_2003_2025": {
+		"n": 660,
+		"slope": 0.835,
+		"lo": 0.738,
+		"hi": 0.932,
+		"corr": 0.585,
+		"sd_metric": 29.2,
+		"sd_pot": 41.7
+	},
+	"team_pot_on_bref_fielding_2016_2025": {
+		"n": 270,
+		"slope": 0.883,
+		"lo": 0.733,
+		"hi": 1.016,
+		"corr": 0.612,
+		"sd_metric": 28.0,
+		"sd_pot": 40.3
+	},
+	"team_pot_on_statcast_oaa_runs_2016_2025": {
+		"n": 270,
+		"slope": 1.139,
+		"lo": 0.896,
+		"hi": 1.366,
+		"corr": 0.497,
+		"sd_metric": 17.6,
+		"sd_pot": 40.3
+	},
+	"team_pot_on_our_plays_made_2003_2025 (same balls, not independent)": {
+		"n": 660,
+		"slope": 1.089,
+		"lo": 1.025,
+		"hi": 1.152,
+		"corr": 0.779,
+		"sd_metric": 29.8,
+		"sd_pot": 41.7
+	}
+}

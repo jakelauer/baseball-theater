@@ -1,0 +1,13 @@
+seasons,conversion,rmse,lo,hi,vs_fixed10,vs_fixed10_lo,vs_fixed10_hi
+train 1998-2014,fixed 10 runs per win,3.924,3.681,4.175,0.0,0.0,0.0
+train 1998-2014,FanGraphs league formula,3.921,3.679,4.173,-0.003,-0.04,0.034
+train 1998-2014,league PythagenPat slope (used here),3.923,3.68,4.178,0.0,-0.045,0.046
+train 1998-2014,team's own run environment (PythagenPat slope),3.893,3.651,4.157,-0.03,-0.085,0.024
+train 1998-2014,full PythagenPat (non-linear),3.89,3.644,4.151,-0.033,-0.087,0.02
+train 1998-2014,"Pythagorean, exponent 1.83",3.925,3.678,4.186,0.001,-0.075,0.076
+test 2015-2025 ex 2020,fixed 10 runs per win,4.201,3.854,4.555,0.0,0.0,0.0
+test 2015-2025 ex 2020,FanGraphs league formula,4.27,3.905,4.619,0.069,0.014,0.126
+test 2015-2025 ex 2020,league PythagenPat slope (used here),4.334,3.966,4.684,0.132,0.053,0.211
+test 2015-2025 ex 2020,team's own run environment (PythagenPat slope),4.295,3.923,4.658,0.092,-0.011,0.185
+test 2015-2025 ex 2020,full PythagenPat (non-linear),4.245,3.875,4.598,0.043,-0.041,0.12
+test 2015-2025 ex 2020,"Pythagorean, exponent 1.83",4.201,3.841,4.562,-0.001,-0.094,0.091
