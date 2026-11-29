@@ -1,0 +1,33 @@
+{
+	"park": "coors",
+	"venueId": 19,
+	"source": "USGS NAIP orthoimagery (public domain), via The National Map image service",
+	"ftPerTexel": 0.684,
+	"spanFt": 700.0,
+	"y0Ft": -130.0,
+	"palette": {
+		"grassLight": "#3e513a",
+		"grassDark": "#384b35",
+		"grass": "#3b4e38",
+		"dirt": "#695037",
+		"track": "#5b5442",
+		"seats": "#30302b"
+	},
+	"mowing": [
+		{
+			"periodFt": 12.0,
+			"angleDeg": 86.1,
+			"strength": 29963.0
+		},
+		{
+			"periodFt": 11.7,
+			"angleDeg": -50.4,
+			"strength": 15761.0
+		}
+	],
+	"mowContrast": 0.084,
+	"surfaceAcres": 2.68,
+	"paintPctOfField": 2.04,
+	"turfShadowedPct": 0.0,
+	"dirtShadowedPct": 4.0
+}

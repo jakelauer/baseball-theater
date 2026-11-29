@@ -1,0 +1,33 @@
+{
+	"park": "nats",
+	"venueId": 3309,
+	"source": "USGS NAIP orthoimagery (public domain), via The National Map image service",
+	"ftPerTexel": 0.684,
+	"spanFt": 700.0,
+	"y0Ft": -130.0,
+	"palette": {
+		"grassLight": "#4c5c53",
+		"grassDark": "#42514b",
+		"grass": "#485750",
+		"dirt": "#827363",
+		"track": "#836d69",
+		"seats": "#6c6d68"
+	},
+	"mowing": [
+		{
+			"periodFt": 12.1,
+			"angleDeg": 46.4,
+			"strength": 115029.0
+		},
+		{
+			"periodFt": 11.8,
+			"angleDeg": -45.0,
+			"strength": 66038.0
+		}
+	],
+	"mowContrast": 0.176,
+	"surfaceAcres": 2.06,
+	"paintPctOfField": 9.77,
+	"turfShadowedPct": 0.0,
+	"dirtShadowedPct": 3.5
+}
