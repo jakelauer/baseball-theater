@@ -1,0 +1,130 @@
+[
+ {
+  "part": "timing",
+  "what": "release to front of plate",
+  "measured": 0.482,
+  "video": 0.482,
+  "unit": "s",
+  "note": "The camera fit lets the release time float; the 28 tracked ball positions then fix it to about a fifth of a frame."
+ },
+ {
+  "part": "timing",
+  "what": "release frame (ball leaves the hand)",
+  "measured": 185.2,
+  "video": 185,
+  "unit": "frame",
+  "note": "Seen by eye: the ball is clear of the hand in frame 185 and at the measured release point's pixel."
+ },
+ {
+  "part": "pitch",
+  "what": "ball position on screen, 28 frames",
+  "measured": 0.0,
+  "video": 0.8,
+  "unit": "px rms",
+  "note": "The measured path drawn through the calibrated camera lands on the tracked ball within 0.8 px (0.20 in at the plate). The camera was fitted to this same track, so it shows the two agree, not an independent accuracy."
+ },
+ {
+  "part": "pitcher",
+  "what": "arm angle at release",
+  "measured": 48.8,
+  "video": 46.5,
+  "unit": "deg",
+  "note": "Video: throwing shoulder (pose keypoint) to the ball at release, in the centre-field view, which looks almost straight down the arm's plane. Savant uses an estimated shoulder, not a tracked one."
+ },
+ {
+  "part": "pitcher",
+  "what": "throwing hand near release (2 frames before)",
+  "measured": [
+   -1.54,
+   54.04,
+   5.59
+  ],
+  "video": [
+   -1.33,
+   56.77,
+   4.81
+  ],
+  "unit": "ft (x, y, z)",
+  "note": "Two frames (33 ms) before release the hand is 0.2 ft sideways, 0.8 ft lower and 2.7 ft behind the release point, which is right for a hand moving about 2 ft a frame. In the last two frames the wrist is lost to motion blur in both views, so the release itself is pinned to MLB's measured point."
+ },
+ {
+  "part": "pitcher",
+  "what": "release distance in front of the throwing shoulder",
+  "measured": null,
+  "video": 2.66,
+  "unit": "ft",
+  "note": "Triangulated shoulder against the measured release point: a plausible arm's reach, which is the only check on the shoulder's depth."
+ },
+ {
+  "part": "batter",
+  "what": "contact point, sideways from the batter's body",
+  "measured": 29.2,
+  "video": 29.1,
+  "unit": "in",
+  "note": "Video: measured ball position at the contact frame minus the triangulated hip centre. Savant's reference point on the body is its own estimate of his centre of mass."
+ },
+ {
+  "part": "batter",
+  "what": "contact point, towards the pitcher from the batter's body",
+  "measured": 37.5,
+  "video": 40.5,
+  "unit": "in",
+  "note": "The same, along the pitch's direction. This axis depends on the contact frame (half a frame is about 10 in of ball travel) and on hip depth."
+ },
+ {
+  "part": "batter",
+  "what": "hands to the contact point",
+  "measured": "about 2.0 (a 33.5 in bat's sweet spot from the top hand)",
+  "video": 3.02,
+  "unit": "ft",
+  "note": "A consistency check on the hands' 3D position: the bat fixes this distance. The excess is the hands' depth error."
+ },
+ {
+  "part": "batted ball",
+  "what": "time in the air to the catch",
+  "measured": "6 (MLB's on-air Statcast graphic, whole seconds)",
+  "video": 5.57,
+  "unit": "s",
+  "note": "Video: contact frame to the frame the ball enters the glove, +/- 0.02 s. BT's model, fitted only to the 366 ft distance, has the ball over the catch spot at 4.39 s and 10 ft up."
+ },
+ {
+  "part": "batted ball",
+  "what": "where it was caught: distance from the plate",
+  "measured": "366.0 projected to the ground; 369 from the feed's fielded point",
+  "video": 376.0,
+  "unit": "ft",
+  "note": "Video: the fielder's feet at the catch frame, ranges anchored on the published fence distances (+/- 3%). MLB's 366 is where the ball would have come down, a few feet beyond a catch made 8 ft up."
+ },
+ {
+  "part": "batted ball",
+  "what": "where it was caught: direction",
+  "measured": -21.5,
+  "video": -20.6,
+  "unit": "deg from centre",
+  "note": "Negative is the left-field side. The feed's fielded point is on a coarse drawing (2.5 ft a unit)."
+ },
+ {
+  "part": "batted ball",
+  "what": "height of the catch",
+  "measured": null,
+  "video": 8.0,
+  "unit": "ft",
+  "note": "Glove height from the player's own size in the frame; +/- 1 ft. Not published anywhere."
+ },
+ {
+  "part": "fielder",
+  "what": "Pages: ground covered",
+  "measured": 121,
+  "video": "118 in a straight line (126 along the track) + the first 1.0 s unseen",
+  "unit": "ft",
+  "note": "The follow camera first shows him 0.96 s after contact, so his first steps are not on video. MLB's 121 ft is from its on-air Statcast graphic."
+ },
+ {
+  "part": "fielder",
+  "what": "Pages: top speed over one second",
+  "measured": 29.2,
+  "video": 31.1,
+  "unit": "ft/s",
+  "note": "MLB's figure is its sprint speed from the same graphic. Video: the fastest one-second stretch of the track."
+ }
+]
