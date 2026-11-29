@@ -26,6 +26,7 @@ REP = 1000 / 4860  # replacement wins per game above zero: .294 win pct = .5 - R
 TRAIN_END = 2014
 TEST = [y for y in range(2015, 2024) if y != 2020]
 RNG = np.random.default_rng(11)
+REFS = ["rWAR", "fWAR"]  # systems every row is compared with (paired); a caller may append one of ours
 
 
 def rmse(e: np.ndarray) -> float:
@@ -39,7 +40,7 @@ def boot_rmse(err: pd.DataFrame, n: int = 2000) -> pd.DataFrame:
 	idx = RNG.integers(0, len(a), (n, len(a)))
 	bs = np.sqrt((a[idx] ** 2).mean(axis=1))  # n x cols
 	out = pd.DataFrame({"rmse": np.sqrt((a ** 2).mean(axis=0)), "lo": np.percentile(bs, 2.5, axis=0), "hi": np.percentile(bs, 97.5, axis=0)}, index=err.columns)
-	for ref in ("rWAR", "fWAR"):
+	for ref in REFS:
 		if ref in err.columns:
 			d = bs - bs[:, [list(err.columns).index(ref)]]
 			out[f"vs_{ref}"] = out.rmse - out.rmse[ref]

@@ -1,0 +1,73 @@
+{
+	"n": {
+		"split-half player-seasons (120+ runner-plays per half, 2015-2025)": 1900,
+		"season pairs held out (250+ runner-plays both)": 1081,
+		"careers (1,000+ runner-plays in odd and in even seasons)": 320,
+		"speed, player-seasons": 1803,
+		"speed, careers": 201,
+		"regular = 250+ runner-plays in a season; median runner-plays for them": 361.0
+	},
+	"correlation with existing components (regular seasons, per runner-play vs per PA rates)": {
+		"n": 5726,
+		"advancement presence vs all baserunning in the model": 0.895,
+		"advancement presence + steals vs all baserunning in the model": 0.976,
+		"advancement presence, slot-weighted vs equal split": 0.999,
+		"advancement presence vs extra bases on errors (pressure)": 0.461,
+		"batter layer vs all baserunning in the model": 0.087,
+		"batter layer vs own steals": 0.069
+	},
+	"next season's baserunning rate: variance explained": {
+		"by this season's baserunning": 0.1658,
+		"adding slot-weighted advancement and the batter layer": 0.167
+	},
+	"Pete Crow-Armstrong": [
+		{
+			"season": 2023,
+			"opp": 24.0,
+			"p_adv": 0.21,
+			"p_bat": -0.89,
+			"p_tot": -0.68,
+			"steal": -0.93,
+			"p_adv_pct": 89,
+			"p_tot_pct": 15,
+			"steal_pct": 0
+		},
+		{
+			"season": 2024,
+			"opp": 211.0,
+			"p_adv": -0.03,
+			"p_bat": 0.78,
+			"p_tot": 0.75,
+			"steal": 2.12,
+			"p_adv_pct": 52,
+			"p_tot_pct": 53,
+			"steal_pct": 98
+		},
+		{
+			"season": 2025,
+			"opp": 318.0,
+			"p_adv": 3.67,
+			"p_bat": 5.9,
+			"p_tot": 9.57,
+			"steal": -0.45,
+			"p_adv_pct": 92,
+			"p_tot_pct": 88,
+			"steal_pct": 25
+		}
+	],
+	"fitted carry-over weights (training seasons)": {
+		"A": {
+			"c_br_err": 0.531,
+			"br_oth": 0.531
+		},
+		"E": {
+			"c_steal": 1.01,
+			"c_padv": 0.467
+		},
+		"F": {
+			"c_steal": 0.978,
+			"c_padv": 0.443,
+			"c_pbat": 0.098
+		}
+	}
+}

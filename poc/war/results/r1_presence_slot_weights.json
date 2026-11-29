@@ -1,0 +1,121 @@
+{
+	"weights_used (share of a play's leftover, relative; opportunity-weighted mean 1)": {
+		"1o": 1.059,
+		"1x": 1.111,
+		"2o": 0.958,
+		"2x": 1.012,
+		"3": 0.841
+	},
+	"training 1998-2014: advancement leftover on runner quality by slot (coef 1 = quality shows up one-for-one)": {
+		"1o": {
+			"coef": 1.255,
+			"se": 0.037,
+			"plays": 695193
+		},
+		"1x": {
+			"coef": 1.317,
+			"se": 0.058,
+			"plays": 316361
+		},
+		"2o": {
+			"coef": 1.136,
+			"se": 0.042,
+			"plays": 521415
+		},
+		"2x": {
+			"coef": 1.2,
+			"se": 0.081,
+			"plays": 155406
+		},
+		"3": {
+			"coef": 0.997,
+			"se": 0.051,
+			"plays": 352488
+		}
+	},
+	"training 1998-2014: batter leftover on runner quality by slot": {
+		"1o": {
+			"coef": 0.573,
+			"se": 0.134,
+			"plays": 659539
+		},
+		"1x": {
+			"coef": 0.112,
+			"se": 0.209,
+			"plays": 301889
+		},
+		"2o": {
+			"coef": 0.123,
+			"se": 0.152,
+			"plays": 499065
+		},
+		"2x": {
+			"coef": 0.044,
+			"se": 0.289,
+			"plays": 149771
+		},
+		"3": {
+			"coef": 0.131,
+			"se": 0.182,
+			"plays": 338705
+		}
+	},
+	"2016-2025: advancement leftover, runs per play per ft/s of sprint speed, by slot": {
+		"1o": {
+			"coef": 0.0039,
+			"se": 0.0002,
+			"plays": 374970
+		},
+		"1x": {
+			"coef": 0.0024,
+			"se": 0.0003,
+			"plays": 161427
+		},
+		"2o": {
+			"coef": 0.004,
+			"se": 0.0002,
+			"plays": 265939
+		},
+		"2x": {
+			"coef": 0.0048,
+			"se": 0.0005,
+			"plays": 80828
+		},
+		"3": {
+			"coef": 0.0026,
+			"se": 0.0003,
+			"plays": 175961
+		}
+	},
+	"2016-2025: batter leftover, runs per plate appearance per ft/s of sprint speed, by slot": {
+		"1o": {
+			"coef": 0.0032,
+			"se": 0.0008,
+			"plays": 356739
+		},
+		"1x": {
+			"coef": 0.0029,
+			"se": 0.0012,
+			"plays": 154452
+		},
+		"2o": {
+			"coef": 0.0008,
+			"se": 0.0009,
+			"plays": 254676
+		},
+		"2x": {
+			"coef": -0.0019,
+			"se": 0.0017,
+			"plays": 78170
+		},
+		"3": {
+			"coef": 0.0033,
+			"se": 0.0011,
+			"plays": 169440
+		}
+	},
+	"sd of one play's leftover, runs": {
+		"advancement": 0.18,
+		"batter": 0.642
+	}
+}
