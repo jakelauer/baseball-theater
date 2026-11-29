@@ -1,0 +1,198 @@
+{
+ "result": {
+  "type": "atBat",
+  "event": "Flyout",
+  "eventType": "field_out",
+  "description": "Ernie Clement flies out sharply to center fielder Andy Pages.",
+  "rbi": 0,
+  "awayScore": 4,
+  "homeScore": 4,
+  "isOut": true
+ },
+ "about": {
+  "atBatIndex": 81,
+  "halfInning": "bottom",
+  "isTopInning": false,
+  "inning": 9,
+  "startTime": "2025-11-02T03:38:03.431Z",
+  "endTime": "2025-11-02T03:38:37.321Z",
+  "isComplete": true,
+  "isScoringPlay": false,
+  "hasReview": false,
+  "hasOut": true,
+  "captivatingIndex": 0
+ },
+ "count": {
+  "balls": 0,
+  "strikes": 0,
+  "outs": 3
+ },
+ "matchup": {
+  "batter": {
+   "id": 676391,
+   "fullName": "Ernie Clement",
+   "link": "/api/v1/people/676391",
+   "nameSlug": "ernie-clement-676391"
+  },
+  "batSide": {
+   "code": "R",
+   "description": "Right"
+  },
+  "pitcher": {
+   "id": 808967,
+   "fullName": "Yoshinobu Yamamoto",
+   "link": "/api/v1/people/808967",
+   "nameSlug": "yoshinobu-yamamoto-808967"
+  },
+  "pitchHand": {
+   "code": "R",
+   "description": "Right"
+  },
+  "batterHotColdZones": [],
+  "pitcherHotColdZones": [],
+  "splits": {
+   "batter": "vs_RHP",
+   "pitcher": "vs_RHB",
+   "menOnBase": "Empty"
+  }
+ },
+ "pitchIndex": [
+  0
+ ],
+ "actionIndex": [],
+ "runnerIndex": [
+  0
+ ],
+ "runners": [
+  {
+   "movement": {
+    "originBase": null,
+    "start": null,
+    "end": null,
+    "outBase": "1B",
+    "isOut": true,
+    "outNumber": 3
+   },
+   "details": {
+    "event": "Flyout",
+    "eventType": "field_out",
+    "movementReason": null,
+    "runner": {
+     "id": 676391,
+     "fullName": "Ernie Clement",
+     "link": "/api/v1/people/676391",
+     "nameSlug": "ernie-clement-676391"
+    },
+    "responsiblePitcher": null,
+    "isScoringEvent": false,
+    "rbi": false,
+    "earned": false,
+    "teamUnearned": false,
+    "playIndex": 0
+   },
+   "credits": [
+    {
+     "player": {
+      "id": 681624,
+      "link": "/api/v1/people/681624"
+     },
+     "position": {
+      "code": "8",
+      "name": "Outfielder",
+      "type": "Outfielder",
+      "abbreviation": "CF"
+     },
+     "credit": "f_putout"
+    }
+   ]
+  }
+ ],
+ "playEvents": [
+  {
+   "details": {
+    "call": {
+     "code": "X",
+     "description": "In play, out(s)"
+    },
+    "description": "In play, out(s)",
+    "code": "X",
+    "ballColor": "rgba(26, 86, 190, 1.0)",
+    "trailColor": "rgba(0, 34, 255, 1.0)",
+    "isInPlay": true,
+    "isStrike": false,
+    "isBall": false,
+    "type": {
+     "code": "CU",
+     "description": "Curveball"
+    },
+    "isOut": true,
+    "hasReview": false
+   },
+   "count": {
+    "balls": 0,
+    "strikes": 0,
+    "outs": 2
+   },
+   "pitchData": {
+    "startSpeed": 78.5,
+    "endSpeed": 71.6,
+    "strikeZoneTop": 3.36,
+    "strikeZoneBottom": 1.57,
+    "strikeZoneWidth": 17.0,
+    "strikeZoneDepth": 17.0,
+    "coordinates": {
+     "aY": 25.072376955758976,
+     "aZ": -42.953886655527214,
+     "pfxX": 6.865830816974214,
+     "pfxZ": -8.317552824630898,
+     "pX": -0.40423565932162747,
+     "pZ": 1.1225958286142383,
+     "vX0": 0.5279383424101866,
+     "vY0": -114.2840074224592,
+     "vZ0": -0.41260931317795935,
+     "x": 132.41,
+     "y": 208.47,
+     "x0": -1.5292299389374133,
+     "y0": 50.00402707136339,
+     "z0": 5.599109189166929,
+     "aX": 8.896586554726278
+    },
+    "breaks": {
+     "breakAngle": 12.0,
+     "breakLength": 14.4,
+     "breakY": 24.0,
+     "breakVertical": -59.8,
+     "breakVerticalInduced": -14.8,
+     "breakHorizontal": -12.5,
+     "spinRate": 2834,
+     "spinDirection": 38
+    },
+    "zone": 13,
+    "typeConfidence": 2.0,
+    "plateTime": 0.4830747968500164,
+    "extension": 6.459179693993809
+   },
+   "hitData": {
+    "launchSpeed": 100.7,
+    "launchAngle": 35.0,
+    "totalDistance": 366.0,
+    "trajectory": "fly_ball",
+    "hardness": "hard",
+    "location": "8",
+    "coordinates": {
+     "coordX": 70.91,
+     "coordY": 61.74
+    }
+   },
+   "index": 0,
+   "playId": "dd474c08-1865-3406-a209-7e3bbd673cfa",
+   "pitchNumber": 1,
+   "startTime": "2025-11-02T03:38:27.494Z",
+   "endTime": "2025-11-02T03:38:37.321Z",
+   "isPitch": true,
+   "type": "pitch"
+  }
+ ],
+ "playEndTime": "2025-11-02T03:38:37.321Z",
+ "atBatIndex": 81
+}
