@@ -282,14 +282,14 @@ class Camera:
 		return np.stack([self.w / 2 + self.f * c[:, 0] / c[:, 2], self.h / 2 - self.f * c[:, 1] / c[:, 2]], 1), c[:, 2]
 
 
-def render(body, verts, cam, texture=None, bg=(34, 38, 46), light=(0.3, 0.6, 0.75)):
+def render(body, verts, cam, texture=None, bg=(34, 38, 46), light=(0.3, 0.6, 0.75), flat=False):
 	"""A shaded picture of the body. Returns (image uint8 BGR-or-RGB as the texture is, tri map, bary map)."""
 	f = body["f"]
 	xy, z = cam.project(verts)
 	tri, bary = raster(xy[f], z[f], cam.w, cam.h)
 	n = interp(tri, bary, vertex_normals(verts, f)[f])
 	L = unit(cam.Rm.T @ np.array([light[0], light[1], -light[2]]))  # the light rides with the camera
-	shade = 0.45 + 0.55 * np.clip(n @ L, 0, 1)
+	shade = np.ones(n.shape[:2]) if flat else 0.45 + 0.55 * np.clip(n @ L, 0, 1)
 	if texture is None:
 		col = np.full((cam.h, cam.w, 3), 200.0)
 	else:

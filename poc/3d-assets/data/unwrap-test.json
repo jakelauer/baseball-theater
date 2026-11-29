@@ -1,0 +1,43 @@
+{
+	"oracleUnshaded": {
+		"frontErr": 1.0,
+		"texelsWithin20Pct": 98.4
+	},
+	"oracle": {
+		"frontCoveragePct": 41.4,
+		"frontErr": 31.9,
+		"frontBackCoveragePct": 75.0,
+		"frontBackErr": 37.1,
+		"frontOnlyFilled": {
+			"mirrorPct": 9.8,
+			"nearestPct": 48.8,
+			"errSeen": 31.9,
+			"errMirrored": 48.8,
+			"errNearest": 62.9,
+			"errAll": 48.7
+		},
+		"frontBackFilled": {
+			"mirrorPct": 13.9,
+			"nearestPct": 11.2,
+			"errSeen": 37.1,
+			"errMirrored": 48.8,
+			"errNearest": 46.2,
+			"errAll": 39.8
+		},
+		"texelsWithin20Pct": 46.7
+	},
+	"estimated": {
+		"poseSeconds": 0.11,
+		"detected": true,
+		"jointFitPx": 16.4,
+		"scale": 0.673,
+		"silhouetteIoU": 0.706,
+		"coveragePct": 41.8,
+		"err": 43.4,
+		"texelsWithin20Pct": 38.8
+	},
+	"estimatedUnshaded": {
+		"err": 17.4,
+		"texelsWithin20Pct": 82.2
+	}
+}

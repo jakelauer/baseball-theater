@@ -14,7 +14,7 @@ scratch, root = sys.argv[1], sys.argv[2]
 body = B.build_body()
 pickle.dump(body, open(os.path.join(scratch, "out", "body.pkl"), "wb"))
 regions, backm, texP, valid = U.bake_maps(body)
-cv2.imwrite(os.path.join(root, "assets", "uniform-regions.png"), regions[:, :, ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 9])
+cv2.imwrite(os.path.join(root, "assets", "uniform-regions.png"), U.dilate_into_gutters(regions, valid, 8)[:, :, ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 9])
 cv2.imwrite(os.path.join(root, "assets", "uniform-backmap.png"), backm[:, :, ::-1], [cv2.IMWRITE_PNG_COMPRESSION, 9])
 np.save(os.path.join(scratch, "out", "uv_valid.npy"), valid)
 
@@ -72,7 +72,7 @@ top = headv[:, 1].max()
 brow = top - 0.105
 ring = headv[np.abs(headv[:, 1] - brow) < 0.012]
 cx, cz = (ring[:, 0].max() + ring[:, 0].min()) / 2, (ring[:, 2].max() + ring[:, 2].min()) / 2
-rx, rz, ry = (ring[:, 0].max() - ring[:, 0].min()) / 2 * 1.07, (ring[:, 2].max() - ring[:, 2].min()) / 2 * 1.07, (top - brow) + 0.022
+rx, rz, ry = (ring[:, 0].max() - ring[:, 0].min()) / 2 * 1.16, (ring[:, 2].max() - ring[:, 2].min()) / 2 * 1.14, (top - brow) + 0.045
 cv_, cf_ = [], []
 NS, NR = 20, 7
 for r in range(NR + 1):

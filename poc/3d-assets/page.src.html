@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BT prototype: logo-free parks, uniforms and a generic player</title>
+<style>
+	:root { color-scheme: dark; --bg: #11151c; --panel: #1a2029ee; --line: #2c3542; --ink: #e8ecf1; --dim: #9aa7b6; --acc: #e9b949; }
+	* { box-sizing: border-box; }
+	html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, sans-serif; overflow: hidden; }
+	#view { position: fixed; inset: 0; }
+	#panel { position: fixed; top: 12px; left: 12px; width: 340px; max-height: calc(100% - 24px); overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+	h1 { font-size: 15px; margin: 0 0 2px; }
+	.sub { color: var(--dim); font-size: 12px; margin: 0 0 10px; }
+	.tabs { display: flex; gap: 4px; margin-bottom: 10px; }
+	.tabs button { flex: 1; }
+	button, select, input[type=number] { background: #232b37; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit; cursor: pointer; }
+	button[aria-pressed=true], button[aria-selected=true] { border-color: var(--acc); color: var(--acc); }
+	.row { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
+	.row > label { flex: 0 0 96px; color: var(--dim); }
+	.row select, .row input[type=number] { flex: 1; min-width: 0; }
+	.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+	.sw { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--dim); margin-right: 8px; }
+	.sw i { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #0006; display: inline-block; }
+	input[type=color] { width: 30px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 4px; background: none; }
+	.cols { display: grid; grid-template-columns: repeat(4, auto); gap: 4px 10px; align-items: center; font-size: 12px; color: var(--dim); }
+	canvas.uv, img.uv { width: 100%; border: 1px solid var(--line); border-radius: 6px; background: #000; display: block; }
+	p, li { margin: 6px 0; } ul { padding-left: 18px; margin: 6px 0; }
+	small, .note { color: var(--dim); font-size: 12px; }
+	section[hidden] { display: none; }
+	#cams { position: fixed; right: 12px; top: 12px; display: flex; gap: 4px; }
+	#credit { position: fixed; right: 12px; bottom: 8px; font-size: 11px; color: #c8d0da; text-shadow: 0 1px 2px #000; text-align: right; }
+	@media (max-width: 700px) { #panel { top: auto; bottom: 0; left: 0; width: 100%; max-height: 46%; border-radius: 10px 10px 0 0; } #credit { display: none; } }
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div id="cams"><button data-cam="player">Player</button><button data-cam="infield">Infield</button><button data-cam="park">Park</button></div>
+<div id="panel">
+	<h1>Logo-free parks, uniforms and a generic player</h1>
+	<p class="sub">A prototype. Everything drawn here is generated or public domain. No team, league or sponsor mark, and nobody's likeness.</p>
+	<div class="tabs" role="tablist">
+		<button data-tab="park" aria-selected="true">Park</button><button data-tab="uniform">Uniform</button><button data-tab="player">Player</button><button data-tab="about">Sources</button>
+	</div>
+	<section id="tab-park">
+		<div class="row"><label>Park</label><select id="park"></select></div>
+		<div class="row"><label>Ground</label><div class="chips"><button id="g-proc" aria-pressed="true">Procedural</button><button id="g-aerial" aria-pressed="false">Aerial photo</button></div></div>
+		<p class="note" id="g-note"></p>
+		<div id="palette"></div>
+		<p class="note" id="mow"></p>
+		<div class="row"><label>Wall padding</label><input type="color" id="wallc" value="#1e4a35"><label style="flex:0 0 auto">Seats</label><input type="color" id="seatc" value="#2e5a44"></div>
+		<p class="note">The wall and seats cannot be seen from above, so their colours here are picked by hand. The stands are a plain raked band: no scoreboard, no signs.</p>
+	</section>
+	<section id="tab-uniform" hidden>
+		<div class="row"><label>Kit</label><select id="kit"></select></div>
+		<div class="cols" id="cols"></div>
+		<div class="row" style="margin-top:8px"><div class="chips" id="switches"></div></div>
+		<div class="row"><label>Number</label><input type="number" id="num" min="0" max="99" value="27"></div>
+		<p class="note">Kits are generic archetypes. The numerals are plain blocks defined in this prototype. Nothing is copied from a club.</p>
+	</section>
+	<section id="tab-player" hidden>
+		<div class="row"><label>Pose</label><select id="pose"></select></div>
+		<div class="row"><label>Skin tone</label><input type="color" id="skin" value="#c69a7c"><label style="flex:0 0 auto">Cap</label><input type="checkbox" id="cap" checked></div>
+		<div class="row"><label>Fielders</label><input type="checkbox" id="fielders" checked> <small>eight more of the same model</small></div>
+		<p class="note">The UV unwrap of the uniform now on the model:</p>
+		<canvas class="uv" id="uv" width="1024" height="1024"></canvas>
+		<p class="note">Photo to UV, tested on a rendered picture of this same model (no real person). Left to right: the true texture, what one front view recovers, the same with the unseen part guessed, and front plus back.</p>
+		<img class="uv" id="unwrap" alt="Four UV textures side by side: truth, one view, one view filled, two views filled">
+		<p class="note" id="unwrap-n"></p>
+	</section>
+	<section id="tab-about" hidden>
+		<ul>
+			<li><b>Ground photo:</b> USGS NAIP orthoimagery, public domain, registered to the field and cleaned of all paint (lines, bases, logos, wordmarks) by this prototype.</li>
+			<li><b>Park outlines:</b> © OpenStreetMap contributors, ODbL 1.0.</li>
+			<li><b>Body:</b> generated with the Anny body model (NAVER, Apache-2.0) over MakeHuman data (CC0). Not SMPL. Not anyone's likeness.</li>
+			<li><b>Uniforms, numerals, wall, seats, procedural ground:</b> generated here.</li>
+			<li><b>three.js</b> 0.160.0 (MIT) from jsDelivr.</li>
+		</ul>
+		<p class="note">See REPORT.md beside this page for what was tried, what it costs and the legal picture.</p>
+	</section>
+</div>
+<div id="credit">Aerial: USGS NAIP (public domain) · Outlines © OpenStreetMap contributors · Body: Anny / MakeHuman (generated)</div>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<script id="bt-data" type="application/json">/*__BT_DATA__*/</script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
+
+const D = JSON.parse(document.getElementById("bt-data").textContent);
+const $ = (id) => document.getElementById(id);
+const FT = 3.28084; // the body is in metres, the park in feet
+const P3 = (x, y, h = 0) => new THREE.Vector3(x, h, -y); // field feet (x to first base side, y to centre) -> scene
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+$("view").appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#8fb4d8");
+scene.fog = new THREE.Fog("#8fb4d8", 900, 2600);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 5000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI / 2 - 0.02;
+scene.add(new THREE.HemisphereLight("#dfeaff", "#55604a", 1.15));
+const sun = new THREE.DirectionalLight("#fff3df", 1.7); sun.position.set(-300, 500, 200); scene.add(sun);
+
+// ---------- Park ----------
+const SPAN = 700, Y0 = -130, TEX = 2048, K = TEX / SPAN;
+const c2 = (p) => [(p[0] + SPAN / 2) * K, (Y0 + SPAN - p[1]) * K]; // field feet -> ground-canvas pixels
+const park = new THREE.Group(); scene.add(park);
+let aerialMesh = null, wallMat = null, seatMat = null;
+
+function poly(ctx, pts) { ctx.beginPath(); pts.forEach((p, i) => { const [x, y] = c2(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); }
+function centroid(pts) { let x = 0, y = 0; for (const p of pts) { x += p[0]; y += p[1]; } return [x / pts.length, y / pts.length]; }
+function shrink(pts, f) { const c = centroid(pts); return pts.map((p) => [c[0] + (p[0] - c[0]) * f, c[1] + (p[1] - c[1]) * f]); }
+
+/** The ground drawn from nothing but the park's outline, its sampled colours and its measured mowing pattern. */
+function groundCanvas(pk) {
+	const cv = document.createElement("canvas"); cv.width = cv.height = TEX;
+	const g = cv.getContext("2d"), pal = pk.palette;
+	g.fillStyle = "#5d6064"; g.fillRect(0, 0, TEX, TEX);
+	poly(g, pk.boundary); g.fillStyle = pal.track || pal.dirt; g.fill();
+	const grass = pk.grass || shrink(pk.boundary, 0.93);
+	g.save(); poly(g, grass); g.clip();
+	g.fillStyle = pal.grass; g.fillRect(0, 0, TEX, TEX);
+	for (const [i, m] of pk.mowing.entries()) { // two sets of bands at the measured directions and period
+		const w = m.periodFt * K, a = (-m.angleDeg * Math.PI) / 180;
+		g.save(); g.translate(TEX / 2, TEX / 2); g.rotate(a); g.globalAlpha = i ? 0.3 : 0.45;
+		for (let y = -TEX, n = 0; y < TEX; y += w / 2, n++) { g.fillStyle = n % 2 ? pal.grassLight : pal.grassDark; g.fillRect(-TEX, y, 2 * TEX, w / 2); }
+		g.restore();
+	}
+	g.restore();
+	poly(g, pk.infieldDirt); g.fillStyle = pal.dirt; g.fill();
+	poly(g, pk.infieldGrass || [[0, 14], [57, 63.6], [0, 113], [-57, 63.6]]); g.fillStyle = pal.grass; g.fill();
+	const disc = (x, y, r, col) => { const [cx, cy] = c2([x, y]); g.beginPath(); g.arc(cx, cy, r * K, 0, 7); g.fillStyle = col; g.fill(); };
+	disc(0, 59, 9, pal.dirt); disc(0, 0, 13, pal.dirt);
+	for (const b of [[63.64, 63.64], [0, 127.28], [-63.64, 63.64]]) disc(b[0], b[1], 7, pal.dirt);
+	g.strokeStyle = "#f3f3ee"; g.lineWidth = 0.4 * K; // chalk: foul lines and boxes are regulation geometry, drawn not photographed
+	for (const s of [-1, 1]) { g.beginPath(); g.moveTo(...c2([0, 0])); g.lineTo(...c2([s * 330 * Math.SQRT1_2, 330 * Math.SQRT1_2])); g.stroke(); g.strokeRect(...c2([s * 5 - 2, 3]), 4 * K, 6 * K); }
+	g.fillStyle = "#f6f6f2";
+	for (const b of [[63.64, 63.64], [0, 127.28], [-63.64, 63.64], [0, 0.8]]) { const [cx, cy] = c2(b); g.save(); g.translate(cx, cy); g.rotate(Math.PI / 4); g.fillRect(-0.75 * K, -0.75 * K, 1.5 * K, 1.5 * K); g.restore(); }
+	g.fillRect(c2([-1, 60.5])[0], c2([-1, 60.5])[1], 2 * K, 0.5 * K);
+	const im = g.getImageData(0, 0, TEX, TEX), d = im.data; // fine speckle so it is not a flat fill
+	let s = 12345;
+	for (let i = 0; i < d.length; i += 4) { s = (s * 1664525 + 1013904223) >>> 0; const n = ((s >>> 24) - 128) * 0.055; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+	g.putImageData(im, 0, 0);
+	return cv;
+}
+function stripCanvas(kind, colour) { // padded wall: panel seams and a yellow cap; seats: rows of seat backs with aisles
+	const cv = document.createElement("canvas"); cv.width = 256; cv.height = 256;
+	const g = cv.getContext("2d"); g.fillStyle = colour; g.fillRect(0, 0, 256, 256);
+	if (kind === "wall") {
+		g.fillStyle = "#0002"; for (let x = 0; x < 256; x += 64) g.fillRect(x, 0, 2, 256);
+		g.fillStyle = "#fff1"; for (let x = 4; x < 256; x += 64) g.fillRect(x, 26, 56, 3);
+		g.fillStyle = "#e6c529"; g.fillRect(0, 0, 256, 14);
+	} else {
+		for (let y = 0; y < 256; y += 16) { g.fillStyle = "#0004"; g.fillRect(0, y + 11, 256, 5); g.fillStyle = "#fff2"; for (let x = 2; x < 256; x += 8) g.fillRect(x, y + 2, 5, 8); }
+		g.fillStyle = "#777c"; g.fillRect(124, 0, 8, 256);
+	}
+	const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function band(pts, h0, h1, out, mat, uPerFt, vRepeat) { // a strip along the outline, from height h0 at the wall to h1, `out` feet behind it
+	const c = centroid(pts), pos = [], uv = [], idx = [];
+	let u = 0;
+	for (let i = 0; i < pts.length; i++) {
+		const p = pts[i], q = pts[(i + 1) % pts.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
+		if (len < 0.01) continue;
+		const push = (a) => { const dx = a[0] - c[0], dy = a[1] - c[1], l = Math.hypot(dx, dy); return [a[0] + (dx / l) * out, a[1] + (dy / l) * out]; };
+		const P = [P3(p[0], p[1], h0), P3(q[0], q[1], h0), P3(...push(q), h1), P3(...push(p), h1)], b = pos.length / 3;
+		for (const v of P) pos.push(v.x, v.y, v.z);
+		uv.push(u, 0, u + len * uPerFt, 0, u + len * uPerFt, vRepeat, u, vRepeat); u += len * uPerFt;
+		idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+	}
+	const geo = new THREE.BufferGeometry();
+	geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+	return new THREE.Mesh(geo, mat);
+}
+function buildPark(key) {
+	park.clear();
+	const pk = D.parks[key];
+	const gt = new THREE.CanvasTexture(groundCanvas(pk)); gt.colorSpace = THREE.SRGBColorSpace; gt.anisotropy = 8;
+	const plane = () => { const g = new THREE.PlaneGeometry(SPAN, SPAN); g.rotateX(-Math.PI / 2); g.translate(0, 0, -(Y0 + SPAN / 2)); return g; };
+	park.add(new THREE.Mesh(plane(), new THREE.MeshLambertMaterial({ map: gt })));
+	const at = new THREE.TextureLoader().load(pk.aerial); at.colorSpace = THREE.SRGBColorSpace; at.anisotropy = 8;
+	aerialMesh = new THREE.Mesh(plane(), new THREE.MeshLambertMaterial({ map: at, transparent: true, polygonOffset: true, polygonOffsetFactor: -2 }));
+	aerialMesh.position.y = 0.05; aerialMesh.visible = $("g-aerial").getAttribute("aria-pressed") === "true"; park.add(aerialMesh);
+	wallMat = new THREE.MeshLambertMaterial({ map: stripCanvas("wall", $("wallc").value), side: THREE.DoubleSide });
+	seatMat = new THREE.MeshLambertMaterial({ map: stripCanvas("seats", $("seatc").value), side: THREE.DoubleSide });
+	park.add(band(pk.boundary, 0, 9, 0.01, wallMat, 1 / 32, 1));
+	park.add(band(pk.boundary, 9, 62, 105, seatMat, 1 / 24, 22));
+	const big = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: "#5d6064" })); big.position.y = -0.2; park.add(big);
+	$("palette").innerHTML = Object.entries(pk.palette).map(([k, v]) => `<span class="sw"><i style="background:${v}"></i>${k} ${v}</span>`).join("");
+	$("mow").textContent = `Sampled from the aerial: the colours above, and a mowing pattern of ${pk.mowing[0].periodFt} ft bands at ${Math.round(pk.mowing[0].angleDeg)}° and ${Math.round(pk.mowing[1].angleDeg)}°. The procedural ground is drawn from those numbers and the OpenStreetMap outline alone.`;
+	$("g-note").textContent = `Aerial: ${pk.ftPerTexel} ft per texel, ${pk.paintPctOfField}% of the surface was paint and has been filled in; ${pk.turfShadowedPct}% of the turf was in the stands' shadow and has been flattened. Where the photo was unusable the procedural ground shows through.`;
+}
+
+// ---------- Uniform ----------
+const A = D.athlete, RID = Object.fromEntries(A.regions.map((n, i) => [n, i]));
+const uvCanvas = $("uv"), uvCtx = uvCanvas.getContext("2d", { willReadFrequently: true });
+const uniformTex = new THREE.CanvasTexture(uvCanvas); uniformTex.flipY = false; uniformTex.colorSpace = THREE.SRGBColorSpace; uniformTex.anisotropy = 8;
+let regionsPx = null, backPx = null, kit = null;
+const loadPx = (src) => new Promise((res) => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const g = c.getContext("2d"); g.drawImage(im, 0, 0); res(g.getImageData(0, 0, im.width, im.height).data); }; im.src = src; });
+const rgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+function numberPanel(n) { // 0 nothing, 1 fill, 2 outline; plain block numerals on a 5 x 7 grid
+	const w = 340, h = 400, a = new Uint8Array(w * h), digs = String(n);
+	const cell = Math.floor(Math.min((w * 0.8) / (digs.length * 5 + (digs.length - 1) * 1.2), (h * 0.56) / 7));
+	const x0 = Math.floor((w - cell * (digs.length * 5 + (digs.length - 1) * 1.2)) / 2), y0 = Math.floor(h * 0.36), o = Math.max(2, Math.floor(cell / 5));
+	const rect = (x, y, ww, hh, v) => { for (let j = Math.max(0, y); j < Math.min(h, y + hh); j++) for (let i = Math.max(0, x); i < Math.min(w, x + ww); i++) if (v === 1 || !a[j * w + i]) a[j * w + i] = v; };
+	for (const v of [2, 1]) [...digs].forEach((d, i) => A.digits[d].forEach((row, r) => [...row].forEach((on, c) => { if (on === "1") { const x = x0 + Math.floor((i * 6.2 + c) * cell), y = y0 + r * cell; v === 2 ? rect(x - o, y - o, cell + 2 * o, cell + 2 * o, 2) : rect(x, y, cell, cell, 1); } })));
+	return { a, w, h };
+}
+function paintUniform() {
+	if (!regionsPx) return;
+	const im = uvCtx.createImageData(1024, 1024), d = im.data, skin = rgb($("skin").value), hs = kit.highSocks;
+	const col = []; const set = (n, h) => (col[RID[n]] = rgb(h));
+	set("none", kit.jersey); col[RID.skin] = skin; set("jersey", kit.jersey); set("sleeve", kit.sleeve || kit.jersey); set("undershirt", kit.undershirt); set("pants", kit.pants); set("belt", kit.belt); set("sock", kit.sock); set("shoe", kit.shoe); set("shin", hs ? kit.sock : kit.pants);
+	const pin = rgb(kit.pin || kit.pipingColor), pipe = rgb(kit.pipingColor), nc = rgb(kit.number), no = rgb(kit.numberOutline || kit.number);
+	const num = $("num").value === "" ? null : numberPanel(Math.max(0, Math.min(99, +$("num").value | 0)));
+	for (let i = 0; i < d.length; i += 4) {
+		const r = Math.round(regionsPx[i] / A.regionStep), cloth = r === RID.jersey || r === RID.sleeve || r === RID.pants || (r === RID.shin && !hs);
+		let c = col[r] || col[0];
+		if (kit.pinstripes && cloth && regionsPx[i + 1]) { const t = regionsPx[i + 1] / 255; c = [c[0] + (pin[0] - c[0]) * t, c[1] + (pin[1] - c[1]) * t, c[2] + (pin[2] - c[2]) * t]; }
+		if (kit.piping && regionsPx[i + 2] === 255 && r !== RID.skin && r !== 0) c = pipe;
+		if (kit.sideStripe && regionsPx[i + 2] === 128 && cloth) c = pipe;
+		if (num && backPx[i + 2] > 127) { const v = num.a[Math.min(num.h - 1, Math.floor((backPx[i + 1] / 255) * num.h)) * num.w + Math.min(num.w - 1, Math.floor((backPx[i] / 255) * num.w))]; if (v === 1) c = nc; else if (v === 2) c = no; }
+		d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
+	}
+	uvCtx.putImageData(im, 0, 0); uniformTex.needsUpdate = true;
+	capMats.forEach((m, i) => m.color.set(i ? kit.bill : kit.cap));
+}
+const COLS = [["jersey", "Jersey"], ["pants", "Pants"], ["undershirt", "Sleeves"], ["sock", "Socks"], ["belt", "Belt"], ["pipingColor", "Trim"], ["number", "Number"], ["cap", "Cap"], ["bill", "Bill"], ["pin", "Pinstripe"], ["shoe", "Shoes"]];
+const SW = [["pinstripes", "Pinstripes"], ["piping", "Piping"], ["sideStripe", "Leg stripe"], ["highSocks", "High socks"]];
+function setKit(name) {
+	kit = { pin: "#27304d", ...structuredClone(A.kits[name]) };
+	$("cols").innerHTML = COLS.map(([k, l]) => `<label>${l}</label><input type="color" data-k="${k}" value="${kit[k]}">`).join("");
+	$("switches").innerHTML = SW.map(([k, l]) => `<button data-k="${k}" aria-pressed="${!!kit[k]}">${l}</button>`).join("");
+	paintUniform();
+}
+$("cols").addEventListener("input", (e) => { kit[e.target.dataset.k] = e.target.value; paintUniform(); });
+$("switches").addEventListener("click", (e) => { const k = e.target.dataset.k; if (!k) return; kit[k] = !kit[k]; e.target.setAttribute("aria-pressed", kit[k]); paintUniform(); });
+$("num").addEventListener("input", paintUniform); $("skin").addEventListener("input", paintUniform);
+
+// ---------- Player ----------
+const capMats = [], figures = [];
+let clips = {}, hero = null, bat = null;
+function applyPose(fig, name, instant) { // a pose clip is one keyframe per bone; blend to it over a short time
+	const clip = clips[name]; fig.userData.pose = name; fig.userData.blend = [];
+	for (const tr of clip.tracks) {
+		const pb = THREE.PropertyBinding.parseTrackName(tr.name), node = fig.getObjectByName(pb.nodeName); if (!node) continue;
+		const to = pb.propertyName === "quaternion" ? new THREE.Quaternion().fromArray(tr.values) : new THREE.Vector3().fromArray(tr.values);
+		if (instant) node[pb.propertyName].copy(to); else fig.userData.blend.push({ node, prop: pb.propertyName, from: node[pb.propertyName].clone(), to });
+	}
+	fig.userData.t0 = performance.now();
+}
+function stepPoses(now) {
+	for (const fig of figures) {
+		if (!fig.userData.blend?.length) continue;
+		const u = Math.min(1, (now - fig.userData.t0) / 450), e = u * u * (3 - 2 * u);
+		for (const b of fig.userData.blend) b.prop === "quaternion" ? b.node.quaternion.slerpQuaternions(b.from, b.to, e) : b.node.position.lerpVectors(b.from, b.to, e);
+		if (u >= 1) fig.userData.blend = [];
+	}
+}
+function place(fig, x, y, face) { fig.position.copy(P3(x, y)); fig.scale.setScalar(FT); fig.rotation.y = face; }
+const toPlate = (x, y) => Math.atan2(-x, y); // turn a fielder to look at home plate
+async function buildPlayers() {
+	const bin = Uint8Array.from(atob(D.glb), (c) => c.charCodeAt(0)).buffer;
+	const gltf = await new Promise((res, rej) => new GLTFLoader().parse(bin, "", res, rej));
+	for (const c of gltf.animations) clips[c.name] = c;
+	const bodyMat = new THREE.MeshStandardMaterial({ map: uniformTex, roughness: 0.9, metalness: 0 });
+	gltf.scene.traverse((o) => { if (!o.isMesh) return; o.frustumCulled = false; if (o.material.name === "uniform") o.material = bodyMat; else { capMats[o.material.name === "cap_bill" ? 1 : 0] = o.material; o.userData.cap = true; } });
+	hero = gltf.scene; figures.push(hero); scene.add(hero);
+	place(hero, -3.4, 1.2, Math.PI / 2); // a right-handed batter: chest to the plate, left side to the pitcher
+	bat = new THREE.Mesh(new THREE.CylinderGeometry(0.033, 0.018, 0.86, 10).translate(0, 0.43, 0), new THREE.MeshStandardMaterial({ color: "#b98a4e", roughness: 0.6 }));
+	bat.position.set(-0.23, 1.38, 0.29); bat.rotation.set(-0.35, 0, 0.45); hero.add(bat);
+	const spots = [[0, 59.5, "Pitcher's leg lift", -Math.PI / 2], [0, -5, "Fielder ready"], [62, 80], [32, 142], [-34, 146], [-62, 82], [-140, 268], [0, 318], [140, 268]];
+	for (const [x, y, pose, face] of spots) {
+		const f = SkeletonUtils.clone(hero); f.remove(f.children.find((c) => c.isMesh && c.geometry.type === "CylinderGeometry") || new THREE.Object3D());
+		f.traverse((o) => { if (o.isMesh && o.geometry.type === "CylinderGeometry") o.visible = false; if (o.isMesh) o.frustumCulled = false; });
+		place(f, x, y, face ?? (y < 0 ? 0 : toPlate(x, y) + Math.PI)); f.userData.fielder = true; figures.push(f); scene.add(f); applyPose(f, pose || "Fielder ready", true);
+	}
+	$("pose").innerHTML = A.poses.map((p) => `<option>${p}</option>`).join(""); $("pose").value = "Batter's stance";
+	setPose("Batter's stance", true);
+}
+function setPose(name, instant) { applyPose(hero, name, instant); bat.visible = name === "Batter's stance"; }
+$("pose").addEventListener("change", (e) => setPose(e.target.value));
+$("cap").addEventListener("change", (e) => figures.forEach((f) => f.traverse((o) => { if (o.userData.cap) o.visible = e.target.checked; })));
+$("fielders").addEventListener("change", (e) => figures.forEach((f) => { if (f.userData.fielder) f.visible = e.target.checked; }));
+
+// ---------- UI ----------
+const CAMS = { player: [[-14, 7, -6], [-3.4, 3.4, -1.2]], infield: [[0, 60, 120], [0, 4, -70]], park: [[-60, 330, 420], [0, 0, -190]] };
+function setCam(k) { camera.position.set(...CAMS[k][0]); controls.target.set(...CAMS[k][1]); controls.update(); }
+$("cams").addEventListener("click", (e) => e.target.dataset.cam && setCam(e.target.dataset.cam));
+document.querySelector(".tabs").addEventListener("click", (e) => { const t = e.target.dataset.tab; if (!t) return; for (const b of document.querySelectorAll(".tabs button")) b.setAttribute("aria-selected", b === e.target); for (const s of document.querySelectorAll("section")) s.hidden = s.id !== "tab-" + t; });
+$("park").innerHTML = Object.entries(D.parks).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join("");
+$("park").addEventListener("change", (e) => buildPark(e.target.value));
+for (const [id, on] of [["g-proc", false], ["g-aerial", true]]) $(id).addEventListener("click", () => { $("g-aerial").setAttribute("aria-pressed", on); $("g-proc").setAttribute("aria-pressed", !on); aerialMesh.visible = on; });
+$("wallc").addEventListener("input", (e) => { wallMat.map = stripCanvas("wall", e.target.value); wallMat.needsUpdate = true; });
+$("seatc").addEventListener("input", (e) => { seatMat.map = stripCanvas("seats", e.target.value); seatMat.needsUpdate = true; });
+$("kit").innerHTML = Object.keys(A.kits).map((k) => `<option>${k}</option>`).join("");
+$("kit").addEventListener("change", (e) => setKit(e.target.value));
+$("unwrap").src = D.unwrapDemo;
+{ const u = D.unwrap; $("unwrap-n").textContent = `One front view reaches ${u.oracle.frontCoveragePct}% of the texture; front and back ${u.oracle.frontBackCoveragePct}%. With the true pose, ${u.oracleUnshaded.texelsWithin20Pct}% of seen texels come back the right colour; with the pose estimated from the picture, ${u.estimatedUnshaded.texelsWithin20Pct}%.`; }
+function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener("resize", resize); resize();
+
+const q = new URLSearchParams(location.hash.slice(1));
+buildPark(q.get("park") in D.parks ? q.get("park") : "coors"); $("park").value = q.get("park") in D.parks ? q.get("park") : "coors";
+if (q.get("ground") === "aerial") $("g-aerial").click();
+setCam(q.get("cam") in CAMS ? q.get("cam") : "player");
+[regionsPx, backPx] = await Promise.all([loadPx(D.regions), loadPx(D.backmap)]);
+await buildPlayers();
+$("kit").value = q.get("kit") in A.kits ? q.get("kit") : "Home whites"; setKit($("kit").value);
+if (q.get("pose") in clips) { $("pose").value = q.get("pose"); setPose(q.get("pose"), true); }
+if (q.get("tab")) document.querySelector(`.tabs [data-tab="${q.get("tab")}"]`)?.click();
+window.__ready = true;
+renderer.setAnimationLoop((t) => { stepPoses(performance.now()); controls.update(); renderer.render(scene, camera); });
+</script>
+</body>
+</html>
