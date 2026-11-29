@@ -59337,8 +59337,15 @@
     -140.108,
     356.865,
     2.694
+   ],
+   [
+    4.542,
+    -141.042,
+    359.235,
+    -0.067
    ]
   ],
+  "distanceOnlyLandsFt": 386.0,
   "backspinRpm": 0,
   "rho": 1.2,
   "battedThroughCatch": [
@@ -60123,14 +60130,6 @@
   },
   {
    "part": "batted ball",
-   "what": "time in the air to the catch",
-   "measured": "6 (MLB's on-air Statcast graphic, whole seconds)",
-   "video": 5.57,
-   "unit": "s",
-   "note": "Video: contact frame to the frame the ball enters the glove, +/- 0.02 s. BT's model, fitted only to the 366 ft distance, has the ball over the catch spot at 4.39 s and 10 ft up."
-  },
-  {
-   "part": "batted ball",
    "what": "where it was caught: distance from the plate",
    "measured": "366.0 projected to the ground; 369 from the feed's fielded point",
    "video": 376.0,
@@ -60152,6 +60151,14 @@
    "video": 8.0,
    "unit": "ft",
    "note": "Glove height from the player's own size in the frame; +/- 1 ft. Not published anywhere."
+  },
+  {
+   "part": "batted ball",
+   "what": "time in the air to the catch",
+   "measured": "6 (MLB's on-air Statcast graphic, whole seconds)",
+   "video": 5.57,
+   "unit": "s",
+   "note": "Video: contact frame to the frame the ball enters the glove, +/- 0.02 s. BT's model, fitted only to the 366 ft distance, comes down after 4.54 s: even with no backspin at all it carries 386 ft, past MLB's 366, so distance alone cannot pin this ball. Refitted to the video (hang time and catch point) it needs about 1400 rpm of backspin and 20% more drag than the standard ball."
   },
   {
    "part": "fielder",

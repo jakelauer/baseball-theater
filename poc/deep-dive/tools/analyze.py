@@ -95,7 +95,6 @@ catch_xy = np.array([np.interp(CATCH_F, fk, fx), np.interp(CATCH_F, fk, fy)]); C
 catch_r = float(np.hypot(*catch_xy)); catch_az = float(np.degrees(np.arctan2(catch_xy[0], catch_xy[1])))
 rr = np.hypot(arc[:, 1], arc[:, 2]); i_c = int(np.argmin(np.abs(rr - catch_r) + (arc[:, 0] < 2) * 1e6))
 model_t_at_catch, model_z_at_catch = float(arc[i_c, 0]), float(arc[i_c, 3])
-check("batted ball", "time in the air to the catch", "6 (MLB's on-air Statcast graphic, whole seconds)", round(hang, 2), "s", f"Video: contact frame to the frame the ball enters the glove, +/- {np.hypot(CONTACT_F_SD, CATCH_F_SD) / FPS:.2f} s. BT's model, fitted only to the 366 ft distance, has the ball over the catch spot at {model_t_at_catch:.2f} s and {model_z_at_catch:.0f} ft up.")
 check("batted ball", "where it was caught: distance from the plate", f"{hd['totalDistance']} projected to the ground; {field_r:.0f} from the feed's fielded point", round(catch_r, 0), "ft", "Video: the fielder's feet at the catch frame, ranges anchored on the published fence distances (+/- 3%). MLB's 366 is where the ball would have come down, a few feet beyond a catch made 8 ft up.")
 check("batted ball", "where it was caught: direction", round(spray, 1), round(catch_az, 1), "deg from centre", "Negative is the left-field side. The feed's fielded point is on a coarse drawing (2.5 ft a unit).")
 check("batted ball", "height of the catch", None, CATCH_Z, "ft", "Glove height from the player's own size in the frame; +/- 1 ft. Not published anywhere.")
@@ -109,6 +108,7 @@ for s in np.arange(500, 5001, 100):
         if best is None or e < best[0]:
             best = (e, s, cdk, a2, z, r)
 arc2 = best[3]
+check("batted ball", "time in the air to the catch", "6 (MLB's on-air Statcast graphic, whole seconds)", round(hang, 2), "s", f"Video: contact frame to the frame the ball enters the glove, +/- {np.hypot(CONTACT_F_SD, CATCH_F_SD) / FPS:.2f} s. BT's model, fitted only to the 366 ft distance, comes down after {arc[-1, 0]:.2f} s: even with no backspin at all it carries {np.hypot(arc[-1, 1], arc[-1, 2]):.0f} ft, past MLB's 366, so distance alone cannot pin this ball. Refitted to the video (hang time and catch point) it needs about {best[1]} rpm of backspin and {round((best[2] - 1) * 100)}% more drag than the standard ball.")
 
 # ---------- fielders ----------
 fielders = {}
@@ -181,7 +181,7 @@ scene = {
               "pitcher": people("pitcher"), "batter": people("batter"), "bat": bat3d, "batUnseenFrames": gap, "stance": stance, "handSpeedMph": [round(v, 1) for v in hs],
               "fielders": fielders, "catch": {"t": round(t_catch, 4), "pos": [float(catch_xy[0]), float(catch_xy[1]), CATCH_Z], "errFt": [round(0.03 * catch_r + 2, 1), CATCH_Z_SD]}, "armAngle": arm_video, "colours": colours,
               "wallAnchorScale": 1.094},
-    "model": {"batted": [[round(float(a), 3) for a in row] for row in arc[::25]], "backspinRpm": round(float(spin)), "rho": RHO, "battedThroughCatch": [[round(float(a), 3) for a in row] for row in arc2[::25]], "throughCatchSpin": int(best[1]), "throughCatchDragScale": best[2], "throughCatchMiss": [round(float(best[4] - CATCH_Z), 1), round(float(best[5] - catch_r), 1)]},
+    "model": {"batted": [[round(float(a), 3) for a in row] for row in list(arc[::25]) + [arc[-1]]], "distanceOnlyLandsFt": round(float(np.hypot(arc[-1, 1], arc[-1, 2])), 0), "backspinRpm": round(float(spin)), "rho": RHO, "battedThroughCatch": [[round(float(a), 3) for a in row] for row in arc2[::25]], "throughCatchSpin": int(best[1]), "throughCatchDragScale": best[2], "throughCatchMiss": [round(float(best[4] - CATCH_Z), 1), round(float(best[5] - catch_r), 1)]},
     "checks": checks,
 }
 save_json("scene.json", scene)
