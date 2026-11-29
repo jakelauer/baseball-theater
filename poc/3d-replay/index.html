@@ -697,15 +697,14 @@ function buildPark(p)
 		}
 		add(range.mesh(new THREE.MeshBasicMaterial({ color: 0x4a5f7a, side: THREE.DoubleSide, fog: false })));
 	}
-	// Fixed broadcast camera positions. They never move; each shot only chooses where one points.
-	const corner = (a, d) => V(Math.sin(a * RAD) * d, Math.cos(a * RAD) * d, 95);
+	// Fixed broadcast camera positions, where the real ones sit: the centre-field camera a little
+	// to the left-field side of dead centre, and the play camera high behind home plate. The two
+	// high base-line cameras are used only for foul pop-ups. They never move.
 	const cams = {
 		cf: { name: "Centre field", pos: V(-22, fenceDistAt(p, -3) - 6, 48) },
-		highHome: { name: "High home", pos: V(0, -170, 125) },
+		highHome: { name: "High home", pos: V(0, -165, 100) },
 		highThird: { name: "High third", pos: V(-190, -35, 115) },
 		highFirst: { name: "High first", pos: V(190, -35, 115) },
-		leftCorner: { name: "Left-field corner", pos: corner(-45, fenceL + 22) },
-		rightCorner: { name: "Right-field corner", pos: corner(45, fenceR + 22) },
 	};
 	return { ...p, boundary, surface, sectionAt, roof, banks, mats, cams };
 }
@@ -952,7 +951,7 @@ const S = {
 	speed: "auto", cam: "broadcast", tab: "pitch",
 	showAll: false, showGhost: false, showNorm: true, showDecision: true, showFielders: true, showOther: true, showPrev: true,
 	hour: null, roofOpen: false, playAll: false, parkPick: null,
-	tp: 0, th: 0, hitPath: null, trail: null, hitTrail: null, landing: null, shots: null, launch: null,
+	tp: 0, th: 0, flightEnd: 0, hitPath: null, trail: null, hitTrail: null, landing: null, shots: null, launch: null,
 };
 const PITCH_RATE = 0.3; // In "Auto speed" the pitch runs at 30% so it can be seen; the hit runs in real time.
 const pitchRate = () => (S.speed === "auto" ? PITCH_RATE : 1);
@@ -1116,6 +1115,9 @@ function selectPitch(i, autoplay = true)
 			addLabel(`${other.name}'s air: ${h.otherPark.carry} ft`, V(e[1], e[2], 2), "soft sim", null, 30);
 		}
 		S.shots = planBroadcast(h, air, full);
+		// Hold the last picture for a beat after the ball stops, as a broadcast does before it cuts away.
+		S.flightEnd = S.th;
+		S.th += S.shots.tail;
 	}
 	S.clock = 0;
 	S.hold = 0.35;
@@ -1272,29 +1274,43 @@ function shotFov(s)
 	return THREE.MathUtils.clamp((2 * Math.atan(h / 2 / focal)) / RAD, s.minFov, s.maxFov);
 }
 /**
- * The broadcast's plan for a ball in play, made of fixed cameras only: after the centre-field
- * shot of the pitch, one cut to a high camera aimed at the part of the field the ball went to
- * (behind home for most, the base-line cameras for balls down a line), and for a long fly ball a
- * second cut to the far outfield corner to see it come down.
+ * The broadcast's plan for a ball in play, from watching how MLB's own broadcasts cut (the notes
+ * are in the report). The centre-field shot holds for most of a second after contact. Then one
+ * camera does the rest: high behind home plate, wide on the infield at first, then in tight on
+ * where the ball is going so the ball drops into the frame. A real operator pans and pushes in;
+ * these cameras don't move, so the push is two fixed framings from the same camera.
  */
 function planBroadcast(h, air, full)
 {
 	const P = (q) => V(q[1], q[2], q[3]);
 	const end = full.at(-1);
-	const a = Math.abs(h.spray);
-	const first = a <= 26 ? park.cams.highHome : a <= 60 ? (h.spray < 0 ? park.cams.highThird : park.cams.highFirst) : h.spray < 0 ? park.cams.highFirst : park.cams.highThird;
-	const long = h.distance >= 280 && h.hang >= 3.4 && h.la < 60;
-	const t2 = long ? air.at(-1)[0] - 1.9 : Infinity;
-	const seen1 = full.filter((q) => q[0] >= full.at(-1)[0] * 0.1 && q[0] <= (long ? t2 + 0.2 : Infinity)).map(P);
-	const mid = sample(full, Math.min(t2, full.at(-1)[0]) * 0.55);
-	const aim1 = V(end[1] * 0.6 + mid[0] * 0.4, end[2] * 0.6 + mid[1] * 0.4, mid[2] * 0.35);
-	const shot1 = fitShot(first, aim1, seen1, 14, 52);
-	if (!long) return { t2, shot1, shot2: null };
-	const second = h.spray <= 0 ? park.cams.rightCorner : park.cams.leftCorner;
-	const seen2 = full.filter((q) => q[0] >= t2 - 0.15).map(P);
-	seen2.push(V(h.landingAt[0], h.landingAt[1], 0));
-	const shot2 = fitShot(second, V(end[1], end[2], Math.max(8, end[3])), seen2, 12, 40);
-	return { t2, shot1, shot2 };
+	const total = end[0];
+	const grounder = h.la < 8;
+	// Measured on real clips: 0.55 to 1.1 s after contact, shorter on ground balls.
+	const hold = grounder ? Math.min(0.7, total * 0.65) : Math.min(0.95, total * 0.4);
+	const foulPop = Math.abs(h.spray) > 60;
+	const cam = foulPop ? (h.spray < 0 ? park.cams.highFirst : park.cams.highThird) : park.cams.highHome;
+	const endPt = V(end[1], end[2], 0);
+	const endDist = Math.hypot(end[1], end[2]);
+	const sp = h.spray * RAD;
+	// Tight: the fielder or the landing spot, with room either side, and the ball's last half second.
+	const deep = endDist > 250;
+	const half = grounder || endDist < 170 ? 32 : h.isHr ? 95 : deep ? 68 : 50;
+	const side = new THREE.Vector3().subVectors(endPt, cam.pos).setY(0).normalize().cross(new THREE.Vector3(0, 1, 0));
+	const tightPts = [endPt.clone().addScaledVector(side, half), endPt.clone().addScaledVector(side, -half), V(end[1], end[2], Math.max(end[3], 0) + 14)];
+	for (const q of full) if (q[0] >= total - 0.5) tightPts.push(P(q));
+	// On a deep ball keep the warning track and the wall in the picture, as the real shot does.
+	if (deep) tightPts.push(V(Math.sin(sp) * (h.fenceFt - 45), Math.cos(sp) * (h.fenceFt - 45), 0));
+	const tight = { ...fitShot(cam, V(end[1], end[2], Math.max(end[3], 0) * 0.5 + 5), tightPts, 2.5, 30), name: `${cam.name} · tight` };
+	// When the push-in lands: a little over half way through a ball in the air, sooner on the ground.
+	const airEnd = air.at(-1)[0];
+	const tTight = grounder ? hold + 0.85 : Math.max(hold + 1.0, Math.min(Math.max(hold + 1.3, airEnd * 0.58), airEnd - 0.9));
+	// Wide: the diamond and the side of the field the ball is headed for.
+	const lead = Math.min(endDist * 0.5, 190);
+	const widePts = [V(0, 0, 0), V(63.6, 63.6, 0), V(0, 127.3, 0), V(-63.6, 63.6, 0), V(Math.sin(sp) * lead * 1.5, Math.cos(sp) * lead * 1.5, 0)];
+	for (const q of full) if (q[0] <= tTight && q[0] >= hold) widePts.push(P(q));
+	const wide = { ...fitShot(cam, V(Math.sin(sp) * lead * 0.75, Math.cos(sp) * lead * 0.75 + 45, 0), widePts, 16, foulPop ? 60 : 46), name: `${cam.name} · wide` };
+	return { shots: [{ from: hold, shot: wide }, { from: tTight, shot: tight }], tail: Math.max(1.2, tTight + 1.1 - total) };
 }
 controls.addEventListener("start", () =>
 {
@@ -1636,7 +1652,7 @@ function frame(now)
 	if (S.landing)
 	{
 		for (const m of S.landing.marks) m.visible = inHit;
-		const done = S.clock >= total - 1e-3;
+		const done = S.clock - S.tp >= S.flightEnd - 1e-3;
 		if (done && S.landing.where && !S.landing.whereLabel) S.landing.whereLabel = addLabel(`model: ${S.landing.where}`, S.landing.end.clone().add(new THREE.Vector3(0, 3, 0)), "sim");
 		if (S.landing.whereLabel) S.landing.whereLabel.visible = done;
 	}
@@ -1649,7 +1665,10 @@ function frame(now)
 	if (S.cam === "broadcast")
 	{
 		// Fixed cameras: a shot is set once and held. Nothing pans, tracks or eases.
-		const shot = !inHit || !S.shots ? { name: park.cams.cf.name, pos: park.cams.cf.pos, target: V(0, 22, 3.6), fov: 6.2 } : S.clock - S.tp < S.shots.t2 ? S.shots.shot1 : S.shots.shot2;
+		// The centre-field shot stays up through contact; the first cut comes a beat later.
+		const since = S.clock - S.tp;
+		const live = inHit && S.shots ? S.shots.shots.filter((q) => q.from <= since).at(-1) : null;
+		const shot = live ? live.shot : { name: park.cams.cf.name, pos: park.cams.cf.pos, target: V(0, 22, 3.6), fov: 6.2 };
 		camera.position.copy(shot.pos);
 		controls.target.copy(shot.target);
 		camera.fov = shotFov(shot);
@@ -1697,7 +1716,7 @@ function frame(now)
 	const dFt = Math.hypot(p[0], p[1]);
 	$("hud").classList.toggle("sim", inHit);
 	$("hud").innerHTML = inHit
-		? `<div><b>${fmt(mph, 0)}</b><span>mph</span></div><div><b>${fmt(Math.max(0, p[2]), 0)}</b><span>ft high</span></div><div><b>${fmt(dFt, 0)}</b><span>ft from home</span></div><div><b>${fmt(S.clock - S.tp, 1)}</b><span>s · modelled</span></div>`
+		? `<div><b>${fmt(mph, 0)}</b><span>mph</span></div><div><b>${fmt(Math.max(0, p[2]), 0)}</b><span>ft high</span></div><div><b>${fmt(dFt, 0)}</b><span>ft from home</span></div><div><b>${fmt(Math.min(S.clock - S.tp, S.flightEnd), 1)}</b><span>s · modelled</span></div>`
 		: `<div><b>${fmt(mph, 1)}</b><span>mph</span></div><div><b>${fmt(Math.max(0, p[1] - PLATE_FRONT), 1)}</b><span>ft to the plate</span></div><div><b>${fmt(Math.min(S.clock, S.tp) * 1000, 0)}</b><span>ms since release</span></div><div><b style="color:${pitchColor(pitch.type)}">${pitch.type}</b><span>${pitch.name}</span></div>`;
 	if (document.activeElement !== $("scrub") || S.playing) $("scrub").value = String(Math.round(scrubValue() * 1000));
 	$("play").textContent = S.playing ? "⏸" : "▶";
