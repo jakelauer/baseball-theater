@@ -338,3 +338,128 @@ Result tables in `poc/war/results/`:
 - **Refused:** `fangraphs.com` (HTTP 403).
 - Every request used the `BaseballTheater (+https://baseball.theater/about)` user agent.
 - No third-party data file is committed. Two small result tables that quoted the sites' published 2023 totals beside ours (`team_ledger_2023.csv`, `sample_leaderboard_2023.csv`) were dropped before pushing, since this repository is public; the scripts regenerate them locally.
+## 9. Runner presence: extra bases created while a player is on base
+
+### 9.1 Verdict
+
+**The owner's idea is right, and it turns out the model already had it.** A runner's presence does lift what his team gains, it repeats, and it tracks speed. But it adds nothing new to the forecast, because the baserunning component in section 3 was already the whole play's leftover handed to the runners on base.
+
+- **It is a real skill.** Over a career it is one of the more stable things measured here: odd seasons against even seasons r = 0.65, and r = 0.62 with Statcast sprint speed.
+- **It is modest in size.** One standard deviation is 3.0 runs a season for a regular; the 5th to 95th percentile is −4.6 to +5.3 runs.
+- **It is not new information.** It correlates 0.90 with the model's existing baserunning, and 0.98 once the runner's own steals are added back. Marginal gain in the forecast: 0.00 wins (interval −0.03 to +0.03).
+- **The "base ahead is open" idea is only weakly supported.** Estimated from data, the slot weights come out nearly equal, and the slot-weighted version correlates 0.999 with a plain equal split.
+- **The batter's extra production with a given runner on is not usable.** It is large, barely repeats (split-half r = 0.08), and is mostly a measure of who bats behind the runner. Adding it made forecasts slightly worse (+0.03 wins of error).
+- **The predictive version still beats rWAR significantly and still does not beat fWAR significantly.** Nothing here moves that.
+
+### 9.2 Method
+
+Every play with at least one runner on has a leftover, in runs (change in run expectancy). It is split into two layers so each can be tested alone.
+
+- **Advancement layer:** the play's value minus the usual value of that event in that base-out state. The event (single, ground out, wild pitch) is taken as given; this is what the runners and the defence did with it. It includes other runners moving up, wild pitches, passed balls, balks, errors and rushed throws.
+- **Batter layer:** the usual value of the batter's event minus what this batter is expected to produce in this base-out state. His expectation comes from his own season with the bases empty, regressed by 100 plate appearances, so no runner and not this plate appearance is in his baseline.
+
+**Double counting.** A runner's own steals, caught stealings and pickoffs are kept out of the leftover and reported separately as "steals". On a play that is both a plate appearance and a steal (strikeout plus stolen base), the advancement leftover is dropped rather than shared.
+
+**Units.** I report runs, not raw bases. Retrosheet blanks the runners when an inning ends, so a raw base count is ill-defined on third-out plays; runs avoid that and are what WAR needs. As a rough guide, one extra base for a runner is worth about 0.2 to 0.25 runs.
+
+**Slot weights, estimated, not chosen.** Five slots: on first with second open, on first with second occupied, on second with third open, on second with third occupied, on third. On training seasons (1998–2014) the play's leftover is regressed on the quality of the runner in each slot, where a runner's quality is his own equal-split advancement rate in his other training seasons. A second regression on sprint speed (2016–2025) checks the answer from outside. A play's leftover is shared among the runners in proportion to their slots' weights.
+
+### 9.3 Does the base, or the base ahead, matter?
+
+| Slot | Advancement: coefficient on runner quality (SE) | Advancement: runs per play per ft/s of speed (SE) | Weight used |
+| --- | --- | --- | --- |
+| On first, second open | 1.26 (0.04) | 0.0039 (0.0002) | 1.06 |
+| On first, second occupied | 1.32 (0.06) | 0.0024 (0.0003) | 1.11 |
+| On second, third open | 1.14 (0.04) | 0.0040 (0.0002) | 0.96 |
+| On second, third occupied | 1.20 (0.08) | 0.0048 (0.0005) | 1.01 |
+| On third | 1.00 (0.05) | 0.0026 (0.0003) | 0.84 |
+
+- By runner quality, a blocked runner shows up in the team's leftover as much as an unblocked one.
+- By speed, the owner's intuition holds on first base (speed is worth about 40% less with second occupied) but not on second.
+- Either way the weights are close to equal, so how the leftover is shared barely matters.
+
+### 9.4 Reliability and size
+
+Regulars are players with 250+ runner-plays in a season (median 361). Split-half and season-to-season figures are on held-out seasons, 2015–2025.
+
+| Layer | SD, runs per season | 5th to 95th percentile | Split-half r | Season-to-season r | Career odd/even r | r with sprint speed (season / career) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Advancement presence, slot-weighted | 3.0 | −4.6 to +5.3 | 0.16 | 0.33 | 0.65 | 0.45 / 0.62 |
+| Advancement, equal split | 3.0 | −4.6 to +5.2 | 0.16 | 0.33 | 0.65 | 0.45 / 0.62 |
+| Batter layer | 9.7 | −14.1 to +17.5 | 0.08 | 0.09 | 0.20 | 0.06 / 0.17 |
+| Presence total | 10.3 | −15.1 to +18.6 | 0.10 | 0.13 | 0.32 | 0.18 / 0.38 |
+| Own steals, caught stealing, pickoffs | 1.4 | −1.8 to +2.5 | 0.15 | 0.22 | 0.53 | 0.21 / 0.38 |
+
+Samples: 1,900 player-seasons for split-half, 1,081 season pairs, 320 careers, 201 careers with speed data.
+
+**Is it beyond what the model already had?**
+
+| Comparison | r |
+| --- | --- |
+| Advancement presence vs all baserunning in the model | 0.90 |
+| Advancement presence + steals vs all baserunning in the model | 0.98 |
+| Advancement presence vs extra bases on errors (the earlier pressure test) | 0.46 |
+| Batter layer vs all baserunning in the model | 0.09 |
+
+This season's baserunning explains 16.6% of next season's baserunning rate; adding both presence layers raises that to 16.7%.
+
+**The batter layer has a real-looking signal that I do not trust.** With a faster runner on first and second open, batters beat their bases-empty norm by 0.003 runs per plate appearance per ft/s (SE 0.0008). But the career leaderboard for this layer is leadoff men with good hitters behind them at the top (Damon, Jeter, Kinsler) and National League catchers who batted in front of the pitcher at the bottom (Molina, A.J. Ellis, Snyder). That is batting order, not presence.
+
+### 9.5 Value in the predictive version
+
+Three hitter variants; pitchers unchanged.
+- **A:** as in section 4, all baserunning split equally among runners.
+- **E:** steals on their own, plus slot-weighted advancement presence.
+- **F:** E plus the batter layer.
+
+Fitted carry-over weights (training seasons): steals 1.01, advancement presence 0.47, batter layer 0.10. Version A's single baserunning weight was 0.53.
+
+Next-season team expected wins, held out, error in wins per 162 (intervals are paired differences):
+
+| Target | Ahead | rWAR | fWAR | A | E | E vs A | F vs A | E vs rWAR | E vs fWAR |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| BaseRuns | 1 | 8.44 | 7.93 | 7.72 | 7.72 | +0.00 (−0.03, +0.03) | +0.03 (−0.01, +0.07) | −0.71 (−1.06, −0.38) | −0.20 (−0.47, +0.06) |
+| Third-order style | 1 | 8.11 | 7.72 | 7.47 | 7.48 | +0.00 (−0.03, +0.03) | +0.03 (−0.01, +0.07) | −0.63 (−0.97, −0.29) | −0.24 (−0.52, +0.02) |
+| PythagenPat | 1 | 8.91 | 8.41 | 8.15 | 8.15 | −0.00 (−0.04, +0.03) | +0.03 (−0.02, +0.07) | −0.76 (−1.14, −0.35) | −0.26 (−0.55, +0.04) |
+| BaseRuns | 2 | 10.05 | 9.61 | 9.51 | 9.51 | +0.00 (−0.03, +0.03) | +0.04 (−0.01, +0.08) | −0.54 (−0.87, −0.23) | −0.10 (−0.39, +0.17) |
+| Third-order style | 2 | 9.76 | 9.38 | 9.23 | 9.23 | +0.00 (−0.03, +0.03) | +0.04 (−0.01, +0.09) | −0.54 (−0.86, −0.21) | −0.15 (−0.45, +0.12) |
+| PythagenPat | 2 | 10.94 | 10.55 | 10.43 | 10.44 | +0.01 (−0.02, +0.04) | +0.05 (−0.00, +0.10) | −0.50 (−0.84, −0.16) | −0.11 (−0.41, +0.17) |
+
+Next-season player WAR, position players with 400+ PA both seasons (858 pairs): E minus A is −0.001 (−0.005, +0.003) whether next season is measured as rWAR, fWAR or ours. E against rWAR and fWAR is unchanged from section 4.2: a tie.
+
+### 9.6 Sanity check: who lands where
+
+Career advancement presence, 1998–2025, minimum 1,500 runner-plays, in runs above an average runner.
+
+- **Top by total:** Elvis Andrus +79, Juan Pierre +66, Ian Kinsler +56, Chone Figgins +55, Rafael Furcal +53, Jimmy Rollins +52, José Reyes +45, Derek Jeter +41, Ray Durham +41, Shane Victorino +39.
+- **Bottom by total:** Paul Konerko −62, Yadier Molina −59, Jim Thome −53, Victor Martinez −52, David Ortiz −52, Prince Fielder −49, Miguel Cabrera −47, Joey Votto −43, Adrian Gonzalez −43, Brian McCann −41.
+- **Top by rate (runs per 300 runner-plays):** Figgins 4.6, Pokey Reese 4.5, Andrus 4.3, Jarrod Dyson 4.3, Tom Goodwin 4.2, Emilio Bonifacio 4.1, Billy Hamilton 3.8, Ben Revere 3.6.
+- **Bottom by rate:** A.J. Ellis −3.8, Chris Snyder −3.6, Justin Smoak −3.3, Wilson Ramos −3.3, Billy Butler −3.3, Kendrys Morales −3.3.
+
+**Pete Crow-Armstrong:**
+
+| Season | Runner-plays | Advancement presence (percentile) | Batter layer | Own steals (percentile) |
+| --- | --- | --- | --- | --- |
+| 2023 | 24 | +0.2 (too few to rank) | −0.9 | −0.9 |
+| 2024 | 211 | 0.0 (52nd) | +0.8 | +2.1 (98th) |
+| 2025 | 318 | +3.7 (92nd) | +5.9 | −0.5 (25th) |
+
+His 2025 is what the owner described: top-decile advancement presence, worth about 4 runs. His 2024 value came from steals instead. The low 2025 steals figure is a net of steals against caught stealings and pickoffs, so it is worth a second look before anyone quotes it.
+
+### 9.7 Caveats
+
+- **The slot weights are in-sample for one check.** The quality-based weights use training seasons only; the speed-based check uses 2016–2025 because sprint speed does not exist earlier.
+- **The batter layer is confounded by batting order,** as shown above, and no control for the opposing pitcher was applied. Treat its numbers as an upper bound on a real effect.
+- **No lead-distance, jump or pitch-selection data.** Whether a runner changes what the pitcher throws cannot be seen in Retrosheet.
+- **Dropping the leftover on strikeout-plus-steal plays** loses a small amount of real advancement.
+- **Same general caveats as section 6:** fWAR is second-hand and ends in 2023, next season's playing time is taken as known, intervals are uncorrected for multiple comparisons.
+
+### 9.8 What it means for the product
+
+Show it. It is a good, legible stat: "runs his team gained beyond the usual while he was on base", with steals beside it. It is already inside both WAR versions as baserunning, so it needs no new weight and it will not change a forecast.
+
+**Files:** `poc/war/presence.py`, `poc/war/presence_eval.py`; tables `poc/war/results/r1_presence_slot_weights.json`, `r2_presence_reliability.csv`, `r3_presence_leaderboard.csv` (our metric only, no rWAR or fWAR values), `r4_presence_team_prediction.csv`, `r5_presence_player_prediction.csv`, `r6_presence_summary.json`. One small change to `evaluate_team.py` lets the paired comparison include version A.
+
+### 9.9 Dropped: a with-or-without-you study
+
+A with-or-without-you study was considered and dropped at the owner's request, because the result would depend mostly on how deep each team's bench is.
