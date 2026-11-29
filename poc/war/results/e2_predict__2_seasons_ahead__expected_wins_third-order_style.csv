@@ -1,0 +1,13 @@
+,rmse,lo,hi,vs_rWAR,vs_rWAR_lo,vs_rWAR_hi,vs_fWAR,vs_fWAR_lo,vs_fWAR_hi,n,train_rmse
+rWAR,9.76,8.8,10.72,0.0,0.0,0.0,0.38,0.13,0.63,150,7.45
+fWAR,9.38,8.39,10.37,-0.38,-0.63,-0.13,0.0,0.0,0.0,150,7.34
+"ours predictive A (classic components, weighted)",9.23,8.24,10.24,-0.54,-0.89,-0.19,-0.16,-0.45,0.14,150,6.99
+ours predictive B (A + pressure split),9.23,8.24,10.25,-0.53,-0.88,-0.18,-0.15,-0.44,0.15,150,6.99
+ours predictive C (B + situational + clutch),9.24,8.25,10.25,-0.53,-0.88,-0.18,-0.15,-0.44,0.14,150,6.99
+ours predictive D (B + sample-size weights),9.5,8.51,10.5,-0.27,-0.6,0.07,0.12,-0.18,0.42,150,7.04
+ours neutral + FIP (fWAR design replica),9.37,8.39,10.38,-0.4,-0.65,-0.14,-0.02,-0.23,0.19,150,7.19
+ours sequencing-neutral (descriptive),9.65,8.66,10.67,-0.12,-0.32,0.09,0.27,0.06,0.47,150,7.31
+ours context RE24 (descriptive),9.87,8.88,10.84,0.1,-0.14,0.33,0.49,0.21,0.78,150,7.4
+ours context + 0.5 timing (descriptive),9.97,9.02,10.99,0.21,-0.04,0.45,0.59,0.32,0.9,150,7.44
+ours context + 1.0 timing (descriptive),10.15,9.19,11.16,0.39,0.11,0.67,0.77,0.46,1.1,150,7.52
+baseline: the team's own figure two seasons ago,11.46,10.37,12.61,1.69,0.96,2.4,2.07,1.34,2.81,150,8.59

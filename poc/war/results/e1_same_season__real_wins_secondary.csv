@@ -1,0 +1,12 @@
+,rmse_as_published,rmse_calibrated,lo,hi,cal_vs_rWAR,cal_vs_rWAR_lo,cal_vs_rWAR_hi,cal_vs_fWAR,cal_vs_fWAR_lo,cal_vs_fWAR_hi
+rWAR,4.88,4.9,4.45,5.36,0.0,0.0,0.0,-0.4,-0.86,0.05
+fWAR,5.3,5.3,4.8,5.8,0.4,-0.05,0.86,0.0,0.0,0.0
+"ours predictive A (classic components, weighted)",,5.88,5.34,6.44,0.98,0.47,1.52,0.58,0.16,1.03
+ours predictive B (A + pressure split),,5.88,5.34,6.44,0.98,0.47,1.53,0.58,0.15,1.03
+ours predictive C (B + situational + clutch),,5.85,5.31,6.4,0.95,0.44,1.5,0.55,0.12,1.01
+ours predictive D (B + sample-size weights),,6.31,5.73,6.9,1.42,0.86,1.95,1.02,0.57,1.46
+ours neutral + FIP (fWAR design replica),5.82,5.5,5.0,6.02,0.6,0.06,1.12,0.2,-0.25,0.63
+ours sequencing-neutral (descriptive),5.11,5.01,4.54,5.49,0.11,-0.34,0.55,-0.29,-0.72,0.12
+ours context RE24 (descriptive),4.37,4.22,3.82,4.62,-0.68,-1.07,-0.29,-1.08,-1.54,-0.61
+ours context + 0.5 timing (descriptive),2.41,2.34,2.13,2.55,-2.56,-2.94,-2.16,-2.96,-3.41,-2.48
+ours context + 1.0 timing (descriptive),1.0,0.82,0.75,0.88,-4.08,-4.53,-3.63,-4.48,-4.99,-3.98

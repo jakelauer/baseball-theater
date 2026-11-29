@@ -1,0 +1,49 @@
+group,target,predictor,n,r,r_minus_rWAR,lo_rWAR,hi_rWAR,r_minus_fWAR,lo_fWAR,hi_fWAR
+"position players, 400+ PA both seasons",next rWAR,rWAR,858,0.504,0.0,0.0,0.0,0.038,0.01,0.066
+"position players, 400+ PA both seasons",next rWAR,fWAR,858,0.466,-0.038,-0.066,-0.01,0.0,0.0,0.0
+"position players, 400+ PA both seasons",next rWAR,ours predictive A,858,0.474,-0.03,-0.064,0.005,0.008,-0.025,0.039
+"position players, 400+ PA both seasons",next rWAR,ours predictive B,858,0.474,-0.03,-0.064,0.005,0.008,-0.024,0.04
+"position players, 400+ PA both seasons",next rWAR,ours predictive D,858,0.487,-0.017,-0.051,0.016,0.02,-0.011,0.052
+"position players, 400+ PA both seasons",next rWAR,ours sequencing-neutral,858,0.478,-0.026,-0.056,0.001,0.011,-0.015,0.038
+"position players, 400+ PA both seasons",next rWAR,ours context,858,0.44,-0.064,-0.095,-0.033,-0.026,-0.057,0.007
+"position players, 400+ PA both seasons",next rWAR,ours context + 0.5 timing,858,0.435,-0.069,-0.103,-0.035,-0.031,-0.066,0.005
+"position players, 400+ PA both seasons",next fWAR,rWAR,858,0.481,0.0,0.0,0.0,-0.032,-0.062,-0.001
+"position players, 400+ PA both seasons",next fWAR,fWAR,858,0.513,0.032,0.001,0.062,0.0,0.0,0.0
+"position players, 400+ PA both seasons",next fWAR,ours predictive A,858,0.505,0.024,-0.011,0.058,-0.008,-0.037,0.022
+"position players, 400+ PA both seasons",next fWAR,ours predictive B,858,0.505,0.024,-0.01,0.058,-0.008,-0.038,0.022
+"position players, 400+ PA both seasons",next fWAR,ours predictive D,858,0.513,0.033,-0.001,0.066,0.001,-0.028,0.03
+"position players, 400+ PA both seasons",next fWAR,ours sequencing-neutral,858,0.494,0.013,-0.013,0.039,-0.018,-0.044,0.007
+"position players, 400+ PA both seasons",next fWAR,ours context,858,0.457,-0.024,-0.056,0.007,-0.055,-0.086,-0.023
+"position players, 400+ PA both seasons",next fWAR,ours context + 0.5 timing,858,0.442,-0.038,-0.072,-0.007,-0.07,-0.104,-0.036
+"position players, 400+ PA both seasons",next ours (sequencing-neutral),rWAR,858,0.456,0.0,0.0,0.0,-0.012,-0.038,0.015
+"position players, 400+ PA both seasons",next ours (sequencing-neutral),fWAR,858,0.468,0.012,-0.015,0.038,0.0,0.0,0.0
+"position players, 400+ PA both seasons",next ours (sequencing-neutral),ours predictive A,858,0.522,0.066,0.034,0.098,0.054,0.024,0.084
+"position players, 400+ PA both seasons",next ours (sequencing-neutral),ours predictive B,858,0.523,0.067,0.034,0.099,0.055,0.025,0.085
+"position players, 400+ PA both seasons",next ours (sequencing-neutral),ours predictive D,858,0.535,0.078,0.047,0.108,0.066,0.037,0.096
+"position players, 400+ PA both seasons",next ours (sequencing-neutral),ours sequencing-neutral,858,0.52,0.064,0.039,0.088,0.052,0.026,0.077
+"position players, 400+ PA both seasons",next ours (sequencing-neutral),ours context,858,0.478,0.022,-0.007,0.052,0.01,-0.021,0.041
+"position players, 400+ PA both seasons",next ours (sequencing-neutral),ours context + 0.5 timing,858,0.465,0.008,-0.024,0.039,-0.004,-0.037,0.03
+"pitchers, 100+ IP both seasons",next rWAR,rWAR,520,0.273,0.0,0.0,0.0,-0.088,-0.149,-0.034
+"pitchers, 100+ IP both seasons",next rWAR,fWAR,520,0.362,0.088,0.034,0.149,0.0,0.0,0.0
+"pitchers, 100+ IP both seasons",next rWAR,ours predictive A,520,0.422,0.148,0.088,0.21,0.06,0.02,0.099
+"pitchers, 100+ IP both seasons",next rWAR,ours predictive D,520,0.427,0.154,0.092,0.215,0.065,0.025,0.103
+"pitchers, 100+ IP both seasons",next rWAR,ours FIP replica,520,0.362,0.088,0.032,0.149,0.0,-0.022,0.022
+"pitchers, 100+ IP both seasons",next rWAR,ours sequencing-neutral,520,0.308,0.035,-0.006,0.075,-0.053,-0.101,-0.008
+"pitchers, 100+ IP both seasons",next rWAR,ours context,520,0.266,-0.007,-0.031,0.015,-0.096,-0.153,-0.043
+"pitchers, 100+ IP both seasons",next rWAR,ours context + 0.5 timing,520,0.275,0.001,-0.023,0.025,-0.087,-0.144,-0.033
+"pitchers, 100+ IP both seasons",next fWAR,rWAR,520,0.328,0.0,0.0,0.0,-0.152,-0.209,-0.096
+"pitchers, 100+ IP both seasons",next fWAR,fWAR,520,0.48,0.152,0.096,0.209,0.0,0.0,0.0
+"pitchers, 100+ IP both seasons",next fWAR,ours predictive A,520,0.532,0.203,0.147,0.255,0.051,0.011,0.091
+"pitchers, 100+ IP both seasons",next fWAR,ours predictive D,520,0.54,0.212,0.155,0.264,0.06,0.021,0.099
+"pitchers, 100+ IP both seasons",next fWAR,ours FIP replica,520,0.473,0.145,0.087,0.204,-0.007,-0.029,0.016
+"pitchers, 100+ IP both seasons",next fWAR,ours sequencing-neutral,520,0.386,0.058,0.02,0.096,-0.094,-0.14,-0.047
+"pitchers, 100+ IP both seasons",next fWAR,ours context,520,0.334,0.005,-0.017,0.027,-0.147,-0.202,-0.093
+"pitchers, 100+ IP both seasons",next fWAR,ours context + 0.5 timing,520,0.344,0.015,-0.007,0.037,-0.137,-0.193,-0.085
+"pitchers, 100+ IP both seasons",next ours (sequencing-neutral),rWAR,520,0.339,0.0,0.0,0.0,-0.092,-0.15,-0.039
+"pitchers, 100+ IP both seasons",next ours (sequencing-neutral),fWAR,520,0.432,0.092,0.039,0.15,0.0,0.0,0.0
+"pitchers, 100+ IP both seasons",next ours (sequencing-neutral),ours predictive A,520,0.519,0.18,0.121,0.237,0.087,0.049,0.127
+"pitchers, 100+ IP both seasons",next ours (sequencing-neutral),ours predictive D,520,0.523,0.184,0.125,0.243,0.092,0.054,0.13
+"pitchers, 100+ IP both seasons",next ours (sequencing-neutral),ours FIP replica,520,0.445,0.106,0.049,0.166,0.014,-0.007,0.035
+"pitchers, 100+ IP both seasons",next ours (sequencing-neutral),ours sequencing-neutral,520,0.407,0.068,0.03,0.107,-0.024,-0.07,0.02
+"pitchers, 100+ IP both seasons",next ours (sequencing-neutral),ours context,520,0.351,0.012,-0.012,0.035,-0.08,-0.136,-0.028
+"pitchers, 100+ IP both seasons",next ours (sequencing-neutral),ours context + 0.5 timing,520,0.357,0.018,-0.006,0.042,-0.074,-0.131,-0.023

@@ -1,0 +1,794 @@
+{
+	"h1 | expected wins: BaseRuns | rWAR": {
+		"ballast_pa": 300,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			59.478,
+			0.841,
+			0.562
+		]
+	},
+	"h1 | expected wins: BaseRuns | fWAR": {
+		"ballast_pa": 300,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			57.064,
+			0.779,
+			0.848
+		]
+	},
+	"h1 | expected wins: BaseRuns | ours predictive A (classic components, weighted)": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			47.81,
+			1.281,
+			1.031
+		]
+	},
+	"h1 | expected wins: BaseRuns | ours predictive B (A + pressure split)": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			47.858,
+			1.275,
+			1.035
+		]
+	},
+	"h1 | expected wins: BaseRuns | ours predictive C (B + situational + clutch)": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			47.919,
+			1.274,
+			1.031
+		]
+	},
+	"h1 | expected wins: BaseRuns | ours predictive D (B + sample-size weights)": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			46.234,
+			1.254,
+			1.063
+		]
+	},
+	"h1 | expected wins: BaseRuns | ours neutral + FIP (fWAR design replica)": {
+		"ballast_pa": 300,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			57.703,
+			0.759,
+			0.816
+		]
+	},
+	"h1 | expected wins: BaseRuns | ours sequencing-neutral (descriptive)": {
+		"ballast_pa": 300,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			58.683,
+			0.854,
+			0.634
+		]
+	},
+	"h1 | expected wins: BaseRuns | ours context RE24 (descriptive)": {
+		"ballast_pa": 200,
+		"ballast_outs": 100,
+		"const_pos_pit": [
+			59.137,
+			0.819,
+			0.608
+		]
+	},
+	"h1 | expected wins: BaseRuns | ours context + 0.5 timing (descriptive)": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			59.393,
+			0.813,
+			0.572
+		]
+	},
+	"h1 | expected wins: BaseRuns | ours context + 1.0 timing (descriptive)": {
+		"ballast_pa": 300,
+		"ballast_outs": 100,
+		"const_pos_pit": [
+			60.116,
+			0.836,
+			0.588
+		]
+	},
+	"h1 | expected wins: third-order style | rWAR": {
+		"ballast_pa": 300,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			58.976,
+			0.881,
+			0.549
+		]
+	},
+	"h1 | expected wins: third-order style | fWAR": {
+		"ballast_pa": 300,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			56.958,
+			0.801,
+			0.83
+		]
+	},
+	"h1 | expected wins: third-order style | ours predictive A (classic components, weighted)": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			47.35,
+			1.327,
+			1.012
+		]
+	},
+	"h1 | expected wins: third-order style | ours predictive B (A + pressure split)": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			47.393,
+			1.321,
+			1.016
+		]
+	},
+	"h1 | expected wins: third-order style | ours predictive C (B + situational + clutch)": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			47.455,
+			1.32,
+			1.012
+		]
+	},
+	"h1 | expected wins: third-order style | ours predictive D (B + sample-size weights)": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			45.687,
+			1.304,
+			1.043
+		]
+	},
+	"h1 | expected wins: third-order style | ours neutral + FIP (fWAR design replica)": {
+		"ballast_pa": 450,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			57.687,
+			0.845,
+			0.798
+		]
+	},
+	"h1 | expected wins: third-order style | ours sequencing-neutral (descriptive)": {
+		"ballast_pa": 300,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			58.37,
+			0.877,
+			0.631
+		]
+	},
+	"h1 | expected wins: third-order style | ours context RE24 (descriptive)": {
+		"ballast_pa": 300,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			59.2,
+			0.89,
+			0.555
+		]
+	},
+	"h1 | expected wins: third-order style | ours context + 0.5 timing (descriptive)": {
+		"ballast_pa": 300,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			59.373,
+			0.884,
+			0.554
+		]
+	},
+	"h1 | expected wins: third-order style | ours context + 1.0 timing (descriptive)": {
+		"ballast_pa": 300,
+		"ballast_outs": 100,
+		"const_pos_pit": [
+			60.004,
+			0.86,
+			0.568
+		]
+	},
+	"h1 | expected wins: PythagenPat on real runs | rWAR": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			57.726,
+			0.921,
+			0.516
+		]
+	},
+	"h1 | expected wins: PythagenPat on real runs | fWAR": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			55.417,
+			0.857,
+			0.808
+		]
+	},
+	"h1 | expected wins: PythagenPat on real runs | ours predictive A (classic components, weighted)": {
+		"ballast_pa": 100,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			44.903,
+			1.35,
+			1.038
+		]
+	},
+	"h1 | expected wins: PythagenPat on real runs | ours predictive B (A + pressure split)": {
+		"ballast_pa": 100,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			44.952,
+			1.345,
+			1.041
+		]
+	},
+	"h1 | expected wins: PythagenPat on real runs | ours predictive C (B + situational + clutch)": {
+		"ballast_pa": 100,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			45.028,
+			1.344,
+			1.037
+		]
+	},
+	"h1 | expected wins: PythagenPat on real runs | ours predictive D (B + sample-size weights)": {
+		"ballast_pa": 100,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			42.784,
+			1.36,
+			1.038
+		]
+	},
+	"h1 | expected wins: PythagenPat on real runs | ours neutral + FIP (fWAR design replica)": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			56.244,
+			0.825,
+			0.781
+		]
+	},
+	"h1 | expected wins: PythagenPat on real runs | ours sequencing-neutral (descriptive)": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			56.911,
+			0.91,
+			0.63
+		]
+	},
+	"h1 | expected wins: PythagenPat on real runs | ours context RE24 (descriptive)": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			57.698,
+			0.917,
+			0.564
+		]
+	},
+	"h1 | expected wins: PythagenPat on real runs | ours context + 0.5 timing (descriptive)": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			57.795,
+			0.902,
+			0.579
+		]
+	},
+	"h1 | expected wins: PythagenPat on real runs | ours context + 1.0 timing (descriptive)": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			58.533,
+			0.868,
+			0.571
+		]
+	},
+	"h1 | real wins (secondary) | rWAR": {
+		"ballast_pa": 300,
+		"ballast_outs": 200,
+		"const_pos_pit": [
+			56.943,
+			0.939,
+			0.737
+		]
+	},
+	"h1 | real wins (secondary) | fWAR": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			53.731,
+			0.827,
+			0.974
+		]
+	},
+	"h1 | real wins (secondary) | ours predictive A (classic components, weighted)": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			43.768,
+			1.365,
+			1.241
+		]
+	},
+	"h1 | real wins (secondary) | ours predictive B (A + pressure split)": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			43.829,
+			1.357,
+			1.247
+		]
+	},
+	"h1 | real wins (secondary) | ours predictive C (B + situational + clutch)": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			43.9,
+			1.357,
+			1.241
+		]
+	},
+	"h1 | real wins (secondary) | ours predictive D (B + sample-size weights)": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			42.079,
+			1.337,
+			1.273
+		]
+	},
+	"h1 | real wins (secondary) | ours neutral + FIP (fWAR design replica)": {
+		"ballast_pa": 300,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			55.213,
+			0.844,
+			0.899
+		]
+	},
+	"h1 | real wins (secondary) | ours sequencing-neutral (descriptive)": {
+		"ballast_pa": 300,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			56.09,
+			0.936,
+			0.728
+		]
+	},
+	"h1 | real wins (secondary) | ours context RE24 (descriptive)": {
+		"ballast_pa": 200,
+		"ballast_outs": 100,
+		"const_pos_pit": [
+			56.27,
+			0.899,
+			0.722
+		]
+	},
+	"h1 | real wins (secondary) | ours context + 0.5 timing (descriptive)": {
+		"ballast_pa": 200,
+		"ballast_outs": 100,
+		"const_pos_pit": [
+			56.373,
+			0.894,
+			0.727
+		]
+	},
+	"h1 | real wins (secondary) | ours context + 1.0 timing (descriptive)": {
+		"ballast_pa": 450,
+		"ballast_outs": 200,
+		"const_pos_pit": [
+			57.419,
+			0.993,
+			0.773
+		]
+	},
+	"h2 | expected wins: BaseRuns | rWAR": {
+		"ballast_pa": 200,
+		"ballast_outs": 300,
+		"const_pos_pit": [
+			65.728,
+			0.673,
+			0.507
+		]
+	},
+	"h2 | expected wins: BaseRuns | fWAR": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			64.222,
+			0.626,
+			0.616
+		]
+	},
+	"h2 | expected wins: BaseRuns | ours predictive A (classic components, weighted)": {
+		"ballast_pa": 50,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			56.86,
+			0.998,
+			0.76
+		]
+	},
+	"h2 | expected wins: BaseRuns | ours predictive B (A + pressure split)": {
+		"ballast_pa": 50,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			56.887,
+			0.993,
+			0.764
+		]
+	},
+	"h2 | expected wins: BaseRuns | ours predictive C (B + situational + clutch)": {
+		"ballast_pa": 50,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			56.927,
+			0.992,
+			0.761
+		]
+	},
+	"h2 | expected wins: BaseRuns | ours predictive D (B + sample-size weights)": {
+		"ballast_pa": 50,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			54.794,
+			1.007,
+			0.774
+		]
+	},
+	"h2 | expected wins: BaseRuns | ours neutral + FIP (fWAR design replica)": {
+		"ballast_pa": 200,
+		"ballast_outs": 100,
+		"const_pos_pit": [
+			64.109,
+			0.65,
+			0.624
+		]
+	},
+	"h2 | expected wins: BaseRuns | ours sequencing-neutral (descriptive)": {
+		"ballast_pa": 100,
+		"ballast_outs": 200,
+		"const_pos_pit": [
+			64.7,
+			0.69,
+			0.507
+		]
+	},
+	"h2 | expected wins: BaseRuns | ours context RE24 (descriptive)": {
+		"ballast_pa": 200,
+		"ballast_outs": 300,
+		"const_pos_pit": [
+			65.374,
+			0.746,
+			0.47
+		]
+	},
+	"h2 | expected wins: BaseRuns | ours context + 0.5 timing (descriptive)": {
+		"ballast_pa": 200,
+		"ballast_outs": 300,
+		"const_pos_pit": [
+			65.392,
+			0.724,
+			0.508
+		]
+	},
+	"h2 | expected wins: BaseRuns | ours context + 1.0 timing (descriptive)": {
+		"ballast_pa": 200,
+		"ballast_outs": 300,
+		"const_pos_pit": [
+			65.747,
+			0.684,
+			0.537
+		]
+	},
+	"h2 | expected wins: third-order style | rWAR": {
+		"ballast_pa": 200,
+		"ballast_outs": 300,
+		"const_pos_pit": [
+			65.296,
+			0.72,
+			0.472
+		]
+	},
+	"h2 | expected wins: third-order style | fWAR": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			64.006,
+			0.667,
+			0.58
+		]
+	},
+	"h2 | expected wins: third-order style | ours predictive A (classic components, weighted)": {
+		"ballast_pa": 50,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			56.404,
+			1.06,
+			0.716
+		]
+	},
+	"h2 | expected wins: third-order style | ours predictive B (A + pressure split)": {
+		"ballast_pa": 50,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			56.429,
+			1.055,
+			0.721
+		]
+	},
+	"h2 | expected wins: third-order style | ours predictive C (B + situational + clutch)": {
+		"ballast_pa": 50,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			56.467,
+			1.054,
+			0.719
+		]
+	},
+	"h2 | expected wins: third-order style | ours predictive D (B + sample-size weights)": {
+		"ballast_pa": 50,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			54.236,
+			1.073,
+			0.725
+		]
+	},
+	"h2 | expected wins: third-order style | ours neutral + FIP (fWAR design replica)": {
+		"ballast_pa": 200,
+		"ballast_outs": 100,
+		"const_pos_pit": [
+			63.85,
+			0.687,
+			0.596
+		]
+	},
+	"h2 | expected wins: third-order style | ours sequencing-neutral (descriptive)": {
+		"ballast_pa": 200,
+		"ballast_outs": 200,
+		"const_pos_pit": [
+			64.403,
+			0.777,
+			0.48
+		]
+	},
+	"h2 | expected wins: third-order style | ours context RE24 (descriptive)": {
+		"ballast_pa": 200,
+		"ballast_outs": 300,
+		"const_pos_pit": [
+			65.082,
+			0.787,
+			0.438
+		]
+	},
+	"h2 | expected wins: third-order style | ours context + 0.5 timing (descriptive)": {
+		"ballast_pa": 200,
+		"ballast_outs": 300,
+		"const_pos_pit": [
+			65.12,
+			0.768,
+			0.469
+		]
+	},
+	"h2 | expected wins: third-order style | ours context + 1.0 timing (descriptive)": {
+		"ballast_pa": 200,
+		"ballast_outs": 450,
+		"const_pos_pit": [
+			65.548,
+			0.728,
+			0.546
+		]
+	},
+	"h2 | expected wins: PythagenPat on real runs | rWAR": {
+		"ballast_pa": 100,
+		"ballast_outs": 300,
+		"const_pos_pit": [
+			64.443,
+			0.72,
+			0.477
+		]
+	},
+	"h2 | expected wins: PythagenPat on real runs | fWAR": {
+		"ballast_pa": 100,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			62.998,
+			0.682,
+			0.585
+		]
+	},
+	"h2 | expected wins: PythagenPat on real runs | ours predictive A (classic components, weighted)": {
+		"ballast_pa": 50,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			55.35,
+			1.097,
+			0.757
+		]
+	},
+	"h2 | expected wins: PythagenPat on real runs | ours predictive B (A + pressure split)": {
+		"ballast_pa": 50,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			55.372,
+			1.093,
+			0.762
+		]
+	},
+	"h2 | expected wins: PythagenPat on real runs | ours predictive C (B + situational + clutch)": {
+		"ballast_pa": 50,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			55.421,
+			1.092,
+			0.759
+		]
+	},
+	"h2 | expected wins: PythagenPat on real runs | ours predictive D (B + sample-size weights)": {
+		"ballast_pa": 50,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			53.159,
+			1.12,
+			0.749
+		]
+	},
+	"h2 | expected wins: PythagenPat on real runs | ours neutral + FIP (fWAR design replica)": {
+		"ballast_pa": 100,
+		"ballast_outs": 100,
+		"const_pos_pit": [
+			63.011,
+			0.694,
+			0.598
+		]
+	},
+	"h2 | expected wins: PythagenPat on real runs | ours sequencing-neutral (descriptive)": {
+		"ballast_pa": 100,
+		"ballast_outs": 100,
+		"const_pos_pit": [
+			63.394,
+			0.782,
+			0.449
+		]
+	},
+	"h2 | expected wins: PythagenPat on real runs | ours context RE24 (descriptive)": {
+		"ballast_pa": 100,
+		"ballast_outs": 300,
+		"const_pos_pit": [
+			64.15,
+			0.774,
+			0.475
+		]
+	},
+	"h2 | expected wins: PythagenPat on real runs | ours context + 0.5 timing (descriptive)": {
+		"ballast_pa": 100,
+		"ballast_outs": 300,
+		"const_pos_pit": [
+			64.14,
+			0.751,
+			0.519
+		]
+	},
+	"h2 | expected wins: PythagenPat on real runs | ours context + 1.0 timing (descriptive)": {
+		"ballast_pa": 100,
+		"ballast_outs": 300,
+		"const_pos_pit": [
+			64.549,
+			0.704,
+			0.558
+		]
+	},
+	"h2 | real wins (secondary) | rWAR": {
+		"ballast_pa": 200,
+		"ballast_outs": 300,
+		"const_pos_pit": [
+			62.871,
+			0.764,
+			0.665
+		]
+	},
+	"h2 | real wins (secondary) | fWAR": {
+		"ballast_pa": 100,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			60.908,
+			0.672,
+			0.779
+		]
+	},
+	"h2 | real wins (secondary) | ours predictive A (classic components, weighted)": {
+		"ballast_pa": 50,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			52.903,
+			1.082,
+			0.992
+		]
+	},
+	"h2 | real wins (secondary) | ours predictive B (A + pressure split)": {
+		"ballast_pa": 50,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			52.947,
+			1.075,
+			0.998
+		]
+	},
+	"h2 | real wins (secondary) | ours predictive C (B + situational + clutch)": {
+		"ballast_pa": 50,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			52.986,
+			1.074,
+			0.995
+		]
+	},
+	"h2 | real wins (secondary) | ours predictive D (B + sample-size weights)": {
+		"ballast_pa": 100,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			51.589,
+			1.099,
+			1.001
+		]
+	},
+	"h2 | real wins (secondary) | ours neutral + FIP (fWAR design replica)": {
+		"ballast_pa": 200,
+		"ballast_outs": 100,
+		"const_pos_pit": [
+			61.28,
+			0.739,
+			0.755
+		]
+	},
+	"h2 | real wins (secondary) | ours sequencing-neutral (descriptive)": {
+		"ballast_pa": 100,
+		"ballast_outs": 200,
+		"const_pos_pit": [
+			61.774,
+			0.783,
+			0.645
+		]
+	},
+	"h2 | real wins (secondary) | ours context RE24 (descriptive)": {
+		"ballast_pa": 100,
+		"ballast_outs": 300,
+		"const_pos_pit": [
+			62.293,
+			0.787,
+			0.645
+		]
+	},
+	"h2 | real wins (secondary) | ours context + 0.5 timing (descriptive)": {
+		"ballast_pa": 100,
+		"ballast_outs": 300,
+		"const_pos_pit": [
+			62.392,
+			0.766,
+			0.674
+		]
+	},
+	"h2 | real wins (secondary) | ours context + 1.0 timing (descriptive)": {
+		"ballast_pa": 200,
+		"ballast_outs": 300,
+		"const_pos_pit": [
+			62.91,
+			0.78,
+			0.685
+		]
+	}
+}

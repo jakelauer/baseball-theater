@@ -83,7 +83,22 @@ def season_credit(year: int, t: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.Da
 	d["re_bat"] = d.dre.where(is_pa, 0.0)
 	d["wpa_bat"] = d.dwe.where(is_pa, 0.0)
 	d["li_pa"] = d.li.where(is_pa, 0.0)
+	# Split the neutral batting value by kind of event, so stage 4 can ask how much of each
+	# kind carries over to next season. `lw_roe` (reaching on an error) and the grounder
+	# counts feed the "does the batter force errors" test.
+	d["lw_k"] = d.lw.where(d.ev0 == "K", 0.0)
+	d["lw_bb"] = d.lw.where(d.ev0.isin(["BB", "IBB", "HBP"]), 0.0)
+	d["lw_hr"] = d.lw.where(d.ev0 == "HR", 0.0)
+	d["lw_roe"] = d.lw.where(d.ev0 == "ROE", 0.0)
+	d["lw_bipx"] = d.lw - d.lw_k - d.lw_bb - d.lw_hr - d.lw_roe
+	d["n_roe"] = (is_pa & (d.ev0 == "ROE")).astype(int)
+	d["n_gb"] = (is_pa & (d.bip == 1) & (d.bbt == "G")).astype(int)
+	d["n_gb_nohit"] = (is_pa & (d.bip == 1) & (d.bbt == "G") & ((d.single + d.double + d.triple) == 0)).astype(int)
+	any_err = d[[f"e{i}" for i in range(1, 10)]].sum(axis=1) > 0
+	d["run_res_err"] = d.run_res.where(any_err, 0.0)
 	bat = d[is_pa].groupby(["gid", "batteam", "batter"], sort=False).agg(
+		lw_k=("lw_k", "sum"), lw_bb=("lw_bb", "sum"), lw_hr=("lw_hr", "sum"), lw_roe=("lw_roe", "sum"), lw_bipx=("lw_bipx", "sum"),
+		n_roe=("n_roe", "sum"), n_gb=("n_gb", "sum"), n_gb_nohit=("n_gb_nohit", "sum"),
 		pa=("pa", "sum"), pa_p=("pa_p", "sum"), pa_dh=("pa_dh", "sum"), bat_lw=("lw", "sum"), bat_exp=("bat_exp", "sum"),
 		re_bat=("re_bat", "sum"), wpa_bat=("wpa_bat", "sum"), li_bat=("li_pa", "sum"), gdp=("gdp", "sum"), dpopp=("dpopp", "sum"),
 	).reset_index().rename(columns={"batteam": "team", "batter": "player"})
@@ -104,11 +119,12 @@ def season_credit(year: int, t: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.Da
 		parts.append(pd.DataFrame({
 			"gid": d.gid[m], "team": d.batteam[m], "player": d[f"br{b + 1}_pre"][m],
 			"br": d.run_res[m] * wts[m, b] / tot[m],
+			"br_err": d.run_res_err[m] * wts[m, b] / tot[m],  # the part earned on plays where a fielder was charged an error
 			"re_run": np.where(is_pa[m], 0.0, d.dre[m] * wts[m, b] / tot[m]),
 			"wpa_run": np.where(is_pa[m], 0.0, d.dwe[m] * wts[m, b] / tot[m]),
 		}))
 	alone = (tot == 0) & is_pa.to_numpy()
-	parts.append(pd.DataFrame({"gid": d.gid[alone], "team": d.batteam[alone], "player": d.batter[alone], "br": d.run_res[alone], "re_run": 0.0, "wpa_run": 0.0}))
+	parts.append(pd.DataFrame({"gid": d.gid[alone], "team": d.batteam[alone], "player": d.batter[alone], "br": d.run_res[alone], "br_err": d.run_res_err[alone], "re_run": 0.0, "wpa_run": 0.0}))
 	run = pd.concat(parts).groupby(["gid", "team", "player"], sort=False).sum().reset_index()
 	bat = bat.merge(run, on=["gid", "team", "player"], how="outer").fillna(0.0)
 	bat["season"] = year
@@ -124,6 +140,7 @@ def season_credit(year: int, t: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.Da
 	d["cat_np"] = np.where(~is_pa, np.where(steal, -0.5 * d.dre, np.where(pb, -d.dre, 0.0)), 0.0)
 	fip_ev = d.ev0.isin(FIP_EVENTS)
 	d["fip_def"] = -np.where(is_bip, d.lw_bip, np.where(is_pa, d.lw, 0.0))
+	d["pk_def"], d["pbb_def"], d["phr_def"] = -d.lw_k, -d.lw_bb, -d.lw_hr
 	d["type_def"] = (-(d.lw_bbt - d.lw_bip)).where(is_bip, 0.0).fillna(0.0)
 	d["bipres_lw"] = (-(d.lw - d.lw_bbt)).where(is_bip, 0.0).fillna(0.0)
 	d["lw_def"] = -d.lw
@@ -139,7 +156,7 @@ def season_credit(year: int, t: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.Da
 	d["bip_vp"] = (is_bip & vp).astype(int)
 	d["ctx_pa"] = d.pit_nonbip + d.pit_bipexp
 	d["re_def_pa"] = d.re_def.where(is_pa, 0.0)
-	means = d[is_pa].groupby(vp[is_pa].rename("vp").astype(int))[["bf", "bipn", "ctx_pa", "pot", "fip_def", "type_def", "re_def_pa"]].sum().reset_index()
+	means = d[is_pa].groupby(vp[is_pa].rename("vp").astype(int))[["bf", "bipn", "ctx_pa", "pot", "fip_def", "type_def", "re_def_pa", "lw_def", "bipres_lw", "pk_def", "pbb_def", "phr_def"]].sum().reset_index()
 	means["season"] = year
 	means["re_def_np"] = float(d.re_def[~is_pa].sum())
 	means["pit_np"] = float(d.pit_np.sum())
@@ -148,7 +165,7 @@ def season_credit(year: int, t: dict) -> tuple[pd.DataFrame, pd.DataFrame, pd.Da
 	d["starter"] = (d.pitcher == first_pitcher).astype(int)
 	pit = d.groupby(["gid", "pitteam", "pitcher"], sort=False).agg(
 		bf=("bf", "sum"), bf_vp=("bf_vp", "sum"), bip_vp=("bip_vp", "sum"), outs=("outs_made", "sum"), starter=("starter", "max"), bip=("bipn", "sum"), pit_nonbip=("pit_nonbip", "sum"),
-		pit_bipexp=("pit_bipexp", "sum"), pot=("pot", "sum"), pit_np=("pit_np", "sum"), fip_def=("fip_def", "sum"), type_def=("type_def", "sum"),
+		pit_bipexp=("pit_bipexp", "sum"), pot=("pot", "sum"), pit_np=("pit_np", "sum"), fip_def=("fip_def", "sum"), pk_def=("pk_def", "sum"), pbb_def=("pbb_def", "sum"), phr_def=("phr_def", "sum"), type_def=("type_def", "sum"),
 		bipres_lw=("bipres_lw", "sum"), lw_def=("lw_def", "sum"), re_def=("re_def", "sum"), wpa_def=("wpa_def", "sum"), li_entry=("li", "first"),
 		li_sum=("li_pa", "sum"), runs=("runs", "sum"),
 	).reset_index().rename(columns={"pitteam": "team", "pitcher": "player"})

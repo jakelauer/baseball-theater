@@ -77,6 +77,7 @@ def main() -> None:
 		for year in range(2016, args.last + 1):
 			fetch(f"{base}/expected_statistics?type=batter&year={year}&position=&team=&min=1&csv=true", DATA / "savant" / f"xstats_batter_{year}.csv")
 			fetch(f"{base}/expected_statistics?type=pitcher&year={year}&position=&team=&min=1&csv=true", DATA / "savant" / f"xstats_pitcher_{year}.csv")
+			fetch(f"{base}/sprint_speed?year={year}&position=&team=&min=0&csv=true", DATA / "savant" / f"sprint_{year}.csv")
 			fetch(f"{base}/outs_above_average?type=Fielder&startYear={year}&endYear={year}&split=no&team=&range=year&min=1&pos=&roles=&viz=hide&csv=true", DATA / "savant" / f"oaa_{year}.csv")
 
 

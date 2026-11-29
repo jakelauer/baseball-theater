@@ -1,0 +1,135 @@
+{
+	"A": {
+		"hitters": {
+			"c_lw_k": 0.501,
+			"c_lw_bb": 0.916,
+			"c_lw_hr": 0.614,
+			"c_lw_bipx": 0.371,
+			"c_lw_roe": 0.371,
+			"dp_raa": 0.115,
+			"c_br_err": 0.531,
+			"br_oth": 0.531,
+			"fld_full": 0.297
+		},
+		"pitchers": {
+			"c_pk_def": 0.954,
+			"c_pbb_def": 0.53,
+			"c_phr_def": 0.264,
+			"type_def_raa": 0.201,
+			"bipres_lw_raa": 0.129,
+			"p_rest": 0.264
+		}
+	},
+	"B": {
+		"hitters": {
+			"c_lw_k": 0.495,
+			"c_lw_bb": 0.924,
+			"c_lw_hr": 0.612,
+			"c_lw_bipx": 0.368,
+			"c_lw_roe": 0.576,
+			"dp_raa": 0.125,
+			"c_br_err": 0.31,
+			"br_oth": 0.568,
+			"fld_full": 0.297
+		},
+		"pitchers": {
+			"c_pk_def": 0.954,
+			"c_pbb_def": 0.53,
+			"c_phr_def": 0.264,
+			"type_def_raa": 0.201,
+			"bipres_lw_raa": 0.129,
+			"p_rest": 0.264
+		}
+	},
+	"C": {
+		"hitters": {
+			"c_lw_k": 0.492,
+			"c_lw_bb": 0.922,
+			"c_lw_hr": 0.611,
+			"c_lw_bipx": 0.368,
+			"c_lw_roe": 0.586,
+			"dp_raa": 0.103,
+			"c_br_err": 0.32,
+			"br_oth": 0.569,
+			"fld_full": 0.298,
+			"sit": 0.044,
+			"bat_clutch_runs": 0.011
+		},
+		"pitchers": {
+			"c_pk_def": 0.959,
+			"c_pbb_def": 0.533,
+			"c_phr_def": 0.266,
+			"type_def_raa": 0.203,
+			"bipres_lw_raa": 0.131,
+			"p_rest": 0.264,
+			"seq": 0.004,
+			"pit_clutch_runs": -0.015
+		}
+	},
+	"D": {
+		"hitters (weight, ballast PA)": {
+			"c_lw_k": [
+				0.695,
+				200.0
+			],
+			"c_lw_bb": [
+				2.267,
+				800.0
+			],
+			"c_lw_hr": [
+				4.328,
+				3200.0
+			],
+			"c_lw_bipx": [
+				2.815,
+				3200.0
+			],
+			"c_lw_roe": [
+				4.293,
+				3200.0
+			],
+			"dp_raa": [
+				1.135,
+				3200.0
+			],
+			"c_br_err": [
+				2.864,
+				3200.0
+			],
+			"br_oth": [
+				4.146,
+				3200.0
+			],
+			"fld_full": [
+				1.336,
+				1600.0
+			]
+		},
+		"pitchers (weight, ballast batters faced)": {
+			"c_pk_def": [
+				1.147,
+				100.0
+			],
+			"c_pbb_def": [
+				3.333,
+				3200.0
+			],
+			"c_phr_def": [
+				0.626,
+				800.0
+			],
+			"type_def_raa": [
+				0.194,
+				200.0
+			],
+			"bipres_lw_raa": [
+				0.115,
+				50.0
+			],
+			"p_rest": [
+				0.293,
+				50.0
+			]
+		}
+	}
+}

@@ -1,0 +1,30 @@
+{
+	"season_to_season_r (350+ PA both, 1998-2025)": {
+		"n": 4408,
+		"reached-on-error rate per grounder not a hit": 0.178,
+		"extra bases on errors, runs per 600 PA": 0.26,
+		"other baserunning, runs per 600 PA": 0.355
+	},
+	"career odd-vs-even seasons r (1,200+ PA in each)": {
+		"n": 460,
+		"reached-on-error rate": 0.441,
+		"extra bases on errors per PA": 0.523
+	},
+	"correlation with Statcast sprint speed (350+ PA, 2016-2025)": {
+		"n": 2164,
+		"reached-on-error rate": 0.187,
+		"extra bases on errors": 0.339,
+		"other baserunning": 0.416
+	},
+	"career level (1,500+ PA, 2016-2025)": {
+		"n": 300,
+		"r speed vs reached-on-error rate": 0.283,
+		"reached-on-error rate change per 1 ft/s of sprint speed": 0.0021,
+		"r speed vs extra bases on errors": 0.532
+	},
+	"size: SD across qualified hitter-seasons, runs per 600 PA": {
+		"reached on error (batting)": 1.26,
+		"extra bases on errors": 1.26,
+		"other baserunning": 3.37
+	}
+}

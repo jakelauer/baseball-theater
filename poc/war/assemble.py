@@ -10,6 +10,9 @@ Variants (columns of the output, all in wins):
             (our replica of the FanGraphs design, from the same data as everything else)
   war_ra    neutral batting, full plays-made fielding, pitchers get all runs minus the
             team's fielding (our replica of the Baseball-Reference design)
+  war_seq   sequencing-neutral: linear weights for batters AND pitchers, balls in play
+            included, pot split PHI fielders / 1-PHI pitchers, team-constrained fielding.
+            Counts what happened on every play but not the order plays came in.
   war_ctx   base-out-aware batting and pitching (RE24), pot split PHI fielders / 1-PHI
             pitchers at the team rate, team-constrained fielding; no timing credit
   war_lev   war_ctx with the sites' reliever leverage rule, (1+gmLI)/2
@@ -141,7 +144,11 @@ class Baselines:
 		for col in ("bat_exp", "bat_lw", "clutch_raw"):
 			m = bat.groupby(["season", "isp"])[col].sum() / bat.groupby(["season", "isp"]).pa.sum()
 			bat[col + "_raa"] = bat[col] - bat.pa * pd.MultiIndex.from_arrays(key).map(m).to_numpy()
+		for col in ("lw_k", "lw_bb", "lw_hr", "lw_roe", "lw_bipx", "br_err"):
+			m = bat.groupby(["season", "isp"])[col].sum() / bat.groupby(["season", "isp"]).pa.sum()
+			bat["c_" + col] = bat[col] - bat.pa * pd.MultiIndex.from_arrays(key).map(m).to_numpy()
 		park = bat.pa * rpa * (bat.pf - 1)
+		bat["c_lw_bipx"] -= park
 		bat["bat_ctx_raa"] = bat.bat_exp_raa - park
 		bat["bat_lw_raa"] = bat.bat_lw_raa - park
 		bat["clutch_bat"] = bat.clutch_raw_raa
@@ -179,6 +186,11 @@ class Baselines:
 		pit["type_def_raa"] = pit.type_def - expected("type_def")
 		pit["re_def_raa"] = pit.re_def - expected("re_def_pa") - np_re
 		pit["pot_raa"] = pit.pot - expected("pot", per="bip")
+		# sequencing-neutral pieces: every event at its average value, whatever the base-out state
+		pit["lw_def_raa"] = pit.lw_def - expected("lw_def") + (pit.pit_np - np_ctx) + park
+		pit["bipres_lw_raa"] = pit.bipres_lw - expected("bipres_lw", per="bip")
+		for col in ("pk_def", "pbb_def", "phr_def"):
+			pit["c_" + col] = pit[col] - expected(col)
 		m = pit.groupby("season").clutch_raw.sum() / pit.groupby("season").bf.sum()
 		pit["clutch_raw_raa"] = pit.clutch_raw - pit.bf * pit.season.map(m)
 		# the park moves runs on every kind of play; book it against the non-pot part
@@ -216,12 +228,12 @@ def build(b: Baselines, gids: set[str] | None = None, phi: float | None = None, 
 	kappa = load_kappa() if kappa is None else kappa
 	by = by or ["season", "team", "player"]
 	sel = (lambda t: t[t.gid.isin(gids)]) if gids is not None else (lambda t: t)
-	bat = sel(b.bat).groupby(by)[["pa", "pa_np", "pa_dh", "bat_ctx_raa", "bat_lw_raa", "dp_raa", "br_raa", "clutch_bat", "wpa_bat", "li_bat"]].sum()
-	pit = sel(b.pit).groupby(by)[["bf", "bf_vp", "outs", "sp_outs", "rp_outs", "bip", "ctx_base_raa", "pot_raa", "fip_def_raa", "re_def_raa", "type_def_raa", "clutch_raw_raa", "rp_g", "rp_li", "wpa_def", "runs"]].sum()
+	bat = sel(b.bat).groupby(by)[["pa", "pa_np", "pa_dh", "bat_ctx_raa", "bat_lw_raa", "dp_raa", "br_raa", "clutch_bat", "wpa_bat", "li_bat", "c_lw_k", "c_lw_bb", "c_lw_hr", "c_lw_roe", "c_lw_bipx", "c_br_err", "n_roe", "n_gb", "n_gb_nohit"]].sum()
+	pit = sel(b.pit).groupby(by)[["bf", "bf_vp", "outs", "sp_outs", "rp_outs", "bip", "ctx_base_raa", "pot_raa", "lw_def_raa", "bipres_lw_raa", "c_pk_def", "c_pbb_def", "c_phr_def", "fip_def_raa", "re_def_raa", "type_def_raa", "clutch_raw_raa", "rp_g", "rp_li", "wpa_def", "runs"]].sum()
 	fld = sel(b.fld).groupby(by)[["outs", "tz_adj", "cat_raa", "pos_adj", "bip_on_range"]].sum().rename(columns={"outs": "fld_outs"})
 	# main position by outs (for reporting)
 	team_key = [k for k in by if k != "player"]
-	tp = pit.groupby(team_key)[["pot_raa", "bip"]].sum().rename(columns={"pot_raa": "t_pot", "bip": "t_bip"})
+	tp = pit.groupby(team_key)[["pot_raa", "bip", "bipres_lw_raa"]].sum().rename(columns={"pot_raa": "t_pot", "bip": "t_bip", "bipres_lw_raa": "t_res"})
 	tf = fld.groupby(team_key)[["tz_adj", "bip_on_range"]].sum().rename(columns={"tz_adj": "t_tz", "bip_on_range": "t_bipon"})
 	df = bat.join(pit, how="outer").join(fld, how="outer").fillna(0.0)
 	df = df.join(tp, on=team_key).join(tf, on=team_key)
@@ -281,6 +293,17 @@ def build(b: Baselines, gids: set[str] | None = None, phi: float | None = None, 
 	df["war_lev"] = df.war_pos_ctx + df.war_pit_lev
 	df["war_ra"] = df.war_pos_lw + df.war_pit_ra
 	df["war_fip"] = df.war_pos_lw + df.war_pit_fip
+	# Sequencing-neutral design: linear weights on both sides of the ball. Balls in play count
+	# (unlike FIP) but the order events came in does not (unlike RE24). Same PHI split and
+	# team constraint as the context design, applied to the neutral ball-in-play residual.
+	res_rate = (df.t_res / df.t_bip.replace(0, np.nan)).fillna(0.0)
+	df["pit_seq"] = df.lw_def_raa - phi * df.bip * res_rate
+	slack_seq = (df.t_res - df.t_tz) * df.bip_on_range / df.t_bipon.replace(0, np.nan)
+	df["fld_seq"] = phi * (df.tz_adj + slack_seq.fillna(0.0)) + df.cat_raa
+	df["raa_pos_seq"] = df.off_lw + df.fld_seq + df.posadj
+	df["war_pos_seq"] = kappa * df.raa_pos_seq / rpw + df.rep_pos
+	df["war_pit_seq"] = kappa * df.pit_seq / rpw + df.rep_pit
+	df["war_seq"] = df.war_pos_seq + df.war_pit_seq
 	# the neutral design on the proposal's own runs-to-wins scale, for the team ledger
 	df["war_neutral"] = kappa * (df.off_lw + df.fld_full + df.posadj + df.pit_fip) / rpw + df.rep_pos + df.rep_pit
 	# Timing blends. At lam = 1 a run is converted at the win model's own average rate (wpr)

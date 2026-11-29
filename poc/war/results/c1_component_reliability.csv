@@ -1,0 +1,20 @@
+who,component,sd_runs_per_season,split_half_r,full_season_reliability,season_to_season_r,n_half,n_year_pairs
+hitters (400+ PA),strikeouts,9.3,0.832,0.908,0.835,1878,1133
+hitters (400+ PA),walks and hit-by-pitch,5.9,0.711,0.831,0.718,1878,1133
+hitters (400+ PA),home runs,12.6,0.585,0.738,0.662,1878,1133
+hitters (400+ PA),balls in play (hits and outs),10.7,0.266,0.421,0.449,1878,1133
+hitters (400+ PA),reached on error (pressure),1.1,0.098,0.179,0.162,1878,1133
+hitters (400+ PA),double plays,1.7,0.304,0.466,0.488,1878,1133
+hitters (400+ PA),extra bases on errors (pressure),1.2,0.131,0.231,0.235,1878,1133
+hitters (400+ PA),other baserunning,3.1,0.213,0.352,0.368,1878,1133
+hitters (400+ PA),situational hitting (RE24 minus neutral),6.0,0.042,0.081,0.01,1878,1133
+hitters (400+ PA),timing / clutch,8.0,-0.01,0.0,0.04,1878,1133
+hitters (400+ PA),fielding,8.0,0.27,0.426,0.291,1878,1133
+pitchers (400+ batters faced),strikeouts,9.7,0.746,0.854,0.746,1155,719
+pitchers (400+ batters faced),walks and hit-by-pitch,5.1,0.569,0.725,0.57,1155,719
+pitchers (400+ batters faced),home runs,9.1,0.212,0.35,0.266,1155,719
+pitchers (400+ batters faced),batted-ball type,5.0,0.142,0.249,0.265,1155,719
+pitchers (400+ batters faced),ball-in-play results,9.8,0.068,0.127,0.121,1155,719
+pitchers (400+ batters faced),"everything else (running game, other events)",4.3,0.657,0.793,0.627,1155,719
+pitchers (400+ batters faced),sequencing (RE24 minus neutral),7.6,0.062,0.116,0.175,1155,719
+pitchers (400+ batters faced),timing / clutch,5.5,0.014,0.028,0.047,1155,719
