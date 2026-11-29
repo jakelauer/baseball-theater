@@ -1,0 +1,245 @@
+{
+	"generated": true,
+	"body": {
+		"model": "Anny 0.6.2",
+		"phenotype": {
+			"gender": 0.0,
+			"age": 0.67,
+			"muscle": 0.8,
+			"weight": 0.5,
+			"height": 0.6,
+			"proportions": 0.55
+		},
+		"heightM": 2.017,
+		"vertices": 14898,
+		"triangles": 27420
+	},
+	"bones": [
+		"root",
+		"spine05",
+		"spine04",
+		"spine03",
+		"spine02",
+		"spine01",
+		"neck",
+		"head",
+		"clavicle.L",
+		"upperarm.L",
+		"lowerarm.L",
+		"hand.L",
+		"upperleg.L",
+		"lowerleg.L",
+		"foot.L",
+		"clavicle.R",
+		"upperarm.R",
+		"lowerarm.R",
+		"hand.R",
+		"upperleg.R",
+		"lowerleg.R",
+		"foot.R"
+	],
+	"regions": [
+		"none",
+		"skin",
+		"jersey",
+		"sleeve",
+		"undershirt",
+		"pants",
+		"belt",
+		"sock",
+		"shoe",
+		"shin"
+	],
+	"regionStep": 25,
+	"backPanel": {
+		"w": 0.34,
+		"h": 0.4,
+		"top": -0.035
+	},
+	"digits": {
+		"0": [
+			"11111",
+			"10001",
+			"10001",
+			"10001",
+			"10001",
+			"10001",
+			"11111"
+		],
+		"1": [
+			"00100",
+			"01100",
+			"00100",
+			"00100",
+			"00100",
+			"00100",
+			"01110"
+		],
+		"2": [
+			"11111",
+			"00001",
+			"00001",
+			"11111",
+			"10000",
+			"10000",
+			"11111"
+		],
+		"3": [
+			"11111",
+			"00001",
+			"00001",
+			"01111",
+			"00001",
+			"00001",
+			"11111"
+		],
+		"4": [
+			"10001",
+			"10001",
+			"10001",
+			"11111",
+			"00001",
+			"00001",
+			"00001"
+		],
+		"5": [
+			"11111",
+			"10000",
+			"10000",
+			"11111",
+			"00001",
+			"00001",
+			"11111"
+		],
+		"6": [
+			"11111",
+			"10000",
+			"10000",
+			"11111",
+			"10001",
+			"10001",
+			"11111"
+		],
+		"7": [
+			"11111",
+			"00001",
+			"00001",
+			"00010",
+			"00100",
+			"00100",
+			"00100"
+		],
+		"8": [
+			"11111",
+			"10001",
+			"10001",
+			"11111",
+			"10001",
+			"10001",
+			"11111"
+		],
+		"9": [
+			"11111",
+			"10001",
+			"10001",
+			"11111",
+			"00001",
+			"00001",
+			"11111"
+		]
+	},
+	"kits": {
+		"Home whites": {
+			"jersey": "#f4f2ec",
+			"pants": "#f4f2ec",
+			"belt": "#1d2a44",
+			"sock": "#1d2a44",
+			"shoe": "#15171c",
+			"undershirt": "#1d2a44",
+			"number": "#1d2a44",
+			"numberOutline": "#f4f2ec",
+			"pipingColor": "#1d2a44",
+			"piping": true,
+			"sideStripe": false,
+			"pinstripes": false,
+			"highSocks": false,
+			"cap": "#1d2a44",
+			"bill": "#1d2a44"
+		},
+		"Road greys": {
+			"jersey": "#9da2a6",
+			"pants": "#9da2a6",
+			"belt": "#7a1f2b",
+			"sock": "#7a1f2b",
+			"shoe": "#15171c",
+			"undershirt": "#7a1f2b",
+			"number": "#7a1f2b",
+			"numberOutline": "#f4f2ec",
+			"pipingColor": "#7a1f2b",
+			"piping": true,
+			"sideStripe": true,
+			"pinstripes": false,
+			"highSocks": true,
+			"cap": "#7a1f2b",
+			"bill": "#7a1f2b"
+		},
+		"Pinstripes": {
+			"jersey": "#f5f4ef",
+			"pants": "#f5f4ef",
+			"belt": "#141a2e",
+			"sock": "#141a2e",
+			"shoe": "#101216",
+			"undershirt": "#141a2e",
+			"number": "#141a2e",
+			"numberOutline": "#141a2e",
+			"pin": "#27304d",
+			"pipingColor": "#141a2e",
+			"piping": false,
+			"sideStripe": false,
+			"pinstripes": true,
+			"highSocks": false,
+			"cap": "#141a2e",
+			"bill": "#141a2e"
+		},
+		"Colour top": {
+			"jersey": "#1f6b4a",
+			"pants": "#f4f2ec",
+			"belt": "#15171c",
+			"sock": "#1f6b4a",
+			"shoe": "#15171c",
+			"undershirt": "#d7a22a",
+			"number": "#d7a22a",
+			"numberOutline": "#f4f2ec",
+			"pipingColor": "#d7a22a",
+			"piping": true,
+			"sideStripe": true,
+			"pinstripes": false,
+			"highSocks": true,
+			"cap": "#1f6b4a",
+			"bill": "#d7a22a"
+		},
+		"Powder throwback": {
+			"jersey": "#8fc1e3",
+			"pants": "#8fc1e3",
+			"belt": "#8a2432",
+			"sock": "#8a2432",
+			"shoe": "#f4f2ec",
+			"undershirt": "#8a2432",
+			"number": "#8a2432",
+			"numberOutline": "#f4f2ec",
+			"pipingColor": "#8a2432",
+			"piping": true,
+			"sideStripe": true,
+			"pinstripes": false,
+			"highSocks": true,
+			"cap": "#8a2432",
+			"bill": "#8a2432"
+		}
+	},
+	"poses": [
+		"Stand",
+		"Fielder ready",
+		"Batter's stance",
+		"Pitcher's leg lift"
+	]
+}
