@@ -1,0 +1,377 @@
+{
+	"Arrieta 2015 (CHN)": {
+		"v1": {
+			"first half": {
+				"starts": 18,
+				"PA": 40,
+				"outs pitched": 365,
+				"WAR": 3.34,
+				"wins above average": 1.7,
+				"replacement wins": 1.63,
+				"batting runs (events + double plays + his share of advancement)": -0.7,
+				"running runs": -0.3,
+				"fielding runs on balls in play": 0.4,
+				"catcher runs (steals, passed balls, wild pitches, framing)": 0.0,
+				"position runs": 0.0,
+				"pitching runs": 17.4,
+				"of which given up to fielders": -1.1,
+				"WAR per 180 IP": 4.94
+			},
+			"second half": {
+				"starts": 15,
+				"PA": 43,
+				"outs pitched": 322,
+				"WAR": 5.19,
+				"wins above average": 3.75,
+				"replacement wins": 1.44,
+				"batting runs (events + double plays + his share of advancement)": 3.3,
+				"running runs": -0.3,
+				"fielding runs on balls in play": -0.2,
+				"catcher runs (steals, passed balls, wild pitches, framing)": 0.0,
+				"position runs": 0.0,
+				"pitching runs": 34.4,
+				"of which given up to fielders": -0.9,
+				"WAR per 180 IP": 8.7
+			},
+			"season": {
+				"PA": 83,
+				"outs pitched": 687,
+				"WAR": 8.53,
+				"wins above average": 5.45,
+				"replacement wins": 3.07,
+				"batting runs (events + double plays + his share of advancement)": 2.6,
+				"running runs": -0.6,
+				"fielding runs on balls in play": 0.2,
+				"catcher runs (steals, passed balls, wild pitches, framing)": 0.0,
+				"position runs": 0.0,
+				"pitching runs": 51.8,
+				"of which given up to fielders": -1.9
+			},
+			"first-half rate x second-half innings (a rate carried over, not credit)": 2.95
+		},
+		"v2": {
+			"first half": {
+				"starts": 18,
+				"PA": 40,
+				"outs pitched": 365,
+				"WAR": 2.89,
+				"wins above average": 1.42,
+				"replacement wins": 1.46,
+				"batting runs (events + double plays + his share of advancement)": -1.2,
+				"running runs": -0.1,
+				"fielding runs on balls in play": 0.4,
+				"catcher runs (steals, passed balls, wild pitches, framing)": 0.0,
+				"position runs": 0.0,
+				"pitching runs": 14.6,
+				"of which given up to fielders": -3.6,
+				"WAR per 180 IP": 4.28
+			},
+			"second half": {
+				"starts": 15,
+				"PA": 43,
+				"outs pitched": 322,
+				"WAR": 4.34,
+				"wins above average": 3.11,
+				"replacement wins": 1.23,
+				"batting runs (events + double plays + his share of advancement)": 2.7,
+				"running runs": -0.1,
+				"fielding runs on balls in play": -0.2,
+				"catcher runs (steals, passed balls, wild pitches, framing)": 0.0,
+				"position runs": 0.0,
+				"pitching runs": 27.5,
+				"of which given up to fielders": -7.8,
+				"WAR per 180 IP": 7.28
+			},
+			"season": {
+				"PA": 83,
+				"outs pitched": 687,
+				"WAR": 7.23,
+				"wins above average": 4.53,
+				"replacement wins": 2.7,
+				"batting runs (events + double plays + his share of advancement)": 1.6,
+				"running runs": -0.2,
+				"fielding runs on balls in play": 0.2,
+				"catcher runs (steals, passed balls, wild pitches, framing)": 0.0,
+				"position runs": 0.0,
+				"pitching runs": 42.1,
+				"of which given up to fielders": -11.4
+			},
+			"first-half rate x second-half innings (a rate carried over, not credit)": 2.55
+		}
+	},
+	"2008 stints": {
+		"Manny Ramirez 2008": {
+			"v1": {
+				"BOS": {
+					"PA": 425,
+					"outs pitched": 0,
+					"WAR": 2.12,
+					"wins above average": 0.79,
+					"replacement wins": 1.33,
+					"batting runs (events + double plays + his share of advancement)": 20.9,
+					"running runs": -4.4,
+					"fielding runs on balls in play": -3.3,
+					"catcher runs (steals, passed balls, wild pitches, framing)": 0.0,
+					"position runs": -5.0,
+					"pitching runs": 0.0,
+					"of which given up to fielders": 0.0,
+					"WAR per 600 PA": 2.99
+				},
+				"LAN": {
+					"PA": 229,
+					"outs pitched": 0,
+					"WAR": 4.04,
+					"wins above average": 3.32,
+					"replacement wins": 0.72,
+					"batting runs (events + double plays + his share of advancement)": 35.2,
+					"running runs": -0.2,
+					"fielding runs on balls in play": 2.3,
+					"catcher runs (steals, passed balls, wild pitches, framing)": 0.0,
+					"position runs": -2.2,
+					"pitching runs": 0.0,
+					"of which given up to fielders": 0.0,
+					"WAR per 600 PA": 10.59
+				}
+			},
+			"v2": {
+				"BOS": {
+					"PA": 425,
+					"outs pitched": 0,
+					"WAR": 2.56,
+					"wins above average": 1.27,
+					"replacement wins": 1.29,
+					"batting runs (events + double plays + his share of advancement)": 22.6,
+					"running runs": -1.3,
+					"fielding runs on balls in play": -3.3,
+					"catcher runs (steals, passed balls, wild pitches, framing)": 0.0,
+					"position runs": -5.0,
+					"pitching runs": 0.0,
+					"of which given up to fielders": 0.0,
+					"WAR per 600 PA": 3.61
+				},
+				"LAN": {
+					"PA": 229,
+					"outs pitched": 0,
+					"WAR": 3.77,
+					"wins above average": 3.05,
+					"replacement wins": 0.72,
+					"batting runs (events + double plays + his share of advancement)": 31.7,
+					"running runs": -0.5,
+					"fielding runs on balls in play": 2.3,
+					"catcher runs (steals, passed balls, wild pitches, framing)": 0.0,
+					"position runs": -2.2,
+					"pitching runs": 0.0,
+					"of which given up to fielders": 0.0,
+					"WAR per 600 PA": 9.88
+				}
+			}
+		},
+		"CC Sabathia 2008": {
+			"v1": {
+				"CLE": {
+					"PA": 3,
+					"outs pitched": 367,
+					"WAR": 2.85,
+					"wins above average": 1.21,
+					"replacement wins": 1.64,
+					"batting runs (events + double plays + his share of advancement)": 1.3,
+					"running runs": -0.0,
+					"fielding runs on balls in play": -0.1,
+					"catcher runs (steals, passed balls, wild pitches, framing)": 0.0,
+					"position runs": 0.0,
+					"pitching runs": 11.6,
+					"of which given up to fielders": -1.1,
+					"WAR per 200 IP": 4.66
+				},
+				"MIL": {
+					"PA": 50,
+					"outs pitched": 392,
+					"WAR": 4.72,
+					"wins above average": 2.96,
+					"replacement wins": 1.76,
+					"batting runs (events + double plays + his share of advancement)": 1.9,
+					"running runs": -0.3,
+					"fielding runs on balls in play": 0.4,
+					"catcher runs (steals, passed balls, wild pitches, framing)": 0.0,
+					"position runs": 0.0,
+					"pitching runs": 29.3,
+					"of which given up to fielders": -1.9,
+					"WAR per 200 IP": 7.22
+				}
+			},
+			"v2": {
+				"CLE": {
+					"PA": 3,
+					"outs pitched": 367,
+					"WAR": 2.66,
+					"wins above average": 1.2,
+					"replacement wins": 1.46,
+					"batting runs (events + double plays + his share of advancement)": 1.3,
+					"running runs": -0.0,
+					"fielding runs on balls in play": -0.1,
+					"catcher runs (steals, passed balls, wild pitches, framing)": 0.0,
+					"position runs": 0.0,
+					"pitching runs": 11.2,
+					"of which given up to fielders": -1.1,
+					"WAR per 200 IP": 4.35
+				},
+				"MIL": {
+					"PA": 50,
+					"outs pitched": 392,
+					"WAR": 4.38,
+					"wins above average": 2.95,
+					"replacement wins": 1.43,
+					"batting runs (events + double plays + his share of advancement)": 3.2,
+					"running runs": -0.1,
+					"fielding runs on balls in play": 0.4,
+					"catcher runs (steals, passed balls, wild pitches, framing)": 0.0,
+					"position runs": 0.0,
+					"pitching runs": 26.9,
+					"of which given up to fielders": -3.8,
+					"WAR per 200 IP": 6.7
+				}
+			}
+		}
+	},
+	"2025": {
+		"Pete Crow-Armstrong 2025": {
+			"v1": {
+				"PA": 647,
+				"outs pitched": 0,
+				"WAR": 4.12,
+				"wins above average": 2.11,
+				"replacement wins": 2.02,
+				"batting runs (events + double plays + his share of advancement)": 13.7,
+				"running runs": 3.9,
+				"fielding runs on balls in play": -0.1,
+				"catcher runs (steals, passed balls, wild pitches, framing)": 0.0,
+				"position runs": 4.0,
+				"pitching runs": 0.0,
+				"of which given up to fielders": 0.0
+			},
+			"v2": {
+				"PA": 647,
+				"outs pitched": 0,
+				"WAR": 3.8,
+				"wins above average": 1.81,
+				"replacement wins": 1.99,
+				"batting runs (events + double plays + his share of advancement)": 12.0,
+				"running runs": 2.1,
+				"fielding runs on balls in play": -0.1,
+				"catcher runs (steals, passed balls, wild pitches, framing)": 0.0,
+				"position runs": 4.0,
+				"pitching runs": 0.0,
+				"of which given up to fielders": 0.0
+			},
+			"v2 + Statcast rule": {
+				"PA": 647,
+				"outs pitched": 0,
+				"WAR": 4.7,
+				"wins above average": 2.71,
+				"replacement wins": 1.99,
+				"batting runs (events + double plays + his share of advancement)": 12.0,
+				"running runs": 2.1,
+				"fielding runs on balls in play": 8.9,
+				"catcher runs (steals, passed balls, wild pitches, framing)": 0.0,
+				"position runs": 4.0,
+				"pitching runs": 0.0,
+				"of which given up to fielders": 0.0
+			},
+			"v2 + Statcast rule + framing (provisional)": {
+				"PA": 647,
+				"outs pitched": 0,
+				"WAR": 4.7,
+				"wins above average": 2.71,
+				"replacement wins": 1.99,
+				"batting runs (events + double plays + his share of advancement)": 12.0,
+				"running runs": 2.1,
+				"fielding runs on balls in play": 8.9,
+				"catcher runs (steals, passed balls, wild pitches, framing)": 0.0,
+				"position runs": 4.0,
+				"pitching runs": 0.0,
+				"of which given up to fielders": 0.0
+			}
+		},
+		"Cal Raleigh 2025": {
+			"v1": {
+				"PA": 705,
+				"outs pitched": 0,
+				"WAR": 7.89,
+				"wins above average": 5.7,
+				"replacement wins": 2.2,
+				"batting runs (events + double plays + his share of advancement)": 55.8,
+				"running runs": -5.8,
+				"fielding runs on balls in play": -0.0,
+				"catcher runs (steals, passed balls, wild pitches, framing)": 1.3,
+				"position runs": 6.9,
+				"pitching runs": 0.0,
+				"of which given up to fielders": 0.0
+			},
+			"v2": {
+				"PA": 705,
+				"outs pitched": 0,
+				"WAR": 7.89,
+				"wins above average": 5.73,
+				"replacement wins": 2.16,
+				"batting runs (events + double plays + his share of advancement)": 51.7,
+				"running runs": -2.5,
+				"fielding runs on balls in play": -0.0,
+				"catcher runs (steals, passed balls, wild pitches, framing)": 1.0,
+				"position runs": 6.9,
+				"pitching runs": 0.0,
+				"of which given up to fielders": 0.0
+			},
+			"v2 + Statcast rule": {
+				"PA": 705,
+				"outs pitched": 0,
+				"WAR": 7.87,
+				"wins above average": 5.7,
+				"replacement wins": 2.16,
+				"batting runs (events + double plays + his share of advancement)": 51.7,
+				"running runs": -2.5,
+				"fielding runs on balls in play": -0.3,
+				"catcher runs (steals, passed balls, wild pitches, framing)": 1.0,
+				"position runs": 6.9,
+				"pitching runs": 0.0,
+				"of which given up to fielders": 0.0
+			},
+			"v2 + Statcast rule + framing (provisional)": {
+				"PA": 705,
+				"outs pitched": 0,
+				"WAR": 8.6,
+				"wins above average": 6.44,
+				"replacement wins": 2.16,
+				"batting runs (events + double plays + his share of advancement)": 51.7,
+				"running runs": -2.5,
+				"fielding runs on balls in play": -0.3,
+				"catcher runs (steals, passed balls, wild pitches, framing)": 8.3,
+				"position runs": 6.9,
+				"pitching runs": 0.0,
+				"of which given up to fielders": 0.0
+			}
+		}
+	},
+	"2025 fielders vs Statcast outs above average (regulars)": {
+		"n": 206,
+		"v1 and v2 Retrosheet rule (location-free rating, 46.5% of team pot)": {
+			"correlation": 0.509,
+			"95% interval": [
+				0.419,
+				0.603
+			],
+			"runs credited per run of OAA (slope)": 0.303,
+			"SD of credit (runs)": 3.57
+		},
+		"v2 Statcast rule (fielder play in full, park-adjusted)": {
+			"correlation": 0.636,
+			"95% interval": [
+				0.555,
+				0.704
+			],
+			"runs credited per run of OAA (slope)": 0.765,
+			"SD of credit (runs)": 7.23
+		},
+		"SD of (Statcast-rule credit minus OAA runs)": 5.76,
+		"largest disagreement (runs)": 20.1
+	}
+}

@@ -1,0 +1,61 @@
+board,end,rank,player,mlbam,value,bip
+batter mean squared-up fraction,top,1,Michael Busch,683737,0.877,368
+batter mean squared-up fraction,top,2,Jonathan Aranda,666018,0.870,250
+batter mean squared-up fraction,top,3,Edgar Quero,700337,0.867,289
+batter mean squared-up fraction,top,4,Rafael Devers,646240,0.867,397
+batter mean squared-up fraction,top,5,Luis Arráez,650333,0.864,562
+batter mean squared-up fraction,top,6,Juan Soto,665742,0.862,428
+batter mean squared-up fraction,top,7,Shohei Ohtani,660271,0.860,418
+batter mean squared-up fraction,top,8,Will Smith,669257,0.858,265
+batter mean squared-up fraction,top,9,Ben Rice,700250,0.857,358
+batter mean squared-up fraction,top,10,Andrew Vaughn,683734,0.857,327
+batter mean squared-up fraction,bottom,1,Joey Ortiz,687401,0.784,380
+batter mean squared-up fraction,bottom,2,Jordan Beck,687597,0.799,336
+batter mean squared-up fraction,bottom,3,Harrison Bader,664056,0.802,310
+batter mean squared-up fraction,bottom,4,Cam Smith,701358,0.804,305
+batter mean squared-up fraction,bottom,5,Matt Shaw,807713,0.804,287
+batter mean squared-up fraction,bottom,6,José Altuve,514888,0.805,443
+batter mean squared-up fraction,bottom,7,Mauricio Dubón,643289,0.807,306
+batter mean squared-up fraction,bottom,8,Javier Báez,595879,0.807,295
+batter mean squared-up fraction,bottom,9,Willi Castro,650489,0.808,284
+batter mean squared-up fraction,bottom,10,Nolan Arenado,571448,0.810,347
+batter borrowed-energy runs received,top,1,Willy Adames,642715,2.058,402
+batter borrowed-energy runs received,top,2,José Altuve,514888,1.616,443
+batter borrowed-energy runs received,top,3,Shohei Ohtani,660271,1.578,418
+batter borrowed-energy runs received,top,4,Kyle Schwarber,656941,1.547,398
+batter borrowed-energy runs received,top,5,Max Kepler,596146,1.536,324
+batter borrowed-energy runs received,top,6,Ben Rice,700250,1.491,358
+batter borrowed-energy runs received,top,7,Miguel Vargas,678246,1.488,388
+batter borrowed-energy runs received,top,8,Alec Burleson,676475,1.379,408
+batter borrowed-energy runs received,top,9,Wyatt Langford,694671,1.365,336
+batter borrowed-energy runs received,top,10,Dansby Swanson,621020,1.363,419
+batter borrowed-energy runs received,bottom,1,Heliot Ramos,671218,-2.095,448
+batter borrowed-energy runs received,bottom,2,Jake Burger,669394,-1.882,257
+batter borrowed-energy runs received,bottom,3,Tyler Soderstrom,691016,-1.720,395
+batter borrowed-energy runs received,bottom,4,Bo Bichette,666182,-1.676,452
+batter borrowed-energy runs received,bottom,5,Addison Barger,680718,-1.629,332
+batter borrowed-energy runs received,bottom,6,Ceddanne Rafaela,678882,-1.328,425
+batter borrowed-energy runs received,bottom,7,Carson Kelly,608348,-1.323,283
+batter borrowed-energy runs received,bottom,8,Josh Smith,669701,-1.290,380
+batter borrowed-energy runs received,bottom,9,Ty France,664034,-1.248,351
+batter borrowed-energy runs received,bottom,10,Javier Báez,595879,-1.247,295
+pitcher borrowed-energy runs given up,most given up,1,Luis Castillo,622491,4.111,508
+pitcher borrowed-energy runs given up,most given up,2,Jacob deGrom,594798,3.857,423
+pitcher borrowed-energy runs given up,most given up,3,Bryan Woo,693433,3.746,469
+pitcher borrowed-energy runs given up,most given up,4,Paul Skenes,694973,3.505,448
+pitcher borrowed-energy runs given up,most given up,5,Tarik Skubal,669373,3.244,451
+pitcher borrowed-energy runs given up,most given up,6,Sandy Alcántara,645261,3.217,508
+pitcher borrowed-energy runs given up,most given up,7,Garrett Crochet,676979,2.990,484
+pitcher borrowed-energy runs given up,most given up,8,Jack Kochanowicz,686799,2.982,360
+pitcher borrowed-energy runs given up,most given up,9,Edward Cabrera,665795,2.921,356
+pitcher borrowed-energy runs given up,most given up,10,José Soriano,667755,2.852,463
+pitcher borrowed-energy runs given up,least given up,1,Kyle Hendricks,543294,-5.961,510
+pitcher borrowed-energy runs given up,least given up,2,Logan Allen,671106,-4.245,465
+pitcher borrowed-energy runs given up,least given up,3,Jeffrey Springs,605488,-4.115,496
+pitcher borrowed-energy runs given up,least given up,4,Jake Irvin,663623,-3.965,571
+pitcher borrowed-energy runs given up,least given up,5,Ranger Suarez,624133,-3.323,433
+pitcher borrowed-energy runs given up,least given up,6,Tyler Anderson,542881,-3.069,410
+pitcher borrowed-energy runs given up,least given up,7,Bailey Ober,641927,-2.890,452
+pitcher borrowed-energy runs given up,least given up,8,Patrick Corbin,571578,-2.747,448
+pitcher borrowed-energy runs given up,least given up,9,Clayton Kershaw,477132,-2.689,330
+pitcher borrowed-energy runs given up,least given up,10,Seth Lugo,607625,-2.357,408

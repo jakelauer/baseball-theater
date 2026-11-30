@@ -1,0 +1,5 @@
+predictor,slope_fit_on_train,weighted_mse,skill_vs_A,skill_lo,skill_hi,n_pitcher_seasons_test,n_train
+A league late mean,,0.00313,0.0,0.0,0.0,1412,2531
+"B own early rate (tto1-2, odd games)",0.29405,0.00294,0.05979,0.03862,0.08122,1412,2531
+C own whole-start rate (odd games),0.37633,0.00293,0.06271,0.03672,0.08795,1412,2531
+"D own late rate (tto3+, odd games)",0.15851,0.00305,0.02565,0.00539,0.04583,1412,2531

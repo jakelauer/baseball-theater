@@ -1,0 +1,49 @@
+{
+	"league platoon gap, runs per PA (every 3rd season)": {
+		"1998": 0.010700000450015068,
+		"2001": 0.015699999406933784,
+		"2004": 0.014299999922513962,
+		"2007": 0.020999999716877937,
+		"2010": 0.012799999676644802,
+		"2013": 0.015799999237060547,
+		"2016": 0.011500000022351742,
+		"2019": 0.012600000016391277,
+		"2022": 0.008700000122189522,
+		"2025": 0.013899999670684338
+	},
+	"league platoon gap, runs per 600 PA, mean 1998-2025": 8.44,
+	"league share of PA with the advantage, 1998 / 2025": [
+		0.555,
+		0.546
+	],
+	"exposure value, regulars 400+ PA: sd, 5th and 95th percentile, runs per season": [
+		2.43,
+		-3.28,
+		4.01
+	],
+	"exposure value, part-timers 100-399 PA: sd, 5th and 95th percentile, runs per season": [
+		1.03,
+		-1.37,
+		1.85
+	],
+	"mean share with advantage by batter kind (L, R, S), 200+ PA": {
+		"L": 0.77,
+		"R": 0.29,
+		"S": 0.998
+	},
+	"share of variance in advantage share explained by batter kind, 200+ PA": 0.939,
+	"deployment part of the share (within batter kind), year-to-year r: stayers, movers (n)": [
+		0.6,
+		0.46,
+		5190,
+		1740
+	],
+	"own platoon split, odd/even-game r, one-handed batters with 40+ PA in each cell (n)": [
+		0.057,
+		5752
+	],
+	"own platoon split, career, even vs odd seasons r, 300+ PA per cell (n)": [
+		0.212,
+		584
+	]
+}

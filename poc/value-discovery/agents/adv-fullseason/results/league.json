@@ -1,0 +1,70 @@
+{
+	"1998-2012": {
+		"interleague games": 3750,
+		"AL win pct vs NL": 0.529,
+		"AL run diff per game vs NL": 0.316,
+		"implied AL tilt vs MLB-average schedule, wins/162 (NL is the mirror)": [
+			2.35,
+			0.75,
+			4.0
+		],
+		"AL minus NL mean, wins/162: real, neutral target, neutral MY terms, raw BaseRuns, ours, B-R published": [
+			0.97,
+			1.96,
+			2.07,
+			1.13,
+			3.28,
+			6.86
+		]
+	},
+	"2013-2019": {
+		"interleague games": 2100,
+		"AL win pct vs NL": 0.517,
+		"AL run diff per game vs NL": 0.196,
+		"implied AL tilt vs MLB-average schedule, wins/162 (NL is the mirror)": [
+			1.35,
+			-0.77,
+			3.47
+		],
+		"AL minus NL mean, wins/162: real, neutral target, neutral MY terms, raw BaseRuns, ours, B-R published": [
+			0.67,
+			1.1,
+			1.2,
+			0.45,
+			2.0,
+			4.04
+		]
+	},
+	"2021-2025": {
+		"interleague games": 2700,
+		"AL win pct vs NL": 0.494,
+		"AL run diff per game vs NL": -0.013,
+		"implied AL tilt vs MLB-average schedule, wins/162 (NL is the mirror)": [
+			-0.45,
+			-2.21,
+			1.38
+		],
+		"AL minus NL mean, wins/162: real, neutral target, neutral MY terms, raw BaseRuns, ours, B-R published": [
+			-0.4,
+			0.22,
+			0.05,
+			0.06,
+			-0.12,
+			0.4
+		]
+	},
+	"rmse vs neutral target with interleague-implied league gap": {
+		"test 2015-2025 no 2020": {
+			"ours": 2.33,
+			"B-R": 3.36,
+			"FG second-hand (to 2023)": 3.38,
+			"ours on the FG seasons": 2.31
+		},
+		"fit 1998-2014": {
+			"ours": 2.32,
+			"B-R": 3.44,
+			"FG second-hand (to 2023)": 4.05,
+			"ours on the FG seasons": 2.32
+		}
+	}
+}

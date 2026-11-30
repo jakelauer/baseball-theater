@@ -1,0 +1,210 @@
+{
+	"largest change in any team's predicted wins at each step (wins per 162; 0 = by construction a pure move inside teams)": {
+		"a1 structural runs-to-wins, no fitted scale": 1.0215930993770428,
+		"a2 + replacement wins per team-game": 2.3739270015270364,
+		"b0 + double plays to the batter, once": 1.7848832733420466,
+		"b1 + runner share of advancement 0.45": 2.842170943040401e-14,
+		"c1 + pitcher/fielder split per play": 1.4210854715202004e-14,
+		"d1 + half of wild pitches to the catcher  = v2": 1.4210854715202004e-14
+	},
+	"paired RMSE differences, 2015-2025 ex 2020 (negative = first is closer), [difference, 2.5%, 97.5%]": {
+		"v2 minus v1, target N2x": [
+			-0.192,
+			-0.277,
+			-0.112
+		],
+		"v2 minus B-R published, target N2x": [
+			-1.507,
+			-1.809,
+			-1.194
+		],
+		"v1 minus B-R published, target N2x": [
+			-1.315,
+			-1.64,
+			-0.985
+		],
+		"v2 minus FanGraphs second-hand (240), target N2x": [
+			-1.737,
+			-2.084,
+			-1.393
+		],
+		"step [a1 structural runs-to-wins, no fitted scale] minus the step before, target N2x": [
+			0.205,
+			0.172,
+			0.238
+		],
+		"step [a2 + replacement wins per team-game] minus the step before, target N2x": [
+			-0.369,
+			-0.437,
+			-0.299
+		],
+		"step [b0 + double plays to the batter, once] minus the step before, target N2x": [
+			-0.028,
+			-0.094,
+			0.039
+		],
+		"v2 minus v1, target N0": [
+			-0.118,
+			-0.2,
+			-0.034
+		],
+		"v2 minus B-R published, target N0": [
+			-0.545,
+			-0.863,
+			-0.236
+		],
+		"v1 minus B-R published, target N0": [
+			-0.428,
+			-0.764,
+			-0.076
+		],
+		"v2 minus FanGraphs second-hand (240), target N0": [
+			-1.537,
+			-1.918,
+			-1.148
+		],
+		"step [a1 structural runs-to-wins, no fitted scale] minus the step before, target N0": [
+			0.097,
+			0.061,
+			0.134
+		],
+		"step [a2 + replacement wins per team-game] minus the step before, target N0": [
+			-0.147,
+			-0.227,
+			-0.064
+		],
+		"step [b0 + double plays to the batter, once] minus the step before, target N0": [
+			-0.069,
+			-0.121,
+			-0.015
+		],
+		"v2 minus v1, target N2": [
+			-0.367,
+			-0.448,
+			-0.291
+		],
+		"v2 minus B-R published, target N2": [
+			-1.516,
+			-1.857,
+			-1.186
+		],
+		"v1 minus B-R published, target N2": [
+			-1.148,
+			-1.499,
+			-0.791
+		],
+		"v2 minus FanGraphs second-hand (240), target N2": [
+			-1.447,
+			-1.78,
+			-1.104
+		],
+		"step [a1 structural runs-to-wins, no fitted scale] minus the step before, target N2": [
+			0.207,
+			0.175,
+			0.239
+		],
+		"step [a2 + replacement wins per team-game] minus the step before, target N2": [
+			-0.359,
+			-0.429,
+			-0.286
+		],
+		"step [b0 + double plays to the batter, once] minus the step before, target N2": [
+			-0.215,
+			-0.275,
+			-0.157
+		],
+		"v2 minus v1, target real": [
+			-0.121,
+			-0.21,
+			-0.028
+		],
+		"v2 minus B-R published, target real": [
+			0.046,
+			-0.307,
+			0.418
+		],
+		"v1 minus B-R published, target real": [
+			0.167,
+			-0.233,
+			0.554
+		],
+		"v2 minus FanGraphs second-hand (240), target real": [
+			-0.306,
+			-0.732,
+			0.117
+		],
+		"step [a1 structural runs-to-wins, no fitted scale] minus the step before, target real": [
+			0.101,
+			0.066,
+			0.138
+		],
+		"step [a2 + replacement wins per team-game] minus the step before, target real": [
+			-0.15,
+			-0.226,
+			-0.071
+		],
+		"step [b0 + double plays to the batter, once] minus the step before, target real": [
+			-0.072,
+			-0.134,
+			-0.008
+		]
+	},
+	"v2 team wins above average against each target, 2015-2025 ex 2020": {
+		"N2x": {
+			"corr": 0.99,
+			"slope of target on v2": 0.919,
+			"slope of v2 on target": 1.066
+		},
+		"N0": {
+			"corr": 0.9762,
+			"slope of target on v2": 0.964,
+			"slope of v2 on target": 0.989
+		},
+		"N2": {
+			"corr": 0.99,
+			"slope of target on v2": 0.909,
+			"slope of v2 on target": 1.078
+		},
+		"real": {
+			"corr": 0.9292,
+			"slope of target on v2": 0.912,
+			"slope of v2 on target": 0.947
+		}
+	},
+	"slope of real wins on predicted, by period (1 = calibrated)": {
+		"1998-2005": {
+			"v2": 1.01,
+			"v1": 0.978,
+			"B-R published": 0.951,
+			"target N2x": 1.019,
+			"target N0": 1.005
+		},
+		"2006-2014": {
+			"v2": 0.969,
+			"v1": 0.934,
+			"B-R published": 0.929,
+			"target N2x": 0.983,
+			"target N0": 0.958
+		},
+		"2015-2019": {
+			"v2": 0.913,
+			"v1": 0.895,
+			"B-R published": 0.982,
+			"target N2x": 0.978,
+			"target N0": 0.945
+		},
+		"2021-2025": {
+			"v2": 0.911,
+			"v1": 0.888,
+			"B-R published": 0.977,
+			"target N2x": 0.975,
+			"target N0": 0.928
+		}
+	},
+	"season constants used by the structural runs-to-wins step (mean over seasons)": {
+		"b (half innings pitched beyond batted per home win)": 0.9335,
+		"league runs per half inning": 0.5147,
+		"implied shrink of wins per run vs PythagenPat": 0.9528,
+		"prior's fitted scale (kappa)": 0.9299
+	}
+}

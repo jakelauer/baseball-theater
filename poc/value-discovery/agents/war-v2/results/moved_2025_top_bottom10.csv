@@ -1,0 +1,21 @@
+player,name,war_v1,war_v2,change,war_v2_retrosheet_rule,war_v2_plus_framing,d_batting_runs,d_running_runs,d_fielding_runs,d_pitching_runs,d_replacement_wins,end
+hoern001,Nico Hoerner,4.63,6.21,1.59,4.7,6.21,1.15,-0.9,15.11,0.0,-0.02,gainers
+mizec001,Casey Mize,1.52,3.08,1.56,2.04,3.03,0.0,0.0,1.75,14.69,-0.07,gainers
+lopeo001,Otto Lopez,2.43,3.84,1.42,2.66,3.84,4.28,-1.89,11.78,0.0,-0.02,gainers
+rodrj007,Julio Rodriguez,5.78,7.15,1.37,6.22,7.15,2.12,1.68,9.24,0.0,-0.03,gainers
+guerv002,Vladimir Guerrero,3.15,4.52,1.36,4.07,4.52,3.81,5.33,4.46,0.0,-0.02,gainers
+bellc002,Cody Bellinger,4.21,5.5,1.29,4.42,5.5,1.85,0.02,10.74,0.0,-0.03,gainers
+ceasd001,Dylan Cease,2.29,3.55,1.26,3.15,3.56,0.0,0.0,-0.13,13.0,-0.02,gainers
+rafac001,Ceddanne Rafaela,2.4,3.55,1.15,2.25,3.55,0.45,-1.66,12.9,0.0,-0.04,gainers
+penaj004,Jeremy Pena,5.0,6.15,1.15,5.48,6.15,4.01,-0.27,6.68,0.0,0.02,gainers
+dubom001,Mauricio Dubon,0.55,1.62,1.07,0.59,1.62,1.49,-0.84,10.28,0.0,-0.01,gainers
+littz001,Zack Littell,3.3,1.99,-1.32,2.29,2.04,0.0,0.0,-0.54,-10.42,-0.23,losers
+roget003,Trevor Rogers,4.88,3.55,-1.32,4.05,3.57,-0.0,0.0,-0.36,-11.81,-0.18,losers
+doylb001,Brenton Doyle,-0.67,-2.01,-1.34,-0.94,-2.01,-1.71,-0.88,-10.67,0.0,0.04,losers
+thoma004,Alek Thomas,0.73,-0.66,-1.39,0.37,-0.66,-2.3,-0.81,-10.27,0.0,-0.03,losers
+alcas001,Sandy Alcantara,2.49,1.09,-1.4,1.97,1.05,0.0,0.0,0.32,-12.68,-0.16,losers
+suare001,Eugenio Suarez,3.86,2.41,-1.46,3.76,2.41,-2.06,0.77,-13.46,0.0,-0.02,losers
+parkm001,Mitchell Parker,0.85,-0.64,-1.49,0.3,-0.53,0.0,0.0,0.04,-14.01,-0.05,losers
+duraj001,Jarren Duran,3.66,2.13,-1.52,3.64,2.13,0.14,-0.25,-15.03,0.0,-0.04,losers
+browh001,Hunter Brown,5.91,4.33,-1.58,5.23,4.37,0.0,0.0,-0.63,-13.34,-0.26,losers
+gausk001,Kevin Gausman,5.79,4.14,-1.66,4.99,4.0,0.0,0.0,-0.88,-13.53,-0.28,losers

@@ -239,145 +239,255 @@
 	},
 	"T3_train": {
 		"own_1_1": {
-			"corr": 0.07537,
+			"corr": 0.073726,
 			"corr_ci90": [
-				0.0093776,
-				0.19139
+				0.0093742,
+				0.18972
 			],
-			"slope": 0.029794,
-			"team_seasons": 480,
-			"corr_minus_ref": -0.067024,
-			"diff_ci90": [
-				-0.15164,
-				0.056852
+			"partial": 0.036709,
+			"partial_ci90": [
+				-0.016538,
+				0.13092
+			],
+			"partial_coef": 0.01478,
+			"slope": 0.029099,
+			"team_seasons": 478,
+			"partial_minus_ref": 0.069558,
+			"partial_diff_ci90": [
+				-0.027481,
+				0.18295
+			],
+			"corr_minus_ref": -0.067289,
+			"corr_diff_ci90": [
+				-0.1491,
+				0.045959
 			]
 		},
 		"own_.5_.5": {
-			"corr": 0.10419,
+			"corr": 0.10236,
 			"corr_ci90": [
-				0.033404,
-				0.20557
+				0.032415,
+				0.20455
 			],
-			"slope": 0.07426,
-			"team_seasons": 480,
-			"corr_minus_ref": -0.038206,
-			"diff_ci90": [
-				-0.11439,
-				0.059331
+			"partial": 0.033847,
+			"partial_ci90": [
+				-0.020928,
+				0.1211
+			],
+			"partial_coef": 0.026969,
+			"slope": 0.072852,
+			"team_seasons": 478,
+			"partial_minus_ref": 0.066696,
+			"partial_diff_ci90": [
+				-0.024153,
+				0.17074
+			],
+			"corr_minus_ref": -0.038653,
+			"corr_diff_ci90": [
+				-0.11166,
+				0.053808
 			]
 		},
 		"own_0_0": {
-			"corr": 0.14239,
+			"corr": 0.14102,
 			"corr_ci90": [
-				0.063429,
-				0.2134
+				0.063083,
+				0.21507
 			],
-			"slope": 0.19938,
-			"team_seasons": 480,
+			"partial": -0.03285,
+			"partial_ci90": [
+				-0.11253,
+				0.047943
+			],
+			"partial_coef": -0.17369,
+			"slope": 0.19716,
+			"team_seasons": 478,
+			"partial_minus_ref": 0.0,
+			"partial_diff_ci90": [
+				0.0,
+				0.0
+			],
 			"corr_minus_ref": 0.0,
-			"diff_ci90": [
+			"corr_diff_ci90": [
 				0.0,
 				0.0
 			]
 		},
 		"roe_own_err_team": {
-			"corr": 0.063664,
+			"corr": 0.061816,
 			"corr_ci90": [
-				0.00010087,
-				0.1803
+				-0.00011023,
+				0.17607
 			],
-			"slope": 0.025419,
-			"team_seasons": 480,
-			"corr_minus_ref": -0.07873,
-			"diff_ci90": [
-				-0.16046,
-				0.0425
+			"partial": 0.022573,
+			"partial_ci90": [
+				-0.02792,
+				0.10852
+			],
+			"partial_coef": 0.0092076,
+			"slope": 0.024644,
+			"team_seasons": 478,
+			"partial_minus_ref": 0.055423,
+			"partial_diff_ci90": [
+				-0.04092,
+				0.16232
+			],
+			"corr_minus_ref": -0.079199,
+			"corr_diff_ci90": [
+				-0.15881,
+				0.035666
 			]
 		},
 		"roe_team_err_own": {
-			"corr": 0.15636,
+			"corr": 0.15571,
 			"corr_ci90": [
-				0.08817,
-				0.22456
+				0.080798,
+				0.2277
 			],
-			"slope": 0.18396,
-			"team_seasons": 480,
-			"corr_minus_ref": 0.013969,
-			"diff_ci90": [
-				-0.024326,
-				0.051848
+			"partial": 0.055601,
+			"partial_ci90": [
+				-0.008227,
+				0.12264
+			],
+			"partial_coef": 0.10438,
+			"slope": 0.18284,
+			"team_seasons": 478,
+			"partial_minus_ref": 0.088451,
+			"partial_diff_ci90": [
+				0.0075337,
+				0.16338
+			],
+			"corr_minus_ref": 0.014691,
+			"corr_diff_ci90": [
+				-0.024213,
+				0.052862
 			]
 		}
 	},
 	"T3_test": {
 		"own_1_1": {
-			"corr": 0.037318,
+			"corr": 0.03711,
 			"corr_ci90": [
-				-0.063583,
-				0.1495
+				-0.063428,
+				0.14465
 			],
-			"slope": 0.028633,
-			"team_seasons": 300,
-			"corr_minus_ref": 0.0068758,
-			"diff_ci90": [
-				-0.10287,
-				0.11515
+			"partial": 0.032738,
+			"partial_ci90": [
+				-0.063953,
+				0.14624
+			],
+			"partial_coef": 0.028081,
+			"slope": 0.028479,
+			"team_seasons": 299,
+			"partial_minus_ref": -0.026913,
+			"partial_diff_ci90": [
+				-0.149,
+				0.1059
+			],
+			"corr_minus_ref": 0.0070819,
+			"corr_diff_ci90": [
+				-0.097675,
+				0.11349
 			]
 		},
 		"own_.5_.5": {
-			"corr": 0.039998,
+			"corr": 0.03968,
 			"corr_ci90": [
-				-0.061377,
-				0.14731
+				-0.062189,
+				0.14131
 			],
-			"slope": 0.045387,
-			"team_seasons": 300,
-			"corr_minus_ref": 0.0095561,
-			"diff_ci90": [
-				-0.068427,
-				0.080757
+			"partial": 0.039293,
+			"partial_ci90": [
+				-0.058925,
+				0.15456
+			],
+			"partial_coef": 0.065081,
+			"slope": 0.04505,
+			"team_seasons": 299,
+			"partial_minus_ref": -0.020358,
+			"partial_diff_ci90": [
+				-0.13255,
+				0.10034
+			],
+			"corr_minus_ref": 0.0096523,
+			"corr_diff_ci90": [
+				-0.061801,
+				0.079601
 			]
 		},
 		"own_0_0": {
-			"corr": 0.030442,
+			"corr": 0.030028,
 			"corr_ci90": [
-				-0.063946,
-				0.12678
+				-0.071641,
+				0.13318
 			],
-			"slope": 0.042391,
-			"team_seasons": 300,
+			"partial": 0.059651,
+			"partial_ci90": [
+				-0.040633,
+				0.1591
+			],
+			"partial_coef": 0.38347,
+			"slope": 0.041853,
+			"team_seasons": 299,
+			"partial_minus_ref": 0.0,
+			"partial_diff_ci90": [
+				0.0,
+				0.0
+			],
 			"corr_minus_ref": 0.0,
-			"diff_ci90": [
+			"corr_diff_ci90": [
 				0.0,
 				0.0
 			]
 		},
 		"roe_own_err_team": {
-			"corr": 0.078088,
+			"corr": 0.077923,
 			"corr_ci90": [
-				-0.0083872,
-				0.16805
+				-0.013099,
+				0.16334
 			],
-			"slope": 0.06791,
-			"team_seasons": 300,
-			"corr_minus_ref": 0.047646,
-			"diff_ci90": [
-				-0.027421,
-				0.1276
+			"partial": 0.083811,
+			"partial_ci90": [
+				0.0011374,
+				0.16764
+			],
+			"partial_coef": 0.0904,
+			"slope": 0.067774,
+			"team_seasons": 299,
+			"partial_minus_ref": 0.02416,
+			"partial_diff_ci90": [
+				-0.09957,
+				0.14505
+			],
+			"corr_minus_ref": 0.047895,
+			"corr_diff_ci90": [
+				-0.027675,
+				0.12693
 			]
 		},
 		"roe_team_err_own": {
-			"corr": -0.020122,
+			"corr": -0.020553,
 			"corr_ci90": [
-				-0.12678,
-				0.11719
+				-0.12845,
+				0.11279
 			],
-			"slope": -0.020986,
-			"team_seasons": 300,
-			"corr_minus_ref": -0.050564,
-			"diff_ci90": [
-				-0.15059,
-				0.045902
+			"partial": -0.040618,
+			"partial_ci90": [
+				-0.13821,
+				0.11813
+			],
+			"partial_coef": -0.054528,
+			"slope": -0.021453,
+			"team_seasons": 299,
+			"partial_minus_ref": -0.10027,
+			"partial_diff_ci90": [
+				-0.20951,
+				0.054537
+			],
+			"corr_minus_ref": -0.050581,
+			"corr_diff_ci90": [
+				-0.15255,
+				0.050479
 			]
 		}
 	},

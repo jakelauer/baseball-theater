@@ -14,7 +14,8 @@ import numpy as np, pandas as pd
 from lib import *
 
 OUT = "poc/value-discovery/agents/battery-running/out"
-log = open(f"{OUT}/magnet.txt", "w")
+import sys as _s
+log = open(f"{OUT}/magnet{'_' + _s.argv[1] if len(_s.argv) > 1 else ''}.txt", "w")
 def P(*a):
 	print(*a, flush=True); print(*a, file=log); log.flush()
 
@@ -59,7 +60,9 @@ for era, ys in ERAS.items():
 	threat[(era, 1)] = fit(sub[~odd], "att", None, FA, CTX)[0]["runner"]  # used for odd-day rows
 	threat[(era, 0)] = fit(sub[odd], "att", None, FA, CTX)[0]["runner"]
 
-b = pd.read_parquet(f"{SCR}/bat_opps.parquet")
+import sys
+BATF = sys.argv[1] if len(sys.argv) > 1 else "bat_opps"
+b = pd.read_parquet(f"{SCR}/{BATF}.parquet")
 b = b[b.season != 2020].reset_index(drop=True)
 b["era"] = np.where(b.season <= 2014, "train", "test")
 b["odd"] = odd_day(b)
@@ -70,8 +73,6 @@ for era in ERAS:
 		m = (b.era == era) & (b.odd == par)
 		b.loc[m, "threat"] = b.loc[m, "runner"].map(threat[(era, par)]).values
 		if era in thr_eff:
-			te = thr_eff[era][1 - par] if par == 1 else thr_eff[era][0]
-			# ea = odd-day fit, eb = even-day fit: odd rows take the even-day estimate
 			te = thr_eff[era][1] if par == 1 else thr_eff[era][0]
 			b.loc[m, "tdraw"] = b.loc[m, "runner"].map(te).values
 b["threat"] = b.threat.fillna(0.0)

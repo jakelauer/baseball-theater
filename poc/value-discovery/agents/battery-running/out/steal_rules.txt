@@ -1,0 +1,59 @@
+mean run value of a steal attempt of second, by season (offense +): 1998:-0.020, 1999:-0.015, 2000:-0.017, 2001:-0.018, 2002:-0.019, 2003:-0.013, 2004:-0.009, 2005:-0.010, 2006:-0.001, 2007:+0.020, 2008:+0.004, 2009:+0.001, 2010:+0.004, 2011:-0.002, 2012:+0.009, 2013:-0.002, 2014:+0.003, 2015:-0.013, 2016:-0.006, 2017:+0.002, 2018:-0.001, 2019:+0.003, 2021:+0.020, 2022:+0.026, 2023:+0.048, 2024:+0.042, 2025:+0.035
+train catchers (>= 600 opp, n=540): SD runs saved/season: deterrence 0.08, success 1.31, deterrence+success 1.30, direct runs model 1.79; corr(det+suc, direct) 0.95
+   (shrunk estimates: a model SD is smaller than the true SD; see steal.txt for true-effect SDs)
+test catchers (>= 600 opp, n=310): SD runs saved/season: deterrence 0.18, success 0.88, deterrence+success 0.95, direct runs model 1.40; corr(det+suc, direct) 0.93
+   (shrunk estimates: a model SD is smaller than the true SD; see steal.txt for true-effect SDs)
+train pitchers (>= 120 opp, n=2159): SD runs saved/season: deterrence 0.05, success 0.20, deterrence+success 0.21, direct runs model 0.34; corr(det+suc, direct) 0.88
+   (shrunk estimates: a model SD is smaller than the true SD; see steal.txt for true-effect SDs)
+test pitchers (>= 120 opp, n=1051): SD runs saved/season: deterrence 0.10, success 0.14, deterrence+success 0.19, direct runs model 0.25; corr(det+suc, direct) 0.78
+   (shrunk estimates: a model SD is smaller than the true SD; see steal.txt for true-effect SDs)
+roster-change, prior-season rates carried over -> team running-game runs allowed per opportunity, all team-seasons (n=750): 50/50 r=0.251 [0.17,0.32]; 60/40 r=0.251 [0.18,0.32]; all pitcher r=0.184 [0.11,0.26]; all catcher r=0.238 [0.16,0.30]; model r=0.257 [0.18,0.32]
+roster-change, prior-season rates carried over -> team running-game runs allowed per opportunity, main catcher changed (n=354): 50/50 r=0.328 [0.23,0.44]; 60/40 r=0.332 [0.23,0.44]; all pitcher r=0.232 [0.12,0.35]; all catcher r=0.291 [0.19,0.40]; model r=0.337 [0.24,0.44]
+roster-change, prior-season rates carried over -> team running-game runs allowed per opportunity, main catcher same (n=396): 50/50 r=0.195 [0.11,0.28]; 60/40 r=0.192 [0.10,0.28]; all pitcher r=0.131 [0.03,0.23]; all catcher r=0.196 [0.11,0.28]; model r=0.191 [0.11,0.28]
+paired bootstrap: r(model) - r(50/50) 95% CI [-0.005,+0.017]; r(60/40) - r(50/50) [-0.007,+0.007]
+
+2025 catchers, running-game runs saved (direct crossed model 'tot'; deterrence 'det' and success 'suc' parts), top/bottom 10:
+             name    n   det   suc   tot
+     Carson Kelly  805  0.08  1.29  3.08
+     Luis Torrens  674  0.21  1.31  2.65
+   Patrick Bailey 1047  0.47  1.45  2.52
+      Pedro Pagés  870  0.42  1.55  2.51
+   J. T. Realmuto 1158  0.69  1.36  2.27
+   Salvador Pérez  754  0.65  0.50  2.22
+   Dillon Dingler 1010  0.27  1.54  2.13
+William Contreras 1147  0.60  0.43  2.00
+     Austin Wells  985  0.22  0.85  1.86
+      Sean Murphy  623 -0.13  1.22  1.70
+  Agustín Ramírez  614 -0.34 -2.24 -2.59
+    Drake Baldwin  777 -0.11 -1.27 -1.47
+     Danny Jansen  693 -0.13 -0.63 -1.33
+      Yainer Diaz  913 -0.24 -1.10 -1.29
+    Logan O'Hoppe  959  0.21 -0.51 -1.07
+   Hunter Goodman  911  0.08 -0.71 -1.00
+      Nick Fortes  616  0.02 -0.55 -0.84
+      Cal Raleigh  970 -0.32  0.17 -0.69
+     Ryan Jeffers  706 -0.10 -0.92 -0.61
+   Alejandro Kirk  987  0.24 -0.24 -0.59
+
+2025 pitchers, running-game runs saved (direct crossed model 'tot'; deterrence 'det' and success 'suc' parts), top/bottom 10:
+           name   n   det   suc   tot
+     Sonny Gray 165 -0.04  0.37  0.72
+    Logan Allen 183  0.06  0.32  0.60
+  Yusei Kikuchi 200  0.11  0.12  0.58
+      Matt Boyd 157  0.16  0.04  0.54
+      Max Fried 185  0.13  0.09  0.53
+ Gavin Williams 158  0.04  0.16  0.51
+  Kyle Freeland 169  0.30  0.03  0.41
+    Clay Holmes 178  0.14  0.19  0.41
+ MacKenzie Gore 163 -0.15  0.25  0.40
+     Robbie Ray 176 -0.12  0.26  0.40
+Sandy Alcántara 168 -0.38 -0.71 -0.89
+    Erick Fedde 170 -0.30 -0.67 -0.88
+ Edward Cabrera 142 -0.57 -0.51 -0.74
+ Patrick Corbin 165 -0.29 -0.21 -0.51
+Chase Dollander 109 -0.13 -0.30 -0.43
+      Shane Baz 156 -0.03 -0.18 -0.38
+     Mike Vasil 109 -0.30 -0.23 -0.36
+ Germán Márquez 141 -0.24 -0.23 -0.35
+   Mitch Keller 164 -0.14 -0.22 -0.34
+ Kyle Hendricks 155 -0.12 -0.24 -0.32

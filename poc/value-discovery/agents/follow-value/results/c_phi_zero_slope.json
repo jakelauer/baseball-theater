@@ -1,0 +1,36 @@
+{
+	"fit_1998_2014": {
+		"phi_zero_slope": 0.55276,
+		"ci90": [
+			0.50056,
+			0.60361
+		],
+		"pitcher_seasons": 5166
+	},
+	"test_2015_2025": {
+		"phi_zero_slope": 0.48908,
+		"ci90": [
+			0.41053,
+			0.56828
+		],
+		"pitcher_seasons": 2794
+	},
+	"all": {
+		"phi_zero_slope": 0.53365,
+		"ci90": [
+			0.49484,
+			0.57625
+		],
+		"pitcher_seasons": 7960
+	},
+	"fielder_tz_per_chance_on_staff_quality": {
+		"slope": 0.51791,
+		"ci90": [
+			0.41546,
+			0.6271
+		],
+		"fielder_seasons": 6792,
+		"sd_staff_quality_runs_per_bip": 0.0043646,
+		"mean_chances": 340.8
+	}
+}

@@ -1,0 +1,467 @@
+{
+	"shrinkage": {
+		"pitchers (value allowed)": {
+			"noise var per PA": 0.18,
+			"true sd per PA": 0.0216,
+			"k (PA)": 385.1
+		},
+		"batters": {
+			"noise var per PA": 0.1846,
+			"true sd per PA": 0.028,
+			"k (PA)": 235.9
+		}
+	},
+	"coefficients fitted on 1998-2014 (1 = take the term at face value)": {
+		"batters": {
+			"v1": 0.148,
+			"v15": 0.53,
+			"v2": 0.41,
+			"v2p": 0.759
+		},
+		"pitchers": {
+			"v1": 0.002,
+			"v2": 0.344,
+			"v2p": 1.173
+		}
+	},
+	"batters: held-out test": {
+		"player-stint-seasons (n >= 100, 2015-2025 excl. 2020)": 4669,
+		"slope of value rate on term, before any adjustment": {
+			"v1": [
+				0.578,
+				0.204,
+				0.932
+			],
+			"v15": [
+				1.081,
+				0.726,
+				1.456
+			],
+			"v2": [
+				0.702,
+				0.172,
+				1.307
+			],
+			"v2p": [
+				1.468,
+				0.982,
+				2.027
+			]
+		},
+		"after the v1 adjustment: slope on each term (0 = no dependence left)": {
+			"v1": [
+				0.429,
+				0.055,
+				0.783
+			],
+			"v15": [
+				0.937,
+				0.581,
+				1.312
+			],
+			"v2": [
+				0.503,
+				-0.027,
+				1.106
+			],
+			"v2p": [
+				1.282,
+				0.794,
+				1.841
+			]
+		},
+		"after the v15 adjustment: slope on each term (0 = no dependence left)": {
+			"v1": [
+				0.057,
+				-0.316,
+				0.411
+			],
+			"v15": [
+				0.552,
+				0.197,
+				0.927
+			],
+			"v2": [
+				-0.019,
+				-0.545,
+				0.58
+			],
+			"v2p": [
+				0.808,
+				0.316,
+				1.367
+			]
+		},
+		"after the v2 adjustment: slope on each term (0 = no dependence left)": {
+			"v1": [
+				0.396,
+				0.023,
+				0.751
+			],
+			"v15": [
+				0.898,
+				0.545,
+				1.272
+			],
+			"v2": [
+				0.293,
+				-0.238,
+				0.897
+			],
+			"v2p": [
+				1.097,
+				0.612,
+				1.657
+			]
+		},
+		"after the v2p adjustment: slope on each term (0 = no dependence left)": {
+			"v1": [
+				0.23,
+				-0.141,
+				0.587
+			],
+			"v15": [
+				0.738,
+				0.385,
+				1.111
+			],
+			"v2": [
+				-0.057,
+				-0.593,
+				0.544
+			],
+			"v2p": [
+				0.709,
+				0.223,
+				1.268
+			]
+		},
+		"joint regression on v1 and v2 terms: coefficients [v1, v2] with intervals": [
+			[
+				0.659,
+				0.084,
+				1.161
+			],
+			[
+				-0.184,
+				-0.977,
+				0.758
+			]
+		]
+	},
+	"pitchers: held-out test": {
+		"player-stint-seasons (n >= 100, 2015-2025 excl. 2020)": 5279,
+		"slope of value rate on term, before any adjustment": {
+			"v1": [
+				0.119,
+				-0.252,
+				0.447
+			],
+			"v2": [
+				0.166,
+				-0.256,
+				0.586
+			],
+			"v2p": [
+				1.418,
+				1.013,
+				1.88
+			]
+		},
+		"after the v1 adjustment: slope on each term (0 = no dependence left)": {
+			"v1": [
+				0.117,
+				-0.254,
+				0.446
+			],
+			"v2": [
+				0.164,
+				-0.258,
+				0.584
+			],
+			"v2p": [
+				1.416,
+				1.011,
+				1.878
+			]
+		},
+		"after the v2 adjustment: slope on each term (0 = no dependence left)": {
+			"v1": [
+				-0.072,
+				-0.447,
+				0.257
+			],
+			"v2": [
+				-0.178,
+				-0.6,
+				0.242
+			],
+			"v2p": [
+				1.099,
+				0.693,
+				1.561
+			]
+		},
+		"after the v2p adjustment: slope on each term (0 = no dependence left)": {
+			"v1": [
+				-0.527,
+				-0.901,
+				-0.198
+			],
+			"v2": [
+				-0.984,
+				-1.408,
+				-0.564
+			],
+			"v2p": [
+				0.245,
+				-0.16,
+				0.707
+			]
+		},
+		"joint regression on v1 and v2 terms: coefficients [v1, v2] with intervals": [
+			[
+				0.061,
+				-0.366,
+				0.603
+			],
+			[
+				0.106,
+				-0.449,
+				0.725
+			]
+		]
+	},
+	"batters: held-out test, regulars only (400+ PA)": {
+		"player-stint-seasons (n >= 400, 2015-2025 excl. 2020)": 1967,
+		"slope of value rate on term, before any adjustment": {
+			"v1": [
+				0.616,
+				0.116,
+				1.211
+			],
+			"v15": [
+				0.882,
+				0.385,
+				1.481
+			],
+			"v2": [
+				0.559,
+				-0.229,
+				1.578
+			],
+			"v2p": [
+				1.295,
+				0.485,
+				2.238
+			]
+		},
+		"after the v1 adjustment: slope on each term (0 = no dependence left)": {
+			"v1": [
+				0.467,
+				-0.032,
+				1.063
+			],
+			"v15": [
+				0.736,
+				0.238,
+				1.335
+			],
+			"v2": [
+				0.339,
+				-0.45,
+				1.353
+			],
+			"v2p": [
+				1.091,
+				0.284,
+				2.034
+			]
+		},
+		"after the v15 adjustment: slope on each term (0 = no dependence left)": {
+			"v1": [
+				0.09,
+				-0.409,
+				0.684
+			],
+			"v15": [
+				0.352,
+				-0.145,
+				0.952
+			],
+			"v2": [
+				-0.232,
+				-1.027,
+				0.77
+			],
+			"v2p": [
+				0.575,
+				-0.221,
+				1.515
+			]
+		},
+		"after the v2 adjustment: slope on each term (0 = no dependence left)": {
+			"v1": [
+				0.426,
+				-0.074,
+				1.021
+			],
+			"v15": [
+				0.692,
+				0.195,
+				1.292
+			],
+			"v2": [
+				0.149,
+				-0.638,
+				1.168
+			],
+			"v2p": [
+				0.926,
+				0.119,
+				1.871
+			]
+		},
+		"after the v2p adjustment: slope on each term (0 = no dependence left)": {
+			"v1": [
+				0.253,
+				-0.244,
+				0.847
+			],
+			"v15": [
+				0.526,
+				0.029,
+				1.125
+			],
+			"v2": [
+				-0.2,
+				-0.986,
+				0.816
+			],
+			"v2p": [
+				0.536,
+				-0.274,
+				1.479
+			]
+		},
+		"joint regression on v1 and v2 terms: coefficients [v1, v2] with intervals": [
+			[
+				1.143,
+				0.285,
+				2.105
+			],
+			[
+				-1.137,
+				-2.716,
+				0.347
+			]
+		]
+	},
+	"batters: movers": {
+		"moves": 350,
+		"v1": {
+			"slope of value change on term change": 0.201,
+			"coefficient used": 0.148
+		},
+		"v15": {
+			"slope of value change on term change": 0.287,
+			"coefficient used": 0.53
+		},
+		"v2": {
+			"slope of value change on term change": -0.091,
+			"coefficient used": 0.41
+		},
+		"v2p": {
+			"slope of value change on term change": -0.107,
+			"coefficient used": 0.759
+		}
+	},
+	"pitchers: movers": {
+		"moves": 249,
+		"v1": {
+			"slope of value change on term change": -0.25,
+			"coefficient used": 0.002
+		},
+		"v2": {
+			"slope of value change on term change": -0.686,
+			"coefficient used": 0.344
+		},
+		"v2p": {
+			"slope of value change on term change": -0.195,
+			"coefficient used": 1.173
+		}
+	},
+	"sizes": {
+		"hitters 400+ PA": {
+			"sd of season adjustment, runs": {
+				"sb_v1": 0.2199999988079071,
+				"sb_v15": 0.8199999928474426,
+				"sb_v2": 0.3499999940395355,
+				"sb_v2p": 0.6800000071525574
+			},
+			"sd of v2 minus v1": 0.2,
+			"corr v1, v2": 0.862
+		},
+		"pitchers 400+ BF": {
+			"sd of season adjustment, runs": {
+				"sp_v1": 0.0,
+				"sp_v2": 0.4000000059604645,
+				"sp_v2p": 1.3799999952316284
+			},
+			"sd of v2 minus v1": 0.4,
+			"corr v1, v2": 0.858
+		},
+		"team-season net (batting minus pitching adjustment), runs": {
+			"sd v1": 2.41,
+			"sd v2": 3.38,
+			"sd of difference": 2.82
+		},
+		"conservation: largest absolute league-season sum of each booked term, runs": {
+			"sb_v1": 0.0,
+			"sb_v15": 0.0,
+			"sb_v2": 0.0,
+			"sb_v2p": 0.0,
+			"sp_v1": 0.0,
+			"sp_v2": 0.0,
+			"sp_v2p": 0.0
+		}
+	},
+	"H12: mean quality of pitchers faced, starters minus relievers (runs per PA allowed; positive = starters easier)": {
+		"1998": 0.0044,
+		"2001": 0.0053,
+		"2004": 0.0047,
+		"2007": 0.0063,
+		"2010": 0.0039,
+		"2013": 0.0053,
+		"2016": 0.0045,
+		"2019": 0.0009,
+		"2022": 0.0013,
+		"2025": 0.0018
+	},
+	"H12: share of PA vs relievers, regulars (mean, sd)": [
+		0.355,
+		0.044
+	],
+	"H12: sd of the starter/bullpen exposure part of the adjustment, runs per season": 0.03,
+	"H12: v15 vs v1 sd of difference, runs per season (regulars)": 0.6,
+	"reliability of opposition faced, batters": {
+		"v1: odd/even r": 0.793,
+		"v15: odd/even r": 0.776,
+		"v2: odd/even r": 0.421,
+		"v2p: odd/even r": 0.435,
+		"v1: year-to-year r": 0.505,
+		"v15: year-to-year r": 0.49,
+		"v2: year-to-year r": 0.423,
+		"v2p: year-to-year r": 0.453,
+		"v2 - v1: odd/even r": 0.446
+	},
+	"reliability of opposition faced, pitchers": {
+		"v1: odd/even r": 0.149,
+		"v2: odd/even r": 0.106,
+		"v2p: odd/even r": 0.111,
+		"v1: year-to-year r": 0.252,
+		"v2: year-to-year r": 0.203,
+		"v2p: year-to-year r": 0.231,
+		"v2 - v1: odd/even r": 0.216
+	}
+}

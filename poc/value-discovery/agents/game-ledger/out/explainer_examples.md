@@ -1,0 +1,5 @@
+ATL202506050: top 9, E. Suarez vs R. Iglesias, `2B`, ARI win chance +68.0 points. Credit: E. Suarez (bat) +48.8; I. Vargas (run) +9.6; K. Marte (run) +9.6; E. White (fld) -24.5; R. Iglesias (pit) -43.5  [play-level offence credit minus defence credit check: sum of all rows = -0.000000 (offence +dwe, defence -dwe cancels)]
+
+NYN202505230: top 10, M. Muncy vs E. Diaz, `OUTG`, LAN win chance -37.9 points. Credit: E. Diaz (pit) +23.6; F. Lindor (fld) +14.3; T. Hernandez (run) -3.2; F. Freeman (run) -3.2; W. Smith (run) -3.2; M. Muncy (bat) -28.3  [play-level offence credit minus defence credit check: sum of all rows = +0.000000 (offence +dwe, defence -dwe cancels)]
+
+SFN202506070: bottom 9, M. Chapman vs P. Johnson, `HR`, SFN win chance +90.1 points. Credit: H. Ramos (run) +51.0; M. Chapman (bat) +39.2; P. Johnson (pit) -90.1  [play-level offence credit minus defence credit check: sum of all rows = +0.000000 (offence +dwe, defence -dwe cancels)]

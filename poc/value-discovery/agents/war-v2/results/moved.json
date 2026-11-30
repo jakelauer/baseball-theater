@@ -1,0 +1,10 @@
+{
+	"correlation of v1 and v2 WAR, player-seasons 2015-2025 ex 2020 with 300+ PA or 150+ outs": 0.9867,
+	"2025 correlation of v2 (Retrosheet rule) and v2 with the Statcast rule, same players": 0.9709,
+	"league total WAR by version, 2025": {
+		"v1": 1000.189,
+		"v2": 1000.186,
+		"v2sc": 1000.186,
+		"v2scfr": 1000.186
+	}
+}

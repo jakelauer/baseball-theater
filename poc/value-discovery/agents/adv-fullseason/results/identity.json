@@ -1,0 +1,10 @@
+{
+	"ours seq-neutral defence identity, runs per team-season: max abs": 3.730349362740526e-14,
+	"FanGraphs-design replica (FIP + full fielding) minus team defence value, runs: sd": 28.1,
+	"season WAR sums, ours seq / RE24 (min, max over 30-team seasons, 2020 excluded)": [
+		999.6,
+		1002.5,
+		998.4,
+		1000.4
+	]
+}

@@ -1,0 +1,16 @@
+{
+	"hitters 300+ PA (2025)": {
+		"n": 277,
+		"sd of total change, runs": 1.37,
+		"sd park part": 1.35,
+		"sd schedule part": 0.33,
+		"share with |change| > 2 runs": 0.144
+	},
+	"pitchers 300+ BF (2025)": {
+		"n": 187,
+		"sd of total change, runs": 1.45,
+		"sd park part": 1.44,
+		"sd schedule part": 0.46,
+		"share with |change| > 2 runs": 0.118
+	}
+}

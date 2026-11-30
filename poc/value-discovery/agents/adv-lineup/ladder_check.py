@@ -205,6 +205,18 @@ def main() -> None:
 	# bullpen: does relievers' own sequencing gap carry the repeatable part of L2d?
 	out["bullpen_seq_vs_L2d_same_season_r"] = r_ci(rates.bullpen_seq[m], y[m])[:3]
 	out["bullpen_seq_yoy"] = yoy(pd.DataFrame({"b": rates.bullpen_seq * s.g, "g": s.g}), "b")[:3]
+	# the starters' part: runs they allowed minus their own BaseRuns, per game (season-centred)
+	st = {c: s["a_" + c] - s["ra_" + c] for c in ["h1", "h2", "h3", "hr", "bb", "ab", "runs"]}
+	sp_seq = (st["runs"] - bsr(st["h1"], st["h2"], st["h3"], st["hr"], st["bb"], st["ab"], 1.0)) / s.g
+	sp_seq = sp_seq - sp_seq.groupby(level=0).transform("mean")
+	out["starter_seq_yoy"] = yoy(pd.DataFrame({"b": sp_seq * s.g, "g": s.g}), "b")[:3]
+	out["starter_seq_vs_L2d_same_season_r"] = r_ci(sp_seq[m], y[m])[:3]
+	# per-PA versions (the bullpen's share of batters changes by team, which could make a per-game number repeat)
+	bp_pa = (s.ra_runs - bsr(s.ra_h1, s.ra_h2, s.ra_h3, s.ra_hr, s.ra_bb, s.ra_ab, 1.0)) / (s.ra_ab + s.ra_bb)
+	sp_pa = (st["runs"] - bsr(st["h1"], st["h2"], st["h3"], st["hr"], st["bb"], st["ab"], 1.0)) / (st["ab"] + st["bb"])
+	for lab, v in (("bullpen_seq_per_pa_yoy", bp_pa), ("starter_seq_per_pa_yoy", sp_pa)):
+		v = v - v.groupby(level=0).transform("mean")
+		out[lab] = yoy(pd.DataFrame({"b": v * s.g, "g": s.g}), "b")[:3]
 	# train/test discipline is not needed here (descriptive), but report whether results hold in both eras
 	for lab, sel in (("1998_2014", lambda i: i <= 2014), ("2015_2025", lambda i: (i >= 2015) & (i != 2020))):
 		mm = sel(so.index.get_level_values(0))

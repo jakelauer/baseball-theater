@@ -469,10 +469,17 @@ def movers(pa: pd.DataFrame, T: pd.DataFrame) -> dict:
 	w = 1 / (1 / j.n + 1 / j.n_n)
 	dy = (j.v_n - j.v).to_numpy()
 	out = {"hitter moves (season pairs 2014-15 .. 2024-25)": int(len(j))}
+	ww = w.to_numpy()
+	boot = [RNG.integers(0, len(dy), len(dy)) for _ in range(1000)]
+	red = lambda dx, i: 1000 * (wrss(dy[i], ww[i]) - wrss((dy - dx)[i], ww[i])) / wrss(dy[i], ww[i])
+	dx1 = (j["v1_n"] - j["v1"]).to_numpy()
 	for k in T.columns:
 		dx = (j[k + "_n"] - j[k]).to_numpy()
-		out[k] = {"slope of value change on park-term change": round(wslope(dx, dy, w.to_numpy()), 3),
-			"variance of value change removed, per mille": round(1000 * (wrss(dy, w.to_numpy()) - wrss(dy - dx, w.to_numpy())) / wrss(dy, w.to_numpy()), 2)}
+		sl = [wslope(dx[i], dy[i], ww[i]) for i in boot]
+		gain = [red(dx, i) - red(dx1, i) for i in boot]
+		out[k] = {"slope of value change on park-term change [pt, lo, hi]": [round(wslope(dx, dy, ww), 3), round(float(np.percentile(sl, 2.5)), 3), round(float(np.percentile(sl, 97.5)), 3)],
+			"variance of value change removed, per mille": round(red(dx, np.arange(len(dy))), 2),
+			"minus v1's, per mille [pt, lo, hi]": [round(red(dx, np.arange(len(dy))) - red(dx1, np.arange(len(dy))), 2), round(float(np.percentile(gain, 2.5)), 2), round(float(np.percentile(gain, 97.5)), 2)]}
 	return out
 
 

@@ -1,0 +1,4 @@
+stat,meaning,r,lo,hi,n
+ex,"catcher effect on pitchers' (within-pitcher) value, fold 0 vs fold 1",0.0184,-0.2189,0.2849,70
+call,"catcher effect on pitchers' (within-pitcher) value, fold 0 vs fold 1",0.3594,0.1607,0.5330,70
+result,"catcher effect on pitchers' (within-pitcher) value, fold 0 vs fold 1",0.1377,-0.1463,0.3893,70

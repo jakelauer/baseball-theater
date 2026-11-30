@@ -17,3 +17,45 @@ mean run value: non-DP grounder +0.160, DP -0.823; a DP avoided is worth 0.983 r
   f6       tau=0.0187 raw odd/even r=0.422 levels=79 lambda=642
   SD true runner effect 0.19 runs/season (34 chances); batter 1.67 (34)
   tuned odd/even r (train lambdas): runner 0.17 (n=525), batter 0.62 (n=529), pitcher -0.01 (n=339), f4 0.42 (n=82), f6 0.61 (n=79)
+
+[pre2016] DP rate 0.346, n=63029
+  runner   tau=0.0135 raw odd/even r=0.079 levels=340 lambda=1250
+  batter   tau=0.0484 raw odd/even r=0.551 levels=345 lambda=97
+  pitcher  tau=0.0098 raw odd/even r=0.061 levels=221 lambda=2346
+  f4       tau=0.0158 raw odd/even r=0.286 levels=51 lambda=904
+  f6       tau=0.0131 raw odd/even r=0.233 levels=52 lambda=1317
+  SD true runner effect 0.47 runs/season (36 chances); batter 1.66 (35)
+
+[post2016] DP rate 0.345, n=61078
+  runner   tau=0.0117 raw odd/even r=0.072 levels=348 lambda=1658
+  batter   tau=0.0475 raw odd/even r=0.538 levels=339 lambda=100
+  pitcher  tau=0.0029 raw odd/even r=0.005 levels=195 lambda=27204
+  f4       tau=0.0121 raw odd/even r=0.180 levels=50 lambda=1538
+  f6       tau=0.0171 raw odd/even r=0.366 levels=51 lambda=770
+  SD true runner effect 0.38 runs/season (34 chances); batter 1.56 (34)
+
+year-to-year runner DP effect r=0.11 (n=2987 pairs, >=25 chances each season)
+runner DP effect vs Statcast sprint speed (2016-25, sanity only): r=-0.05 (n=1499 runner-seasons)
+
+2025 runner DP-breaker runs (crossed model; + = fewer DPs than expected), top/bottom 10:
+                       name  chances  dp_runs
+ralec001        Cal Raleigh       41     0.19
+sheeg001       Gavin Sheets       34     0.14
+brega001       Alex Bregman       27     0.12
+indij001     Jonathan India       38     0.12
+contw002  William Contreras       50     0.11
+kurtn001         Nick Kurtz       31     0.10
+turab002       Brice Turang       41     0.10
+happi001           Ian Happ       32     0.10
+yastm001   Mike Yastrzemski       38     0.09
+swand001     Dansby Swanson       35     0.09
+perdg001    Geraldo Perdomo       59    -0.20
+grist001      Trent Grisham       46    -0.19
+friet001          TJ Friedl       48    -0.18
+aranj001    Jonathan Aranda       43    -0.17
+wittb002         Bobby Witt       30    -0.17
+freef001    Freddie Freeman       30    -0.16
+larnt001     Trevor Larnach       33    -0.15
+donob001    Brendan Donovan       36    -0.14
+schwk001     Kyle Schwarber       40    -0.14
+buxtb001       Byron Buxton       38    -0.13

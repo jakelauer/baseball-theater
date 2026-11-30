@@ -54,7 +54,7 @@ def split_year(year, e_ev, e_bip, k):
         m = np.asarray(mask)
         if not m.any():
             return
-        rows.append(pd.DataFrame({"gid": d.gid.to_numpy()[m], "team": gid_team[m], "player": player[m], "role": role, "we": np.asarray(we)[m]}))
+        rows.append(pd.DataFrame({"gid": d.gid.to_numpy()[m], "team": gid_team[m], "player": player[m], "role": role, "we": np.asarray(we)[m], "i": np.flatnonzero(m)}))
 
     bt, pt = d.batteam.to_numpy(), d.pitteam.to_numpy()
     batter = d.batter.to_numpy()

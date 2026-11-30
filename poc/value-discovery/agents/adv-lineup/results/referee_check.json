@@ -1,0 +1,192 @@
+{
+	"n": {
+		"team_games": 131176,
+		"train": 82590,
+		"test": 48586,
+		"test_team_seasons": 300
+	},
+	"starter_match_rate": 1.0,
+	"prior_per_600": {
+		"ours": -18.79,
+		"re24": -19.1,
+		"brbat": -18.87,
+		"nobr": -18.41,
+		"br": -0.38,
+		"bres": -0.23,
+		"run_np": -0.24,
+		"brun_pa": -0.14
+	},
+	"ballast_train": {
+		"ours": 400,
+		"re24": 400,
+		"brbat": 400,
+		"nobr": 400
+	},
+	"systems_by_target": {
+		"ours_target": {
+			"ours": {
+				"slope": "+1.26 (+1.02, +1.50)",
+				"fit_at1_pct": 0.224,
+				"d_fit_vs_ours_pct": "+0.000 (+0.000, +0.000)"
+			},
+			"re24": {
+				"slope": "+1.08 (+0.86, +1.29)",
+				"fit_at1_pct": 0.197,
+				"d_fit_vs_ours_pct": "-0.028 (-0.056, -0.003)"
+			},
+			"brbat": {
+				"slope": "+1.19 (+0.95, +1.41)",
+				"fit_at1_pct": 0.215,
+				"d_fit_vs_ours_pct": "-0.010 (-0.026, +0.005)"
+			},
+			"nobr": {
+				"slope": "+1.23 (+1.00, +1.47)",
+				"fit_at1_pct": 0.21,
+				"d_fit_vs_ours_pct": "-0.014 (-0.026, -0.003)"
+			}
+		},
+		"re24_target": {
+			"ours": {
+				"slope": "+1.23 (+0.98, +1.48)",
+				"fit_at1_pct": 0.193,
+				"d_fit_vs_ours_pct": "+0.000 (+0.000, +0.000)"
+			},
+			"re24": {
+				"slope": "+1.08 (+0.84, +1.31)",
+				"fit_at1_pct": 0.176,
+				"d_fit_vs_ours_pct": "-0.017 (-0.043, +0.007)"
+			},
+			"brbat": {
+				"slope": "+1.19 (+0.94, +1.44)",
+				"fit_at1_pct": 0.191,
+				"d_fit_vs_ours_pct": "-0.001 (-0.017, +0.013)"
+			},
+			"nobr": {
+				"slope": "+1.22 (+0.97, +1.48)",
+				"fit_at1_pct": 0.185,
+				"d_fit_vs_ours_pct": "-0.007 (-0.018, +0.003)"
+			}
+		},
+		"real_runs": {
+			"ours": {
+				"slope": "+1.14 (+0.91, +1.37)",
+				"fit_at1_pct": 0.18,
+				"d_fit_vs_ours_pct": "+0.000 (+0.000, +0.000)"
+			},
+			"re24": {
+				"slope": "+1.02 (+0.78, +1.23)",
+				"fit_at1_pct": 0.167,
+				"d_fit_vs_ours_pct": "-0.014 (-0.041, +0.012)"
+			},
+			"brbat": {
+				"slope": "+1.11 (+0.87, +1.34)",
+				"fit_at1_pct": 0.182,
+				"d_fit_vs_ours_pct": "+0.001 (-0.014, +0.016)"
+			},
+			"nobr": {
+				"slope": "+1.14 (+0.90, +1.38)",
+				"fit_at1_pct": 0.175,
+				"d_fit_vs_ours_pct": "-0.005 (-0.016, +0.006)"
+			}
+		}
+	},
+	"ours_slope_by_ballast_and_prior": {
+		"k100_lowPT_prior": "+0.70 (+0.55, +0.83); fit 0.169%",
+		"k100_prior_0": "+0.60 (+0.44, +0.76); fit 0.071%",
+		"k200_lowPT_prior": "+0.90 (+0.72, +1.07); fit 0.219%",
+		"k200_prior_0": "+0.74 (+0.53, +0.95); fit 0.103%",
+		"k400_lowPT_prior": "+1.26 (+1.02, +1.50); fit 0.224%",
+		"k400_prior_0": "+1.01 (+0.71, +1.31); fit 0.109%",
+		"k800_lowPT_prior": "+1.95 (+1.59, +2.30); fit 0.189%",
+		"k800_prior_0": "+1.55 (+1.07, +2.00); fit 0.091%",
+		"k1600_lowPT_prior": "+3.20 (+2.62, +3.76); fit 0.135%",
+		"k1600_prior_0": "+2.59 (+1.79, +3.36); fit 0.063%",
+		"k3200_lowPT_prior": "+4.99 (+4.04, +5.93); fit 0.088%",
+		"k3200_prior_0": "+4.68 (+3.23, +6.07); fit 0.038%"
+	},
+	"artefact_train": {
+		"team_season_FE_only": "-0.38 (-0.55, -0.19)",
+		"team_season_fold_FE": "+1.26 (+1.09, +1.43)"
+	},
+	"artefact_test": {
+		"team_season_FE_only": "-0.43 (-0.67, -0.20)",
+		"team_season_fold_FE": "+1.26 (+1.02, +1.50)"
+	},
+	"placebo_shuffled_slopes": {
+		"mean": 0.049,
+		"min": -0.219,
+		"max": 0.266
+	},
+	"platoon": {
+		"cell_x_opp_hand": "+1.20 (+0.94, +1.45)",
+		"vs_LHP_only": "+1.03 (+0.49, +1.55); n=13699",
+		"vs_RHP_only": "+1.25 (+0.95, +1.53); n=34887"
+	},
+	"playing_time_part": {
+		"pt_only_slope": "+4.82 (+4.10, +5.55)",
+		"pt_only_fit_at1_pct": 0.141,
+		"full_fit_at1_pct": 0.224,
+		"joint_credit_part": "+0.48 (+0.14, +0.81)",
+		"joint_pt_part": "+4.44 (+3.65, +5.23)",
+		"sd_credit_part": 0.097,
+		"sd_pt_part": 0.038
+	},
+	"credit_part_only": {
+		"ours_target": {
+			"ours": "+1.01 (+0.71, +1.31)",
+			"re24": "+0.83 (+0.56, +1.10)",
+			"corr_ours_re24_credit_part": 0.905
+		},
+		"real_runs": {
+			"ours": "+0.95 (+0.67, +1.23)",
+			"re24": "+0.83 (+0.56, +1.10)",
+			"corr_ours_re24_credit_part": 0.905
+		}
+	},
+	"regulars_vs_fillins": {
+		"regulars": "+0.44 (-0.01, +0.86)",
+		"fill_ins": "+1.39 (+1.15, +1.63)",
+		"sd_x_regulars": 0.074,
+		"sd_x_fillins": 0.122
+	},
+	"regulars_vs_fillins_prior0": {
+		"regulars": "+1.02 (+0.56, +1.51)",
+		"fill_ins": "+1.01 (+0.58, +1.42)"
+	},
+	"conservation_br_vs_batter_rule_max_abs_team_game": 2.601896641229329,
+	"conservation_runner_PA_share_vs_batter_PA_residual": 2.6018966412293296,
+	"br_ballast_train": {
+		"br": 400,
+		"bres": 800,
+		"run_np": 400,
+		"brun_pa": 800
+	},
+	"br_single": {
+		"br": "+0.74 (+0.35, +1.12)",
+		"bres": "+0.83 (+0.25, +1.41)",
+		"run_np": "+1.09 (+0.24, +1.95)",
+		"brun_pa": "+1.12 (+0.41, +1.83)"
+	},
+	"br_joint_runner_total_vs_batter_PA_residual": {
+		"runner (all running)": "+0.70 (+0.32, +1.09)",
+		"batter PA residual": "+0.75 (+0.18, +1.31)"
+	},
+	"br_joint_contested_piece": {
+		"runner share of PA residuals": "+0.98 (+0.29, +1.69)",
+		"batter PA residual": "+0.75 (+0.18, +1.30)",
+		"non-PA running (both rules)": "+0.90 (+0.06, +1.76)"
+	},
+	"br_contested_common_ballast": {
+		"400": "runner +0.63 (+0.19, +1.08); batter +0.50 (+0.13, +0.85)",
+		"800": "runner +0.98 (+0.29, +1.69); batter +0.75 (+0.18, +1.30)",
+		"1600": "runner +1.68 (+0.50, +2.86); batter +1.25 (+0.27, +2.20)"
+	},
+	"split_half_reliability_per_pa_2015_2025": {
+		"br": 0.23,
+		"bres": 0.143,
+		"run_np": 0.18,
+		"brun_pa": 0.181,
+		"lw": 0.382,
+		"n_player_seasons": 1329
+	}
+}

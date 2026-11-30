@@ -22,4 +22,4 @@ for y in range(1998,2026):
     keep=['gid','date','batter','pitcher','batteam','pitteam','umphome','f2','year','b','s','n','cnt_ok','lw','battle','last','fp','k','walk','hbp','dre','top_bot']
     q=p.assign(year=y)[keep].copy(); q['date']=q.date.astype(str); q['umphome']=q.umphome.astype(str); q['f2']=q.f2.astype(str); out.append(q)
     print(y,len(p),flush=True)
-pd.concat(out).drop(columns=['pitches']).to_parquet('poc/value-discovery/agents/adv-count/scratch/pa_all.parquet')
+pd.concat(out).to_parquet('poc/value-discovery/agents/adv-count/scratch/pa_all.parquet')

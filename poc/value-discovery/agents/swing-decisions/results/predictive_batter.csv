@@ -1,0 +1,10 @@
+predictor,target,r,n
+v,other-half batter total v per pitch,0.2674,328
+dec,other-half batter total v per pitch,0.1664,328
+xs,other-half batter total v per pitch,0.1812,328
+ex,other-half batter total v per pitch,0.1389,328
+call,other-half batter total v per pitch,0.0508,328
+bip,other-half batter total v per pitch,0.0288,328
+total only,"other-half total, R2 (in-sample OLS, mean of both directions)",0.0715,328
+eye+bat,"other-half total, R2 (in-sample OLS, mean of both directions)",0.0717,328
+eye+bat+faced+bip+calls,"other-half total, R2 (in-sample OLS, mean of both directions)",0.1043,328

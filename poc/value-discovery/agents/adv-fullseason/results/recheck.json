@@ -1,0 +1,639 @@
+{
+	"check: my basic BaseRuns vs the prior study's bsr_rs (rms runs, corr)": [
+		0.0,
+		1.0
+	],
+	"check: BaseRuns runs error vs real (rms runs scored/allowed): basic, plus": [
+		21.8,
+		23.4,
+		21.0,
+		22.2
+	],
+	"check: player_season rows unique per (season, team, player), i.e. one row per stint": true,
+	"check: my per-stint sum of war_seq / war_ctx vs full-season's park-only sums (max abs wins)": [
+		0.0,
+		0.0
+	],
+	"check: B-R bat rows outside AL/NL 1998-2025": 0,
+	"check: B-R runs_defense vs sum of the five fielding columns, vs RAA minus non-fielding parts (rms runs per player row)": [
+		0.0,
+		0.024
+	],
+	"check: team-seasons; B-R matched; FanGraphs matched 1998-2023": [
+		840,
+		840,
+		780
+	],
+	"check: team-seasons where B-R pitcher outs imply one extra game (tiebreakers)": 16,
+	"scores": {
+		"neutral (full-season terms)": {
+			"rmse test 2015-25 no 2020 (300)": {
+				"ours seq-neutral park+sched": 2.31,
+				"ours seq-neutral park only": 2.56,
+				"ours RE24": 3.43,
+				"B-R published": 3.48
+			},
+			"rmse test 2015-23 (240)": {
+				"ours seq-neutral park+sched": 2.28,
+				"ours seq-neutral park only": 2.58,
+				"ours RE24": 3.45,
+				"B-R published": 3.62,
+				"FanGraphs second-hand": 3.3,
+				"FanGraphs no reconstruction": 3.38
+			},
+			"rmse fit 1998-2014 (510)": {
+				"ours seq-neutral park+sched": 2.31,
+				"ours seq-neutral park only": 2.4,
+				"ours RE24": 3.64,
+				"B-R published": 4.03,
+				"FanGraphs second-hand": 3.59,
+				"FanGraphs no reconstruction": 3.49
+			},
+			"paired diff vs ours, 300": {
+				"ours seq-neutral park only": [
+					0.25,
+					0.17,
+					0.33
+				],
+				"ours RE24": [
+					1.13,
+					0.87,
+					1.38
+				],
+				"B-R published": [
+					1.17,
+					0.82,
+					1.51
+				]
+			},
+			"paired diff vs ours, 240": {
+				"FanGraphs second-hand": [
+					1.01,
+					0.67,
+					1.35
+				],
+				"FanGraphs no reconstruction": [
+					1.1,
+					0.74,
+					1.44
+				]
+			},
+			"rmse fitted line, test": {
+				"ours seq-neutral park+sched": 1.8,
+				"ours seq-neutral park only": 2.0,
+				"ours RE24": 2.97,
+				"B-R published": 3.65,
+				"FanGraphs second-hand": 3.3,
+				"FanGraphs no reconstruction": 3.36
+			}
+		},
+		"raw BaseRuns": {
+			"rmse test 2015-25 no 2020 (300)": {
+				"ours seq-neutral park+sched": 2.35,
+				"ours seq-neutral park only": 2.31,
+				"ours RE24": 3.52,
+				"B-R published": 3.52
+			},
+			"rmse test 2015-23 (240)": {
+				"ours seq-neutral park+sched": 2.32,
+				"ours seq-neutral park only": 2.27,
+				"ours RE24": 3.55,
+				"B-R published": 3.65,
+				"FanGraphs second-hand": 3.03,
+				"FanGraphs no reconstruction": 3.18
+			},
+			"rmse fit 1998-2014 (510)": {
+				"ours seq-neutral park+sched": 2.6,
+				"ours seq-neutral park only": 2.3,
+				"ours RE24": 3.84,
+				"B-R published": 4.21,
+				"FanGraphs second-hand": 3.37,
+				"FanGraphs no reconstruction": 3.38
+			},
+			"paired diff vs ours, 300": {
+				"ours seq-neutral park only": [
+					-0.04,
+					-0.12,
+					0.04
+				],
+				"ours RE24": [
+					1.17,
+					0.92,
+					1.42
+				],
+				"B-R published": [
+					1.16,
+					0.81,
+					1.51
+				]
+			},
+			"paired diff vs ours, 240": {
+				"FanGraphs second-hand": [
+					0.7,
+					0.39,
+					1.03
+				],
+				"FanGraphs no reconstruction": [
+					0.86,
+					0.52,
+					1.21
+				]
+			},
+			"rmse fitted line, test": {
+				"ours seq-neutral park+sched": 1.96,
+				"ours seq-neutral park only": 1.81,
+				"ours RE24": 3.16,
+				"B-R published": 3.8,
+				"FanGraphs second-hand": 3.1,
+				"FanGraphs no reconstruction": 3.23
+			}
+		},
+		"PythagenPat real runs": {
+			"rmse test 2015-25 no 2020 (300)": {
+				"ours seq-neutral park+sched": 2.95,
+				"ours seq-neutral park only": 2.89,
+				"ours RE24": 1.3,
+				"B-R published": 3.36
+			},
+			"rmse test 2015-23 (240)": {
+				"ours seq-neutral park+sched": 2.89,
+				"ours seq-neutral park only": 2.82,
+				"ours RE24": 1.35,
+				"B-R published": 3.28,
+				"FanGraphs second-hand": 4.03,
+				"FanGraphs no reconstruction": 3.96
+			},
+			"rmse fit 1998-2014 (510)": {
+				"ours seq-neutral park+sched": 3.16,
+				"ours seq-neutral park only": 2.98,
+				"ours RE24": 1.58,
+				"B-R published": 3.77,
+				"FanGraphs second-hand": 4.17,
+				"FanGraphs no reconstruction": 4.17
+			},
+			"paired diff vs ours, 300": {
+				"ours seq-neutral park only": [
+					-0.05,
+					-0.14,
+					0.03
+				],
+				"ours RE24": [
+					-1.65,
+					-1.9,
+					-1.39
+				],
+				"B-R published": [
+					0.42,
+					0.07,
+					0.76
+				]
+			},
+			"paired diff vs ours, 240": {
+				"FanGraphs second-hand": [
+					1.14,
+					0.76,
+					1.55
+				],
+				"FanGraphs no reconstruction": [
+					1.07,
+					0.68,
+					1.46
+				]
+			},
+			"rmse fitted line, test": {
+				"ours seq-neutral park+sched": 2.9,
+				"ours seq-neutral park only": 2.81,
+				"ours RE24": 1.27,
+				"B-R published": 3.61,
+				"FanGraphs second-hand": 4.07,
+				"FanGraphs no reconstruction": 3.98
+			}
+		},
+		"neutral BaseRuns+ (N2x-like)": {
+			"rmse test 2015-25 no 2020 (300)": {
+				"ours seq-neutral park+sched": 2.06,
+				"ours seq-neutral park only": 2.32,
+				"ours RE24": 3.13,
+				"B-R published": 3.4
+			},
+			"rmse test 2015-23 (240)": {
+				"ours seq-neutral park+sched": 2.05,
+				"ours seq-neutral park only": 2.34,
+				"ours RE24": 3.18,
+				"B-R published": 3.49,
+				"FanGraphs second-hand": 3.56,
+				"FanGraphs no reconstruction": 3.5
+			},
+			"rmse fit 1998-2014 (510)": {
+				"ours seq-neutral park+sched": 2.1,
+				"ours seq-neutral park only": 2.23,
+				"ours RE24": 3.3,
+				"B-R published": 3.89,
+				"FanGraphs second-hand": 3.64,
+				"FanGraphs no reconstruction": 3.4
+			},
+			"paired diff vs ours, 300": {
+				"ours seq-neutral park only": [
+					0.25,
+					0.17,
+					0.34
+				],
+				"ours RE24": [
+					1.07,
+					0.81,
+					1.33
+				],
+				"B-R published": [
+					1.34,
+					1.04,
+					1.65
+				]
+			},
+			"paired diff vs ours, 240": {
+				"FanGraphs second-hand": [
+					1.51,
+					1.18,
+					1.85
+				],
+				"FanGraphs no reconstruction": [
+					1.45,
+					1.09,
+					1.79
+				]
+			},
+			"rmse fitted line, test": {
+				"ours seq-neutral park+sched": 1.63,
+				"ours seq-neutral park only": 1.85,
+				"ours RE24": 2.71,
+				"B-R published": 3.54,
+				"FanGraphs second-hand": 3.53,
+				"FanGraphs no reconstruction": 3.46
+			}
+		},
+		"neutral Pyth on real runs (N0-like)": {
+			"rmse test 2015-25 no 2020 (300)": {
+				"ours seq-neutral park+sched": 2.89,
+				"ours seq-neutral park only": 3.07,
+				"ours RE24": 0.98,
+				"B-R published": 3.29
+			},
+			"rmse test 2015-23 (240)": {
+				"ours seq-neutral park+sched": 2.83,
+				"ours seq-neutral park only": 3.06,
+				"ours RE24": 1.02,
+				"B-R published": 3.22,
+				"FanGraphs second-hand": 4.22,
+				"FanGraphs no reconstruction": 4.1
+			},
+			"rmse fit 1998-2014 (510)": {
+				"ours seq-neutral park+sched": 2.96,
+				"ours seq-neutral park only": 3.07,
+				"ours RE24": 1.08,
+				"B-R published": 3.58,
+				"FanGraphs second-hand": 4.37,
+				"FanGraphs no reconstruction": 4.27
+			},
+			"paired diff vs ours, 300": {
+				"ours seq-neutral park only": [
+					0.19,
+					0.1,
+					0.27
+				],
+				"ours RE24": [
+					-1.9,
+					-2.16,
+					-1.66
+				],
+				"B-R published": [
+					0.41,
+					0.08,
+					0.74
+				]
+			},
+			"paired diff vs ours, 240": {
+				"FanGraphs second-hand": [
+					1.39,
+					0.99,
+					1.78
+				],
+				"FanGraphs no reconstruction": [
+					1.27,
+					0.88,
+					1.66
+				]
+			},
+			"rmse fitted line, test": {
+				"ours seq-neutral park+sched": 2.8,
+				"ours seq-neutral park only": 2.96,
+				"ours RE24": 0.84,
+				"B-R published": 3.48,
+				"FanGraphs second-hand": 4.25,
+				"FanGraphs no reconstruction": 4.11
+			}
+		},
+		"neutral, MY park+schedule": {
+			"rmse test 2015-25 no 2020 (300)": {
+				"ours seq-neutral park+sched": 2.45,
+				"ours seq-neutral park only": 2.83,
+				"ours RE24": 3.52,
+				"B-R published": 3.59
+			},
+			"rmse test 2015-23 (240)": {
+				"ours seq-neutral park+sched": 2.42,
+				"ours seq-neutral park only": 2.85,
+				"ours RE24": 3.53,
+				"B-R published": 3.71,
+				"FanGraphs second-hand": 3.52,
+				"FanGraphs no reconstruction": 3.52
+			},
+			"rmse fit 1998-2014 (510)": {
+				"ours seq-neutral park+sched": 2.33,
+				"ours seq-neutral park only": 2.59,
+				"ours RE24": 3.63,
+				"B-R published": 4.06,
+				"FanGraphs second-hand": 3.78,
+				"FanGraphs no reconstruction": 3.64
+			},
+			"paired diff vs ours, 300": {
+				"ours seq-neutral park only": [
+					0.38,
+					0.29,
+					0.46
+				],
+				"ours RE24": [
+					1.07,
+					0.82,
+					1.33
+				],
+				"B-R published": [
+					1.14,
+					0.78,
+					1.5
+				]
+			},
+			"paired diff vs ours, 240": {
+				"FanGraphs second-hand": [
+					1.1,
+					0.74,
+					1.44
+				],
+				"FanGraphs no reconstruction": [
+					1.1,
+					0.71,
+					1.45
+				]
+			},
+			"rmse fitted line, test": {
+				"ours seq-neutral park+sched": 1.93,
+				"ours seq-neutral park only": 2.27,
+				"ours RE24": 3.02,
+				"B-R published": 3.7,
+				"FanGraphs second-hand": 3.5,
+				"FanGraphs no reconstruction": 3.49
+			}
+		},
+		"real wins": {
+			"rmse test 2015-25 no 2020 (300)": {
+				"ours seq-neutral park+sched": 5.02,
+				"ours seq-neutral park only": 5.01,
+				"ours RE24": 4.33,
+				"B-R published": 4.85
+			},
+			"rmse test 2015-23 (240)": {
+				"ours seq-neutral park+sched": 5.13,
+				"ours seq-neutral park only": 5.11,
+				"ours RE24": 4.43,
+				"B-R published": 4.88,
+				"FanGraphs second-hand": 5.3,
+				"FanGraphs no reconstruction": 5.37
+			},
+			"rmse fit 1998-2014 (510)": {
+				"ours seq-neutral park+sched": 4.62,
+				"ours seq-neutral park only": 4.43,
+				"ours RE24": 4.12,
+				"B-R published": 5.14,
+				"FanGraphs second-hand": 5.12,
+				"FanGraphs no reconstruction": 5.24
+			},
+			"paired diff vs ours, 300": {
+				"ours seq-neutral park only": [
+					-0.01,
+					-0.09,
+					0.08
+				],
+				"ours RE24": [
+					-0.68,
+					-0.99,
+					-0.37
+				],
+				"B-R published": [
+					-0.17,
+					-0.55,
+					0.23
+				]
+			},
+			"paired diff vs ours, 240": {
+				"FanGraphs second-hand": [
+					0.17,
+					-0.27,
+					0.62
+				],
+				"FanGraphs no reconstruction": [
+					0.25,
+					-0.18,
+					0.7
+				]
+			},
+			"rmse fitted line, test": {
+				"ours seq-neutral park+sched": 4.88,
+				"ours seq-neutral park only": 4.9,
+				"ours RE24": 4.17,
+				"B-R published": 4.87,
+				"FanGraphs second-hand": 5.3,
+				"FanGraphs no reconstruction": 5.37
+			}
+		},
+		"slope real wins on predicted, test (with 95% CI)": {
+			"ours seq-neutral park+sched": [
+				0.891,
+				0.847,
+				0.934
+			],
+			"ours seq-neutral park only": [
+				0.884,
+				0.843,
+				0.926
+			],
+			"ours RE24": [
+				0.902,
+				0.865,
+				0.939
+			],
+			"B-R published": [
+				0.98,
+				0.932,
+				1.028
+			],
+			"FanGraphs second-hand": [
+				0.964,
+				0.913,
+				1.017
+			],
+			"FanGraphs no reconstruction": [
+				0.972,
+				0.917,
+				1.026
+			],
+			"TARGET T_neutral": [
+				0.982,
+				4.97
+			],
+			"TARGET T_pyth": [
+				0.928,
+				4.25
+			]
+		},
+		"mean (system - real wins), test": {
+			"ours seq-neutral park+sched": 0.03,
+			"ours seq-neutral park only": 0.03,
+			"ours RE24": 0.0,
+			"B-R published": -0.04,
+			"FanGraphs second-hand": 0.06,
+			"FanGraphs no reconstruction": 0.34
+		},
+		"each system's own realised scale (season constant so predicted wins total real wins)": {
+			"ours seq-neutral park+sched": {
+				"vs neutral": 2.31,
+				"vs real": 5.02
+			},
+			"ours seq-neutral park only": {
+				"vs neutral": 2.56,
+				"vs real": 5.01
+			},
+			"ours RE24": {
+				"vs neutral": 3.43,
+				"vs real": 4.33
+			},
+			"B-R published": {
+				"vs neutral": 3.48,
+				"vs real": 4.85
+			},
+			"FanGraphs second-hand": {
+				"vs neutral": 3.3,
+				"vs real": 5.3
+			},
+			"FanGraphs no reconstruction": {
+				"vs neutral": 3.36,
+				"vs real": 5.36
+			}
+		}
+	},
+	"corr across team-seasons, test: our team baserunning credit vs (real runs - BaseRuns) and vs (real runs - BaseRuns+)": [
+		0.54,
+		0.246
+	],
+	"slope of (real runs - BaseRuns+) on our team baserunning credit, test (runs per run)": 0.348,
+	"sd of our team baserunning credit, runs": 13.9,
+	"B-R team replacement wins beyond a flat share, league-season means (AL, NL) by era": {
+		"1998-2012": [
+			3.67,
+			-3.14
+		],
+		"2013-2019": [
+			2.02,
+			-1.96
+		],
+		"2021-2025": [
+			0.21,
+			-0.18
+		]
+	},
+	"B-R replacement rates by league": {
+		"1998-2012": {
+			"position-player replacement wins per 600 PA": {
+				"AL": 2.114,
+				"NL": 1.805
+			},
+			"pitcher replacement wins per 600 outs": {
+				"AL": 2.085,
+				"NL": 1.725
+			},
+			"non-pitcher PA per team-season": {
+				"AL": 6231.0,
+				"NL": 5876.0
+			}
+		},
+		"2021-2025": {
+			"position-player replacement wins per 600 PA": {
+				"AL": 1.963,
+				"NL": 1.934
+			},
+			"pitcher replacement wins per 600 outs": {
+				"AL": 1.906,
+				"NL": 1.909
+			},
+			"non-pitcher PA per team-season": {
+				"AL": 6072.0,
+				"NL": 6042.0
+			}
+		}
+	},
+	"B-R, 1998-2012: AL minus NL mean of (predicted - real wins); real AL minus NL win mean": [
+		5.89,
+		0.97
+	],
+	"ours, 1998-2012: AL minus NL mean of (predicted - real wins)": 2.31,
+	"B-R leak (runs_defense - xRA_def_pitcher), runs per team-season [mean, sd]": {
+		"1998-2012": [
+			-0.9,
+			4.3
+		],
+		"2013-2025 no 2020": [
+			-8.5,
+			17.3
+		],
+		"all no 2020": [
+			-4.3,
+			12.6
+		]
+	},
+	"B-R leak, league-season totals 2013+ (mean runs, sd of team share)": -254.0,
+	"split-half signal share (Spearman-Brown), [share, lo, hi, n]": {
+		"L1 train 1998-2014": [
+			0.0,
+			-0.18,
+			0.16,
+			510
+		],
+		"L1 test 2015-2025": [
+			0.17,
+			-0.06,
+			0.35,
+			300
+		],
+		"L2o train 1998-2014": [
+			0.23,
+			0.07,
+			0.36,
+			510
+		],
+		"L2o test 2015-2025": [
+			-0.0,
+			-0.27,
+			0.21,
+			300
+		],
+		"L3o train 1998-2014": [
+			0.47,
+			0.38,
+			0.56,
+			510
+		],
+		"L3o test 2015-2025": [
+			0.46,
+			0.33,
+			0.55,
+			300
+		]
+	}
+}

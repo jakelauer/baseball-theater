@@ -1,0 +1,10 @@
+slice,role,ridge_pitches,true_sd_per_pitch
+dec,batter,272.01528,0.00330
+dec,pitcher,848.72813,0.00187
+xs,batter,1593.50893,0.00370
+xs,pitcher,1369.52054,0.00399
+ex,batter,1409.02924,0.00151
+ex,pitcher,618.89133,0.00228
+call,batter,1352.76619,0.00090
+call,pitcher,3385.81951,0.00057
+call,fielder_2,3971.69632,0.00053

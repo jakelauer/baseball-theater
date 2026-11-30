@@ -39,11 +39,13 @@ def score(li, bf, q, n_shuf=1000):
 
 
 rows = []
+APP = []
 for y in range(1999, 2026):
     a = appearances(y)
     bq, pq, cm = quality_maps(y, B, P)
     a["q"] = a.pitcher.map(pq).fillna(cm["pm_rl"])
     a["has_prior"] = a.pitcher.isin(pq.index)
+    APP.append(a)
     for team, g in a.groupby("pitteam"):
         li, bf, q = g.li.to_numpy(), g.bf.to_numpy().astype(float), g.q.to_numpy()
         act, mu, pct, sd = score(li, bf, q)
@@ -59,6 +61,7 @@ for y in range(1999, 2026):
                 out["net_" + nm] = float(np.sum((li_h - 1) * bf_h * (qbar - q_h)) - np.sum((li_h - 1) * bf_h * (qbar - np.average(q_h, weights=bf_h))))  # actual minus 'qualities spread flat' baseline
                 out["raw_" + nm] = float(np.sum((li_h - 1) * bf_h * (qbar - q_h)))
         rows.append(out)
+pd.concat(APP).to_parquet(SCR / "bullpen_apps.parquet")
 R = pd.DataFrame(rows)
 R.to_csv(SCR / "bullpen_team_seasons.csv", index=False)
 print(R.groupby("season").size().sum(), R[["net_wins", "pct"]].describe().round(3))

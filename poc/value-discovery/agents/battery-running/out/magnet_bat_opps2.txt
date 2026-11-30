@@ -1,0 +1,7 @@
+[train throws to first per opportunity] mean 0.406, n=513813
+  runner   tau=0.2374 raw odd/even r=0.971 levels=925 lambda=11
+  pitcher  tau=0.1173 raw odd/even r=0.904 levels=787 lambda=45
+  catcher  tau=0.0533 raw odd/even r=0.874 levels=155 lambda=217
+  batter   tau=0.0570 raw odd/even r=0.664 levels=742 lambda=190
+  bteam    tau=0.0396 raw odd/even r=0.648 levels=360 lambda=395
+  tuned odd/even r: runner 0.97 (n=925), pitcher 0.91 (n=787), catcher 0.89 (n=155), batter 0.73 (n=742), bteam 0.57 (n=360)

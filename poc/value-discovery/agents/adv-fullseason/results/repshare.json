@@ -1,0 +1,12 @@
+{
+	"test: rmse vs neutral, as built / flat replacement share": [
+		2.31,
+		2.0
+	],
+	"test: slope real wins on predicted, as built / flat": [
+		0.891,
+		0.922
+	],
+	"all seasons no 2020: within-league corr of team replacement wins with real wins": 0.647,
+	"1998-2012 AL minus NL team replacement wins per 162": 1.11
+}

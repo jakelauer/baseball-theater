@@ -106,6 +106,10 @@ def features(d):
 	d["zb2"] = d.zb // 2
 	d["grp"] = d.pitch_type.map(GROUP)
 	d["plat"] = (d.stand == d.p_throws).astype(int)
+	# batter hand x pitcher hand (4 combos): mirroring x by batter hand assumes the called zone is symmetric for
+	# lefties and righties; it is not, so the hand itself must be a key (found when batter call credit tracked hand)
+	d["hands"] = d.stand.eq("L").astype(int) * 2 + d.p_throws.eq("L").astype(int)
+	d["cnt_l"] = d.cnt * 2 + d.stand.eq("L").astype(int)
 	d["sk"] = d.strikes.clip(0, 2).astype(int)
 	d["is_swing"] = d.description.isin(SWING)
 	d["is_take"] = d.description.isin(TAKE)
@@ -176,20 +180,20 @@ def region(df):
 
 
 def loc_mean(fit, app, y, k=10.0):
-	"""Location model used for P(swing), E[v | swing], E[v | take]: kernel-smoothed count x location surface, then
-	the raw cell, then pitch group, then same/opposite hand, each shrunk toward the one before (k=10). Shrinkage
+	"""Location model used for P(swing), E[v | swing], E[v | take]: kernel-smoothed (count x batter hand) location surface, then
+	the raw cell, then pitch group, then batter hand x pitcher hand, each shrunk toward the one before (k=10). Shrinkage
 	toward a smoothed surface still leaves a small rim bias, so a final calibration makes the fit-fold residual zero
-	within each count x zone-region group (12 x 4); the same offsets are applied to the other fold."""
-	bf, ba = grid_smooth(fit, app, y)
+	within each count x batter hand x zone-region group (12 x 2 x 4); the same offsets are applied to the other fold."""
+	bf, ba = grid_smooth(fit, app, y, by="cnt_l")
 	ef = hier_mean(fit, fit, y, LOC_LEVELS, k=k, base=(bf, bf))
 	ea = hier_mean(fit, app, y, LOC_LEVELS, k=k, base=(bf, ba))
-	key_f = fit.cnt.to_numpy(int) * 4 + region(fit)
-	key_a = app.cnt.to_numpy(int) * 4 + region(app)
+	key_f = fit.cnt_l.to_numpy(int) * 4 + region(fit)
+	key_a = app.cnt_l.to_numpy(int) * 4 + region(app)
 	off = pd.Series(fit[y].to_numpy(float) - ef).groupby(key_f).mean()
 	return ea + off.reindex(key_a).fillna(0.0).to_numpy()
 
 
-LOC_LEVELS = [["cnt", "xb", "zb"], ["cnt", "xb", "zb", "grp"], ["cnt", "xb", "zb", "grp", "plat"]]
+LOC_LEVELS = [["cnt_l", "xb", "zb"], ["cnt_l", "xb", "zb", "grp"], ["cnt_l", "xb", "zb", "grp", "hands"]]
 BIP_LEVELS = [["lab"], ["evb", "lab"], ["evb", "lab", "spr"]]
 
 
@@ -235,7 +239,11 @@ def split(d):
 		bipf = fit[fit.description.eq("hit_into_play") & fit.evb.notna() & fit.lab.notna()]
 		bm = app_m & d.description.eq("hit_into_play") & d.evb.notna() & d.lab.notna()
 		bfit = bipf.assign(spr=bipf.spr.fillna(1))
-		d.loc[bm, "vq"] = hier_mean(bfit, d[bm].assign(spr=d.loc[bm, "spr"].fillna(1)), "v", BIP_LEVELS)
+		# fit on the event's linear weight (count-free), then subtract this pitch's count value V(b,s) = LW - v:
+		# a ball in play ends the PA, so its ledger value is LW(event) - V(count). Fitting v directly would let the
+		# count leak between the batter's contact credit and the ball-in-play residual (found and fixed).
+		pred = hier_mean(bfit, d[bm].assign(spr=d.loc[bm, "spr"].fillna(1)), "lw_pa", BIP_LEVELS)
+		d.loc[bm, "vq"] = pred - (d.loc[bm, "lw_pa"] - d.loc[bm, "v"]).to_numpy()
 	for f in (0, 1):
 		fit = d[d.model_ok & d.is_swing & (d.fold != f)]
 		app_m = d.model_ok & d.is_swing & (d.fold == f)
@@ -263,6 +271,13 @@ def main():
 	d, re_bo, re_boc, lw, vc = ledgers(d)
 	d = features(d)
 	d = split(d)
+	# Recentre: by definition the league's decision, swing-execution and call slices average zero in every count
+	# (and batter hand, fold). The cross-fitted models leave small league totals (~0.1 run per 1000 pitches); move
+	# each count's league mean of those slices into ex, so the pitch total is unchanged (conservation kept).
+	for c, m in [("dec", d.model_ok), ("xs", d.model_ok & d.is_swing), ("call", d.model_ok & ~d.is_swing)]:
+		mean_c = d[m].groupby(["fold", "cnt_l"])[c].transform("mean")
+		d.loc[m, c] = d.loc[m, c] - mean_c
+		d.loc[m, "ex"] = d.loc[m, "ex"] + mean_c
 	out = d[["game_pk", "game_date", "fold", "pa", "half", "at_bat_number", "pitch_number", "batter", "pitcher", "fielder_2",
 		"bat_team", "fld_team", "stand", "p_throws", "balls", "strikes", "cnt", "description", "events", "ev_pa", "term",
 		"pitch_type", "grp", "release_speed", "launch_speed", "launch_angle", "bat_speed", "swing_length", "plate_x", "plate_z",

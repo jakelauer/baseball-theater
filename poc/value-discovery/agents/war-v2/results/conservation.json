@@ -1,0 +1,112 @@
+{
+	"v1 (prior, park+schedule)": {
+		"offence: largest team-season drift (runs)": 3.197442310920451e-14,
+		"defence: largest team-season drift (runs)": 2.842170943040401e-14,
+		"league offence sum, largest abs (runs)": 4.742872761198669e-13,
+		"league defence sum minus league events+park+schedule value, largest abs (runs)": 5.914713163690521e-14,
+		"league positional adjustment sum, largest abs (runs)": 4.618527782440651e-14,
+		"league replacement wins minus convention, largest abs (wins)": 2.2737367544323206e-13,
+		"stint rows vs no-player-key team total, largest abs (wins)": 1.4210854715202004e-14
+	},
+	"a1 structural runs-to-wins, no fitted scale": {
+		"offence: largest team-season drift (runs)": 3.197442310920451e-14,
+		"defence: largest team-season drift (runs)": 2.842170943040401e-14,
+		"league offence sum, largest abs (runs)": 4.742872761198669e-13,
+		"league defence sum minus league events+park+schedule value, largest abs (runs)": 5.914713163690521e-14,
+		"league positional adjustment sum, largest abs (runs)": 4.618527782440651e-14,
+		"league replacement wins minus convention, largest abs (wins)": 2.2737367544323206e-13,
+		"stint rows vs no-player-key team total, largest abs (wins)": 1.4210854715202004e-14
+	},
+	"a2 + replacement wins per team-game": {
+		"offence: largest team-season drift (runs)": 3.197442310920451e-14,
+		"defence: largest team-season drift (runs)": 2.842170943040401e-14,
+		"league offence sum, largest abs (runs)": 4.742872761198669e-13,
+		"league defence sum minus league events+park+schedule value, largest abs (runs)": 5.914713163690521e-14,
+		"league positional adjustment sum, largest abs (runs)": 4.618527782440651e-14,
+		"league replacement wins minus convention, largest abs (wins)": 1.1368683772161603e-13,
+		"stint rows vs no-player-key team total, largest abs (wins)": 1.4210854715202004e-14,
+		"replacement wins per team-game minus 1000/4860, largest abs": 2.7755575615628914e-17
+	},
+	"b0 + double plays to the batter, once": {
+		"offence: largest team-season drift (runs)": 5.684341886080802e-14,
+		"defence: largest team-season drift (runs)": 2.842170943040401e-14,
+		"league offence sum, largest abs (runs)": 9.663381206337363e-13,
+		"league defence sum minus league events+park+schedule value, largest abs (runs)": 5.914713163690521e-14,
+		"league positional adjustment sum, largest abs (runs)": 4.618527782440651e-14,
+		"league replacement wins minus convention, largest abs (wins)": 1.1368683772161603e-13,
+		"stint rows vs no-player-key team total, largest abs (wins)": 1.4210854715202004e-14,
+		"replacement wins per team-game minus 1000/4860, largest abs": 2.7755575615628914e-17
+	},
+	"b1 + runner share of advancement 0.45": {
+		"offence: largest team-season drift (runs)": 5.684341886080802e-14,
+		"defence: largest team-season drift (runs)": 2.842170943040401e-14,
+		"league offence sum, largest abs (runs)": 9.379164112033322e-13,
+		"league defence sum minus league events+park+schedule value, largest abs (runs)": 5.914713163690521e-14,
+		"league positional adjustment sum, largest abs (runs)": 4.618527782440651e-14,
+		"league replacement wins minus convention, largest abs (wins)": 1.1368683772161603e-13,
+		"stint rows vs no-player-key team total, largest abs (wins)": 1.4210854715202004e-14,
+		"replacement wins per team-game minus 1000/4860, largest abs": 2.7755575615628914e-17
+	},
+	"c1 + pitcher/fielder split per play": {
+		"offence: largest team-season drift (runs)": 5.684341886080802e-14,
+		"defence: largest team-season drift (runs)": 2.842170943040401e-14,
+		"league offence sum, largest abs (runs)": 9.379164112033322e-13,
+		"league defence sum minus league events+park+schedule value, largest abs (runs)": 8.063601869556791e-14,
+		"league positional adjustment sum, largest abs (runs)": 4.618527782440651e-14,
+		"league replacement wins minus convention, largest abs (wins)": 1.1368683772161603e-13,
+		"stint rows vs no-player-key team total, largest abs (wins)": 1.4210854715202004e-14,
+		"replacement wins per team-game minus 1000/4860, largest abs": 2.7755575615628914e-17
+	},
+	"d1 + half of wild pitches to the catcher  = v2": {
+		"offence: largest team-season drift (runs)": 5.684341886080802e-14,
+		"defence: largest team-season drift (runs)": 5.684341886080802e-14,
+		"league offence sum, largest abs (runs)": 9.379164112033322e-13,
+		"league defence sum minus league events+park+schedule value, largest abs (runs)": 3.3431590829025026e-13,
+		"league positional adjustment sum, largest abs (runs)": 4.618527782440651e-14,
+		"league replacement wins minus convention, largest abs (wins)": 1.1368683772161603e-13,
+		"stint rows vs no-player-key team total, largest abs (wins)": 1.4210854715202004e-14,
+		"replacement wins per team-game minus 1000/4860, largest abs": 2.7755575615628914e-17
+	},
+	"v2 + Statcast ball-in-play rule (2025)": {
+		"offence: largest team-season drift (runs)": 5.684341886080802e-14,
+		"defence: largest team-season drift (runs)": 5.684341886080802e-14,
+		"league offence sum, largest abs (runs)": 9.379164112033322e-13,
+		"league defence sum minus league events+park+schedule value, largest abs (runs)": 3.3431590829025026e-13,
+		"league positional adjustment sum, largest abs (runs)": 4.618527782440651e-14,
+		"league replacement wins minus convention, largest abs (wins)": 1.1368683772161603e-13,
+		"stint rows vs no-player-key team total, largest abs (wins)": 1.4210854715202004e-14,
+		"replacement wins per team-game minus 1000/4860, largest abs": 2.7755575615628914e-17
+	},
+	"v2 + Statcast rule + framing (2025, provisional)": {
+		"offence: largest team-season drift (runs)": 5.684341886080802e-14,
+		"defence: largest team-season drift (runs)": 2.842170943040401e-14,
+		"league offence sum, largest abs (runs)": 9.379164112033322e-13,
+		"league defence sum minus league events+park+schedule value, largest abs (runs)": 3.3431590829025026e-13,
+		"league positional adjustment sum, largest abs (runs)": 4.618527782440651e-14,
+		"league replacement wins minus convention, largest abs (wins)": 1.1368683772161603e-13,
+		"stint rows vs no-player-key team total, largest abs (wins)": 1.4210854715202004e-14,
+		"replacement wins per team-game minus 1000/4860, largest abs": 2.7755575615628914e-17
+	},
+	"v2 with by-type shares instead (not adopted)": {
+		"offence: largest team-season drift (runs)": 5.684341886080802e-14,
+		"defence: largest team-season drift (runs)": 4.263256414560601e-14,
+		"league offence sum, largest abs (runs)": 9.379164112033322e-13,
+		"league defence sum minus league events+park+schedule value, largest abs (runs)": 5.403733016606793e-13,
+		"league positional adjustment sum, largest abs (runs)": 4.618527782440651e-14,
+		"league replacement wins minus convention, largest abs (wins)": 1.1368683772161603e-13,
+		"stint rows vs no-player-key team total, largest abs (wins)": 1.4210854715202004e-14,
+		"replacement wins per team-game minus 1000/4860, largest abs": 2.7755575615628914e-17
+	},
+	"seams": {
+		"batter's and runners' views of the advancement leftover agree, per team-game (runs)": 8.881784197001252e-16,
+		"batter's and runners' views of the double-play leftover agree, per team-game (runs)": 4.440892098500626e-16,
+		"wild-pitch value: pitchers' and catchers' views agree, per team-game (runs)": 4.440892098500626e-16,
+		"Statcast rule 2025: pitchers' give-up minus fielders' credit, season total (runs)": 4.263256414560601e-14,
+		"Statcast rule 2025: fielder credit that found no player row (runs, left uncredited)": -7.105427357601002e-15,
+		"framing 2025: catchers' gain minus pitchers' give-up, largest per team-game (runs)": 2.7755575615628914e-17
+	},
+	"v1 rebuilt from rows vs the prior study's war_seq, largest abs (wins)": 2.6645352591003757e-15,
+	"prior's second booking of double plays (dp_raa): SD per team-season (runs)": 5.066557691668162,
+	"largest drift over all steps: offence (runs)": 5.684341886080802e-14,
+	"largest drift over all steps: defence (runs)": 5.684341886080802e-14
+}

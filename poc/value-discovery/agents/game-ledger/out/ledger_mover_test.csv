@@ -1,0 +1,11 @@
+role,group,n,r,lo,hi
+bat,movers,221,0.242,0.086,0.373
+bat,stayers,698,0.301,0.22,0.371
+run,movers,330,0.112,-0.012,0.247
+run,stayers,967,0.2,0.136,0.261
+pit,movers,202,0.219,0.055,0.39
+pit,stayers,527,0.341,0.235,0.438
+fld,movers,218,0.673,0.602,0.743
+fld,stayers,676,0.65,0.608,0.697
+cat,movers,24,,,
+cat,stayers,86,0.131,-0.066,0.32

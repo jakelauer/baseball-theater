@@ -3,7 +3,7 @@
 Run from the worktree root, after park.py:  python3 poc/value-discovery/agents/context-v2/platoon.py
 
 Platoon advantage = the batter hits from the side opposite the pitcher's hand (switch hitters
-always have it). Value `a` = linear-weight value relative to the batter's type, park-adjusted (v2).
+always have it). Value `a` = linear-weight value relative to the batter's type, park-adjusted (v2h).
 Measures:
   1. League platoon gap per season: value per PA with the advantage minus without (non-pitchers).
   2. Exposure value of a batter-season = (his share of PA with the advantage - league share)
@@ -31,8 +31,8 @@ WARDATA = pathlib.Path("/home/user/baseball-theater/.claude/worktrees/poc-war-re
 
 def main() -> None:
 	pa = pd.read_parquet(SCRATCH / "pa.parquet", columns=["season", "gid", "batteam", "batter", "bh", "ph", "switch", "isp", "lw"])
-	pk = pd.read_parquet(SCRATCH / "park_terms.parquet", columns=["park_v2"])
-	pa["a"] = pa.lw - pa.groupby(["season", "isp"]).lw.transform("mean") - pk.park_v2.to_numpy()
+	pk = pd.read_parquet(SCRATCH / "park_terms.parquet", columns=["park_v2h"])
+	pa["a"] = pa.lw - pa.groupby(["season", "isp"]).lw.transform("mean") - pk.park_v2h.to_numpy()
 	pa = pa[~pa.isp].copy()
 	pa["adv"] = (pa.bh.astype(str) != pa.ph.astype(str))
 	pa["batter"] = pa.batter.astype(str)

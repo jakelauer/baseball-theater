@@ -44,3 +44,22 @@ for role,key in [('hit','batter'),('pit','pitcher')]:
             pr=design(d,cols)@b; return (np.sqrt(np.average((pr-d.lw_n.values)**2,weights=d.n_n.values)))*np.sqrt(600)*np.sqrt(1)  # runs per 600 PA-ish scale (rmse*sqrt(600) not used for comparisons)
         mv=test[test.mover]
         print(role,cols,'RMSE x600 all',round(np.sqrt(np.average((design(test,cols)@b-test.lw_n.values)**2,weights=test.n_n.values))*600,3),'movers',round(np.sqrt(np.average((design(mv,cols)@b-mv.lw_n.values)**2,weights=mv.n_n.values))*600,3), 'n',len(test),len(mv))
+
+print('---- extra: nested rivals and residual battle ----')
+for role,key in [('hit','batter'),('pit','pitcher')]:
+    S=agg(P,[key,'year']).reset_index(); S=S[S.n>=300].copy()
+    X=np.c_[np.ones(len(S)),S.k,S.bb,S.fps]; beta=np.linalg.lstsq(X,S.battle,rcond=None)[0]; S['rb']=S.battle-X@beta
+    T=S.copy(); T['year']-=1
+    M=S.merge(T,on=[key,'year'],suffixes=('','_n')); M=M[~M.year.isin([2019,2020])]
+    M['mover']=(M.nt==1)&(M.nt_n==1)&(M.team!=M.team_n); M['stay']=(M.nt==1)&(M.nt_n==1)&(M.team==M.team_n)
+    for era,(lo,hi) in {'fit':(1998,2014),'test':(2015,2025)}.items():
+        E=M[(M.year>=lo)&(M.year<=hi)]
+        for nm in ['stay','mover']:
+            s=E[E[nm]]; r,ci=boot_r(s.rb.values,s.rb_n.values,400); print(role,era,nm,len(s),'residual battle (K,BB,fp-swing removed) yty r',round(r,2),np.round(ci,2))
+    fit=M[M.year<=2013]; test=M[M.year>=2015]; mv=test[test.mover]
+    for cols in [['lw'],['lw','k','bb'],['lw','k','bb','fps'],['battle','last'],['battle','last','k','bb'],['battle','last','k','bb','fps']]:
+        d=lambda D: np.c_[np.ones(len(D)),D[cols].values]
+        w=np.sqrt(fit.n_n.values); b=np.linalg.lstsq(d(fit)*w[:,None],fit.lw_n.values*w,rcond=None)[0]
+        f=lambda D: np.sqrt(np.average((d(D)@b-D.lw_n.values)**2,weights=D.n_n.values))*600
+        # bootstrap diff vs ['lw'] on test pairs
+        print(role,cols,'RMSE all',round(f(test),3),'movers',round(f(mv),3))

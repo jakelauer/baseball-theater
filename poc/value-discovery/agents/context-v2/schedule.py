@@ -3,7 +3,7 @@
 Run from the worktree root, after park.py:  python3 poc/value-discovery/agents/context-v2/schedule.py
 
 Value of a plate appearance `a` = its linear-weight value relative to the batter's type,
-minus the production park term (v2, from park.py), so opponent quality is park-neutral.
+minus the production park term (v2h, from park.py), so opponent quality is park-neutral.
 
   v1   (the prior study's design, re-implemented on the same footing) each opposing team's
        run-prevention rate per PA (for batters) or offence rate (for pitchers), measured in
@@ -11,8 +11,12 @@ minus the production park term (v2, from park.py), so opponent quality is park-n
   v15  v1 split by starter / bullpen: the opposing team's starters' rate or relievers'
        rate, whichever the batter actually faced (H12 at team level). Batters only.
   v2   the actual pitcher faced (for batters) / batter faced (for pitchers): that player's
-       season rate with every PA against THIS player removed, shrunk toward the league with
-       k PA (k = noise variance / true-talent variance, estimated on 1998-2014).
+       season rate with every PA against THIS player's TEAM removed, shrunk toward the league
+       with k PA (k = noise variance / true-talent variance, estimated on 1998-2014).
+  v2p  the same with only PAs against this player himself removed. Leaky: his teammates'
+       PAs in the same games share weather, umpire and game state with his, so a pitcher
+       who had a bad day against his team looks weak AND the batter looks good. Kept to
+       show the size of that leak; not a candidate.
 Each term is a per-PA quality of the opponent, centred to league mean zero per season.
 The booked adjustment is c x term (c fitted on 1998-2014 as the slope of player value rate on
 the term; a perfect, noise-free term would give c = 1). Batters are debited c_b x term (they
@@ -40,10 +44,10 @@ RNG = np.random.default_rng(1130)
 
 def load() -> pd.DataFrame:
 	pa = pd.read_parquet(SCRATCH / "pa.parquet", columns=["season", "gid", "batteam", "pitteam", "batter", "pitcher", "isp", "lw", "starter"])
-	pk = pd.read_parquet(SCRATCH / "park_terms.parquet", columns=["park_v2"])
+	pk = pd.read_parquet(SCRATCH / "park_terms.parquet", columns=["park_v2h"])
 	for c in ("batteam", "pitteam", "batter", "pitcher"):
 		pa[c] = pa[c].astype(str)
-	pa["a"] = (pa.lw - pa.groupby(["season", "isp"]).lw.transform("mean") - pk.park_v2.to_numpy()).astype(np.float64)
+	pa["a"] = (pa.lw - pa.groupby(["season", "isp"]).lw.transform("mean") - pk.park_v2h.to_numpy()).astype(np.float64)
 	return pa.drop(columns="lw")
 
 
@@ -179,11 +183,13 @@ def main() -> None:
 	B = pd.DataFrame(index=pa.index)
 	B["v1"] = team_rate(pa, "pitteam", "batteam")
 	B["v15"] = team_rate(pa, "pitteam", "batteam", ["starter"])
-	B["v2"] = loo_rating(pa, "pitcher", "batter", kp)
+	B["v2"] = loo_rating(pa, "pitcher", "batteam", kp)
+	B["v2p"] = loo_rating(pa, "pitcher", "batter", kp)
 	# pitcher side: quality of batters faced (high = strong batter)
 	P = pd.DataFrame(index=pa.index)
 	P["v1"] = team_rate(pa, "batteam", "pitteam")
-	P["v2"] = loo_rating(pa, "batter", "pitcher", kb)
+	P["v2"] = loo_rating(pa, "batter", "pitteam", kb)
+	P["v2p"] = loo_rating(pa, "batter", "pitcher", kb)
 	for T in (B, P):
 		for c in T.columns:
 			T[c] = centre(T[c].fillna(0).to_numpy(), pa.season)
