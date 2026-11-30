@@ -1,0 +1,59 @@
+{
+	"identities: largest absolute drift, runs": {
+		"I1 batter + runners = offensive RE24": 2.842170943040401e-14,
+		"I2 pitcher + catcher + pot = defensive RE24": 5.684341886080802e-14,
+		"I3 fielders + pitchers = pot (context version)": 2.842170943040401e-14,
+		"I4 fielders + pitchers = ball-in-play residual (sequencing-neutral)": 2.842170943040401e-14,
+		"I5 league offence + defence = 0": 2.8770631758681304
+	},
+	"fielders' share of each team's pot (should equal PHI everywhere)": {
+		"phi": 0.465,
+		"min": 0.465,
+		"max": 0.465
+	},
+	"ledger: credited runs above average minus real run differential, per team-season": {
+		"context (RE24)": {
+			"mean": -0.0,
+			"sd": 8.0,
+			"max_abs": 24.8
+		},
+		"sequencing-neutral": {
+			"mean": 0.56,
+			"sd": 28.2,
+			"max_abs": 83.6
+		},
+		"rWAR design replica": {
+			"mean": 0.56,
+			"sd": 19.3,
+			"max_abs": 74.5
+		},
+		"fWAR design replica": {
+			"mean": 0.56,
+			"sd": 38.9,
+			"max_abs": 123.1
+		}
+	},
+	"where the context version's residual comes from (sd of each step, runs)": {
+		"real runs -> RE24 (half innings a team did not need to bat, walk-offs)": 6.0,
+		"RE24 -> above-average baselines and park (per plate appearance, by batter type)": 3.6,
+		"positional and league adjustment (sums to zero per league, not per team)": 0.3,
+		"total": 8.0
+	},
+	"what each other version leaves out or adds, relative to the context version (sd, runs per team-season)": {
+		"sequencing-neutral: leaves out the order events came in (deliberately)": 28.3,
+		"fWAR design: leaves out sequencing AND drops the gap between ball-in-play results and the fielding rating": 40.4,
+		"fWAR design: the dropped ball-in-play gap alone (team pot residual minus team fielding rating)": 20.2,
+		"rWAR design: runs for pitchers, linear weights for batters (offensive sequencing dropped, defensive kept)": 18.3
+	},
+	"rWAR design replica: fielding credited to fielders minus fielding removed from pitchers, max abs (runs)": 4.263256414560601e-14,
+	"published rWAR, 2003-2025: fielding runs given to a team's fielders minus defence runs removed from its pitchers": {
+		"team_seasons": 660,
+		"mean": -5.18,
+		"sd": 20.3,
+		"mean_abs": 16.4,
+		"share over 10 runs": 0.624,
+		"corr given vs removed": 0.86,
+		"sd given": 29.3,
+		"sd removed": 38.9
+	}
+}

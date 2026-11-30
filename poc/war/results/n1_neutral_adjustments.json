@@ -1,0 +1,51 @@
+{
+	"schedule": {
+		"slope of batters' value on the opponent's run-prevention rate, training (a perfect measure would give -1)": -0.624,
+		"slope of pitchers' value on the opponent's offence rate, training": -0.602,
+		"coefficients used": {
+			"batters": 0.624,
+			"pitchers": 0.602
+		},
+		"held-out seasons: slope before adjustment": {
+			"batters": -0.687,
+			"pitchers": -0.605
+		},
+		"held-out seasons: slope after adjustment (0 = value no longer depends on the opponent)": {
+			"batters": -0.063,
+			"pitchers": -0.004
+		},
+		"size: sd of a player's season schedule adjustment, runs": {
+			"hitters 400+ PA": 0.89,
+			"pitchers 400+ batters faced": 1.08,
+			"team-season total": 9.19
+		},
+		"conservation: league-season sum of all schedule adjustments, largest absolute, runs": 3.78
+	},
+	"park": {
+		"hitter-seasons (150+ PA home and road, 2015-2025)": 2539,
+		"slope of the home-minus-road gap in batting value on the park term, before park adjustment (1 = the park fully explains it)": [
+			1.16,
+			1.0,
+			1.31
+		],
+		"same slope after park adjustment (0 = no park left)": [
+			0.16,
+			0.0,
+			0.31
+		],
+		"mean home-minus-road gap, runs per 600 PA, before / after (home advantage itself is not removed)": [
+			5.29,
+			5.34
+		]
+	},
+	"aggregate real wins, ours sequencing-neutral": {
+		"no schedule adjustment": {
+			"slope of real wins on predicted, 2015-2023": 0.887,
+			"sd of predicted": 13.75
+		},
+		"schedule-adjusted": {
+			"slope of real wins on predicted, 2015-2023": 0.894,
+			"sd of predicted": 13.61
+		}
+	}
+}

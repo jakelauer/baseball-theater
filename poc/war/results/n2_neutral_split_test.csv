@@ -1,0 +1,25 @@
+target,version,schedule,rmse,vs_fWAR_design_same_adjustment,vs_rWAR_design_same_adjustment,adjusted_minus_unadjusted,team_seasons
+"raw BaseRuns expected wins, other half",fWAR design,no schedule adjustment,9.19,"+0.00 (+0.00, +0.00)","+0.02 (-0.13, +0.16)",,300
+"raw BaseRuns expected wins, other half",fWAR design,schedule-adjusted,9.2,"+0.00 (+0.00, +0.00)","+0.00 (-0.14, +0.15)","+0.01 (-0.02, +0.04)",300
+"raw BaseRuns expected wins, other half",ours: context (RE24),no schedule adjustment,9.29,"+0.10 (-0.06, +0.27)","+0.11 (+0.04, +0.18)",,300
+"raw BaseRuns expected wins, other half",ours: context (RE24),schedule-adjusted,9.31,"+0.11 (-0.05, +0.28)","+0.12 (+0.05, +0.19)","+0.02 (-0.00, +0.05)",300
+"raw BaseRuns expected wins, other half",ours: sequencing-neutral,no schedule adjustment,8.97,"-0.22 (-0.35, -0.09)","-0.20 (-0.29, -0.11)",,300
+"raw BaseRuns expected wins, other half",ours: sequencing-neutral,schedule-adjusted,8.99,"-0.20 (-0.34, -0.07)","-0.20 (-0.30, -0.11)","+0.02 (-0.01, +0.05)",300
+"raw BaseRuns expected wins, other half",rWAR design,no schedule adjustment,9.17,"-0.02 (-0.16, +0.13)","+0.00 (+0.00, +0.00)",,300
+"raw BaseRuns expected wins, other half",rWAR design,schedule-adjusted,9.19,"-0.00 (-0.15, +0.14)","+0.00 (+0.00, +0.00)","+0.02 (-0.01, +0.05)",300
+park-neutral only,fWAR design,no schedule adjustment,9.19,"+0.00 (+0.00, +0.00)","+0.01 (-0.14, +0.16)",,300
+park-neutral only,fWAR design,schedule-adjusted,9.2,"+0.00 (+0.00, +0.00)","+0.00 (-0.15, +0.15)","+0.01 (-0.02, +0.04)",300
+park-neutral only,ours: context (RE24),no schedule adjustment,9.29,"+0.10 (-0.08, +0.27)","+0.11 (+0.04, +0.19)",,300
+park-neutral only,ours: context (RE24),schedule-adjusted,9.32,"+0.11 (-0.06, +0.29)","+0.12 (+0.04, +0.19)","+0.03 (-0.00, +0.05)",300
+park-neutral only,ours: sequencing-neutral,no schedule adjustment,8.98,"-0.21 (-0.35, -0.08)","-0.20 (-0.29, -0.11)",,300
+park-neutral only,ours: sequencing-neutral,schedule-adjusted,9.0,"-0.20 (-0.33, -0.07)","-0.20 (-0.29, -0.11)","+0.02 (-0.01, +0.05)",300
+park-neutral only,rWAR design,no schedule adjustment,9.18,"-0.01 (-0.16, +0.14)","+0.00 (+0.00, +0.00)",,300
+park-neutral only,rWAR design,schedule-adjusted,9.2,"-0.00 (-0.15, +0.15)","+0.00 (+0.00, +0.00)","+0.02 (-0.01, +0.05)",300
+"NEUTRAL (park and schedule removed), other half",fWAR design,no schedule adjustment,9.1,"+0.00 (+0.00, +0.00)","+0.03 (-0.10, +0.17)",,300
+"NEUTRAL (park and schedule removed), other half",fWAR design,schedule-adjusted,9.09,"+0.00 (+0.00, +0.00)","+0.02 (-0.12, +0.16)","-0.01 (-0.04, +0.02)",300
+"NEUTRAL (park and schedule removed), other half",ours: context (RE24),no schedule adjustment,9.17,"+0.07 (-0.10, +0.23)","+0.10 (+0.03, +0.18)",,300
+"NEUTRAL (park and schedule removed), other half",ours: context (RE24),schedule-adjusted,9.17,"+0.09 (-0.08, +0.25)","+0.11 (+0.03, +0.18)","+0.00 (-0.02, +0.03)",300
+"NEUTRAL (park and schedule removed), other half",ours: sequencing-neutral,no schedule adjustment,8.88,"-0.22 (-0.36, -0.09)","-0.19 (-0.28, -0.10)",,300
+"NEUTRAL (park and schedule removed), other half",ours: sequencing-neutral,schedule-adjusted,8.88,"-0.21 (-0.35, -0.08)","-0.19 (-0.28, -0.10)","-0.00 (-0.03, +0.03)",300
+"NEUTRAL (park and schedule removed), other half",rWAR design,no schedule adjustment,9.06,"-0.03 (-0.17, +0.10)","+0.00 (+0.00, +0.00)",,300
+"NEUTRAL (park and schedule removed), other half",rWAR design,schedule-adjusted,9.06,"-0.02 (-0.16, +0.12)","+0.00 (+0.00, +0.00)","-0.00 (-0.03, +0.03)",300
