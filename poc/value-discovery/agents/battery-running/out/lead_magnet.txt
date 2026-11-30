@@ -1,0 +1,46 @@
+
+2025 runners by throws_drawn_above_avg_per_opp (>= 60 opportunities), top/bottom 10:
+            name  opps  throws_drawn_above_avg_per_opp  threat  pa_behind  threat_credit_runs
+Chandler Simpson   137                           0.371   0.197        134                1.45
+     Jacob Young   106                           0.338   0.093        100                0.51
+  Xavier Edwards   189                           0.285   0.068        185                0.69
+  José Caballero    95                           0.267   0.258         94                1.33
+  Luke Keaschall    66                           0.267   0.097         64                0.34
+     Trea Turner   184                           0.264   0.077        183                0.78
+     Alek Thomas   107                           0.248   0.017        104                0.10
+     Luis Robert    85                           0.233   0.316         82                1.43
+    Jarren Duran   154                           0.230   0.075        151                0.62
+   Jazz Chisholm   118                           0.226   0.158        117                1.02
+       Josh Bell   125                          -0.210  -0.063        122               -0.42
+   Rafael Devers   201                          -0.205  -0.072        200               -0.79
+      Liam Hicks   113                          -0.195  -0.075        112               -0.46
+   Carlos Correa   164                          -0.188  -0.085        164               -0.77
+   Kyle Manzardo   119                          -0.185  -0.079        118               -0.51
+ Adley Rutschman    77                          -0.185  -0.069         77               -0.29
+    Danny Jansen    68                          -0.183  -0.080         68               -0.30
+    Mitch Garver    69                          -0.182  -0.048         69               -0.18
+    Corey Seager   122                          -0.180  -0.071        122               -0.48
+   Wilmer Flores   105                          -0.178  -0.067        105               -0.39
+
+2025 runners by threat_credit_runs (>= 60 opportunities), top/bottom 10:
+               name  opps  throws_drawn_above_avg_per_opp  threat  pa_behind  threat_credit_runs
+   Chandler Simpson   137                           0.371   0.197        134                1.45
+        Luis Robert    85                           0.233   0.316         82                1.43
+     José Caballero    95                           0.267   0.258         94                1.33
+Pete Crow-Armstrong    94                           0.215   0.251         92                1.27
+       José Ramírez   141                           0.170   0.166        137                1.25
+         Bobby Witt   170                           0.123   0.136        167                1.25
+       Victor Scott   110                           0.225   0.199        107                1.17
+         Oneil Cruz   111                           0.223   0.195        109                1.17
+    Elly De La Cruz   147                           0.220   0.148        144                1.17
+      Jazz Chisholm   118                           0.226   0.158        117                1.02
+         Yandy Díaz   211                          -0.143  -0.081        210               -0.94
+      Rafael Devers   201                          -0.205  -0.072        200               -0.79
+      Carlos Correa   164                          -0.188  -0.085        164               -0.77
+     Nolan Schanuel   182                          -0.118  -0.072        181               -0.72
+     Gleyber Torres   203                          -0.081  -0.059        202               -0.66
+     J. P. Crawford   207                          -0.072  -0.057        207               -0.65
+         Matt Olson   193                          -0.160  -0.060        193               -0.64
+          Alec Bohm   148                          -0.126  -0.071        148               -0.58
+        Ketel Marte   168                          -0.140  -0.063        166               -0.58
+       Ryan O'Hearn   156                          -0.133  -0.067        156               -0.57

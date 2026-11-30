@@ -1,0 +1,4 @@
+conservation: max |team-season battery total, rule M minus 50/50| = 1.78e-15 runs over 810 team-seasons
+catchers (>= 600 opp/season, n=850): SD of running-game credit: 50/50 1.68, rule M 2.25; SD of the change 0.61 runs/season; corr(50/50, M) 0.99
+pitchers (>= 120 opp/season, n=3210): SD of running-game credit: 50/50 0.66, rule M 0.86; SD of the change 0.24 runs/season; corr(50/50, M) 0.99
+sanity (not a yardstick): runner attempt effect vs Statcast sprint speed r=0.60; success effect r=0.20 (n=2653 runner-seasons, >=50 opp)

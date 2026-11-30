@@ -6,20 +6,21 @@ Run from worktree root."""
 import sys; sys.path.insert(0, 'poc/value-discovery/agents/zone-model')
 from zm import *
 S = int(sys.argv[1]) if len(sys.argv) > 1 else 2025
+LAMS = [30, 30, 30, 30]  # shared penalties from tune_effects.py
 d = pd.read_parquet(f'{SC}/taken.parquet'); d = d[d.season == S].reset_index(drop=True)
 y = d.y.values.astype(float); off = np.load(f'{SC}/off_{S}.npy')
 cs = [pd.factorize(d[c])[0].astype(np.int64) for c in ['fielder_2', 'umphome', 'pitcher']]
 bu, bl = pd.factorize(d.batter)
 hi = (d.zn.values >= 0.5)
 bh = (bu * 2 + hi).astype(np.int64)
-th, _ = fit_effects(y, off, cs + [bh], [90, 90, 30, 10])
+th, _ = fit_effects(y, off, cs + [bh], LAMS)
 tb = th[3]; nb = len(bl); tb = np.r_[tb, np.zeros(2 * nb - len(tb))].reshape(nb, 2)
 n = np.bincount(bh, minlength=2 * nb).reshape(nb, 2)
 ok = (n >= 300).all(1)
 lo_, up_ = tb[ok, 0], tb[ok, 1]
 print(f'batters with >=300 takes in each half-zone: {ok.sum()}')
 print(f'corr(low-pitch effect, high-pitch effect) = {np.corrcoef(lo_, up_)[0, 1]:.3f}; SD low {lo_.std():.3f} high {up_.std():.3f}')
-th2, _ = fit_effects(y, off, cs + [bu.astype(np.int64)], [90, 90, 30, 10])
+th2, _ = fit_effects(y, off, cs + [bu.astype(np.int64)], LAMS)
 h = d.assign(b=bu, ht=d.sz_top - d.sz_bot, top=d.sz_top).groupby('b').agg(ht=('ht', 'mean'), top=('top', 'mean'), t=('y', 'size'))
 h['eff'] = th2[3][h.index]
 h = h[h.t >= 600]

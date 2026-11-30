@@ -1,0 +1,6 @@
+conservation: max |cell total, label minus model| = 4.44e-16
+catchers (>= 3000 pitches w/ runners on, n=1094): SD runs/season label 0.77, 83/17 0.37, model 1.07; SD of change label->model 0.96; corr(label, model) 0.50; mean over these players label +0.08, model +0.10
+pitchers (>= 800 pitches w/ runners on, n=3073): SD runs/season label 0.81, 83/17 0.79, model 0.83; SD of change label->model 0.37; corr(label, model) 0.90; mean over these players label +0.17, model +0.16
+roster-change (rates carried over -> team WP+PB runs per pitch w/ runners on), all (n=750): label r=0.438 [0.38,0.50]; 83/17 r=0.447 [0.39,0.50]; model r=0.490 [0.44,0.55]
+roster-change (rates carried over -> team WP+PB runs per pitch w/ runners on), main catcher changed (n=356): label r=0.373 [0.28,0.48]; 83/17 r=0.374 [0.28,0.47]; model r=0.429 [0.34,0.52]
+paired bootstrap r(model) - r(label): [+0.018,+0.089]

@@ -20,7 +20,7 @@ Switches (defaults = the prior study's carried-forward version, `war_seq` with p
                       by batted-ball type; "statcast" = 2024-25: fielders get fielder play in full per ball
                       (park-adjusted), pitcher keeps the rest; other seasons fall back to "play"
   wp_c     0.0        share of wild-pitch value charged to the catcher (passed balls stay his); v2 0.5
-  framing  False      2025 only, provisional: zone-model's catcher term, taken from his pitchers pitch by pitch
+  framing  False      2024-25: zone-model's catcher term, taken from his pitchers pitch by pitch
 """
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ REP_PER_TEAM_GAME = 1000.0 / 4860.0
 REP_WINPCT = 1000.0 / 4860.0  # per team-game; a replacement team is .500 - this = .2942
 PHI_TYPE = {"G": 0.71, "F": 0.59, "L": 0.57, "O": 0.89}  # play-validate-bip per-ball shares (adv-bip: these measure chance, see RESULT.md)
 SC_YEARS = (2024, 2025)  # seasons with the Statcast ball-in-play rule available
-FR_YEAR = 2025  # season with zone-model's framing term
+FR_YEARS = (2024, 2025)  # seasons with zone-model's framing term
 
 V1 = dict(sched=True, calib="v1", rep="pa", dpfix=False, s=1.0, bip="team", wp_c=0.0, framing=False)
 STEPS = [
@@ -51,7 +51,7 @@ STEPS = [
 ]
 EXTRA = [
 	("v2 + Statcast ball-in-play rule (2024-25)", dict(bip="statcast")),
-	("v2 + Statcast rule + framing (2025)", dict(bip="statcast", framing=True)),
+	("v2 + Statcast rule + framing (2024-25)  = v2 for Statcast seasons", dict(bip="statcast", framing=True)),
 	("v2 with by-type shares instead (not adopted)", dict(bip="type")),
 ]
 
@@ -112,7 +112,7 @@ class Rows:
 			fs = [SCR / f"{name}_{y}.parquet" for y in years if (SCR / f"{name}_{y}.parquet").exists()]
 			return pd.concat([pd.read_parquet(f) for f in fs], ignore_index=True) if fs else None
 
-		for name, tab, on, cols, yrs in (("sc_pit", "pit", K, ["sc_give", "sc_n"], SC_YEARS), ("fr_pit", "pit", K, ["fr_give"], (FR_YEAR,)), ("fr_cat", "fld", K + ["pos"], ["fr_cat"], (FR_YEAR,))):
+		for name, tab, on, cols, yrs in (("sc_pit", "pit", K, ["sc_give", "sc_n"], SC_YEARS), ("fr_pit", "pit", K, ["fr_give"], FR_YEARS), ("fr_cat", "fld", K + ["pos"], ["fr_cat"], FR_YEARS)):
 			t = getattr(self, tab)
 			x = read(name, yrs)
 			if x is not None:

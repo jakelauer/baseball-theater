@@ -84,15 +84,15 @@ def main() -> None:
 		"batter's and runners' views of the advancement leftover agree, per team-game (runs)": float((g.c_adv_bat.sum() - g.c_br_pa.sum()).abs().max()),
 		"batter's and runners' views of the double-play leftover agree, per team-game (runs)": float((g.c_dp_bat.sum() - g.c_br_dp.sum()).abs().max()),
 		"wild-pitch value: pitchers' and catchers' views agree, per team-game (runs)": float((pit.groupby(["gid", "team"]).c_wp.sum() - fld.groupby(["gid", "team"]).c_cat_wp.sum()).abs().max()),
-		"Statcast rule 2025: pitchers' give-up minus fielders' credit, season total (runs)": float(pit.sc_give.sum() - pit.sc_own.sum() - fld.sc_fld.sum()),
-		"Statcast rule 2025: fielder credit that found no player row (runs, left uncredited)": float(R.sc_unplaced),
-		"framing 2025: catchers' gain minus pitchers' give-up, largest per team-game (runs)": float((fld.groupby(["gid", "team"]).fr_cat.sum() - pit.groupby(["gid", "team"]).fr_give.sum()).abs().max()),
+		"Statcast rule 2024-25: pitchers' give-up minus fielders' credit, total (runs)": float(pit.sc_give.sum() - pit.sc_own.sum() - fld.sc_fld.sum()),
+		"Statcast rule 2024-25: fielder credit that found no player row (runs, left uncredited)": float(R.sc_unplaced),
+		"framing 2024-25: catchers' gain minus pitchers' give-up, largest per team-game (runs)": float((fld.groupby(["gid", "team"]).fr_cat.sum() - pit.groupby(["gid", "team"]).fr_give.sum()).abs().max()),
 	}
 	# the centred per-PA pieces differ per team-game only by PA x a league constant, identical on both sides
 	assert seam["batter's and runners' views of the advancement leftover agree, per team-game (runs)"] < 1e-9
 	assert seam["batter's and runners' views of the double-play leftover agree, per team-game (runs)"] < 1e-9
 	assert seam["wild-pitch value: pitchers' and catchers' views agree, per team-game (runs)"] < 1e-9
-	assert seam["framing 2025: catchers' gain minus pitchers' give-up, largest per team-game (runs)"] < 1e-9
+	assert seam["framing 2024-25: catchers' gain minus pitchers' give-up, largest per team-game (runs)"] < 1e-9
 	out["seams"] = seam
 	print(seam)
 

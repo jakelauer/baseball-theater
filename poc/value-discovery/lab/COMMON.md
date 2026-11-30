@@ -95,3 +95,7 @@ The owner, verbatim: "It should be graded against both but there's no way to avo
 
 - **Grade against both**: every system's per-stint full-season team totals are scored against the team's neutral expected wins AND its actual wins (per team and pooled). Shared arithmetic is not a disqualifier; still show the target-sensitivity breakdown.
 - **Value can extend beyond a play and beyond a game** (pitch drain → starter leaves earlier → bullpen fatigue → runs in later games; starter length saving the bullpen; catcher game-calling; fielders' range changing pitch selection). Any such effect is credited **under conservation**: downstream runs are already credited to the batters and pitchers of those later plays, so a share moved to the player who caused the state must come OUT of those players, never be added on top.
+
+## Machine etiquette (added mid-program; binding)
+
+The machine is shared with other work. Run every computation under `nice -n 19` (the launcher already does this for you; keep it for anything you start with nohup or in the background), use ONE core, and keep runs short. Never delete, move or write over device files (`/dev/null` etc.); never run `rm` on anything outside your own agent folder.

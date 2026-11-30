@@ -1,0 +1,7 @@
+share of PAs where the runner moved: 0.101
+  runner stayed on first yval: slope +0.0652 [+0.0442, +0.0877] n=666427
+  runner stayed on first bb: slope -0.0251 [-0.0357, -0.0153] n=666427
+  runner stayed on first kk: slope -0.1120 [-0.1281, -0.0962] n=666427
+  runner stayed on first inplay: slope +0.1263 [+0.1083, +0.1490] n=666427
+  all PAs, no IBB yval: slope +0.0579 [+0.0377, +0.0767] n=739471
+  all PAs, no IBB bb: slope +0.0870 [+0.0743, +0.0981] n=739471

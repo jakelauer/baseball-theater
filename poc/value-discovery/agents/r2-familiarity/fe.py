@@ -22,7 +22,7 @@ def codes(*cols):
 	return np.unique(k, return_inverse=True)[1]
 
 
-def demean(M, fes, tol=1e-9, maxit=200):
+def demean(M, fes, tol=1e-7, maxit=300):
 	"""Sweep the fixed effects out of every column of M (in place on a float64 copy)."""
 	M = np.array(M, dtype=np.float64, copy=True)
 	if M.ndim == 1:
@@ -43,7 +43,11 @@ def demean(M, fes, tol=1e-9, maxit=200):
 def ols_fe(y, X, fes, cluster, names=None):
 	"""Slopes of y on X after sweeping out `fes`; returns dict name -> (beta, se)."""
 	Z = demean(np.column_stack([y, X]), fes)
-	yt, Xt = Z[:, 0], Z[:, 1:]
+	return ols_pre(Z[:, 0], Z[:, 1:], cluster, names)
+
+
+def ols_pre(yt, Xt, cluster, names=None):
+	"""OLS with clustered errors on columns that have already been demeaned."""
 	XtX = Xt.T @ Xt
 	inv = np.linalg.pinv(XtX)
 	b = inv @ (Xt.T @ yt)

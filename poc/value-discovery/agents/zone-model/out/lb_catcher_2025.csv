@@ -1,21 +1,21 @@
 name,takes,val,naive,pitcher_part,umpire_part,end
-Patrick Bailey,8913,18.2,31.7,4.7,1.2,top
-Alejandro Kirk,8338,9.3,20.7,6.3,-0.0,top
-Austin Hedges,4047,7.7,13.4,0.6,0.0,top
-Cal Raleigh,8666,7.1,10.1,0.9,0.1,top
-Austin Wells,8331,6.5,7.8,2.3,-0.4,top
-Dillon Dingler,8366,3.6,8.4,3.9,-0.5,top
-Gabriel Moreno,5399,3.4,6.0,1.7,0.2,top
-Jose Trevino,6206,3.0,2.6,-0.9,0.3,top
-Luis Torrens,5388,3.0,3.8,0.2,-0.0,top
-Carlos Narváez,7814,3.0,3.3,0.3,-0.5,top
-Francisco Álvarez,5174,-2.9,-2.9,0.6,-0.8,bottom
-Danny Jansen,5968,-4.5,-10.0,-3.1,-1.1,bottom
-Tyler Stephenson,4961,-4.8,-8.9,-1.0,-0.4,bottom
-Keibert Ruiz,4698,-4.8,-8.6,-2.3,-0.7,bottom
-J. T. Realmuto,9295,-4.9,-9.9,-0.2,-0.5,bottom
-Logan O'Hoppe,7402,-5.2,-8.1,-0.1,-0.8,bottom
-Salvador Pérez,6612,-6.5,-6.0,-0.2,-0.2,bottom
-Riley Adams,5653,-7.3,-14.0,-2.9,0.7,bottom
-Will Smith,7476,-8.3,-10.1,-1.2,1.0,bottom
-Edgar Quero,4916,-9.1,-14.9,-2.1,-0.1,bottom
+Patrick Bailey,8913,22.3,31.8,2.7,1.6,top
+Alejandro Kirk,8496,12.5,20.8,5.0,-0.2,top
+Austin Hedges,4047,10.6,13.3,-0.1,-0.0,top
+Austin Wells,8666,9.8,8.6,1.6,-0.8,top
+Cal Raleigh,8797,8.4,9.9,0.4,0.0,top
+Dillon Dingler,8532,4.8,8.8,3.5,-0.4,top
+Gabriel Moreno,5399,4.2,6.1,1.8,0.3,top
+Luis Torrens,5588,4.0,4.4,-0.0,-0.2,top
+Carlos Narváez,7867,3.8,3.4,0.1,-0.6,top
+Kyle Higashioka,4746,3.7,2.8,-0.5,-0.6,top
+Shea Langeliers,8612,-4.8,-4.4,1.0,-0.6,bottom
+Danny Jansen,5968,-5.1,-9.8,-2.9,-1.4,bottom
+Tyler Stephenson,4961,-6.1,-8.8,-0.8,-0.6,bottom
+J. T. Realmuto,9714,-7.0,-10.6,0.8,-0.7,bottom
+Keibert Ruiz,4940,-7.4,-8.9,-1.4,-0.7,bottom
+Logan O'Hoppe,7689,-7.5,-10.4,0.6,-1.1,bottom
+Salvador Pérez,6612,-8.0,-5.9,0.1,-0.1,bottom
+Riley Adams,5663,-9.6,-13.9,-1.9,0.8,bottom
+Will Smith,7621,-10.9,-10.7,-0.5,1.1,bottom
+Edgar Quero,4973,-11.7,-14.9,-1.5,-0.2,bottom

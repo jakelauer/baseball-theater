@@ -1,0 +1,41 @@
+role,change,n,sd,mean,share_over_0.5,share_over_1.0,p05,p95,max_abs
+all player-seasons with 300+ PA or 150+ outs pitched,statcast_vs_v2_wins,1253,0.397,-0.005,0.17,0.028,-0.66,0.63,1.84
+all player-seasons with 300+ PA or 150+ outs pitched,framing_wins,1253,0.15,0.002,0.019,0.004,-0.1,0.09,1.9
+all player-seasons with 300+ PA or 150+ outs pitched,total_v1_to_v2_statcast_and_framing,1253,0.524,-0.025,0.302,0.065,-0.89,0.78,2.17
+all player-seasons with 300+ PA or 150+ outs pitched,credit_only_v1_to_v2_statcast_and_framing,1253,0.502,-0.022,0.285,0.054,-0.86,0.77,2.13
+"hitters, 300+ PA",statcast_vs_v2_wins,563,0.492,-0.005,0.259,0.057,-0.8,0.9,1.84
+"hitters, 300+ PA",framing_wins,563,0.214,0.006,0.043,0.009,-0.1,0.07,1.9
+"hitters, 300+ PA",total_v1_to_v2_statcast_and_framing,563,0.568,0.016,0.339,0.085,-0.89,0.98,2.17
+"hitters, 300+ PA",credit_only_v1_to_v2_statcast_and_framing,563,0.552,0.006,0.325,0.08,-0.89,0.96,2.13
+"starters, 100+ IP as a starter",statcast_vs_v2_wins,234,0.396,-0.036,0.205,0.013,-0.78,0.58,1.08
+"starters, 100+ IP as a starter",framing_wins,234,0.087,-0.002,0.0,0.0,-0.18,0.12,0.35
+"starters, 100+ IP as a starter",total_v1_to_v2_statcast_and_framing,234,0.604,-0.219,0.432,0.124,-1.25,0.68,1.93
+"starters, 100+ IP as a starter",credit_only_v1_to_v2_statcast_and_framing,234,0.569,-0.12,0.376,0.081,-1.03,0.71,1.64
+"relievers, 40+ relief IP and under 10 as a starter",statcast_vs_v2_wins,372,0.218,0.008,0.03,0.0,-0.36,0.33,0.68
+"relievers, 40+ relief IP and under 10 as a starter",framing_wins,372,0.031,-0.001,0.0,0.0,-0.07,0.04,0.1
+"relievers, 40+ relief IP and under 10 as a starter",total_v1_to_v2_statcast_and_framing,372,0.356,0.023,0.169,0.005,-0.57,0.58,1.02
+"relievers, 40+ relief IP and under 10 as a starter",credit_only_v1_to_v2_statcast_and_framing,372,0.356,-0.008,0.167,0.008,-0.6,0.55,1.07
+"catchers, 2000+ outs caught",statcast_vs_v2_wins,53,0.07,0.038,0.0,0.0,-0.04,0.15,0.38
+"catchers, 2000+ outs caught",framing_wins,53,0.679,0.086,0.434,0.094,-0.83,1.23,1.9
+"catchers, 2000+ outs caught",total_v1_to_v2_statcast_and_framing,53,0.784,0.137,0.491,0.208,-1.03,1.46,2.17
+"catchers, 2000+ outs caught",credit_only_v1_to_v2_statcast_and_framing,53,0.768,0.121,0.491,0.189,-1.02,1.39,2.13
+"shortstops and centre fielders, 2500+ outs there",statcast_vs_v2_wins,80,0.599,0.154,0.4,0.125,-0.92,1.16,1.29
+"shortstops and centre fielders, 2500+ outs there",framing_wins,80,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+"shortstops and centre fielders, 2500+ outs there",total_v1_to_v2_statcast_and_framing,80,0.634,0.174,0.4,0.138,-0.98,1.15,1.42
+"shortstops and centre fielders, 2500+ outs there",credit_only_v1_to_v2_statcast_and_framing,80,0.621,0.143,0.4,0.138,-0.98,1.15,1.39
+"other fielders (not C, SS, CF), 2500+ outs in the field",statcast_vs_v2_wins,191,0.586,0.007,0.34,0.073,-0.84,0.99,1.84
+"other fielders (not C, SS, CF), 2500+ outs in the field",framing_wins,191,0.0,-0.0,0.0,0.0,0.0,0.0,0.01
+"other fielders (not C, SS, CF), 2500+ outs in the field",total_v1_to_v2_statcast_and_framing,191,0.614,0.025,0.393,0.094,-0.94,1.05,1.86
+"other fielders (not C, SS, CF), 2500+ outs in the field",credit_only_v1_to_v2_statcast_and_framing,191,0.596,0.015,0.372,0.089,-0.93,1.06,1.81
+"fast runners, sprint 29+ ft/s, 300+ PA (2016+)",statcast_vs_v2_wins,54,0.678,0.115,0.389,0.148,-1.06,1.22,1.84
+"fast runners, sprint 29+ ft/s, 300+ PA (2016+)",framing_wins,54,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+"fast runners, sprint 29+ ft/s, 300+ PA (2016+)",total_v1_to_v2_statcast_and_framing,54,0.68,0.057,0.389,0.148,-0.92,1.22,1.86
+"fast runners, sprint 29+ ft/s, 300+ PA (2016+)",credit_only_v1_to_v2_statcast_and_framing,54,0.66,0.034,0.37,0.13,-0.93,1.19,1.81
+"slow runners, sprint under 26 ft/s, 300+ PA (2016+)",statcast_vs_v2_wins,85,0.372,0.011,0.176,0.024,-0.62,0.56,1.36
+"slow runners, sprint under 26 ft/s, 300+ PA (2016+)",framing_wins,85,0.374,0.08,0.094,0.035,-0.13,0.91,1.9
+"slow runners, sprint under 26 ft/s, 300+ PA (2016+)",total_v1_to_v2_statcast_and_framing,85,0.544,0.205,0.306,0.082,-0.6,1.28,2.17
+"slow runners, sprint under 26 ft/s, 300+ PA (2016+)",credit_only_v1_to_v2_statcast_and_framing,85,0.533,0.197,0.306,0.082,-0.56,1.25,2.13
+"sluggers, top tenth of home-run value among 400+ PA",statcast_vs_v2_wins,31,0.441,-0.13,0.258,0.032,-0.92,0.42,1.35
+"sluggers, top tenth of home-run value among 400+ PA",framing_wins,31,0.298,0.059,0.065,0.032,0.0,0.38,1.45
+"sluggers, top tenth of home-run value among 400+ PA",total_v1_to_v2_statcast_and_framing,31,0.579,0.043,0.355,0.065,-0.83,0.74,1.46
+"sluggers, top tenth of home-run value among 400+ PA",credit_only_v1_to_v2_statcast_and_framing,31,0.555,-0.026,0.323,0.097,-0.94,0.64,1.44

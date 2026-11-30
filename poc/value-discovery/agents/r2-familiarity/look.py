@@ -15,7 +15,7 @@ import pandas as pd
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from fe import codes, dummies, ols_fe  # noqa: E402
+from fe import codes, demean, dummies, ols_pre  # noqa: E402
 
 HERE = Path("poc/value-discovery/agents/r2-familiarity")
 RES = HERE / "results"
@@ -51,18 +51,27 @@ def controls(d):
 	return np.column_stack(cols), names
 
 
-def fit(d, main, mnames, fe_kind="opp", y="dre"):
-	C, cn = controls(d)
-	X = np.column_stack([main, C])
+def fe_sets(d, kind):
 	ps = codes(d["pitcher"], d["season"])
-	if fe_kind == "opp":
-		fes = [ps, codes(d["batteam"], d["season"]), codes(d["site"], d["season"])]
-	elif fe_kind == "pair":
-		fes = [ps, codes(d["pitteam"], d["batteam"], d["season"]), codes(d["site"], d["season"])]
-	else:
-		fes = [ps]
-	r, _ = ols_fe(d[y].to_numpy(float), X, fes, ps, mnames + cn)
-	return r
+	if kind == "opp":
+		return ps, [ps, codes(d["batteam"], d["season"]), codes(d["site"], d["season"])]
+	if kind == "pair":
+		return ps, [ps, codes(d["pitteam"], d["batteam"], d["season"]), codes(d["site"], d["season"])]
+	return ps, [ps, codes(d["batteam"], d["season"])]
+
+
+class Swept:
+	"""All columns a period needs, demeaned once per fixed-effect design, then sliced per model."""
+
+	def __init__(self, cols: dict, fes, cluster):
+		self.names = list(cols)
+		self.M = demean(np.column_stack([np.asarray(v, float) for v in cols.values()]), fes)
+		self.cl = cluster
+
+	def fit(self, y, xs):
+		ix = [self.names.index(x) for x in xs]
+		r, _ = ols_pre(self.M[:, self.names.index(y)], self.M[:, ix], self.cl, xs)
+		return r
 
 
 rows = []
@@ -80,39 +89,41 @@ for per, m in periods.items():
 	d = P[m].reset_index(drop=True)
 	n = len(d)
 	print(per, "PAs", n, "starts", d.groupby(["gid", "pitcher"]).ngroups, flush=True)
-	# A0: raw probe replica (pitcher-season FE only, no controls)
-	ps = codes(d["pitcher"], d["season"])
-	r0, _ = ols_fe(d["dre"].to_numpy(float), d[["rep"]].to_numpy(float), [ps, codes(d["batteam"], d["season"])], ps, ["rep"])
-	rec("A0 probe (p-s, opp-s FE)", per, r0, ["rep"], n=n)
-	# A1: full controls, look dummies
-	L, ln = dummies(d["lk"].to_numpy(), [2, 3, 4], "look")
-	r1 = fit(d, L, ln)
-	rec("A1 look dummies + controls", per, r1, ln + ["month=9", "startbin=5", "tto=2"], n=n)
-	r1b = fit(d, d[["rep"]].to_numpy(float), ["rep"])
-	rec("A1b repeat + controls", per, r1b, ["rep"], n=n)
-	# A2: pair-season FE (division/rival structure absorbed)
-	r2 = fit(d, d[["rep"]].to_numpy(float), ["rep"], fe_kind="pair")
-	rec("A2 repeat, pair-season FE", per, r2, ["rep"], n=n)
-	# A3: days since the previous meeting
-	D, dn = dummies(d["dpb"].to_numpy(), [1, 2, 3, 4], "gap")
-	r3 = fit(d, D, dn)
-	rec("A3 by days since last look", per, r3, dn, n=n)
-	# A4: by trip through the order (is it there on the first trip?)
-	T = np.column_stack([d["rep"] * (d["ttob"] == t) for t in range(4)]).astype(float)
-	tn = [f"rep x tto{t}" for t in range(4)]
-	r4 = fit(d, T, tn)
-	rec("A4 repeat by trip", per, r4, tn, n=n)
-	# A5: components
-	for yv in ["kk", "bb", "hrr"]:
-		r5 = fit(d, d[["rep"]].to_numpy(float), ["rep"], y=yv)
-		rec("A5 component", per, r5, ["rep"], y=yv, n=n)
-	# A6: hitters vs club: within repeat looks, did this batter face him earlier this season?
+	C, cn = controls(d)
+	cols = {"dre": d["dre"], "kk": d["kk"], "bb": d["bb"], "hrr": d["hrr"], "rep": d["rep"]}
+	for L in [2, 3, 4]:
+		cols[f"look={L}"] = d["lk"] == L
+	for g in [1, 2, 3, 4]:
+		cols[f"gap={g}"] = d["dpb"] == g
+	for t in range(4):
+		cols[f"rep x tto{t}"] = d["rep"] * (d["ttob"] == t)
 	seen = (d["prior_s"] > 0).astype(float)
-	H = np.column_stack([d["rep"] * (1 - seen), d["rep"] * seen])
-	r6 = fit(d, H, ["rep, batter new", "rep, batter seen"])
-	rec("A6 hitter vs club", per, r6, ["rep, batter new", "rep, batter seen"], n=n)
+	cols["rep, batter new"] = d["rep"] * (1 - seen)
+	cols["rep, batter seen"] = d["rep"] * seen
+	for j, c in enumerate(cn):
+		cols[c] = C[:, j]
+	ps, fes = fe_sets(d, "probe")
+	r0 = Swept({"dre": d["dre"], "rep": d["rep"]}, fes, ps).fit("dre", ["rep"])
+	rec("A0 probe (p-s, opp-s FE)", per, r0, ["rep"], n=n)
+	ps, fes = fe_sets(d, "opp")
+	S = Swept(cols, fes, ps)
+	ln = ["look=2", "look=3", "look=4"]
+	rec("A1 look dummies + controls", per, S.fit("dre", ln + cn), ln + ["month=9", "startbin=5", "tto=2"], n=n)
+	rec("A1b repeat + controls", per, S.fit("dre", ["rep"] + cn), ["rep"], n=n)
+	dn = ["gap=1", "gap=2", "gap=3", "gap=4"]
+	rec("A3 by days since last look", per, S.fit("dre", dn + cn), dn, n=n)
+	tn = [f"rep x tto{t}" for t in range(4)]
+	rec("A4 repeat by trip", per, S.fit("dre", tn + cn), tn, n=n)
+	for yv in ["kk", "bb", "hrr"]:
+		rec("A5 component", per, S.fit(yv, ["rep"] + cn), ["rep"], y=yv, n=n)
+	hn = ["rep, batter new", "rep, batter seen"]
+	rec("A6 hitter vs club", per, S.fit("dre", hn + cn), hn, n=n)
 	print("  share of repeat-look PAs where the batter had faced him before:", round(float(seen[d["rep"] == 1].mean()), 3))
-	del d
+	del S
+	ps, fes = fe_sets(d, "pair")
+	S = Swept({"dre": d["dre"], "rep": d["rep"], **{c: C[:, j] for j, c in enumerate(cn)}}, fes, ps)
+	rec("A2 repeat, pair-season FE", per, S.fit("dre", ["rep"] + cn), ["rep"], n=n)
+	del S, d
 
 pd.DataFrame(rows).to_csv(RES / "look_models.csv", index=False)
 print("wrote", RES / "look_models.csv")

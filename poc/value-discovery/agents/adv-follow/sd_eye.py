@@ -106,6 +106,7 @@ for season in (2024, 2025):
 	gs = per_player(d, ["batter"])
 	print(f"  corr(eye per pitch, chase rate) among 1000+ pitch batters: {np.corrcoef(gs.dec_r[gs.n >= 1000], gs.chase_r[gs.n >= 1000])[0, 1]:.3f}")
 	out[season] = gs
+	out[(season, "p")] = per_player(d, ["pitcher"])
 	# pitcher side (hitters' eye against him) split-half
 	gp = per_player(d, ["pitcher", "fold"])
 	a, b = gp.xs(0, level="fold"), gp.xs(1, level="fold")
@@ -127,3 +128,10 @@ res = x.e0 - np.polyval(np.polyfit(x.c0, x.e0, 1), x.c0)
 print(f"2024 eye residual on 2024 chase rate vs 2025 eye: r={np.corrcoef(res, x.e1)[0, 1]:.3f}")
 sd = b.dec[ok].std()
 print(f"SD of 2025 eye runs (season total) among these batters: {sd:.1f}")
+# pitcher side, year to year (raw hitters' decision runs against him per pitch; not opponent-adjusted)
+a, b = out[(2024, "p")], out[(2025, "p")]
+j = a.index.intersection(b.index)
+a, b = a.loc[j], b.loc[j]
+ok = (a.n >= 1000) & (b.n >= 1000)
+r, lo, hi, n = boot_r(a.dec_r[ok], b.dec_r[ok])
+print(f"2024->2025 pitcher raw dec (hitters' eye against him): r={r:.3f} [{lo:.3f},{hi:.3f}] n={n}")

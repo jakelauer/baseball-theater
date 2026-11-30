@@ -130,8 +130,9 @@ def main() -> None:
 	print(summ[(summ.seasons == "2015-2025 ex 2020") & summ.change.isin(["total", "calibration", "credit"])].to_string(index=False))
 	print(summ[(summ.seasons == "2015-2025 ex 2020") & ~summ.change.isin(["total", "calibration", "credit"])].to_string(index=False))
 
-	# 2025, Statcast rule: change vs the Retrosheet-only v2, by role
+	# Statcast seasons (2024-25): change vs the Retrosheet-only v2, by role
 	y = season == 2025
+	y2 = pd.Series(season.isin([2024, 2025]), index=base.index)
 	sc = pd.DataFrame(index=base.index)
 	sc["statcast_vs_v2_wins"] = war.v2sc - war.v2
 	sc["framing_wins"] = war.v2scfr - war.v2sc
@@ -139,13 +140,13 @@ def main() -> None:
 	sc["credit_only_v1_to_v2_statcast_and_framing"] = war.credit_scfr - war.v1
 	rows25 = []
 	for role, m in roles.items():
-		mm = (m & y).to_numpy()
+		mm = (m & y2).to_numpy()
 		if mm.sum() < 8:
 			continue
 		for col in sc.columns:
 			rows25.append({"role": role, "change": col, **stats(sc[col][mm])})
 	s25 = pd.DataFrame(rows25)
-	s25.to_csv(HERE / "results" / "moved_2025_statcast_by_role.csv", index=False)
+	s25.to_csv(HERE / "results" / "moved_statcast_seasons_by_role.csv", index=False)
 	print(s25.to_string(index=False))
 
 	# top 10 gainers and losers, 2025 (v1 -> v2 with the Statcast rule and framing), our own values only
@@ -174,7 +175,7 @@ def main() -> None:
 
 	js = {
 		"correlation of v1 and v2 WAR, player-seasons 2015-2025 ex 2020 with 300+ PA or 150+ outs": round(float(np.corrcoef(war.v1[(roles["all player-seasons with 300+ PA or 150+ outs pitched"] & ok_season & (season >= 2015))], war.v2[(roles["all player-seasons with 300+ PA or 150+ outs pitched"] & ok_season & (season >= 2015))])[0, 1]), 4),
-		"2025 correlation of v2 (Retrosheet rule) and v2 with the Statcast rule, same players": round(float(np.corrcoef(war.v2[y & roles["all player-seasons with 300+ PA or 150+ outs pitched"]], war.v2sc[y & roles["all player-seasons with 300+ PA or 150+ outs pitched"]])[0, 1]), 4),
+		"2024-25 correlation of v2 (Retrosheet rule) and v2 with the Statcast rule and framing, same players": round(float(np.corrcoef(war.v2[y2 & roles["all player-seasons with 300+ PA or 150+ outs pitched"]], war.v2scfr[y2 & roles["all player-seasons with 300+ PA or 150+ outs pitched"]])[0, 1]), 4),
 		"league total WAR by version, 2025": {k: round(float(war[k][y].sum()), 3) for k in ("v1", "v2", "v2sc", "v2scfr")},
 	}
 	(HERE / "results" / "moved.json").write_text(json.dumps(js, indent="\t") + "\n")

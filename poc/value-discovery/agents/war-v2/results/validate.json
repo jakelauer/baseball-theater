@@ -40,41 +40,46 @@
 			0.031,
 			0.046
 		],
-		"2025 only, starter-seasons": 119,
-		"2025 v1": {
+		"2024-25: Statcast rule minus per-play rule, correlation with contact allowed": [
+			0.03,
+			0.014,
+			0.047
+		],
+		"2024-25 only, starter-seasons": 234,
+		"2024-25 v1": {
 			"correlation of pitching credit with contact allowed": [
-				0.855,
-				0.79,
-				0.9
+				0.839,
+				0.794,
+				0.875
 			],
 			"runs of beyond-contact results still on the pitcher, per run (slope)": [
-				0.715,
-				0.394,
-				0.994
+				0.74,
+				0.552,
+				0.909
 			]
 		},
-		"2025 v2 (per play)": {
+		"2024-25 v2 (per play)": {
 			"correlation of pitching credit with contact allowed": [
-				0.902,
-				0.865,
-				0.933
+				0.886,
+				0.853,
+				0.912
 			],
 			"runs of beyond-contact results still on the pitcher, per run (slope)": [
-				0.458,
-				0.161,
-				0.733
+				0.51,
+				0.319,
+				0.671
 			]
 		},
-		"2025 v2 Statcast rule": {
+		"2024-25 v2 Statcast rule": {
 			"correlation of pitching credit with contact allowed": [
-				0.922,
-				0.885,
-				0.946
+				0.916,
+				0.893,
+				0.937
 			],
 			"runs of beyond-contact results still on the pitcher, per run (slope)": [
-				0.239,
-				-0.066,
-				0.517
+				0.292,
+				0.1,
+				0.464
 			]
 		}
 	},
@@ -82,13 +87,13 @@
 		"hitter-seasons, 300+ PA": 2501,
 		"booked on him as the BATTER (v2)": [
 			0.434,
-			0.403,
-			0.464
+			0.4,
+			0.463
 		],
 		"booked on him as a RUNNER (v1)": [
 			0.004,
 			-0.033,
-			0.044
+			0.041
 		],
 		"SD per season, batter view / runner view (runs)": [
 			1.8,
@@ -98,18 +103,18 @@
 	"3. runner credit against own sprint speed": {
 		"v1 (whole advancement leftover)": [
 			0.461,
-			0.431,
-			0.49
+			0.43,
+			0.489
 		],
 		"v2 (0.45 of it)": [
 			0.432,
-			0.4,
-			0.461
+			0.402,
+			0.462
 		],
 		"advancement leftover on his own batted balls (the batter's 0.55) against his own sprint speed": [
 			-0.225,
-			-0.259,
-			-0.19
+			-0.261,
+			-0.188
 		],
 		"SD of runner credit per season v1 / v2 (runs)": [
 			3.09,
@@ -129,28 +134,28 @@
 		],
 		"wild-pitch value while he caught (the piece v2 shares), correlation with his own blocking": [
 			0.632,
-			0.559,
-			0.697
+			0.564,
+			0.693
 		],
 		"same piece, correlation with pitch difficulty faced": [
 			0.33,
-			0.244,
-			0.417
+			0.241,
+			0.42
 		],
 		"v1 catcher credit (steals half + passed balls), correlation with his own blocking": [
 			0.322,
 			0.205,
-			0.432
+			0.431
 		],
 		"v2 catcher credit (+ half of wild pitches), correlation with his own blocking": [
 			0.602,
-			0.524,
-			0.672
+			0.512,
+			0.67
 		],
 		"v2 minus v1": [
 			0.279,
-			0.217,
-			0.347
+			0.216,
+			0.345
 		],
 		"SD of the move per catcher-season (runs)": 1.1
 	}

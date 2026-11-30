@@ -1,0 +1,32 @@
+{
+ "n": 631624,
+ "pitchers": 475,
+ "A pitcherFE+type+count+side (theirs-like)": [
+  -0.5476839825845318,
+  [
+   -0.6100267114264419,
+   -0.4885316668568974
+  ]
+ ],
+ "B pitcher x type FE + count + side + location/speed": [
+  -0.4350502798212936,
+  [
+   -0.506323079922988,
+   -0.3417015872254362
+  ]
+ ],
+ "C pitcher x type x count FE + side + location/speed": [
+  -0.2734264446307951,
+  [
+   -0.3528061980827501,
+   -0.1570912241322191
+  ]
+ ],
+ "D context gain (base surp - ctx surp) with B controls": [
+  0.5106869200261351,
+  [
+   0.4256476742793863,
+   0.6489180923724325
+  ]
+ ]
+}

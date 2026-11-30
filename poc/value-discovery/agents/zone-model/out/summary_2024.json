@@ -2,10 +2,10 @@
  "season": 2024,
  "takes": 366873,
  "lams": {
-  "catcher": 30,
-  "umpire": 30,
-  "pitcher": 30,
-  "batter": 30
+  "catcher": 30.0,
+  "umpire": 30.0,
+  "pitcher": 30.0,
+  "batter": 30.0
  },
  "tune": [
   [

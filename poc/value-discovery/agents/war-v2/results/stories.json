@@ -277,7 +277,7 @@
 				"pitching runs": 0.0,
 				"of which given up to fielders": 0.0
 			},
-			"v2 + Statcast rule + framing (provisional)": {
+			"v2 + Statcast rule + framing": {
 				"PA": 647,
 				"outs pitched": 0,
 				"WAR": 4.7,
@@ -335,7 +335,7 @@
 				"pitching runs": 0.0,
 				"of which given up to fielders": 0.0
 			},
-			"v2 + Statcast rule + framing (provisional)": {
+			"v2 + Statcast rule + framing": {
 				"PA": 705,
 				"outs pitched": 0,
 				"WAR": 8.6,
@@ -351,27 +351,27 @@
 			}
 		}
 	},
-	"2025 fielders vs Statcast outs above average (regulars)": {
-		"n": 206,
+	"2024-25 fielders vs Statcast outs above average (regular fielder-seasons)": {
+		"n": 420,
 		"v1 and v2 Retrosheet rule (location-free rating, 46.5% of team pot)": {
-			"correlation": 0.509,
+			"correlation": 0.486,
 			"95% interval": [
-				0.419,
-				0.603
+				0.418,
+				0.553
 			],
-			"runs credited per run of OAA (slope)": 0.303,
-			"SD of credit (runs)": 3.57
+			"runs credited per run of OAA (slope)": 0.281,
+			"SD of credit (runs)": 3.41
 		},
 		"v2 Statcast rule (fielder play in full, park-adjusted)": {
-			"correlation": 0.636,
+			"correlation": 0.608,
 			"95% interval": [
-				0.555,
-				0.704
+				0.541,
+				0.666
 			],
-			"runs credited per run of OAA (slope)": 0.765,
-			"SD of credit (runs)": 7.23
+			"runs credited per run of OAA (slope)": 0.732,
+			"SD of credit (runs)": 7.09
 		},
-		"SD of (Statcast-rule credit minus OAA runs)": 5.76,
-		"largest disagreement (runs)": 20.1
+		"SD of (Statcast-rule credit minus OAA runs)": 5.85,
+		"largest disagreement (runs)": 20.8
 	}
 }

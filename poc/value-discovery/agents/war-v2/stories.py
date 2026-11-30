@@ -4,8 +4,8 @@
     All-Star break [memory]): credit follows what happened in each half; no rate is carried.
   * Manny Ramirez and CC Sabathia 2008, per stint (each stint built only from that team's games).
   * Pete Crow-Armstrong and Cal Raleigh 2025 under v1, v2 (Retrosheet rule), v2 with the
-    Statcast ball-in-play rule, and with the provisional framing term.
-  * Outside check: 2025 fielders' ball-in-play credit under each rule against Statcast outs
+    Statcast ball-in-play rule, and with the framing term.
+  * Outside check: 2024-25 fielders' ball-in-play credit under each rule against Statcast outs
     above average (a physical record that knows where fielders started; never a WAR).
 
 Our own values only. Run from the worktree root:
@@ -38,7 +38,7 @@ def line(t: pd.DataFrame) -> dict:
 
 def main() -> None:
 	out = {}
-	cfgs = {"v1": v2.V1, "v2": v2.v2cfg(), "v2 + Statcast rule": v2.v2cfg(bip="statcast"), "v2 + Statcast rule + framing (provisional)": v2.v2cfg(bip="statcast", framing=True)}
+	cfgs = {"v1": v2.V1, "v2": v2.v2cfg(), "v2 + Statcast rule": v2.v2cfg(bip="statcast"), "v2 + Statcast rule + framing": v2.v2cfg(bip="statcast", framing=True)}
 	games = pd.read_parquet(v2.SCR / "games.parquet").set_index("gid")
 
 	# ---- Arrieta 2015
@@ -78,15 +78,16 @@ def main() -> None:
 		y[nm] = {k: line(t[t.player == pid]) for k, t in tabs.items()}
 	out["2025"] = y
 
-	# ---- outside check: fielders' ball-in-play credit vs Statcast OAA, 2025 regulars (2000+ outs at positions 3-9)
+	# ---- outside check: fielders' ball-in-play credit vs Statcast OAA, 2024-25 regulars (2000+ outs at positions 3-9)
+	R = v2.Rows(seasons=[2024, 2025])
 	reg = pd.concat([pd.read_csv(f, usecols=["key_mlbam", "key_retro"], dtype={"key_retro": "string"}) for f in sorted(glob.glob(str(WAR / "register" / "people-*.csv")))])
 	reg = reg.dropna().drop_duplicates("key_mlbam").set_index("key_mlbam").key_retro
-	o = pd.read_csv(WAR / "savant" / "oaa_2025.csv", encoding="utf-8-sig")
+	o = pd.concat([pd.read_csv(WAR / "savant" / f"oaa_{yy}.csv", encoding="utf-8-sig").assign(season=yy) for yy in (2024, 2025)])
 	o["player"] = o.player_id.map(reg)
-	oaa = o.groupby("player").fielding_runs_prevented.sum()
+	oaa = o.groupby(["season", "player"]).fielding_runs_prevented.sum()
 	f = R.fld[R.fld.pos >= 3]
 	phi = float(R.c.phi.iloc[0])
-	g = f.assign(prior=phi * (f.tz_adj + f.slack)).groupby("player")[["prior", "sc_fld", "outs"]].sum().join(oaa, how="inner")
+	g = f.assign(prior=phi * (f.tz_adj + f.slack)).groupby(["season", "player"])[["prior", "sc_fld", "outs"]].sum().join(oaa, how="inner")
 	g = g[g.outs >= 2000]
 	x = g.fielding_runs_prevented.to_numpy()
 
@@ -97,7 +98,7 @@ def main() -> None:
 			"runs credited per run of OAA (slope)": round(float(np.polyfit(x, v, 1)[0]), 3), "SD of credit (runs)": round(float(v.std()), 2)}
 
 	d = g.sc_fld.to_numpy() - x
-	out["2025 fielders vs Statcast outs above average (regulars)"] = {"n": int(len(g)), "v1 and v2 Retrosheet rule (location-free rating, 46.5% of team pot)": cs("prior"), "v2 Statcast rule (fielder play in full, park-adjusted)": cs("sc_fld"),
+	out["2024-25 fielders vs Statcast outs above average (regular fielder-seasons)"] = {"n": int(len(g)), "v1 and v2 Retrosheet rule (location-free rating, 46.5% of team pot)": cs("prior"), "v2 Statcast rule (fielder play in full, park-adjusted)": cs("sc_fld"),
 		"SD of (Statcast-rule credit minus OAA runs)": round(float(d.std()), 2), "largest disagreement (runs)": round(float(np.abs(d).max()), 1)}
 	(HERE / "results" / "stories.json").write_text(json.dumps(out, indent="\t") + "\n")
 	print(json.dumps(out, indent=1))

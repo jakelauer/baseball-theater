@@ -87,9 +87,11 @@ def main() -> None:
 			"runs of beyond-contact results still on the pitcher, per run (slope)": slope_ci(m.beyond.to_numpy(), m["pit" + k].to_numpy()),
 			"correlation of what he gives up to fielders with his beyond-contact results": corr_ci(m["give" + k].to_numpy(), m.beyond.to_numpy())}
 	r["v2 minus v1: correlation with contact allowed"] = diff_ci(m.pit1.to_numpy(), m.pit2.to_numpy(), m.contact.to_numpy())
-	m25 = m[m.index.get_level_values("season") == 2025]
-	r["2025 only, starter-seasons"] = int(len(m25))
-	for k, lab in (("1", "2025 v1"), ("2", "2025 v2 (per play)"), ("3", "2025 v2 Statcast rule")):
+	m24 = m[m.index.get_level_values("season").isin([2024, 2025])]
+	r["2024-25: Statcast rule minus per-play rule, correlation with contact allowed"] = diff_ci(m24.pit2.to_numpy(), m24.pit3.to_numpy(), m24.contact.to_numpy())
+	m25 = m[m.index.get_level_values("season").isin([2024, 2025])]
+	r["2024-25 only, starter-seasons"] = int(len(m25))
+	for k, lab in (("1", "2024-25 v1"), ("2", "2024-25 v2 (per play)"), ("3", "2024-25 v2 Statcast rule")):
 		r[lab] = {"correlation of pitching credit with contact allowed": corr_ci(m25["pit" + k].to_numpy(), m25.contact.to_numpy()),
 			"runs of beyond-contact results still on the pitcher, per run (slope)": slope_ci(m25.beyond.to_numpy(), m25["pit" + k].to_numpy())}
 	out["1. pitcher credit against Statcast contact allowed"] = r

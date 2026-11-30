@@ -14,14 +14,14 @@
     still booked once. Park rates are per season (one season of visitors each).
     Conserving per ball: fielders' credit + pitcher's give-up = 0.
 
-(2) Framing (2025 only; zone-model had fitted only 2025). Uses zone-model's joint model output (agents/zone-model/scratch/
+(2) Framing (each season zone-model has fitted: 2025, and 2024 once its refit landed). Uses zone-model's joint model output (agents/zone-model/scratch/
     catcher_2025.parquet, taken.parquet): each catcher's runs from called strikes, with umpire,
     pitcher and batter effects already separated. The catcher gets his rate on every taken pitch
     he received; the pitcher who threw that pitch gives up the same amount. Zero-sum per pitch.
     The umpire part is not booked (zone-model's team net is 0.3 runs SD).
 
 Run from the worktree root:  python3 -I poc/value-discovery/agents/war-v2/s3_statcast.py
-Writes scratch/sc_fld_<season>.parquet, sc_pit_<season>.parquet, fr_cat_2025.parquet, fr_pit_2025.parquet.
+Writes scratch/sc_fld_<season>.parquet, sc_pit_<season>.parquet, fr_cat_<season>.parquet, fr_pit_<season>.parquet.
 """
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ AG = HERE.parent
 WAR = pathlib.Path("/home/user/baseball-theater/.claude/worktrees/poc-war-research/poc/war/data")
 SCR = HERE / "scratch"
 YEARS = (2024, 2025)
-YEAR = 2025  # framing season
+FR_YEARS = (2024, 2025)  # seasons zone-model has fitted
 
 
 def bip(year: int) -> None:
@@ -92,14 +92,15 @@ def bip(year: int) -> None:
 	print("balls %d; fielders' total %.3f; pitchers' give-up total %.3f" % (len(d), fl.sc_fld.sum(), pt.sc_give.sum()))
 
 
-def framing() -> None:
+def framing(year: int) -> None:
 	zm = AG / "zone-model" / "scratch"
-	if not (zm / f"catcher_{YEAR}.parquet").exists():
-		print("zone-model output missing: no framing rows written")
+	if not (zm / f"catcher_{year}.parquet").exists():
+		print(year, "zone-model output missing: no framing rows written")
 		return
-	cat = pd.read_parquet(zm / f"catcher_{YEAR}.parquet")
+	cat = pd.read_parquet(zm / f"catcher_{year}.parquet")
 	rate = (cat.catcher / cat.takes).rename("rate")
-	t = pd.read_parquet(zm / "taken.parquet", columns=["gid", "inning_topbot", "pitcher", "fielder_2"])
+	t = pd.read_parquet(zm / "taken.parquet", columns=["season", "gid", "inning_topbot", "pitcher", "fielder_2"])
+	t = t[t.season == year]
 	t = t.join(rate, on="fielder_2")
 	t["rate"] = t.rate.fillna(0.0)
 	games = pd.read_parquet(SCR / "games.parquet").set_index("gid")
@@ -110,15 +111,15 @@ def framing() -> None:
 	t["cat"] = t.fielder_2.map(reg)
 	t["pit"] = t.pitcher.map(reg)
 	miss = t.cat.isna() | t.pit.isna()
-	print("framing: taken pitches %d, without a Retrosheet id %d (dropped, both sides)" % (len(t), int(miss.sum())))
+	print("%d framing: taken pitches %d, without a Retrosheet id %d (dropped, both sides)" % (year, len(t), int(miss.sum())))
 	t = t[~miss]
 	# zone-model's game id is occasionally the wrong half of a doubleheader: a pitch counts only where
 	# both its catcher and its pitcher have a row in that game for that team; otherwise try the other
 	# game of the day, and if that fails too drop the pitch on both sides (so the move stays zero-sum).
 	fk = pd.read_parquet(SCR / "rows_fld.parquet", columns=["gid", "team", "player", "pos", "season"])
-	fk = fk[(fk.season == YEAR) & (fk.pos == 2)]
+	fk = fk[(fk.season == year) & (fk.pos == 2)]
 	pk = pd.read_parquet(SCR / "rows_pit.parquet", columns=["gid", "team", "player", "season"])
-	pk = pk[pk.season == YEAR]
+	pk = pk[pk.season == year]
 	fset = set(zip(fk.gid, fk.team, fk.player))
 	pset = set(zip(pk.gid, pk.team, pk.player))
 	ok = lambda gid: np.array([(g, tm, c) in fset and (g, tm, p) in pset for g, tm, c, p in zip(gid, t.team, t.cat, t.pit)])
@@ -126,16 +127,19 @@ def framing() -> None:
 	alt = t.gid.str[:-1] + t.gid.str[-1].map({"1": "2", "2": "1", "0": "0"})
 	good_alt = ~good & ok(alt)
 	t["gid"] = np.where(good_alt, alt, t.gid)
-	print("framing: pitches moved to the other game of a doubleheader %d, dropped %d" % (int(good_alt.sum()), int((~good & ~good_alt).sum())))
-	t = t[good | good_alt]
+	print("  pitches moved to the other game of a doubleheader %d, dropped %d" % (int(good_alt.sum()), int((~good & ~good_alt).sum())))
+	t = t[good | good_alt].copy()
+	t["rate"] -= t.rate.mean()  # league-centred over the pitches actually booked: the average catcher is zero
 	c = t.groupby(["gid", "team", "cat"]).rate.agg(fr_cat="sum", fr_takes="size").reset_index().rename(columns={"cat": "player"})
 	p = t.groupby(["gid", "team", "pit"]).rate.sum().rename("fr_give").reset_index().rename(columns={"pit": "player"})
-	c.to_parquet(SCR / f"fr_cat_{YEAR}.parquet", index=False)
-	p.to_parquet(SCR / f"fr_pit_{YEAR}.parquet", index=False)
-	print("framing: catchers' total %.2f runs, pitchers' give-up %.2f; catcher-season SD %.2f runs" % (c.fr_cat.sum(), p.fr_give.sum(), c.groupby("player").fr_cat.sum().std()))
+	c.to_parquet(SCR / f"fr_cat_{year}.parquet", index=False)
+	p.to_parquet(SCR / f"fr_pit_{year}.parquet", index=False)
+	cs = c.groupby("player")[["fr_cat", "fr_takes"]].sum()
+	print("  catchers' total %.2f runs, pitchers' give-up %.2f; catcher-season SD %.2f runs all, %.2f for the %d with 4,000+ takes" % (c.fr_cat.sum(), p.fr_give.sum(), cs.fr_cat.std(), cs.fr_cat[cs.fr_takes >= 4000].std(), int((cs.fr_takes >= 4000).sum())))
 
 
 if __name__ == "__main__":
 	for y in YEARS:
 		bip(y)
-	framing()
+	for y in FR_YEARS:
+		framing(y)
