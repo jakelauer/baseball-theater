@@ -55,8 +55,8 @@ def fe_sets(d, kind):
 	ps = codes(d["pitcher"], d["season"])
 	if kind == "opp":
 		return ps, [ps, codes(d["batteam"], d["season"]), codes(d["site"], d["season"])]
-	if kind == "pair":
-		return ps, [ps, codes(d["pitteam"], d["batteam"], d["season"]), codes(d["site"], d["season"])]
+	if kind == "pair":  # pitching club x batting club x season x home side: absorbs the rivalry and (nearly) the park
+		return ps, [ps, codes(d["pitteam"], d["batteam"], d["season"], d["home_bat"])]
 	return ps, [ps, codes(d["batteam"], d["season"])]
 
 
@@ -85,6 +85,9 @@ def rec(model, period, r, keys, y="dre", n=None):
 
 
 periods = {"1998-2014": P["season"] <= 2014, "2015-2025": P["season"] >= 2015}
+A2_ONLY = "--a2" in sys.argv
+want = [a for a in sys.argv[1:] if not a.startswith("--")] or list(periods)
+periods = {k: v for k, v in periods.items() if k in want}
 for per, m in periods.items():
 	d = P[m].reset_index(drop=True)
 	n = len(d)
@@ -102,7 +105,16 @@ for per, m in periods.items():
 	cols["rep, batter seen"] = d["rep"] * seen
 	for j, c in enumerate(cn):
 		cols[c] = C[:, j]
+	if A2_ONLY:
+		cols = {}
 	ps, fes = fe_sets(d, "probe")
+	if A2_ONLY:
+		ps, fes = fe_sets(d, "pair")
+		S = Swept({"dre": d["dre"], "rep": d["rep"], **{c: C[:, j] for j, c in enumerate(cn)}}, fes, ps)
+		rec("A2 repeat, pair-season FE", per, S.fit("dre", ["rep"] + cn), ["rep"], n=n)
+		pd.DataFrame(rows).to_csv(RES / f"look_models_{per}_a2.csv", index=False)
+		rows.clear()
+		continue
 	r0 = Swept({"dre": d["dre"], "rep": d["rep"]}, fes, ps).fit("dre", ["rep"])
 	rec("A0 probe (p-s, opp-s FE)", per, r0, ["rep"], n=n)
 	ps, fes = fe_sets(d, "opp")
@@ -124,6 +136,6 @@ for per, m in periods.items():
 	S = Swept({"dre": d["dre"], "rep": d["rep"], **{c: C[:, j] for j, c in enumerate(cn)}}, fes, ps)
 	rec("A2 repeat, pair-season FE", per, S.fit("dre", ["rep"] + cn), ["rep"], n=n)
 	del S, d
-
-pd.DataFrame(rows).to_csv(RES / "look_models.csv", index=False)
-print("wrote", RES / "look_models.csv")
+	pd.DataFrame(rows).to_csv(RES / f"look_models_{per}.csv", index=False)
+	rows.clear()
+	print("wrote", per, flush=True)

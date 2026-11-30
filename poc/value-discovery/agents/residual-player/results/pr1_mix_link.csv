@@ -1,0 +1,9 @@
+comp,group,n,r_mix_absdelta,lo,hi,share_var_absdelta
+last,movers,14,-0.199,-0.605,0.295,0.039
+last,stayers,70,0.052,-0.209,0.321,0.003
+last_nb,movers,14,-0.134,-0.633,0.35,0.018
+last_nb,stayers,70,-0.045,-0.268,0.191,0.002
+last_res,movers,14,0.025,-0.54,0.603,0.001
+last_res,stayers,70,0.046,-0.215,0.314,0.002
+battle,movers,14,-0.172,-0.501,0.331,0.03
+battle,stayers,70,0.002,-0.237,0.253,0.0

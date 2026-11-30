@@ -1,0 +1,45 @@
+part,variant,era,slope,top_decile,bottom_decile,top_minus_bottom,rms,slope change vs step before,share of v2's slope removed,corr of adjustment with v2 pred
+A,v1,1998-2014,-0.0418,-2.748,1.4522,-4.2003,4.6156,,,
+A,+ double plays once (b0),1998-2014,-0.0308,-2.4654,1.1544,-3.6198,4.5762,,,
+A,+ replacement per team-game (a2),1998-2014,0.0156,-1.5185,0.4997,-2.0181,4.4591,,,
+A,+ half-inning baseline (a1) = v2,1998-2014,-0.0088,-1.9604,0.9479,-2.9083,4.4571,,,
+B single,garbage time,1998-2014,0.2117,1.6889,-1.8342,3.5231,4.9842,,25.18,-0.76
+B single,position players pitching,1998-2014,-0.0086,-1.9592,0.9384,-2.8976,4.4572,,0.012,-0.016
+B single,Pythagorean curvature,1998-2014,0.0046,-1.6585,0.6376,-2.296,4.4499,,1.52,-0.791
+B single,team run environment,1998-2014,-0.008,-2.003,0.8466,-2.8496,4.4492,,0.09,-0.033
+B single,drift (season shape factor),1998-2014,-0.0094,-1.8266,0.9419,-2.7685,4.4636,,-0.069,-0.006
+B single,schedule term off,1998-2014,0.0017,-1.5039,0.929,-2.4329,4.3089,,1.197,-0.1
+B refitted,v2 itself (refitted),1998-2014,0.0,-1.7991,0.7843,-2.5834,4.4561,,,
+B refitted,garbage time,1998-2014,0.0,-1.3816,1.4673,-2.8488,4.6225,,,
+B refitted,position players pitching,1998-2014,0.0,-1.7999,0.7769,-2.5768,4.4562,,,
+B refitted,Pythagorean curvature,1998-2014,0.0,-1.741,0.7212,-2.4622,4.4496,,,
+B refitted,team run environment,1998-2014,0.0,-1.856,0.6983,-2.5543,4.4484,,,
+B refitted,drift (season shape factor),1998-2014,0.0,-1.6547,0.7672,-2.4219,4.4625,,,
+B refitted,schedule term off,1998-2014,-0.0,-1.535,0.9611,-2.4961,4.3088,,,
+B cumulative refitted,+ garbage time,1998-2014,0.0,-1.3816,1.4673,-2.8488,4.6225,,,
+B cumulative refitted,+ Pythagorean curvature,1998-2014,0.0,-1.3033,1.399,-2.7023,4.6268,,,
+B cumulative refitted,+ team run environment,1998-2014,0.0,-1.1645,1.6835,-2.848,4.6229,,,
+B cumulative refitted,+ drift (season shape factor),1998-2014,0.0,-1.18,1.6035,-2.7835,4.6419,,,
+B cumulative refitted,+ schedule term off,1998-2014,0.0,-0.9794,0.844,-1.8234,4.479,,,
+A,v1,2015-2025 ex 2020,-0.109,-3.8155,2.1789,-5.9944,5.016,,,
+A,+ double plays once (b0),2015-2025 ex 2020,-0.0979,-3.5513,1.9091,-5.4604,4.9473,,,
+A,+ replacement per team-game (a2),2015-2025 ex 2020,-0.0656,-2.8188,0.7176,-3.5363,4.8306,,,
+A,+ half-inning baseline (a1) = v2,2015-2025 ex 2020,-0.088,-3.3562,1.2729,-4.6291,4.8955,,,
+B single,garbage time,2015-2025 ex 2020,0.159,1.6456,-3.7361,5.3817,5.0558,,2.806,-0.858
+B single,position players pitching,2015-2025 ex 2020,-0.0784,-3.1222,1.3263,-4.4484,4.8545,,0.109,-0.3
+B single,Pythagorean curvature,2015-2025 ex 2020,-0.07,-2.8231,0.689,-3.5121,4.8461,,0.205,-0.788
+B single,team run environment,2015-2025 ex 2020,-0.0887,-3.5559,1.2857,-4.8416,4.9301,,-0.008,-0.028
+B single,drift (season shape factor),2015-2025 ex 2020,-0.0503,-2.5912,0.5335,-3.1247,4.7814,,0.428,-0.694
+B single,schedule term off,2015-2025 ex 2020,-0.096,-3.525,1.4303,-4.9554,4.8819,,-0.091,0.128
+B refitted,v2 itself (refitted),2015-2025 ex 2020,-0.08,-3.16,1.0704,-4.2304,4.8697,,,
+B refitted,garbage time,2015-2025 ex 2020,-0.0435,-2.0745,0.1004,-2.1749,4.8134,,,
+B refitted,position players pitching,2015-2025 ex 2020,-0.0704,-2.9304,1.1292,-4.0596,4.8323,,,
+B refitted,Pythagorean curvature,2015-2025 ex 2020,-0.0742,-2.9227,0.7916,-3.7143,4.8574,,,
+B refitted,team run environment,2015-2025 ex 2020,-0.0814,-3.3771,1.1025,-4.4796,4.9065,,,
+B refitted,drift (season shape factor),2015-2025 ex 2020,-0.0414,-2.3906,0.3243,-2.7149,4.7672,,,
+B refitted,schedule term off,2015-2025 ex 2020,-0.0976,-3.5637,1.4703,-5.034,4.8879,,,
+B cumulative refitted,+ garbage time,2015-2025 ex 2020,-0.0435,-2.0745,0.1004,-2.1749,4.8134,,,
+B cumulative refitted,+ Pythagorean curvature,2015-2025 ex 2020,-0.0347,-1.7592,-0.243,-1.5162,4.8126,,,
+B cumulative refitted,+ team run environment,2015-2025 ex 2020,-0.0381,-2.2389,-0.8459,-1.393,4.8867,,,
+B cumulative refitted,+ drift (season shape factor),2015-2025 ex 2020,0.0135,-1.0867,-1.9155,0.8288,4.8842,,,
+B cumulative refitted,+ schedule term off,2015-2025 ex 2020,-0.011,-1.6079,-1.3645,-0.2435,4.8257,,,

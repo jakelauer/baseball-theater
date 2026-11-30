@@ -1,0 +1,108 @@
+{
+	"SD per 162 (ex 2020)": {
+		"gapE": 2.065,
+		"E_conv": 0.58,
+		"E_runs": 2.161,
+		"E_posadj": 0.034,
+		"E_runs_ex_pos": 2.159,
+		"E_rep": 0.0
+	},
+	"corr with gapE": {
+		"E_conv": -0.03,
+		"E_runs": 0.963,
+		"E_posadj": 0.048,
+		"E_runs_ex_pos": 0.963
+	},
+	"corr(gapE, pf) [r, lo, hi]": [
+		0.003,
+		-0.068,
+		0.077
+	],
+	"corr(E_runs_ex_pos, pf) [r, lo, hi]": [
+		0.021,
+		-0.056,
+		0.094
+	],
+	"corr(E_conv, pf) [r, lo, hi]": [
+		-0.072,
+		-0.133,
+		-0.015
+	],
+	"corr(gapE, quality) [r, lo, hi]": [
+		-0.376,
+		-0.438,
+		-0.312
+	],
+	"corr(E_runs_ex_pos, quality) [r, lo, hi]": [
+		-0.522,
+		-0.574,
+		-0.474
+	],
+	"corr(E_conv, quality) [r, lo, hi]": [
+		0.609,
+		0.545,
+		0.664
+	],
+	"corr(gapE, n_rpg) [r, lo, hi]": [
+		0.055,
+		-0.016,
+		0.123
+	],
+	"corr(E_runs_ex_pos, n_rpg) [r, lo, hi]": [
+		0.056,
+		-0.01,
+		0.129
+	],
+	"corr(E_conv, n_rpg) [r, lo, hi]": [
+		-0.014,
+		-0.089,
+		0.062
+	],
+	"corr(gapE, t_posadj) [r, lo, hi]": [
+		-0.048,
+		-0.117,
+		0.021
+	],
+	"corr(E_runs_ex_pos, t_posadj) [r, lo, hi]": [
+		-0.051,
+		-0.123,
+		0.019
+	],
+	"corr(E_conv, t_posadj) [r, lo, hi]": [
+		0.079,
+		0.02,
+		0.14
+	],
+	"corr(gapE, dh_games) [r, lo, hi]": [
+		0.021,
+		-0.045,
+		0.092
+	],
+	"corr(E_runs_ex_pos, dh_games) [r, lo, hi]": [
+		0.04,
+		-0.033,
+		0.109
+	],
+	"corr(E_conv, dh_games) [r, lo, hi]": [
+		-0.072,
+		-0.147,
+		0.003
+	],
+	"franchise mean gapE, most negative 5 and most positive 5 (28 seasons, wins/162)": {
+		"NYA": -1.76,
+		"MIN": -1.58,
+		"CHN": -1.13,
+		"ANA": -0.85,
+		"HOU": -0.69,
+		"PIT": 1.38,
+		"BAL": 1.32,
+		"COL": 0.91,
+		"SEA": 0.77,
+		"DET": 0.69
+	},
+	"share of gapE variance between franchises (one-way, ex 2020)": 0.125,
+	"same share with franchise labels shuffled (mean, 97.5%)": [
+		0.039,
+		0.059
+	]
+}

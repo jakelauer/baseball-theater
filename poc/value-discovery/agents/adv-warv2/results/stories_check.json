@@ -1,0 +1,38 @@
+{
+	"arrij001 2015 per stint (Retrosheet rule)": {
+		"CHN": 7.23
+	},
+	"arrij001 2015 halves (<= 2015-07-12)": {
+		"first": 2.89,
+		"second": 4.34
+	},
+	"ramim002 2008 per stint (Retrosheet rule)": {
+		"BOS": 2.56,
+		"LAN": 3.77
+	},
+	"sabac001 2008 per stint (Retrosheet rule)": {
+		"CLE": 2.66,
+		"MIL": 4.38
+	},
+	"crowp001 2025": {
+		"retrosheet rule": 3.8,
+		"statcast + framing": 4.7
+	},
+	"ralec001 2025": {
+		"retrosheet rule": 7.89,
+		"statcast + framing": 8.71
+	},
+	"2025 v2 (Statcast + framing) top 10, retro ids": {
+		"judga001": 9.99,
+		"ohtas001": 9.21,
+		"ralec001": 8.71,
+		"skenp001": 7.5,
+		"perdg001": 7.32,
+		"rodrj007": 7.15,
+		"skubt001": 6.87,
+		"wittb002": 6.84,
+		"tatif002": 6.63,
+		"turab002": 6.6
+	},
+	"2025 league total v2 WAR": 1000.19
+}

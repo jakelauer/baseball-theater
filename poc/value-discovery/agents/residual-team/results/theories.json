@@ -1,0 +1,1943 @@
+{
+	"T1_mirror": {
+		"sd of the term, wins per 162 (all seasons ex 2020)": {
+			"m_dp": 0.598,
+			"m_adv": 0.891,
+			"m_alone": 0.169,
+			"m_all": 1.123
+		},
+		"sd in runs per season": {
+			"m_dp": 6.1,
+			"m_adv": 9.0,
+			"m_alone": 1.7,
+			"m_all": 11.4
+		},
+		"1998-2014": {
+			"R1x": {
+				"m_all": {
+					"share_of_mean_square": [
+						-0.099,
+						-0.2094,
+						-0.0053
+					],
+					"slope_of_residual_on_term": [
+						0.342,
+						0.185,
+						0.49
+					],
+					"rmse_before": 2.091,
+					"rmse_after": 2.193,
+					"r": 0.191,
+					"sd_term": 1.17
+				},
+				"m_dp": {
+					"share_of_mean_square": [
+						0.1127,
+						0.0645,
+						0.1566
+					],
+					"slope_of_residual_on_term": [
+						1.189,
+						0.875,
+						1.487
+					],
+					"rmse_before": 2.091,
+					"rmse_after": 1.97,
+					"r": 0.34,
+					"sd_term": 0.598
+				},
+				"m_adv": {
+					"share_of_mean_square": [
+						-0.1796,
+						-0.2693,
+						-0.1011
+					],
+					"slope_of_residual_on_term": [
+						0.041,
+						-0.156,
+						0.229
+					],
+					"rmse_before": 2.091,
+					"rmse_after": 2.271,
+					"r": 0.018,
+					"sd_term": 0.925
+				},
+				"m_alone": {
+					"share_of_mean_square": [
+						-0.0034,
+						-0.0189,
+						0.012
+					],
+					"slope_of_residual_on_term": [
+						0.25,
+						-0.822,
+						1.45
+					],
+					"rmse_before": 2.091,
+					"rmse_after": 2.095,
+					"r": 0.021,
+					"sd_term": 0.172
+				},
+				"rmse change with all three added [diff, lo, hi]": [
+					0.101,
+					0.006,
+					0.203
+				],
+				"joint slopes [dp, adv, alone] with 95% intervals": [
+					[
+						1.19,
+						0.863,
+						1.48
+					],
+					[
+						-0.017,
+						-0.197,
+						0.166
+					],
+					[
+						0.163,
+						-0.782,
+						1.23
+					]
+				]
+			},
+			"R10": {
+				"m_all": {
+					"share_of_mean_square": [
+						0.1509,
+						0.0875,
+						0.207
+					],
+					"slope_of_residual_on_term": [
+						0.969,
+						0.769,
+						1.156
+					],
+					"rmse_before": 2.917,
+					"rmse_after": 2.688,
+					"r": 0.389,
+					"sd_term": 1.17
+				},
+				"m_dp": {
+					"share_of_mean_square": [
+						0.0479,
+						0.0154,
+						0.0795
+					],
+					"slope_of_residual_on_term": [
+						1.069,
+						0.678,
+						1.439
+					],
+					"rmse_before": 2.917,
+					"rmse_after": 2.846,
+					"r": 0.219,
+					"sd_term": 0.598
+				},
+				"m_adv": {
+					"share_of_mean_square": [
+						0.1068,
+						0.0485,
+						0.1599
+					],
+					"slope_of_residual_on_term": [
+						1.031,
+						0.735,
+						1.306
+					],
+					"rmse_before": 2.917,
+					"rmse_after": 2.757,
+					"r": 0.327,
+					"sd_term": 0.925
+				},
+				"m_alone": {
+					"share_of_mean_square": [
+						0.011,
+						0.0013,
+						0.0207
+					],
+					"slope_of_residual_on_term": [
+						2.091,
+						0.677,
+						3.509
+					],
+					"rmse_before": 2.917,
+					"rmse_after": 2.901,
+					"r": 0.123,
+					"sd_term": 0.172
+				},
+				"rmse change with all three added [diff, lo, hi]": [
+					-0.229,
+					-0.327,
+					-0.13
+				],
+				"joint slopes [dp, adv, alone] with 95% intervals": [
+					[
+						0.955,
+						0.592,
+						1.354
+					],
+					[
+						0.954,
+						0.656,
+						1.239
+					],
+					[
+						1.326,
+						-0.056,
+						2.748
+					]
+				]
+			},
+			"R2": {
+				"m_all": {
+					"share_of_mean_square": [
+						0.0184,
+						-0.0249,
+						0.0587
+					],
+					"slope_of_residual_on_term": [
+						0.633,
+						0.327,
+						0.923
+					],
+					"rmse_before": 4.457,
+					"rmse_after": 4.416,
+					"r": 0.166,
+					"sd_term": 1.17
+				},
+				"m_dp": {
+					"share_of_mean_square": [
+						0.0064,
+						-0.0159,
+						0.0279
+					],
+					"slope_of_residual_on_term": [
+						0.679,
+						0.07,
+						1.283
+					],
+					"rmse_before": 4.457,
+					"rmse_after": 4.443,
+					"r": 0.091,
+					"sd_term": 0.598
+				},
+				"m_adv": {
+					"share_of_mean_square": [
+						0.015,
+						-0.0195,
+						0.0483
+					],
+					"slope_of_residual_on_term": [
+						0.674,
+						0.28,
+						1.055
+					],
+					"rmse_before": 4.457,
+					"rmse_after": 4.424,
+					"r": 0.14,
+					"sd_term": 0.925
+				},
+				"m_alone": {
+					"share_of_mean_square": [
+						0.0033,
+						-0.0031,
+						0.0094
+					],
+					"slope_of_residual_on_term": [
+						1.598,
+						-0.546,
+						3.76
+					],
+					"rmse_before": 4.457,
+					"rmse_after": 4.45,
+					"r": 0.062,
+					"sd_term": 0.172
+				},
+				"rmse change with all three added [diff, lo, hi]": [
+					-0.041,
+					-0.134,
+					0.053
+				],
+				"joint slopes [dp, adv, alone] with 95% intervals": [
+					[
+						0.603,
+						0.006,
+						1.22
+					],
+					[
+						0.619,
+						0.224,
+						0.993
+					],
+					[
+						1.103,
+						-1.019,
+						3.227
+					]
+				]
+			},
+			"G_def": {
+				"m_all": {
+					"share_of_mean_square": [
+						-0.0205,
+						-0.1402,
+						0.0836
+					],
+					"slope_of_residual_on_term": [
+						0.474,
+						0.335,
+						0.612
+					],
+					"rmse_before": 1.866,
+					"rmse_after": 1.885,
+					"r": 0.297,
+					"sd_term": 1.17
+				},
+				"m_dp": {
+					"share_of_mean_square": [
+						0.1757,
+						0.1246,
+						0.2241
+					],
+					"slope_of_residual_on_term": [
+						1.355,
+						1.093,
+						1.623
+					],
+					"rmse_before": 1.866,
+					"rmse_after": 1.694,
+					"r": 0.434,
+					"sd_term": 0.598
+				},
+				"m_adv": {
+					"share_of_mean_square": [
+						-0.1524,
+						-0.2493,
+						-0.0664
+					],
+					"slope_of_residual_on_term": [
+						0.19,
+						0.018,
+						0.36
+					],
+					"rmse_before": 1.866,
+					"rmse_after": 2.003,
+					"r": 0.094,
+					"sd_term": 0.925
+				},
+				"m_alone": {
+					"share_of_mean_square": [
+						-0.0076,
+						-0.0254,
+						0.0083
+					],
+					"slope_of_residual_on_term": [
+						0.05,
+						-0.892,
+						1.008
+					],
+					"rmse_before": 1.866,
+					"rmse_after": 1.873,
+					"r": 0.005,
+					"sd_term": 0.172
+				},
+				"rmse change with all three added [diff, lo, hi]": [
+					0.019,
+					-0.082,
+					0.12
+				]
+			},
+			"L2d": {
+				"m_all": {
+					"share_of_mean_square": [
+						0.088,
+						0.0042,
+						0.1612
+					],
+					"slope_of_residual_on_term": [
+						0.681,
+						0.508,
+						0.863
+					],
+					"rmse_before": 2.373,
+					"rmse_after": 2.267,
+					"r": 0.336,
+					"sd_term": 1.17
+				},
+				"m_dp": {
+					"share_of_mean_square": [
+						-0.1018,
+						-0.1444,
+						-0.0587
+					],
+					"slope_of_residual_on_term": [
+						-0.302,
+						-0.615,
+						0.028
+					],
+					"rmse_before": 2.373,
+					"rmse_after": 2.491,
+					"r": -0.076,
+					"sd_term": 0.598
+				},
+				"m_adv": {
+					"share_of_mean_square": [
+						0.2033,
+						0.1444,
+						0.2552
+					],
+					"slope_of_residual_on_term": [
+						1.168,
+						0.959,
+						1.368
+					],
+					"rmse_before": 2.373,
+					"rmse_after": 2.118,
+					"r": 0.456,
+					"sd_term": 0.925
+				},
+				"m_alone": {
+					"share_of_mean_square": [
+						0.0089,
+						-0.0034,
+						0.0215
+					],
+					"slope_of_residual_on_term": [
+						1.35,
+						0.156,
+						2.568
+					],
+					"rmse_before": 2.373,
+					"rmse_after": 2.363,
+					"r": 0.098,
+					"sd_term": 0.172
+				},
+				"rmse change with all three added [diff, lo, hi]": [
+					-0.107,
+					-0.207,
+					-0.005
+				]
+			},
+			"calibration slope real on pred: before, after": [
+				0.9912,
+				0.9881
+			]
+		},
+		"2015-2025": {
+			"R1x": {
+				"m_all": {
+					"share_of_mean_square": [
+						-0.1906,
+						-0.3345,
+						-0.0617
+					],
+					"slope_of_residual_on_term": [
+						0.14,
+						-0.095,
+						0.379
+					],
+					"rmse_before": 2.016,
+					"rmse_after": 2.199,
+					"r": 0.072,
+					"sd_term": 1.037
+				},
+				"m_dp": {
+					"share_of_mean_square": [
+						0.0618,
+						-0.0053,
+						0.1261
+					],
+					"slope_of_residual_on_term": [
+						0.854,
+						0.464,
+						1.259
+					],
+					"rmse_before": 2.016,
+					"rmse_after": 1.952,
+					"r": 0.252,
+					"sd_term": 0.596
+				},
+				"m_adv": {
+					"share_of_mean_square": [
+						-0.2417,
+						-0.3518,
+						-0.1372
+					],
+					"slope_of_residual_on_term": [
+						-0.218,
+						-0.5,
+						0.071
+					],
+					"rmse_before": 2.016,
+					"rmse_after": 2.246,
+					"r": -0.089,
+					"sd_term": 0.827
+				},
+				"m_alone": {
+					"share_of_mean_square": [
+						-0.0086,
+						-0.0273,
+						0.0097
+					],
+					"slope_of_residual_on_term": [
+						-0.157,
+						-1.515,
+						1.282
+					],
+					"rmse_before": 2.016,
+					"rmse_after": 2.024,
+					"r": -0.013,
+					"sd_term": 0.163
+				},
+				"rmse change with all three added [diff, lo, hi]": [
+					0.184,
+					0.061,
+					0.301
+				],
+				"joint slopes [dp, adv, alone] with 95% intervals": [
+					[
+						0.848,
+						0.458,
+						1.238
+					],
+					[
+						-0.174,
+						-0.467,
+						0.101
+					],
+					[
+						-0.298,
+						-1.672,
+						1.101
+					]
+				]
+			},
+			"R10": {
+				"m_all": {
+					"share_of_mean_square": [
+						0.0901,
+						0.0133,
+						0.1629
+					],
+					"slope_of_residual_on_term": [
+						0.84,
+						0.548,
+						1.119
+					],
+					"rmse_before": 2.848,
+					"rmse_after": 2.717,
+					"r": 0.306,
+					"sd_term": 1.037
+				},
+				"m_dp": {
+					"share_of_mean_square": [
+						0.0297,
+						-0.0241,
+						0.0798
+					],
+					"slope_of_residual_on_term": [
+						0.839,
+						0.233,
+						1.462
+					],
+					"rmse_before": 2.848,
+					"rmse_after": 2.806,
+					"r": 0.176,
+					"sd_term": 0.596
+				},
+				"m_adv": {
+					"share_of_mean_square": [
+						0.0583,
+						-0.0028,
+						0.1177
+					],
+					"slope_of_residual_on_term": [
+						0.846,
+						0.488,
+						1.202
+					],
+					"rmse_before": 2.848,
+					"rmse_after": 2.764,
+					"r": 0.246,
+					"sd_term": 0.827
+				},
+				"m_alone": {
+					"share_of_mean_square": [
+						0.0032,
+						-0.0103,
+						0.017
+					],
+					"slope_of_residual_on_term": [
+						0.994,
+						-1.131,
+						3.126
+					],
+					"rmse_before": 2.848,
+					"rmse_after": 2.844,
+					"r": 0.057,
+					"sd_term": 0.163
+				},
+				"rmse change with all three added [diff, lo, hi]": [
+					-0.131,
+					-0.246,
+					-0.019
+				],
+				"joint slopes [dp, adv, alone] with 95% intervals": [
+					[
+						0.91,
+						0.347,
+						1.468
+					],
+					[
+						0.886,
+						0.475,
+						1.242
+					],
+					[
+						-0.087,
+						-2.131,
+						1.969
+					]
+				]
+			},
+			"R2": {
+				"m_all": {
+					"share_of_mean_square": [
+						0.0327,
+						-0.0144,
+						0.0798
+					],
+					"slope_of_residual_on_term": [
+						0.865,
+						0.336,
+						1.394
+					],
+					"rmse_before": 4.896,
+					"rmse_after": 4.815,
+					"r": 0.183,
+					"sd_term": 1.037
+				},
+				"m_dp": {
+					"share_of_mean_square": [
+						0.0302,
+						0.0002,
+						0.0586
+					],
+					"slope_of_residual_on_term": [
+						1.519,
+						0.505,
+						2.536
+					],
+					"rmse_before": 4.896,
+					"rmse_after": 4.821,
+					"r": 0.185,
+					"sd_term": 0.596
+				},
+				"m_adv": {
+					"share_of_mean_square": [
+						0.0008,
+						-0.0389,
+						0.0381
+					],
+					"slope_of_residual_on_term": [
+						0.514,
+						-0.168,
+						1.17
+					],
+					"rmse_before": 4.896,
+					"rmse_after": 4.894,
+					"r": 0.087,
+					"sd_term": 0.827
+				},
+				"m_alone": {
+					"share_of_mean_square": [
+						0.0021,
+						-0.0049,
+						0.0095
+					],
+					"slope_of_residual_on_term": [
+						1.452,
+						-1.759,
+						4.815
+					],
+					"rmse_before": 4.896,
+					"rmse_after": 4.89,
+					"r": 0.048,
+					"sd_term": 0.163
+				},
+				"rmse change with all three added [diff, lo, hi]": [
+					-0.081,
+					-0.202,
+					0.035
+				],
+				"joint slopes [dp, adv, alone] with 95% intervals": [
+					[
+						1.551,
+						0.547,
+						2.58
+					],
+					[
+						0.562,
+						-0.109,
+						1.23
+					],
+					[
+						0.431,
+						-2.798,
+						3.514
+					]
+				]
+			},
+			"G_def": {
+				"m_all": {
+					"share_of_mean_square": [
+						-0.1584,
+						-0.3051,
+						-0.0208
+					],
+					"slope_of_residual_on_term": [
+						0.239,
+						0.033,
+						0.467
+					],
+					"rmse_before": 1.881,
+					"rmse_after": 2.025,
+					"r": 0.132,
+					"sd_term": 1.037
+				},
+				"m_dp": {
+					"share_of_mean_square": [
+						0.149,
+						0.0827,
+						0.2145
+					],
+					"slope_of_residual_on_term": [
+						1.242,
+						0.894,
+						1.606
+					],
+					"rmse_before": 1.881,
+					"rmse_after": 1.735,
+					"r": 0.394,
+					"sd_term": 0.596
+				},
+				"m_adv": {
+					"share_of_mean_square": [
+						-0.293,
+						-0.4177,
+						-0.1771
+					],
+					"slope_of_residual_on_term": [
+						-0.258,
+						-0.507,
+						0.001
+					],
+					"rmse_before": 1.881,
+					"rmse_after": 2.139,
+					"r": -0.113,
+					"sd_term": 0.827
+				},
+				"m_alone": {
+					"share_of_mean_square": [
+						-0.0119,
+						-0.031,
+						0.0074
+					],
+					"slope_of_residual_on_term": [
+						-0.298,
+						-1.58,
+						1.03
+					],
+					"rmse_before": 1.881,
+					"rmse_after": 1.892,
+					"r": -0.026,
+					"sd_term": 0.163
+				},
+				"rmse change with all three added [diff, lo, hi]": [
+					0.144,
+					0.02,
+					0.26
+				]
+			},
+			"L2d": {
+				"m_all": {
+					"share_of_mean_square": [
+						0.0957,
+						-0.0128,
+						0.1904
+					],
+					"slope_of_residual_on_term": [
+						0.699,
+						0.475,
+						0.912
+					],
+					"rmse_before": 2.113,
+					"rmse_after": 2.009,
+					"r": 0.343,
+					"sd_term": 1.037
+				},
+				"m_dp": {
+					"share_of_mean_square": [
+						-0.119,
+						-0.2036,
+						-0.049
+					],
+					"slope_of_residual_on_term": [
+						-0.247,
+						-0.651,
+						0.157
+					],
+					"rmse_before": 2.113,
+					"rmse_after": 2.235,
+					"r": -0.07,
+					"sd_term": 0.596
+				},
+				"m_adv": {
+					"share_of_mean_square": [
+						0.2028,
+						0.1277,
+						0.2746
+					],
+					"slope_of_residual_on_term": [
+						1.161,
+						0.906,
+						1.426
+					],
+					"rmse_before": 2.113,
+					"rmse_after": 1.886,
+					"r": 0.455,
+					"sd_term": 0.827
+				},
+				"m_alone": {
+					"share_of_mean_square": [
+						0.0139,
+						-0.0042,
+						0.0329
+					],
+					"slope_of_residual_on_term": [
+						1.673,
+						0.166,
+						3.096
+					],
+					"rmse_before": 2.113,
+					"rmse_after": 2.098,
+					"r": 0.129,
+					"sd_term": 0.163
+				},
+				"rmse change with all three added [diff, lo, hi]": [
+					-0.104,
+					-0.216,
+					0.013
+				]
+			},
+			"calibration slope real on pred: before, after": [
+				0.912,
+				0.9073
+			]
+		},
+		"odd/even r of the opponents' leftover (team defence trait?)": {
+			"a_dp": 0.208,
+			"a_adv": 0.161,
+			"a_alone": 0.038
+		},
+		"year-to-year r": {
+			"m_dp": 0.139,
+			"m_adv": 0.197,
+			"m_alone": 0.045
+		},
+		"year-to-year r of R1x: before, after mirror, after mirror + synergy": [
+			0.301,
+			0.324,
+			0.321
+		]
+	},
+	"T2_synergy": {
+		"sd of the term, wins per 162": {
+			"s_off": 0.108,
+			"s_def": 0.15,
+			"s_all": 0.178
+		},
+		"1998-2014": {
+			"R1x ~ s_all": {
+				"share_of_mean_square": [
+					-0.0243,
+					-0.0382,
+					-0.0107
+				],
+				"slope_of_residual_on_term": [
+					-1.344,
+					-2.411,
+					-0.346
+				],
+				"rmse_before": 2.091,
+				"rmse_after": 2.117,
+				"r": -0.109,
+				"sd_term": 0.17
+			},
+			"R10 ~ s_all": {
+				"share_of_mean_square": [
+					-0.024,
+					-0.0338,
+					-0.0149
+				],
+				"slope_of_residual_on_term": [
+					-3.031,
+					-4.435,
+					-1.739
+				],
+				"rmse_before": 2.917,
+				"rmse_after": 2.952,
+				"r": -0.177,
+				"sd_term": 0.17
+			},
+			"G_off ~ s_off": {
+				"share_of_mean_square": [
+					0.002,
+					-0.0078,
+					0.0121
+				],
+				"slope_of_residual_on_term": [
+					0.785,
+					-0.679,
+					2.21
+				],
+				"rmse_before": 1.874,
+				"rmse_after": 1.872,
+				"r": 0.046,
+				"sd_term": 0.11
+			},
+			"G_def ~ s_def": {
+				"share_of_mean_square": [
+					-0.0,
+					-0.0112,
+					0.0113
+				],
+				"slope_of_residual_on_term": [
+					0.498,
+					-0.598,
+					1.572
+				],
+				"rmse_before": 1.866,
+				"rmse_after": 1.866,
+				"r": 0.036,
+				"sd_term": 0.134
+			},
+			"R2 ~ s_all": {
+				"share_of_mean_square": [
+					-0.0047,
+					-0.011,
+					0.0019
+				],
+				"slope_of_residual_on_term": [
+					-1.114,
+					-3.456,
+					1.1
+				],
+				"rmse_before": 4.457,
+				"rmse_after": 4.468,
+				"r": -0.042,
+				"sd_term": 0.17
+			},
+			"R1x after mirror ~ s_all": {
+				"share_of_mean_square": [
+					-0.0218,
+					-0.036,
+					-0.0073
+				],
+				"slope_of_residual_on_term": [
+					-1.311,
+					-2.422,
+					-0.157
+				],
+				"rmse_before": 2.193,
+				"rmse_after": 2.216,
+				"r": -0.102,
+				"sd_term": 0.17
+			},
+			"slope on team quality: R1x, after mirror, after mirror + synergy": [
+				-0.0534,
+				-0.0524,
+				-0.0537
+			],
+			"slope on team quality: R10, after mirror, after mirror + synergy": [
+				-0.0183,
+				-0.0173,
+				-0.0186
+			]
+		},
+		"2015-2025": {
+			"R1x ~ s_all": {
+				"share_of_mean_square": [
+					-0.0259,
+					-0.0567,
+					0.002
+				],
+				"slope_of_residual_on_term": [
+					-0.966,
+					-2.55,
+					0.663
+				],
+				"rmse_before": 2.016,
+				"rmse_after": 2.042,
+				"r": -0.091,
+				"sd_term": 0.189
+			},
+			"R10 ~ s_all": {
+				"share_of_mean_square": [
+					-0.0013,
+					-0.0185,
+					0.0151
+				],
+				"slope_of_residual_on_term": [
+					0.359,
+					-1.423,
+					2.343
+				],
+				"rmse_before": 2.848,
+				"rmse_after": 2.85,
+				"r": 0.024,
+				"sd_term": 0.189
+			},
+			"G_off ~ s_off": {
+				"share_of_mean_square": [
+					0.0146,
+					0.0005,
+					0.0277
+				],
+				"slope_of_residual_on_term": [
+					2.414,
+					0.582,
+					4.212
+				],
+				"rmse_before": 1.686,
+				"rmse_after": 1.674,
+				"r": 0.149,
+				"sd_term": 0.104
+			},
+			"G_def ~ s_def": {
+				"share_of_mean_square": [
+					0.0047,
+					-0.0225,
+					0.0304
+				],
+				"slope_of_residual_on_term": [
+					0.777,
+					-0.639,
+					2.458
+				],
+				"rmse_before": 1.881,
+				"rmse_after": 1.877,
+				"r": 0.072,
+				"sd_term": 0.174
+			},
+			"R2 ~ s_all": {
+				"share_of_mean_square": [
+					0.0053,
+					-0.0033,
+					0.0138
+				],
+				"slope_of_residual_on_term": [
+					2.268,
+					-0.569,
+					5.516
+				],
+				"rmse_before": 4.896,
+				"rmse_after": 4.883,
+				"r": 0.088,
+				"sd_term": 0.189
+			},
+			"R1x after mirror ~ s_all": {
+				"share_of_mean_square": [
+					-0.0292,
+					-0.0547,
+					-0.0051
+				],
+				"slope_of_residual_on_term": [
+					-1.47,
+					-3.103,
+					0.15
+				],
+				"rmse_before": 2.199,
+				"rmse_after": 2.231,
+				"r": -0.127,
+				"sd_term": 0.189
+			},
+			"slope on team quality: R1x, after mirror, after mirror + synergy": [
+				-0.0808,
+				-0.0862,
+				-0.0865
+			],
+			"slope on team quality: R10, after mirror, after mirror + synergy": [
+				-0.036,
+				-0.0413,
+				-0.0416
+			]
+		}
+	},
+	"combined_team_accounting": {
+		"1998-2014": {
+			"R1x": {
+				"rmse v2": 2.091,
+				"v2 + mirror": 2.193,
+				"v2 + mirror + synergy": 2.216,
+				"mirror change": [
+					0.101,
+					0.006,
+					0.203
+				],
+				"mirror + synergy change": [
+					0.125,
+					0.029,
+					0.225
+				]
+			},
+			"R10": {
+				"rmse v2": 2.917,
+				"v2 + mirror": 2.688,
+				"v2 + mirror + synergy": 2.725,
+				"mirror change": [
+					-0.229,
+					-0.327,
+					-0.13
+				],
+				"mirror + synergy change": [
+					-0.192,
+					-0.289,
+					-0.089
+				]
+			},
+			"R2": {
+				"rmse v2": 4.457,
+				"v2 + mirror": 4.416,
+				"v2 + mirror + synergy": 4.426,
+				"mirror change": [
+					-0.041,
+					-0.134,
+					0.053
+				],
+				"mirror + synergy change": [
+					-0.031,
+					-0.125,
+					0.065
+				]
+			}
+		},
+		"2015-2025": {
+			"R1x": {
+				"rmse v2": 2.016,
+				"v2 + mirror": 2.199,
+				"v2 + mirror + synergy": 2.231,
+				"mirror change": [
+					0.184,
+					0.061,
+					0.301
+				],
+				"mirror + synergy change": [
+					0.216,
+					0.087,
+					0.336
+				]
+			},
+			"R10": {
+				"rmse v2": 2.848,
+				"v2 + mirror": 2.717,
+				"v2 + mirror + synergy": 2.726,
+				"mirror change": [
+					-0.131,
+					-0.246,
+					-0.019
+				],
+				"mirror + synergy change": [
+					-0.123,
+					-0.243,
+					-0.003
+				]
+			},
+			"R2": {
+				"rmse v2": 4.896,
+				"v2 + mirror": 4.815,
+				"v2 + mirror + synergy": 4.805,
+				"mirror change": [
+					-0.081,
+					-0.202,
+					0.035
+				],
+				"mirror + synergy change": [
+					-0.09,
+					-0.217,
+					0.03
+				]
+			}
+		}
+	},
+	"T3_yardstick": {
+		"1998-2014": {
+			"L2o ~ own advancement leftover (already credited by v2)": {
+				"share_of_mean_square": [
+					0.2057,
+					0.1453,
+					0.2625
+				],
+				"slope_of_residual_on_term": [
+					1.06,
+					0.866,
+					1.244
+				],
+				"rmse_before": 2.243,
+				"rmse_after": 1.999,
+				"r": 0.454,
+				"sd_term": 0.962
+			},
+			"L2o ~ own double-play leftover (BaseRuns+ already counts GDP)": {
+				"share_of_mean_square": [
+					-0.1169,
+					-0.1594,
+					-0.0754
+				],
+				"slope_of_residual_on_term": [
+					-0.382,
+					-0.7,
+					-0.077
+				],
+				"rmse_before": 2.243,
+				"rmse_after": 2.371,
+				"r": -0.098,
+				"sd_term": 0.577
+			},
+			"L2d ~ mirror advancement + alone": {
+				"share_of_mean_square": [
+					0.2046,
+					0.1414,
+					0.2606
+				],
+				"slope_of_residual_on_term": [
+					1.121,
+					0.923,
+					1.319
+				],
+				"rmse_before": 2.373,
+				"rmse_after": 2.117,
+				"r": 0.455,
+				"sd_term": 0.963
+			},
+			"G_off ~ minus own advancement leftover": {
+				"share_of_mean_square": [
+					0.2417,
+					0.1738,
+					0.303
+				],
+				"slope_of_residual_on_term": [
+					0.959,
+					0.823,
+					1.098
+				],
+				"rmse_before": 1.874,
+				"rmse_after": 1.632,
+				"r": 0.492,
+				"sd_term": 0.962
+			}
+		},
+		"2015-2025": {
+			"L2o ~ own advancement leftover (already credited by v2)": {
+				"share_of_mean_square": [
+					0.1125,
+					0.0187,
+					0.198
+				],
+				"slope_of_residual_on_term": [
+					0.791,
+					0.547,
+					1.017
+				],
+				"rmse_before": 2.012,
+				"rmse_after": 1.895,
+				"r": 0.348,
+				"sd_term": 0.885
+			},
+			"L2o ~ own double-play leftover (BaseRuns+ already counts GDP)": {
+				"share_of_mean_square": [
+					-0.1111,
+					-0.1875,
+					-0.037
+				],
+				"slope_of_residual_on_term": [
+					-0.092,
+					-0.482,
+					0.295
+				],
+				"rmse_before": 2.012,
+				"rmse_after": 2.121,
+				"r": -0.028,
+				"sd_term": 0.617
+			},
+			"L2d ~ mirror advancement + alone": {
+				"share_of_mean_square": [
+					0.2064,
+					0.1286,
+					0.2825
+				],
+				"slope_of_residual_on_term": [
+					1.109,
+					0.87,
+					1.364
+				],
+				"rmse_before": 2.113,
+				"rmse_after": 1.882,
+				"r": 0.457,
+				"sd_term": 0.87
+			},
+			"G_off ~ minus own advancement leftover": {
+				"share_of_mean_square": [
+					0.2004,
+					0.0914,
+					0.292
+				],
+				"slope_of_residual_on_term": [
+					0.864,
+					0.658,
+					1.066
+				],
+				"rmse_before": 1.686,
+				"rmse_after": 1.508,
+				"r": 0.453,
+				"sd_term": 0.885
+			}
+		},
+		"R1x after mirror and synergy ~ batting/pitching style the yardstick cannot see (fitted)": {
+			"n_fit": 510,
+			"n_confirm": 300,
+			"coef": [
+				0.0,
+				23.55217,
+				13.36918,
+				-51.85885,
+				-3.62964,
+				-240.7913,
+				-97.70898,
+				-1.26818,
+				-20.29772,
+				39.60516,
+				54.28253,
+				166.33412,
+				-3.53522
+			],
+			"fit_share_var": 0.3754,
+			"confirm_share_var": 0.3419,
+			"confirm_share_var_ci": [
+				0.2496,
+				0.4257
+			],
+			"confirm_share_meansq": 0.3419,
+			"confirm_share_meansq_ci": [
+				0.2502,
+				0.4242
+			],
+			"confirm_rmse_before": 2.1958,
+			"confirm_rmse_after": 1.7813,
+			"candidates": [
+				"k_bat",
+				"air_bat",
+				"hr_bat",
+				"bb_bat",
+				"gdp_bat",
+				"sb_att",
+				"k_pit",
+				"air_pit",
+				"hr_pit",
+				"bb_pit",
+				"gdp_pit",
+				"xinn_share"
+			]
+		},
+		"same candidates against the real-runs residual R10 after mirror and synergy (fitted)": {
+			"n_fit": 510,
+			"n_confirm": 300,
+			"coef": [
+				0.0,
+				4.41323,
+				14.54711,
+				-91.21178,
+				10.18057,
+				8.38403,
+				-38.33271,
+				2.14649,
+				-6.863,
+				63.61727,
+				15.24766,
+				107.76838,
+				-1.77745
+			],
+			"fit_share_var": 0.0441,
+			"confirm_share_var": 0.0449,
+			"confirm_share_var_ci": [
+				-0.0006,
+				0.0885
+			],
+			"confirm_share_meansq": 0.0449,
+			"confirm_share_meansq_ci": [
+				-0.0005,
+				0.0881
+			],
+			"confirm_rmse_before": 2.7016,
+			"confirm_rmse_after": 2.6403,
+			"candidates": [
+				"k_bat",
+				"air_bat",
+				"hr_bat",
+				"bb_bat",
+				"gdp_bat",
+				"sb_att",
+				"k_pit",
+				"air_pit",
+				"hr_pit",
+				"bb_pit",
+				"gdp_pit",
+				"xinn_share"
+			]
+		}
+	},
+	"T4_bullpen": {
+		"1998-2014": {
+			"L1": {
+				"share_of_mean_square": [
+					0.019,
+					-0.0005,
+					0.0373
+				],
+				"slope_of_residual_on_term": [
+					1.584,
+					0.471,
+					2.633
+				],
+				"rmse_before": 3.908,
+				"rmse_after": 3.871,
+				"r": 0.148,
+				"sd_term": 0.366
+			},
+			"R2": {
+				"share_of_mean_square": [
+					0.0056,
+					-0.0123,
+					0.0209
+				],
+				"slope_of_residual_on_term": [
+					0.911,
+					-0.359,
+					2.077
+				],
+				"rmse_before": 4.443,
+				"rmse_after": 4.431,
+				"r": 0.075,
+				"sd_term": 0.366
+			}
+		},
+		"2015-2025": {
+			"L1": {
+				"share_of_mean_square": [
+					0.0155,
+					-0.0012,
+					0.0321
+				],
+				"slope_of_residual_on_term": [
+					1.718,
+					0.411,
+					3.071
+				],
+				"rmse_before": 4.245,
+				"rmse_after": 4.212,
+				"r": 0.137,
+				"sd_term": 0.338
+			},
+			"R2": {
+				"share_of_mean_square": [
+					0.0096,
+					-0.0041,
+					0.0241
+				],
+				"slope_of_residual_on_term": [
+					1.508,
+					0.071,
+					3.051
+				],
+				"rmse_before": 4.896,
+				"rmse_after": 4.872,
+				"r": 0.104,
+				"sd_term": 0.338
+			}
+		},
+		"fitted, L1 ~ alignment": {
+			"n_fit": 480,
+			"n_confirm": 300,
+			"coef": [
+				-0.0,
+				1.61599,
+				-0.0155
+			],
+			"fit_share_var": 0.0207,
+			"confirm_share_var": 0.0426,
+			"confirm_share_var_ci": [
+				0.0176,
+				0.068
+			],
+			"confirm_share_meansq": 0.0426,
+			"confirm_share_meansq_ci": [
+				0.0175,
+				0.0678
+			],
+			"confirm_rmse_before": 4.2887,
+			"confirm_rmse_after": 4.1963,
+			"candidates": [
+				"pen_align_wins"
+			]
+		},
+		"fitted, L1 ~ alignment + bullpen quality + back-to-back share + reliever innings share": {
+			"n_fit": 480,
+			"n_confirm": 300,
+			"coef": [
+				-0.0,
+				1.41663,
+				0.01058,
+				9.61427,
+				-8.25847,
+				-0.04139
+			],
+			"fit_share_var": 0.0327,
+			"confirm_share_var": 0.0614,
+			"confirm_share_var_ci": [
+				0.0312,
+				0.0901
+			],
+			"confirm_share_meansq": 0.0614,
+			"confirm_share_meansq_ci": [
+				0.0313,
+				0.09
+			],
+			"confirm_rmse_before": 4.2887,
+			"confirm_rmse_after": 4.155,
+			"candidates": [
+				"pen_align_wins",
+				"pen_saved",
+				"b2b_share",
+				"rp_share"
+			]
+		},
+		"fitted, R2 ~ same four": {
+			"n_fit": 480,
+			"n_confirm": 300,
+			"coef": [
+				-0.0,
+				0.89269,
+				0.03092,
+				9.64342,
+				-21.87567,
+				-0.0775
+			],
+			"fit_share_var": 0.0458,
+			"confirm_share_var": 0.069,
+			"confirm_share_var_ci": [
+				0.0306,
+				0.1064
+			],
+			"confirm_share_meansq": 0.069,
+			"confirm_share_meansq_ci": [
+				0.0306,
+				0.106
+			],
+			"confirm_rmse_before": 4.8458,
+			"confirm_rmse_after": 4.6757,
+			"candidates": [
+				"pen_align_wins",
+				"pen_saved",
+				"b2b_share",
+				"rp_share"
+			]
+		}
+	},
+	"T5_stability": {
+		"fitted, R2 ~ stability group": {
+			"n_fit": 480,
+			"n_confirm": 300,
+			"coef": [
+				-0.0,
+				-0.1043,
+				-2.29869,
+				6.11198,
+				6.46377,
+				2.31829,
+				-25.78074,
+				-0.20621,
+				-0.05024
+			],
+			"fit_share_var": 0.05,
+			"confirm_share_var": 0.0685,
+			"confirm_share_var_ci": [
+				0.025,
+				0.1104
+			],
+			"confirm_share_meansq": 0.0685,
+			"confirm_share_meansq_ci": [
+				0.0252,
+				0.1123
+			],
+			"confirm_rmse_before": 4.8458,
+			"confirm_rmse_after": 4.6769,
+			"candidates": [
+				"n_players",
+				"bench_pa_share",
+				"lineup_conc",
+				"top5_start_share",
+				"continuity",
+				"war_hhi",
+				"neg_war"
+			]
+		},
+		"fitted, L1 ~ stability group": {
+			"n_fit": 480,
+			"n_confirm": 300,
+			"coef": [
+				-0.0,
+				-0.03132,
+				-4.61374,
+				1.34298,
+				3.80398,
+				-0.25996,
+				-2.89099,
+				-0.29276,
+				0.01416
+			],
+			"fit_share_var": 0.0201,
+			"confirm_share_var": 0.0181,
+			"confirm_share_var_ci": [
+				-0.0129,
+				0.0468
+			],
+			"confirm_share_meansq": 0.0181,
+			"confirm_share_meansq_ci": [
+				-0.0128,
+				0.0467
+			],
+			"confirm_rmse_before": 4.2887,
+			"confirm_rmse_after": 4.2496,
+			"candidates": [
+				"n_players",
+				"bench_pa_share",
+				"lineup_conc",
+				"top5_start_share",
+				"continuity",
+				"war_hhi",
+				"neg_war"
+			]
+		},
+		"fitted, R1x ~ stability group": {
+			"n_fit": 480,
+			"n_confirm": 300,
+			"coef": [
+				0.0,
+				-0.0512,
+				1.45823,
+				0.24508,
+				-2.30343,
+				-1.07446,
+				14.53752,
+				0.0383,
+				0.00673
+			],
+			"fit_share_var": 0.0214,
+			"confirm_share_var": -0.0472,
+			"confirm_share_var_ci": [
+				-0.0923,
+				-0.0077
+			],
+			"confirm_share_meansq": -0.0472,
+			"confirm_share_meansq_ci": [
+				-0.0923,
+				-0.0074
+			],
+			"confirm_rmse_before": 1.7217,
+			"confirm_rmse_after": 1.7619,
+			"candidates": [
+				"n_players",
+				"bench_pa_share",
+				"lineup_conc",
+				"top5_start_share",
+				"continuity",
+				"war_hhi",
+				"neg_war"
+			]
+		}
+	},
+	"T6_lineup_order": {
+		"fitted, L2o ~ top-two on-base gap + order slope": {
+			"n_fit": 510,
+			"n_confirm": 300,
+			"coef": [
+				0.0,
+				-4.87334,
+				-23.01053,
+				-0.00118
+			],
+			"fit_share_var": 0.0006,
+			"confirm_share_var": -0.0056,
+			"confirm_share_var_ci": [
+				-0.0121,
+				0.0013
+			],
+			"confirm_share_meansq": -0.0056,
+			"confirm_share_meansq_ci": [
+				-0.0122,
+				0.0012
+			],
+			"confirm_rmse_before": 1.9788,
+			"confirm_rmse_after": 1.9844,
+			"candidates": [
+				"top2_obp_gap",
+				"order_slope"
+			]
+		},
+		"fitted, R2 ~ same": {
+			"n_fit": 510,
+			"n_confirm": 300,
+			"coef": [
+				0.0,
+				-26.01891,
+				-130.44935,
+				-0.00656
+			],
+			"fit_share_var": 0.0042,
+			"confirm_share_var": -0.0077,
+			"confirm_share_var_ci": [
+				-0.0238,
+				0.0086
+			],
+			"confirm_share_meansq": -0.0077,
+			"confirm_share_meansq_ci": [
+				-0.0237,
+				0.0086
+			],
+			"confirm_rmse_before": 4.8422,
+			"confirm_rmse_after": 4.8609,
+			"candidates": [
+				"top2_obp_gap",
+				"order_slope"
+			]
+		}
+	},
+	"T7_schedule_travel_weather": {
+		"fitted, R2 ~ ten schedule / travel / weather candidates": {
+			"n_fit": 510,
+			"n_confirm": 300,
+			"coef": [
+				0.0,
+				-0.01787,
+				7.83741,
+				-11.06486,
+				-7.08003,
+				-18.31208,
+				-4.18229,
+				-0.0195,
+				-0.25671,
+				-1.2117,
+				35.31289,
+				0.00456
+			],
+			"fit_share_var": 0.0281,
+			"confirm_share_var": -0.0012,
+			"confirm_share_var_ci": [
+				-0.0323,
+				0.0296
+			],
+			"confirm_share_meansq": -0.0012,
+			"confirm_share_meansq_ci": [
+				-0.0314,
+				0.029
+			],
+			"confirm_rmse_before": 4.8422,
+			"confirm_rmse_after": 4.8451,
+			"candidates": [
+				"miles_pg",
+				"tzshift_pg",
+				"offday_share",
+				"norest_travel_share",
+				"dh_share",
+				"day_share",
+				"temp_home",
+				"wind_all",
+				"roof",
+				"interleague_share"
+			]
+		},
+		"fitted, L1 ~ ten schedule / travel / weather candidates": {
+			"n_fit": 510,
+			"n_confirm": 300,
+			"coef": [
+				-0.0,
+				0.00201,
+				-2.35744,
+				-10.53955,
+				-12.72813,
+				-24.30527,
+				-0.74256,
+				-0.00171,
+				-0.2697,
+				-1.12772,
+				41.77437,
+				-0.00119
+			],
+			"fit_share_var": 0.0288,
+			"confirm_share_var": -0.0312,
+			"confirm_share_var_ci": [
+				-0.067,
+				0.0012
+			],
+			"confirm_share_meansq": -0.0312,
+			"confirm_share_meansq_ci": [
+				-0.0666,
+				0.0015
+			],
+			"confirm_rmse_before": 4.2806,
+			"confirm_rmse_after": 4.3468,
+			"candidates": [
+				"miles_pg",
+				"tzshift_pg",
+				"offday_share",
+				"norest_travel_share",
+				"dh_share",
+				"day_share",
+				"temp_home",
+				"wind_all",
+				"roof",
+				"interleague_share"
+			]
+		},
+		"fitted, R1x ~ ten schedule / travel / weather candidates": {
+			"n_fit": 510,
+			"n_confirm": 300,
+			"coef": [
+				-0.0,
+				0.00589,
+				-1.29411,
+				23.75754,
+				-9.27524,
+				0.02275,
+				-4.15636,
+				-0.00053,
+				0.21572,
+				0.39644,
+				-35.96985,
+				-0.00364
+			],
+			"fit_share_var": 0.0511,
+			"confirm_share_var": -0.0153,
+			"confirm_share_var_ci": [
+				-0.067,
+				0.0311
+			],
+			"confirm_share_meansq": -0.0153,
+			"confirm_share_meansq_ci": [
+				-0.0677,
+				0.0309
+			],
+			"confirm_rmse_before": 1.712,
+			"confirm_rmse_after": 1.7251,
+			"candidates": [
+				"miles_pg",
+				"tzshift_pg",
+				"offday_share",
+				"norest_travel_share",
+				"dh_share",
+				"day_share",
+				"temp_home",
+				"wind_all",
+				"roof",
+				"interleague_share"
+			]
+		},
+		"fitted, L2o ~ ten schedule / travel / weather candidates": {
+			"n_fit": 510,
+			"n_confirm": 300,
+			"coef": [
+				0.0,
+				-0.01086,
+				9.70841,
+				-7.59404,
+				13.50098,
+				4.32551,
+				0.80915,
+				0.02715,
+				-0.09655,
+				-0.52037,
+				4.82999,
+				0.00368
+			],
+			"fit_share_var": 0.0482,
+			"confirm_share_var": 0.0061,
+			"confirm_share_var_ci": [
+				-0.0496,
+				0.0573
+			],
+			"confirm_share_meansq": 0.0061,
+			"confirm_share_meansq_ci": [
+				-0.0491,
+				0.0571
+			],
+			"confirm_rmse_before": 1.9788,
+			"confirm_rmse_after": 1.9728,
+			"candidates": [
+				"miles_pg",
+				"tzshift_pg",
+				"offday_share",
+				"norest_travel_share",
+				"dh_share",
+				"day_share",
+				"temp_home",
+				"wind_all",
+				"roof",
+				"interleague_share"
+			]
+		},
+		"fitted, L2d ~ ten schedule / travel / weather candidates": {
+			"n_fit": 510,
+			"n_confirm": 300,
+			"coef": [
+				0.0,
+				0.00654,
+				-7.37907,
+				-8.02707,
+				-5.43742,
+				0.63422,
+				-1.21014,
+				-0.03616,
+				-0.12159,
+				-0.19549,
+				1.0134,
+				-0.00039
+			],
+			"fit_share_var": 0.0244,
+			"confirm_share_var": -0.0086,
+			"confirm_share_var_ci": [
+				-0.0471,
+				0.03
+			],
+			"confirm_share_meansq": -0.0086,
+			"confirm_share_meansq_ci": [
+				-0.0472,
+				0.0304
+			],
+			"confirm_rmse_before": 2.0454,
+			"confirm_rmse_after": 2.0541,
+			"candidates": [
+				"miles_pg",
+				"tzshift_pg",
+				"offday_share",
+				"norest_travel_share",
+				"dh_share",
+				"day_share",
+				"temp_home",
+				"wind_all",
+				"roof",
+				"interleague_share"
+			]
+		}
+	}
+}

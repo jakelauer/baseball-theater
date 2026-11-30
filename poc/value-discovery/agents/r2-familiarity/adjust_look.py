@@ -23,7 +23,7 @@ HERE = Path("poc/value-discovery/agents/r2-familiarity")
 RES = HERE / "results"
 WD = Path("/home/user/baseball-theater/.claude/worktrees/poc-war-research/poc/war/data")
 rng = np.random.default_rng(5)
-M = pd.read_csv(RES / "look_models.csv")
+M = pd.read_csv(RES / "look_models_1998-2014.csv")
 a1 = M[(M["model"].str.startswith("A1 look")) & (M["period"] == "1998-2014") & M["term"].str.startswith("look=")]
 b = {1: 0.0, **{int(t.split("=")[1]): v for t, v in zip(a1["term"], a1["beta"])}}
 print("frozen look penalties (runs per PA, fit 1998-2014):", {k: round(v, 5) for k, v in b.items()})

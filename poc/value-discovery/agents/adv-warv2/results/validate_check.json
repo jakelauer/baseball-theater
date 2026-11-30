@@ -1,0 +1,95 @@
+{
+	"1 starters vs xwOBA contact, per-play phi sweep": {
+		"xstats rows / with retro id": [
+			7498,
+			7496
+		],
+		"starter-seasons": 1093,
+		"sweep": {
+			"0.0": {
+				"r with contact": 0.8324,
+				"slope on beyond-contact (runs/run, wOBA scale 1.2)": 0.792
+			},
+			"0.25": {
+				"r with contact": 0.8581,
+				"slope on beyond-contact (runs/run, wOBA scale 1.2)": 0.63
+			},
+			"0.465": {
+				"r with contact": 0.8727,
+				"slope on beyond-contact (runs/run, wOBA scale 1.2)": 0.49
+			},
+			"0.6": {
+				"r with contact": 0.8768,
+				"slope on beyond-contact (runs/run, wOBA scale 1.2)": 0.403
+			},
+			"0.75": {
+				"r with contact": 0.8758,
+				"slope on beyond-contact (runs/run, wOBA scale 1.2)": 0.305
+			},
+			"1.0": {
+				"r with contact": 0.859,
+				"slope on beyond-contact (runs/run, wOBA scale 1.2)": 0.143
+			}
+		}
+	},
+	"2 fielders vs OAA runs, 2024-25, 2000+ outs at 3-9": {
+		"n": 420,
+		"v1": {
+			"r": [
+				0.486,
+				0.408,
+				0.558
+			],
+			"slope": 0.281
+		},
+		"v1_unscaled": {
+			"r": [
+				0.486,
+				0.412,
+				0.555
+			],
+			"slope": 0.605
+		},
+		"sc_fld": {
+			"r": [
+				0.608,
+				0.539,
+				0.669
+			],
+			"slope": 0.732
+		}
+	},
+	"3 catchers vs Savant blocking": {
+		"catcher-seasons": 389,
+		"events counted by Retrosheet vs Savant n_pbwp: corr, ratio": [
+			0.994,
+			0.957
+		],
+		"PB only (v1)": {
+			"r with own blocking": 0.474,
+			"coef on own blocking": 0.199,
+			"coef on pitch difficulty (ideal 0)": 0.063,
+			"RMS gap to own blocking runs": 1.79
+		},
+		"PB + 0.5 WP (v2)": {
+			"r with own blocking": 0.732,
+			"coef on own blocking": 0.599,
+			"coef on pitch difficulty (ideal 0)": 0.514,
+			"RMS gap to own blocking runs": 1.38
+		},
+		"0.15 x (PB+WP) (battery-running per-pitch share)": {
+			"r with own blocking": 0.718,
+			"coef on own blocking": 0.15,
+			"coef on pitch difficulty (ideal 0)": 0.145,
+			"RMS gap to own blocking runs": 1.78
+		},
+		"PB+WP all": {
+			"r with own blocking": 0.718,
+			"coef on own blocking": 0.999,
+			"coef on pitch difficulty (ideal 0)": 0.966,
+			"RMS gap to own blocking runs": 1.74
+		},
+		"WP piece vs minus the actual WP+PB count alone (no Savant model)": 0.507,
+		"WP piece vs own blocking": 0.632
+	}
+}

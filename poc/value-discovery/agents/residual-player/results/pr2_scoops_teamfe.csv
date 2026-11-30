@@ -1,0 +1,12 @@
+,0
+split_half_1B_fit,[1.100e-01 1.120e-02 2.083e-01 4.280e+02]
+split_half_1B_test,[ 5.950e-02 -1.079e-01  2.288e-01  1.900e+02]
+y2y_1B_fit,[ 4.700e-03 -1.027e-01  1.188e-01  2.680e+02]
+y2y_1B_test,[ 0.1027 -0.2915  0.3734 76.    ]
+y2y_1B_movers,[ 0.0953 -0.2024  0.37   32.    ]
+y2y_1B_stayers,[ 7.170e-02 -5.140e-02  1.841e-01  2.570e+02]
+r_scoop_vs_own_E3,[9.56e-02 7.50e-03 1.88e-01 6.55e+02]
+true_sd_runs_per_regular_season,[1.307100e+00 3.300000e-03 6.004183e+02 6.626000e-01]
+shrunk_runs_sd_regulars,[ 4.0410e-01 -1.3234e+00  1.5019e+00  6.5500e+02]
+share_of_thrower_error_variance_from_1B,0.2603
+placebo_split_half_shuffled_within_team,[ 8.20e-03 -8.46e-02  9.46e-02  6.32e+02]

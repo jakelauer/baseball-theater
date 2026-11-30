@@ -1,0 +1,606 @@
+{
+ "bat": {
+  "families": {
+   "decisions": {
+    "stats": [
+     "d_chase",
+     "d_zswing"
+    ],
+    "r2_explore": 0.0008310222239420462,
+    "r2_test_in_sample": 0.03005238263676069,
+    "r2_test_from_explore_fit": 0.007643015315770052,
+    "n_test": 199
+   },
+   "bat_speed": {
+    "stats": [
+     "d_bat_speed",
+     "d_swing_len"
+    ],
+    "r2_explore": NaN,
+    "r2_test_in_sample": 0.05640753574806312,
+    "r2_test_from_explore_fit": NaN,
+    "n_test": 199
+   },
+   "swing_path": {
+    "stats": [
+     "d_attack",
+     "d_tilt",
+     "d_la",
+     "d_pull_air"
+    ],
+    "r2_explore": NaN,
+    "r2_test_in_sample": 0.052237369441663906,
+    "r2_test_from_explore_fit": 0.007171968888262326,
+    "n_test": 199
+   },
+   "contact_point": {
+    "stats": [
+     "d_depth"
+    ],
+    "r2_explore": NaN,
+    "r2_test_in_sample": 0.0019378806942876858,
+    "r2_test_from_explore_fit": NaN,
+    "n_test": 199
+   },
+   "contact_rate": {
+    "stats": [
+     "d_zcon"
+    ],
+    "r2_explore": 0.03451741568950484,
+    "r2_test_in_sample": 0.0046487539965867075,
+    "r2_test_from_explore_fit": -0.012269176501904955,
+    "n_test": 199
+   },
+   "legs": {
+    "stats": [
+     "d_sprint"
+    ],
+    "r2_explore": 0.05107868268057236,
+    "r2_test_in_sample": 0.00021008352252516183,
+    "r2_test_from_explore_fit": -0.07420002351706789,
+    "n_test": 199
+   },
+   "usual (K, BB, contact quality)": {
+    "stats": [
+     "d_kpct",
+     "d_bbpct",
+     "d_xwcon"
+    ],
+    "r2_explore": 0.5111553035493768,
+    "r2_test_in_sample": 0.5177359511504218,
+    "r2_test_from_explore_fit": 0.4702071314120717,
+    "n_test": 199
+   },
+   "all process stats": {
+    "stats": [
+     "d_attack",
+     "d_bat_speed",
+     "d_chase",
+     "d_depth",
+     "d_la",
+     "d_pull_air",
+     "d_sprint",
+     "d_swing_len",
+     "d_tilt",
+     "d_zcon",
+     "d_zswing"
+    ],
+    "r2_explore": NaN,
+    "r2_test_in_sample": 0.1359407291392395,
+    "r2_test_from_explore_fit": -0.08735970823117767,
+    "n_test": 199
+   }
+  },
+  "flags": [
+   {
+    "kind": "bat",
+    "pair": "explore",
+    "flag": "chase down 3+ pts",
+    "all": 0.178743961352657,
+    "top_tenth_gainers": 0.23809523809523808,
+    "bottom_tenth": 0.23809523809523808,
+    "n": 207,
+    "n_top": 21,
+    "mean_change_with_flag": -0.6431223154067993,
+    "mean_change_without": -1.809734582901001
+   },
+   {
+    "kind": "bat",
+    "pair": "explore",
+    "flag": "bat speed up 1+ mph",
+    "all": 0.13526570048309178,
+    "top_tenth_gainers": 0.09523809523809523,
+    "bottom_tenth": 0.2857142857142857,
+    "n": 207,
+    "n_top": 21,
+    "mean_change_with_flag": -2.863267421722412,
+    "mean_change_without": -1.4037928581237793
+   },
+   {
+    "kind": "bat",
+    "pair": "explore",
+    "flag": "launch angle up 3+ deg",
+    "all": 0.1932367149758454,
+    "top_tenth_gainers": 0.09523809523809523,
+    "bottom_tenth": 0.047619047619047616,
+    "n": 207,
+    "n_top": 21,
+    "mean_change_with_flag": 0.02576913870871067,
+    "mean_change_without": -1.9909051656723022
+   },
+   {
+    "kind": "bat",
+    "pair": "explore",
+    "flag": "pulled air up 4+ pts",
+    "all": 0.1642512077294686,
+    "top_tenth_gainers": 0.19047619047619047,
+    "bottom_tenth": 0.047619047619047616,
+    "n": 207,
+    "n_top": 21,
+    "mean_change_with_flag": 1.5697245597839355,
+    "mean_change_without": -2.2243993282318115
+   },
+   {
+    "kind": "bat",
+    "pair": "explore",
+    "flag": "zone contact up 3+ pts",
+    "all": 0.19806763285024154,
+    "top_tenth_gainers": 0.42857142857142855,
+    "bottom_tenth": 0.14285714285714285,
+    "n": 207,
+    "n_top": 21,
+    "mean_change_with_flag": 4.194554328918457,
+    "mean_change_without": -3.032693862915039
+   },
+   {
+    "kind": "bat",
+    "pair": "explore",
+    "flag": "contact point 2+ in further out front",
+    "all": 0.13526570048309178,
+    "top_tenth_gainers": 0.09523809523809523,
+    "bottom_tenth": 0.14285714285714285,
+    "n": 207,
+    "n_top": 21,
+    "mean_change_with_flag": -3.641639232635498,
+    "mean_change_without": -1.2820364236831665
+   },
+   {
+    "kind": "bat",
+    "pair": "explore",
+    "flag": "attack angle up 2+ deg",
+    "all": 0.11594202898550725,
+    "top_tenth_gainers": 0.09523809523809523,
+    "bottom_tenth": 0.19047619047619047,
+    "n": 207,
+    "n_top": 21,
+    "mean_change_with_flag": -3.734513521194458,
+    "mean_change_without": -1.32143235206604
+   },
+   {
+    "kind": "bat",
+    "pair": "explore",
+    "flag": "sprint up 0.5+ ft/s",
+    "all": 0.05314009661835749,
+    "top_tenth_gainers": 0.14285714285714285,
+    "bottom_tenth": 0.047619047619047616,
+    "n": 207,
+    "n_top": 21,
+    "mean_change_with_flag": 9.118802070617676,
+    "mean_change_without": -2.202843189239502
+   },
+   {
+    "kind": "bat",
+    "pair": "test",
+    "flag": "chase down 3+ pts",
+    "all": 0.22613065326633167,
+    "top_tenth_gainers": 0.3,
+    "bottom_tenth": 0.25,
+    "n": 199,
+    "n_top": 20,
+    "mean_change_with_flag": -0.6139108538627625,
+    "mean_change_without": -2.5420210361480713
+   },
+   {
+    "kind": "bat",
+    "pair": "test",
+    "flag": "bat speed up 1+ mph",
+    "all": 0.1708542713567839,
+    "top_tenth_gainers": 0.4,
+    "bottom_tenth": 0.1,
+    "n": 199,
+    "n_top": 20,
+    "mean_change_with_flag": 6.359538555145264,
+    "mean_change_without": -3.850433588027954
+   },
+   {
+    "kind": "bat",
+    "pair": "test",
+    "flag": "launch angle up 3+ deg",
+    "all": 0.15577889447236182,
+    "top_tenth_gainers": 0.2,
+    "bottom_tenth": 0.0,
+    "n": 199,
+    "n_top": 20,
+    "mean_change_with_flag": 4.4711689949035645,
+    "mean_change_without": -3.3196632862091064
+   },
+   {
+    "kind": "bat",
+    "pair": "test",
+    "flag": "pulled air up 4+ pts",
+    "all": 0.1708542713567839,
+    "top_tenth_gainers": 0.35,
+    "bottom_tenth": 0.1,
+    "n": 199,
+    "n_top": 20,
+    "mean_change_with_flag": 5.767740249633789,
+    "mean_change_without": -3.7284867763519287
+   },
+   {
+    "kind": "bat",
+    "pair": "test",
+    "flag": "zone contact up 3+ pts",
+    "all": 0.1407035175879397,
+    "top_tenth_gainers": 0.2,
+    "bottom_tenth": 0.1,
+    "n": 199,
+    "n_top": 20,
+    "mean_change_with_flag": 4.123724460601807,
+    "mean_change_without": -3.1260907649993896
+   },
+   {
+    "kind": "bat",
+    "pair": "test",
+    "flag": "contact point 2+ in further out front",
+    "all": 0.135678391959799,
+    "top_tenth_gainers": 0.1,
+    "bottom_tenth": 0.05,
+    "n": 199,
+    "n_top": 20,
+    "mean_change_with_flag": 0.6711164116859436,
+    "mean_change_without": -2.541961431503296
+   },
+   {
+    "kind": "bat",
+    "pair": "test",
+    "flag": "attack angle up 2+ deg",
+    "all": 0.1708542713567839,
+    "top_tenth_gainers": 0.25,
+    "bottom_tenth": 0.1,
+    "n": 199,
+    "n_top": 20,
+    "mean_change_with_flag": 2.0205001831054688,
+    "mean_change_without": -2.9563286304473877
+   },
+   {
+    "kind": "bat",
+    "pair": "test",
+    "flag": "sprint up 0.5+ ft/s",
+    "all": 0.08040201005025126,
+    "top_tenth_gainers": 0.05,
+    "bottom_tenth": 0.0,
+    "n": 199,
+    "n_top": 20,
+    "mean_change_with_flag": 2.5130934715270996,
+    "mean_change_without": -2.5098726749420166
+   }
+  ],
+  "n_explore": 207,
+  "n_test": 199,
+  "n_lag": 151,
+  "n_early": 320,
+  "sd_d_rate_test": 16.314292907714844
+ },
+ "pit": {
+  "families": {
+   "new pitch / mix": {
+    "stats": [
+     "mix_shift",
+     "new_share",
+     "d_fb_share",
+     "d_brk"
+    ],
+    "r2_explore": 0.1175046654904901,
+    "r2_test_in_sample": 0.040932129104806037,
+    "r2_test_from_explore_fit": -0.03924588059270717,
+    "n_test": 163
+   },
+   "velocity": {
+    "stats": [
+     "d_fbv"
+    ],
+    "r2_explore": 0.07206605052025916,
+    "r2_test_in_sample": 0.05843906224074824,
+    "r2_test_from_explore_fit": 0.05523079626398286,
+    "n_test": 162
+   },
+   "shape": {
+    "stats": [
+     "shape_shift"
+    ],
+    "r2_explore": 0.03311078715497828,
+    "r2_test_in_sample": 0.009119818467676066,
+    "r2_test_from_explore_fit": -0.00010465299818918083,
+    "n_test": 163
+   },
+   "release / slot": {
+    "stats": [
+     "abs_rel_x",
+     "abs_rel_z",
+     "abs_arm",
+     "d_arm",
+     "d_ext"
+    ],
+    "r2_explore": 0.04076282712942725,
+    "r2_test_in_sample": 0.026154682268438978,
+    "r2_test_from_explore_fit": 0.009931127969227682,
+    "n_test": 163
+   },
+   "strike throwing": {
+    "stats": [
+     "d_zone",
+     "d_fps"
+    ],
+    "r2_explore": 0.022581095010532626,
+    "r2_test_in_sample": 0.028289232498454386,
+    "r2_test_from_explore_fit": -0.0021725121361839683,
+    "n_test": 163
+   },
+   "usual (K, BB, contact quality)": {
+    "stats": [
+     "d_kpct",
+     "d_bbpct",
+     "d_xwcon"
+    ],
+    "r2_explore": 0.6135090909474075,
+    "r2_test_in_sample": 0.5936381402532172,
+    "r2_test_from_explore_fit": 0.5669770583899537,
+    "n_test": 163
+   },
+   "all process stats": {
+    "stats": [
+     "abs_arm",
+     "abs_rel_x",
+     "abs_rel_z",
+     "d_arm",
+     "d_brk",
+     "d_ext",
+     "d_fb_share",
+     "d_fbv",
+     "d_fps",
+     "d_zone",
+     "mix_shift",
+     "new_share",
+     "shape_shift"
+    ],
+    "r2_explore": 0.22001626350987158,
+    "r2_test_in_sample": 0.13375371992772267,
+    "r2_test_from_explore_fit": 0.006971220119213362,
+    "n_test": 162
+   }
+  },
+  "flags": [
+   {
+    "kind": "pit",
+    "pair": "explore",
+    "flag": "new pitch (8%+ from <2%)",
+    "all": 0.23870967741935484,
+    "top_tenth_gainers": 0.375,
+    "bottom_tenth": 0.125,
+    "n": 155,
+    "n_top": 16,
+    "mean_change_with_flag": 6.227319240570068,
+    "mean_change_without": -2.4351322650909424
+   },
+   {
+    "kind": "pit",
+    "pair": "explore",
+    "flag": "mix shift 15+ pts",
+    "all": 0.4129032258064516,
+    "top_tenth_gainers": 0.5625,
+    "bottom_tenth": 0.5625,
+    "n": 155,
+    "n_top": 16,
+    "mean_change_with_flag": 1.6917717456817627,
+    "mean_change_without": -1.8154749870300293
+   },
+   {
+    "kind": "pit",
+    "pair": "explore",
+    "flag": "fastball up 1+ mph",
+    "all": 0.0967741935483871,
+    "top_tenth_gainers": 0.1875,
+    "bottom_tenth": 0.0,
+    "n": 155,
+    "n_top": 16,
+    "mean_change_with_flag": 12.613558769226074,
+    "mean_change_without": -1.7581297159194946
+   },
+   {
+    "kind": "pit",
+    "pair": "explore",
+    "flag": "fastball down 1+ mph",
+    "all": 0.17419354838709677,
+    "top_tenth_gainers": 0.0625,
+    "bottom_tenth": 0.375,
+    "n": 155,
+    "n_top": 16,
+    "mean_change_with_flag": -8.371254920959473,
+    "mean_change_without": 1.3210082054138184
+   },
+   {
+    "kind": "pit",
+    "pair": "explore",
+    "flag": "shape moved 2+ in",
+    "all": 0.24516129032258063,
+    "top_tenth_gainers": 0.5625,
+    "bottom_tenth": 0.25,
+    "n": 155,
+    "n_top": 16,
+    "mean_change_with_flag": 5.8869709968566895,
+    "mean_change_without": -2.3986294269561768
+   },
+   {
+    "kind": "pit",
+    "pair": "explore",
+    "flag": "arm angle moved 4+ deg",
+    "all": 0.16774193548387098,
+    "top_tenth_gainers": 0.25,
+    "bottom_tenth": 0.125,
+    "n": 155,
+    "n_top": 16,
+    "mean_change_with_flag": 3.879704713821411,
+    "mean_change_without": -1.223311185836792
+   },
+   {
+    "kind": "pit",
+    "pair": "explore",
+    "flag": "release side moved 3+ in",
+    "all": 0.2967741935483871,
+    "top_tenth_gainers": 0.3125,
+    "bottom_tenth": 0.25,
+    "n": 155,
+    "n_top": 16,
+    "mean_change_with_flag": 1.6683365106582642,
+    "mean_change_without": -1.2264065742492676
+   },
+   {
+    "kind": "pit",
+    "pair": "explore",
+    "flag": "first-pitch strikes up 3+ pts",
+    "all": 0.2967741935483871,
+    "top_tenth_gainers": 0.4375,
+    "bottom_tenth": 0.1875,
+    "n": 155,
+    "n_top": 16,
+    "mean_change_with_flag": 4.468854904174805,
+    "mean_change_without": -2.4082767963409424
+   },
+   {
+    "kind": "pit",
+    "pair": "explore",
+    "flag": "zone rate up 2+ pts",
+    "all": 0.2903225806451613,
+    "top_tenth_gainers": 0.25,
+    "bottom_tenth": 0.1875,
+    "n": 155,
+    "n_top": 16,
+    "mean_change_with_flag": -1.727828860282898,
+    "mean_change_without": 0.18925000727176666
+   },
+   {
+    "kind": "pit",
+    "pair": "test",
+    "flag": "new pitch (8%+ from <2%)",
+    "all": 0.15337423312883436,
+    "top_tenth_gainers": 0.23529411764705882,
+    "bottom_tenth": 0.058823529411764705,
+    "n": 163,
+    "n_top": 17,
+    "mean_change_with_flag": 4.706620693206787,
+    "mean_change_without": -1.1601345539093018
+   },
+   {
+    "kind": "pit",
+    "pair": "test",
+    "flag": "mix shift 15+ pts",
+    "all": 0.3803680981595092,
+    "top_tenth_gainers": 0.6470588235294118,
+    "bottom_tenth": 0.23529411764705882,
+    "n": 163,
+    "n_top": 17,
+    "mean_change_with_flag": 5.988707542419434,
+    "mean_change_without": -4.096365928649902
+   },
+   {
+    "kind": "pit",
+    "pair": "test",
+    "flag": "fastball up 1+ mph",
+    "all": 0.11042944785276074,
+    "top_tenth_gainers": 0.17647058823529413,
+    "bottom_tenth": 0.058823529411764705,
+    "n": 163,
+    "n_top": 17,
+    "mean_change_with_flag": 9.785654067993164,
+    "mean_change_without": -1.5074124336242676
+   },
+   {
+    "kind": "pit",
+    "pair": "test",
+    "flag": "fastball down 1+ mph",
+    "all": 0.09202453987730061,
+    "top_tenth_gainers": 0.11764705882352941,
+    "bottom_tenth": 0.17647058823529413,
+    "n": 163,
+    "n_top": 17,
+    "mean_change_with_flag": -7.23084831237793,
+    "mean_change_without": 0.44614630937576294
+   },
+   {
+    "kind": "pit",
+    "pair": "test",
+    "flag": "shape moved 2+ in",
+    "all": 0.24539877300613497,
+    "top_tenth_gainers": 0.23529411764705882,
+    "bottom_tenth": 0.11764705882352941,
+    "n": 163,
+    "n_top": 17,
+    "mean_change_with_flag": 2.5292611122131348,
+    "mean_change_without": -1.1675084829330444
+   },
+   {
+    "kind": "pit",
+    "pair": "test",
+    "flag": "arm angle moved 4+ deg",
+    "all": 0.17177914110429449,
+    "top_tenth_gainers": 0.17647058823529413,
+    "bottom_tenth": 0.058823529411764705,
+    "n": 163,
+    "n_top": 17,
+    "mean_change_with_flag": 2.5224740505218506,
+    "mean_change_without": -0.8374989628791809
+   },
+   {
+    "kind": "pit",
+    "pair": "test",
+    "flag": "release side moved 3+ in",
+    "all": 0.25766871165644173,
+    "top_tenth_gainers": 0.35294117647058826,
+    "bottom_tenth": 0.23529411764705882,
+    "n": 163,
+    "n_top": 17,
+    "mean_change_with_flag": 5.16618013381958,
+    "mean_change_without": -2.1439058780670166
+   },
+   {
+    "kind": "pit",
+    "pair": "test",
+    "flag": "first-pitch strikes up 3+ pts",
+    "all": 0.1901840490797546,
+    "top_tenth_gainers": 0.47058823529411764,
+    "bottom_tenth": 0.17647058823529413,
+    "n": 163,
+    "n_top": 17,
+    "mean_change_with_flag": 6.083700180053711,
+    "mean_change_without": -1.7502102851867676
+   },
+   {
+    "kind": "pit",
+    "pair": "test",
+    "flag": "zone rate up 2+ pts",
+    "all": 0.27607361963190186,
+    "top_tenth_gainers": 0.35294117647058826,
+    "bottom_tenth": 0.11764705882352941,
+    "n": 163,
+    "n_top": 17,
+    "mean_change_with_flag": 1.8542581796646118,
+    "mean_change_without": -1.0667346715927124
+   }
+  ],
+  "n_explore": 155,
+  "n_test": 163,
+  "n_lag": 107,
+  "n_early": 247,
+  "sd_d_rate_test": 20.531675338745117
+ }
+}

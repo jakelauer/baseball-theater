@@ -50,7 +50,7 @@ def main() -> None:
 	cfg = v2.v2cfg()
 	tab = v2.build(R, cfg, by=("season", "team", "gid"), parts=True)
 	keep = ["season", "team", "gid", "pa", "bf", "outs", "sp_outs", "rp_outs", "off", "pit", "fld", "posadj", "rep", "waa", "war", "raa", "o_bat", "o_dp", "o_advb", "o_run", "p_give", "f_range", "f_cat"]
-	tab = tab[keep]
+	tab = tab[keep].rename(columns={"pa": "v_pa", "bf": "v_bf", "outs": "v_outs", "o_run": "o_runv"})
 	# replacement-level-free check: every team-game hands out the same replacement wins
 	assert abs(tab.rep.mean() - v2.REP_PER_TEAM_GAME) < 1e-9, tab.rep.describe()
 	n0 = len(tg)
@@ -60,7 +60,7 @@ def main() -> None:
 	tg = tg.merge(outs, on=["gid", "team"], how="left")
 	tg.to_parquet(SCR / "tg.parquet")
 	lg = tp.League(tg)
-	sums = ["waa", "war", "rep", "off", "pit", "fld", "posadj", "raa", "o_bat", "o_dp", "o_advb", "o_run", "p_give", "f_range", "f_cat", "d_hi", "outs_bat", "outs_pit", "sp_outs", "rp_outs"]
+	sums = ["waa", "war", "rep", "off", "pit", "fld", "posadj", "raa", "o_bat", "o_dp", "o_advb", "o_runv", "p_give", "f_range", "f_cat", "d_hi", "outs_bat", "outs_pit", "sp_outs", "rp_outs"]
 	for keys, name in ((KEY, "ts"), (KEY + ["odd"], "half")):
 		T = tp.targets(tg, lg, keys)
 		w = tg.groupby(keys)[sums].sum()

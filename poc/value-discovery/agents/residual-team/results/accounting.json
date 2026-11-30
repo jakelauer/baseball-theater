@@ -1,0 +1,446 @@
+{
+	"1_noise_floor_before_and_after (suffix _m = mirror added; L2o_own = offence sequencing layer minus own advancement leftover; R1x_dp = double-play mirror only)": {
+		"R1x": {
+			"sd": 2.065,
+			"noise_floor_sd": 1.565,
+			"noise_share_of_variance": 0.575,
+			"structured_sd (beyond the floor)": 1.347
+		},
+		"R10": {
+			"sd": 2.893,
+			"noise_floor_sd": 2.663,
+			"noise_share_of_variance": 0.847,
+			"structured_sd (beyond the floor)": 1.131
+		},
+		"R2": {
+			"sd": 4.627,
+			"noise_floor_sd": 4.321,
+			"noise_share_of_variance": 0.872,
+			"structured_sd (beyond the floor)": 1.656
+		},
+		"L2o": {
+			"sd": 2.162,
+			"noise_floor_sd": 1.95,
+			"noise_share_of_variance": 0.813,
+			"structured_sd (beyond the floor)": 0.934
+		},
+		"L2d": {
+			"sd": 2.28,
+			"noise_floor_sd": 1.944,
+			"noise_share_of_variance": 0.727,
+			"structured_sd (beyond the floor)": 1.191
+		},
+		"R1x_m": {
+			"sd": 2.196,
+			"noise_floor_sd": 1.637,
+			"noise_share_of_variance": 0.556,
+			"structured_sd (beyond the floor)": 1.464
+		},
+		"R10_m": {
+			"sd": 2.7,
+			"noise_floor_sd": 2.529,
+			"noise_share_of_variance": 0.877,
+			"structured_sd (beyond the floor)": 0.948
+		},
+		"R2_m": {
+			"sd": 4.571,
+			"noise_floor_sd": 4.275,
+			"noise_share_of_variance": 0.875,
+			"structured_sd (beyond the floor)": 1.618
+		},
+		"L2d_m": {
+			"sd": 2.032,
+			"noise_floor_sd": 1.829,
+			"noise_share_of_variance": 0.81,
+			"structured_sd (beyond the floor)": 0.885
+		},
+		"L2o_own": {
+			"sd": 1.963,
+			"noise_floor_sd": 1.833,
+			"noise_share_of_variance": 0.872,
+			"structured_sd (beyond the floor)": 0.702
+		},
+		"R1x_dp": {
+			"sd": 1.964,
+			"noise_floor_sd": 1.487,
+			"noise_share_of_variance": 0.573,
+			"structured_sd (beyond the floor)": 1.284
+		},
+		"m_all": {
+			"sd": 1.123,
+			"noise_floor_sd": 0.914,
+			"noise_share_of_variance": 0.663,
+			"structured_sd (beyond the floor)": 0.652
+		}
+	},
+	"2_calibration: slope of each piece on (pred - 81); R2 = L1 + Lctx0 + R10; R10 = C0 + G0_off + G0_def (+ small)": {
+		"1998-2014": {
+			"R2": [
+				-0.0088,
+				-0.0441,
+				0.0262
+			],
+			"L1": [
+				0.0189,
+				-0.0125,
+				0.0493
+			],
+			"Lctx0": [
+				-0.0093,
+				-0.0192,
+				0.0009
+			],
+			"R10": [
+				-0.0183,
+				-0.0426,
+				0.0058
+			],
+			"C0": [
+				0.0325,
+				0.0264,
+				0.0385
+			],
+			"G0_off": [
+				-0.0069,
+				-0.0257,
+				0.0111
+			],
+			"G0_def": [
+				-0.0436,
+				-0.066,
+				-0.0213
+			],
+			"R10 after mirror": [
+				-0.0173,
+				-0.0404,
+				0.006
+			],
+			"G0_def after mirror": [
+				-0.0426,
+				-0.0633,
+				-0.0228
+			],
+			"slope of (pred - 81) on (N0 - 81)  [1 = no over-spread; errors in pred alone pull slope-on-pred below 1]": [
+				0.9477,
+				0.9232,
+				0.9715
+			],
+			"corr(pred, N0)": 0.9645,
+			"sd pred, sd N0, sd real": [
+				10.83,
+				11.03,
+				11.64
+			]
+		},
+		"2015-2025": {
+			"R2": [
+				-0.088,
+				-0.1286,
+				-0.0442
+			],
+			"L1": [
+				-0.0659,
+				-0.1032,
+				-0.03
+			],
+			"Lctx0": [
+				0.0138,
+				0.0032,
+				0.0243
+			],
+			"R10": [
+				-0.036,
+				-0.0603,
+				-0.0131
+			],
+			"C0": [
+				0.0265,
+				0.0197,
+				0.0337
+			],
+			"G0_off": [
+				-0.0286,
+				-0.0465,
+				-0.011
+			],
+			"G0_def": [
+				-0.0338,
+				-0.0532,
+				-0.0152
+			],
+			"R10 after mirror": [
+				-0.0413,
+				-0.0632,
+				-0.0193
+			],
+			"G0_def after mirror": [
+				-0.0391,
+				-0.0556,
+				-0.0225
+			],
+			"slope of (pred - 81) on (N0 - 81)  [1 = no over-spread; errors in pred alone pull slope-on-pred below 1]": [
+				0.9885,
+				0.9655,
+				1.0136
+			],
+			"corr(pred, N0)": 0.9762,
+			"sd pred, sd N0, sd real": [
+				13.11,
+				12.95,
+				12.89
+			]
+		}
+	},
+	"3_year_to_year_r [r, lo, hi, n]": {
+		"R1x": {
+			"all": [
+				0.301,
+				0.234,
+				0.366,
+				750
+			],
+			"2015-2025 pairs": [
+				0.365,
+				0.248,
+				0.467,
+				240
+			]
+		},
+		"R1x_m": {
+			"all": [
+				0.324,
+				0.256,
+				0.39,
+				750
+			],
+			"2015-2025 pairs": [
+				0.35,
+				0.232,
+				0.454,
+				240
+			]
+		},
+		"R1x_ms": {
+			"all": [
+				0.21,
+				0.139,
+				0.284,
+				750
+			],
+			"2015-2025 pairs": [
+				0.317,
+				0.196,
+				0.427,
+				240
+			]
+		},
+		"R10": {
+			"all": [
+				0.135,
+				0.064,
+				0.202,
+				750
+			],
+			"2015-2025 pairs": [
+				0.202,
+				0.084,
+				0.319,
+				240
+			]
+		},
+		"R10_m": {
+			"all": [
+				0.112,
+				0.046,
+				0.179,
+				750
+			],
+			"2015-2025 pairs": [
+				0.19,
+				0.066,
+				0.302,
+				240
+			]
+		},
+		"R2": {
+			"all": [
+				0.177,
+				0.107,
+				0.249,
+				750
+			],
+			"2015-2025 pairs": [
+				0.18,
+				0.059,
+				0.297,
+				240
+			]
+		},
+		"R2_m": {
+			"all": [
+				0.145,
+				0.073,
+				0.216,
+				750
+			],
+			"2015-2025 pairs": [
+				0.16,
+				0.043,
+				0.279,
+				240
+			]
+		},
+		"m_all": {
+			"all": [
+				0.221,
+				0.154,
+				0.285,
+				750
+			],
+			"2015-2025 pairs": [
+				0.12,
+				-0.008,
+				0.245,
+				240
+			]
+		}
+	},
+	"3_franchise_share_of_variance": {
+		"R1x": {
+			"between_franchise_share": 0.124,
+			"null_mean": 0.036,
+			"null_p95": 0.053
+		},
+		"R1x_m": {
+			"between_franchise_share": 0.12,
+			"null_mean": 0.035,
+			"null_p95": 0.052
+		},
+		"R1x_ms": {
+			"between_franchise_share": 0.078,
+			"null_mean": 0.037,
+			"null_p95": 0.053
+		},
+		"R10": {
+			"between_franchise_share": 0.08,
+			"null_mean": 0.036,
+			"null_p95": 0.052
+		},
+		"R10_m": {
+			"between_franchise_share": 0.079,
+			"null_mean": 0.037,
+			"null_p95": 0.053
+		},
+		"R2": {
+			"between_franchise_share": 0.083,
+			"null_mean": 0.035,
+			"null_p95": 0.053
+		},
+		"R2_m": {
+			"between_franchise_share": 0.07,
+			"null_mean": 0.036,
+			"null_p95": 0.052
+		}
+	},
+	"4_stability_reverse_causation": {
+		"1998-2014": {
+			"n": 510,
+			"first-half residual (actual - credited) vs later churn, quality held [r, lo, hi]": [
+				0.007,
+				-0.086,
+				0.096
+			],
+			"second-half residual vs churn in those same games, quality held": [
+				-0.059,
+				-0.146,
+				0.025
+			],
+			"first-half actual wins vs later churn (sellers churn)": [
+				-0.238,
+				-0.31,
+				-0.161
+			]
+		},
+		"2015-2025": {
+			"n": 300,
+			"first-half residual (actual - credited) vs later churn, quality held [r, lo, hi]": [
+				-0.155,
+				-0.259,
+				-0.05
+			],
+			"second-half residual vs churn in those same games, quality held": [
+				-0.064,
+				-0.17,
+				0.046
+			],
+			"first-half actual wins vs later churn (sellers churn)": [
+				-0.205,
+				-0.311,
+				-0.089
+			]
+		},
+		"mean share of late playing time by players new to the team after game 81": 0.129
+	},
+	"5_mirror_2025_top5_bottom5 (runs a team's defence saved on double plays and runner advancement, credited to nobody)": [
+		{
+			"team": "CHA",
+			"dp_runs": 6.0,
+			"adv_runs": 11.7,
+			"total_runs": 17.7
+		},
+		{
+			"team": "ANA",
+			"dp_runs": 17.1,
+			"adv_runs": -1.1,
+			"total_runs": 16.0
+		},
+		{
+			"team": "SDN",
+			"dp_runs": 4.8,
+			"adv_runs": 7.5,
+			"total_runs": 12.3
+		},
+		{
+			"team": "TEX",
+			"dp_runs": 4.1,
+			"adv_runs": 7.8,
+			"total_runs": 11.9
+		},
+		{
+			"team": "CLE",
+			"dp_runs": 5.7,
+			"adv_runs": 5.9,
+			"total_runs": 11.6
+		},
+		{
+			"team": "MIN",
+			"dp_runs": -5.0,
+			"adv_runs": -7.5,
+			"total_runs": -12.6
+		},
+		{
+			"team": "WAS",
+			"dp_runs": -4.6,
+			"adv_runs": -8.3,
+			"total_runs": -13.0
+		},
+		{
+			"team": "SLN",
+			"dp_runs": -6.0,
+			"adv_runs": -9.1,
+			"total_runs": -15.1
+		},
+		{
+			"team": "ARI",
+			"dp_runs": -0.5,
+			"adv_runs": -16.5,
+			"total_runs": -17.0
+		},
+		{
+			"team": "NYN",
+			"dp_runs": -13.3,
+			"adv_runs": -6.8,
+			"total_runs": -20.1
+		}
+	]
+}

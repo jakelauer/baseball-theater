@@ -1,0 +1,204 @@
+{
+	"regression to the mean built into binning by actual wins": {
+		"v1 | 1998-2014": {
+			"observed slope (resid A on actual)": 0.1191,
+			"analytic built-in slope var(r)/var(actual)": 0.1575,
+			"permutation built-in slope": 0.1464,
+			"permutation built-in top-minus-bottom decile (wins)": 6.57,
+			"observed top-minus-bottom decile (wins)": 5.1,
+			"game-luck-only (binomial) built-in slope": 0.2414,
+			"game-luck-only top-minus-bottom": 11.26,
+			"observed slope minus permutation built-in": -0.0273
+		},
+		"v1 | 2015-2025 ex 2020": {
+			"observed slope (resid A on actual)": 0.0337,
+			"analytic built-in slope var(r)/var(actual)": 0.1519,
+			"permutation built-in slope": 0.123,
+			"permutation built-in top-minus-bottom decile (wins)": 6.41,
+			"observed top-minus-bottom decile (wins)": 2.28,
+			"game-luck-only (binomial) built-in slope": 0.1785,
+			"game-luck-only top-minus-bottom": 9.55,
+			"observed slope minus permutation built-in": -0.0893
+		},
+		"v2 | 1998-2014": {
+			"observed slope (resid A on actual)": 0.1393,
+			"analytic built-in slope var(r)/var(actual)": 0.1469,
+			"permutation built-in slope": 0.1451,
+			"permutation built-in top-minus-bottom decile (wins)": 6.49,
+			"observed top-minus-bottom decile (wins)": 5.94,
+			"game-luck-only (binomial) built-in slope": 0.2504,
+			"game-luck-only top-minus-bottom": 11.51,
+			"observed slope minus permutation built-in": -0.0057
+		},
+		"v2 | 2015-2025 ex 2020": {
+			"observed slope (resid A on actual)": 0.0533,
+			"analytic built-in slope var(r)/var(actual)": 0.1447,
+			"permutation built-in slope": 0.1226,
+			"permutation built-in top-minus-bottom decile (wins)": 6.19,
+			"observed top-minus-bottom decile (wins)": 2.96,
+			"game-luck-only (binomial) built-in slope": 0.1848,
+			"game-luck-only top-minus-bottom": 9.66,
+			"observed slope minus permutation built-in": -0.0693
+		},
+		"v2 runs-to-wins as v1 (a1 off) | 1998-2014": {
+			"observed slope (resid A on actual)": 0.16,
+			"analytic built-in slope var(r)/var(actual)": 0.1471,
+			"permutation built-in slope": 0.1512,
+			"permutation built-in top-minus-bottom decile (wins)": 6.59,
+			"observed top-minus-bottom decile (wins)": 6.72,
+			"game-luck-only (binomial) built-in slope": 0.2612,
+			"game-luck-only top-minus-bottom": 11.77,
+			"observed slope minus permutation built-in": 0.0088
+		},
+		"v2 runs-to-wins as v1 (a1 off) | 2015-2025 ex 2020": {
+			"observed slope (resid A on actual)": 0.076,
+			"analytic built-in slope var(r)/var(actual)": 0.1409,
+			"permutation built-in slope": 0.125,
+			"permutation built-in top-minus-bottom decile (wins)": 6.14,
+			"observed top-minus-bottom decile (wins)": 3.96,
+			"game-luck-only (binomial) built-in slope": 0.194,
+			"game-luck-only top-minus-bottom": 9.87,
+			"observed slope minus permutation built-in": -0.0489
+		},
+		"v2 replacement per PA (a2 off) | 1998-2014": {
+			"observed slope (resid A on actual)": 0.1065,
+			"analytic built-in slope var(r)/var(actual)": 0.1565,
+			"permutation built-in slope": 0.142,
+			"permutation built-in top-minus-bottom decile (wins)": 6.51,
+			"observed top-minus-bottom decile (wins)": 4.71,
+			"game-luck-only (binomial) built-in slope": 0.2353,
+			"game-luck-only top-minus-bottom": 11.12,
+			"observed slope minus permutation built-in": -0.0355
+		},
+		"v2 replacement per PA (a2 off) | 2015-2025 ex 2020": {
+			"observed slope (resid A on actual)": 0.0213,
+			"analytic built-in slope var(r)/var(actual)": 0.1533,
+			"permutation built-in slope": 0.1206,
+			"permutation built-in top-minus-bottom decile (wins)": 6.28,
+			"observed top-minus-bottom decile (wins)": 1.77,
+			"game-luck-only (binomial) built-in slope": 0.1748,
+			"game-luck-only top-minus-bottom": 9.36,
+			"observed slope minus permutation built-in": -0.0992
+		},
+		"v2 a1 and a2 off | 1998-2014": {
+			"observed slope (resid A on actual)": 0.1272,
+			"analytic built-in slope var(r)/var(actual)": 0.1549,
+			"permutation built-in slope": 0.1468,
+			"permutation built-in top-minus-bottom decile (wins)": 6.58,
+			"observed top-minus-bottom decile (wins)": 5.48,
+			"game-luck-only (binomial) built-in slope": 0.2447,
+			"game-luck-only top-minus-bottom": 11.36,
+			"observed slope minus permutation built-in": -0.0196
+		},
+		"v2 a1 and a2 off | 2015-2025 ex 2020": {
+			"observed slope (resid A on actual)": 0.0441,
+			"analytic built-in slope var(r)/var(actual)": 0.1478,
+			"permutation built-in slope": 0.1232,
+			"permutation built-in top-minus-bottom decile (wins)": 6.37,
+			"observed top-minus-bottom decile (wins)": 2.77,
+			"game-luck-only (binomial) built-in slope": 0.1812,
+			"game-luck-only top-minus-bottom": 9.53,
+			"observed slope minus permutation built-in": -0.0792
+		},
+		"v2 double plays as v1 (b0 off) | 1998-2014": {
+			"observed slope (resid A on actual)": 0.1311,
+			"analytic built-in slope var(r)/var(actual)": 0.1496,
+			"permutation built-in slope": 0.1441,
+			"permutation built-in top-minus-bottom decile (wins)": 6.41,
+			"observed top-minus-bottom decile (wins)": 5.55,
+			"game-luck-only (binomial) built-in slope": 0.2487,
+			"game-luck-only top-minus-bottom": 11.55,
+			"observed slope minus permutation built-in": -0.013
+		},
+		"v2 double plays as v1 (b0 off) | 2015-2025 ex 2020": {
+			"observed slope (resid A on actual)": 0.0427,
+			"analytic built-in slope var(r)/var(actual)": 0.149,
+			"permutation built-in slope": 0.1223,
+			"permutation built-in top-minus-bottom decile (wins)": 6.27,
+			"observed top-minus-bottom decile (wins)": 2.46,
+			"game-luck-only (binomial) built-in slope": 0.181,
+			"game-luck-only top-minus-bottom": 9.47,
+			"observed slope minus permutation built-in": -0.0797
+		},
+		"v2 no schedule term | 1998-2014": {
+			"observed slope (resid A on actual)": 0.1388,
+			"analytic built-in slope var(r)/var(actual)": 0.1373,
+			"permutation built-in slope": 0.1378,
+			"permutation built-in top-minus-bottom decile (wins)": 6.16,
+			"observed top-minus-bottom decile (wins)": 6.0,
+			"game-luck-only (binomial) built-in slope": 0.2535,
+			"game-luck-only top-minus-bottom": 11.76,
+			"observed slope minus permutation built-in": 0.001
+		},
+		"v2 no schedule term | 2015-2025 ex 2020": {
+			"observed slope (resid A on actual)": 0.0421,
+			"analytic built-in slope var(r)/var(actual)": 0.1439,
+			"permutation built-in slope": 0.1184,
+			"permutation built-in top-minus-bottom decile (wins)": 6.22,
+			"observed top-minus-bottom decile (wins)": 2.68,
+			"game-luck-only (binomial) built-in slope": 0.1821,
+			"game-luck-only top-minus-bottom": 9.75,
+			"observed slope minus permutation built-in": -0.0762
+		},
+		"v2 no half-inning correction | 1998-2014": {
+			"observed slope (resid A on actual)": 0.0967,
+			"analytic built-in slope var(r)/var(actual)": 0.1498,
+			"permutation built-in slope": 0.1361,
+			"permutation built-in top-minus-bottom decile (wins)": 6.34,
+			"observed top-minus-bottom decile (wins)": 4.34,
+			"game-luck-only (binomial) built-in slope": 0.2339,
+			"game-luck-only top-minus-bottom": 11.23,
+			"observed slope minus permutation built-in": -0.0394
+		},
+		"v2 no half-inning correction | 2015-2025 ex 2020": {
+			"observed slope (resid A on actual)": 0.0064,
+			"analytic built-in slope var(r)/var(actual)": 0.1563,
+			"permutation built-in slope": 0.1194,
+			"permutation built-in top-minus-bottom decile (wins)": 6.29,
+			"observed top-minus-bottom decile (wins)": 0.89,
+			"game-luck-only (binomial) built-in slope": 0.1712,
+			"game-luck-only top-minus-bottom": 9.23,
+			"observed slope minus permutation built-in": -0.113
+		},
+		"B-R published | 1998-2014": {
+			"observed slope (resid A on actual)": 0.1412,
+			"analytic built-in slope var(r)/var(actual)": 0.1952,
+			"permutation built-in slope": 0.1769,
+			"permutation built-in top-minus-bottom decile (wins)": 8.24,
+			"observed top-minus-bottom decile (wins)": 6.39,
+			"game-luck-only (binomial) built-in slope": 0.2429,
+			"game-luck-only top-minus-bottom": 11.51,
+			"observed slope minus permutation built-in": -0.0357
+		},
+		"B-R published | 2015-2025 ex 2020": {
+			"observed slope (resid A on actual)": 0.1237,
+			"analytic built-in slope var(r)/var(actual)": 0.142,
+			"permutation built-in slope": 0.1368,
+			"permutation built-in top-minus-bottom decile (wins)": 6.59,
+			"observed top-minus-bottom decile (wins)": 5.78,
+			"game-luck-only (binomial) built-in slope": 0.2095,
+			"game-luck-only top-minus-bottom": 10.45,
+			"observed slope minus permutation built-in": -0.0131
+		},
+		"FanGraphs second-hand | 1998-2014": {
+			"observed slope (resid A on actual)": 0.195,
+			"analytic built-in slope var(r)/var(actual)": 0.194,
+			"permutation built-in slope": 0.1942,
+			"permutation built-in top-minus-bottom decile (wins)": 8.64,
+			"observed top-minus-bottom decile (wins)": 8.66,
+			"game-luck-only (binomial) built-in slope": 0.2677,
+			"game-luck-only top-minus-bottom": 12.08,
+			"observed slope minus permutation built-in": 0.0007
+		},
+		"FanGraphs second-hand | 2015-2025 ex 2020": {
+			"observed slope (resid A on actual)": 0.1313,
+			"analytic built-in slope var(r)/var(actual)": 0.1636,
+			"permutation built-in slope": 0.1529,
+			"permutation built-in top-minus-bottom decile (wins)": 7.53,
+			"observed top-minus-bottom decile (wins)": 5.57,
+			"game-luck-only (binomial) built-in slope": 0.2007,
+			"game-luck-only top-minus-bottom": 10.25,
+			"observed slope minus permutation built-in": -0.0217
+		}
+	}
+}

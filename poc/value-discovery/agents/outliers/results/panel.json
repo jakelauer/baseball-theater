@@ -1,0 +1,64 @@
+{
+	"gapA_top": {
+		"mean gap": 12.36,
+		"mean luck (actual - Pythagorean)": 9.15,
+		"mean sequencing": 3.02,
+		"mean park/schedule": -0.19,
+		"mean gapE": 0.37,
+		"share luck": 0.74,
+		"share luck + sequencing": 0.99,
+		"mean next-season gap": -0.26
+	},
+	"gapA_bottom": {
+		"mean gap": -11.49,
+		"mean luck (actual - Pythagorean)": -8.11,
+		"mean sequencing": -2.04,
+		"mean park/schedule": -0.63,
+		"mean gapE": -0.73,
+		"share luck": 0.71,
+		"share luck + sequencing": 0.88,
+		"mean next-season gap": 0.29
+	},
+	"gapE_top": {
+		"mean gap": 5.45,
+		"mean pricing (BaseRuns+ vs linear weights)": 2.89,
+		"mean runner leftover": -0.45,
+		"mean defensive DP mirror": 0.77,
+		"mean schedule shrink": 0.31,
+		"mean unexplained (after the step-7 model)": 1.87,
+		"mean next-season gap": 1.65
+	},
+	"gapE_bottom": {
+		"mean gap": -5.42,
+		"mean pricing (BaseRuns+ vs linear weights)": -3.13,
+		"mean runner leftover": 0.94,
+		"mean defensive DP mirror": -0.35,
+		"mean schedule shrink": -0.62,
+		"mean unexplained (after the step-7 model)": -1.53,
+		"mean next-season gap": -2.44
+	},
+	"deadline check: corr(movers' WAR, gap before 1 Aug) and (after) [r, lo, hi], 810 team-seasons": [
+		[
+			-0.16,
+			-0.222,
+			-0.086
+		],
+		[
+			-0.037,
+			-0.11,
+			0.035
+		]
+	],
+	"same with team quality partialled out (residuals of each on quality)": [
+		[
+			-0.168,
+			-0.234,
+			-0.11
+		],
+		[
+			-0.04,
+			-0.108,
+			0.035
+		]
+	]
+}

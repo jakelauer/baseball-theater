@@ -1,0 +1,96 @@
+{
+	"gapA: mechanical (13 traits) held-out R2 [lo, hi]": [
+		0.735,
+		0.674,
+		0.785
+	],
+	"gapA: team traits (26 traits) held-out R2 [lo, hi]": [
+		0.082,
+		-0.055,
+		0.181
+	],
+	"gapE: mechanical (13 traits) held-out R2 [lo, hi]": [
+		0.102,
+		0.006,
+		0.181
+	],
+	"gapE: team traits (26 traits) held-out R2 [lo, hi]": [
+		0.101,
+		-0.004,
+		0.179
+	],
+	"year-to-year r of gapA (all, 2019-20 and 2020-21 pairs out) [r, lo, hi]": [
+		0.176,
+		0.105,
+		0.244
+	],
+	"year-to-year r of gapE (all, 2019-20 and 2020-21 pairs out) [r, lo, hi]": [
+		0.302,
+		0.237,
+		0.364
+	],
+	"year-to-year r of L_luck (all, 2019-20 and 2020-21 pairs out) [r, lo, hi]": null,
+	"year-to-year r of L_seq (all, 2019-20 and 2020-21 pairs out) [r, lo, hi]": null,
+	"year-to-year r of L_ctx (all, 2019-20 and 2020-21 pairs out) [r, lo, hi]": null,
+	"year-to-year r of L_luck [r, lo, hi]": [
+		0.08,
+		0.008,
+		0.152
+	],
+	"year-to-year r of L_seq [r, lo, hi]": [
+		0.138,
+		0.064,
+		0.208
+	],
+	"year-to-year r of L_ctx [r, lo, hi]": [
+		0.501,
+		0.448,
+		0.552
+	],
+	"odd/even-day r of gapA [r, lo, hi]": [
+		0.063,
+		-0.01,
+		0.136
+	],
+	"odd/even-day r of gapE [r, lo, hi]": [
+		0.309,
+		0.245,
+		0.368
+	],
+	"gapA_top: n with next season, mean gap this season, mean next season [lo, hi], same-core (70%+ of PA/BF kept) n and next mean": [
+		10,
+		12.41,
+		-0.26,
+		-2.54,
+		2.19,
+		7,
+		-0.31
+	],
+	"gapA_bottom: n with next season, mean gap this season, mean next season [lo, hi], same-core (70%+ of PA/BF kept) n and next mean": [
+		12,
+		-11.5,
+		0.3,
+		-1.55,
+		1.89,
+		7,
+		1.5
+	],
+	"gapE_top: n with next season, mean gap this season, mean next season [lo, hi], same-core (70%+ of PA/BF kept) n and next mean": [
+		10,
+		5.22,
+		1.66,
+		0.69,
+		2.59,
+		5,
+		1.55
+	],
+	"gapE_bottom: n with next season, mean gap this season, mean next season [lo, hi], same-core (70%+ of PA/BF kept) n and next mean": [
+		12,
+		-5.44,
+		-2.44,
+		-3.8,
+		-1.23,
+		9,
+		-2.73
+	]
+}
