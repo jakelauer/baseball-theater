@@ -1,0 +1,32 @@
+{
+	"season": 2026,
+	"coefficients (frozen, leverage-weight 1998-2014 fit)": {
+		"c3b": 0.806,
+		"c3p": 0.962,
+		"rsb": 0.296,
+		"rsp": 0.024
+	},
+	"max |rows21 grouped - build21| (wins)": 8.881784197001252e-16,
+	"W3 part, season total (runs): batters, pitchers": [
+		-0.0,
+		0.0
+	],
+	"league RAA change v2.2 - v2.1 = schedule term removed (runs)": 8.3494,
+	"league RAA total (runs): v2.1, v2.2": [
+		0.046,
+		8.395
+	],
+	"league WAR: v2.1, v2.2": [
+		999.593,
+		1000.426
+	],
+	"team WAR change v2.2 - v2.1 (wins): SD, largest +, largest -": [
+		0.724,
+		1.335,
+		-1.581
+	],
+	"player change v2.2 - v2.1 SD (wins): hitters 502+ PA, pitchers 150+ IP": [
+		0.085,
+		0.076
+	]
+}
