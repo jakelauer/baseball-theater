@@ -1,0 +1,8 @@
+control,beta,note
+"team-average smear, offence, team-season-fold effects",undefined,within-cell SD of x = 0.000000 (zero by construction: nothing varies with who started)
+"team-average smear, offence, team-season effects only (shows the artefact)","-4.00 (-4.06, -3.95)",SD of x 0.116; negative because a fold's own games are left out of its rate
+"ours offence, team-season effects only (for comparison with the fold-effect version)","-0.36 (-0.58, -0.14)","with fold effects: +1.37 (+1.14, +1.61)"
+"shuffled teammates placebo (all), 20 seeds","mean -0.024, range -0.228 to +0.199",R2 at slope 1: mean -0.26% vs real +0.38%
+"shuffled teammates placebo (off), 20 seeds","mean +0.020, range -0.294 to +0.199",
+"shuffled teammates placebo (def), 20 seeds","mean -0.020, range -0.216 to +0.126",
+ours offence with the game's ACTUAL PA as exposure (protocol-literal),"-6.67 (-7.11, -6.26)",exposure is an outcome of the game; kept only for comparison

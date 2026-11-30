@@ -1,0 +1,13 @@
+group,rate,odd_even_r,spearman_brown,n_odd_even,year_to_year_r,n_y2y
+hitters,pos_ours,0.423,0.595,6975,0.491,5106
+hitters,pos_fgd,0.405,0.576,6975,0.465,5106
+hitters,y_bat,0.405,0.577,6975,0.536,5106
+pitchers,pit_ours,0.36,0.529,4641,0.412,3432
+pitchers,pit_fgd,0.546,0.706,4641,0.546,3432
+pitchers,pit_brd,0.294,0.454,4641,0.346,3432
+pitchers,y_fip,0.485,0.653,4641,0.525,3432
+pitchers,y_ra,0.253,0.404,4641,0.32,3432
+fielders,fld_ours,0.261,0.414,8649,0.292,6366
+fielders,fld_fgd,0.238,0.385,8649,0.271,6366
+hitters,rwar (war_pos/pa),,,0,0.438,5305
+pitchers,rwar (war_pit/outs),,,0,0.329,3940

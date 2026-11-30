@@ -1,0 +1,3 @@
+split,team_seasons,rmse_err,lo_err,hi_err,rmse_err_oracle,lo_err_oracle,hi_err_oracle,rmse_err_noreg,lo_err_noreg,hi_err_noreg,share_of_mse_beyond_same_half_accounting,noA_share_of_halfB_playing_time
+chronological,300,10.619,9.98,11.262,3.205,3.024,3.387,15.909,14.847,17.006,0.909,0.062
+random,300,9.135,8.875,9.378,3.025,2.87,3.196,10.751,10.473,11.028,0.89,0.003

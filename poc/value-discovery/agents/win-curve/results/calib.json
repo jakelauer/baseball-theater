@@ -196,9 +196,11 @@
 		"b_innings_per_win": 0.895,
 		"alpha_per_inning_pythagenpat": 0.952,
 		"K7 level (old replacement)": 0.9484,
+		"K9 level (old replacement)": 0.8598,
 		"K4b level (old replacement)": 1.047,
 		"K6 level (old replacement)": 1.3695,
 		"K7 level (replacement per game share)": 0.9871,
+		"K9 level (replacement per game share)": 0.8985,
 		"K4b level (replacement per game share)": 1.089,
 		"K6 level (replacement per game share)": 1.4254
 	},
@@ -235,22 +237,103 @@
 		{
 			"conversion": "K4a win-expectancy wins per run",
 			"rmse_wins_per_162": 9.041,
-			"minus_as_built": "+0.165 (+0.097, +0.233)",
+			"minus_as_built": "+0.165 (+0.097, +0.237)",
 			"team_seasons": 300
 		},
 		{
 			"conversion": "K6 blowout-aware",
 			"rmse_wins_per_162": 9.087,
-			"minus_as_built": "+0.211 (+0.128, +0.298)",
+			"minus_as_built": "+0.211 (+0.130, +0.296)",
 			"team_seasons": 300
 		},
 		{
 			"conversion": "K2 rolling 8-season scale",
 			"rmse_wins_per_162": 9.125,
-			"minus_as_built": "+0.248 (+0.156, +0.343)",
+			"minus_as_built": "+0.248 (+0.152, +0.346)",
+			"team_seasons": 300
+		},
+		{
+			"conversion": "K8 innings-aware x win-expectancy drift",
+			"rmse_wins_per_162": 9.04,
+			"minus_as_built": "+0.164 (+0.096, +0.235)",
+			"team_seasons": 300
+		},
+		{
+			"conversion": "K8, same drift also applied to the target (NOT comparable: different, less spread target)",
+			"rmse_wins_per_162": 8.565,
+			"minus_as_built": "-0.312 (-0.376, -0.245)",
+			"team_seasons": 300
+		},
+		{
+			"conversion": "K3 + replacement per game share (approximate)",
+			"rmse_wins_per_162": 8.94,
+			"minus_as_built": "+0.063 (+0.018, +0.108)",
 			"team_seasons": 300
 		}
 	],
+	"yardstick": {
+		"train real wins on PythagenPat neutral target: slope": [
+			1.046,
+			1.002,
+			1.091
+		],
+		"train real wins on PythagenPat wins from real runs: slope": [
+			1.001,
+			0.969,
+			1.033
+		],
+		"test real wins on PythagenPat wins from real runs: slope": [
+			0.928,
+			0.889,
+			0.963
+		],
+		"real wins on PythagenPat neutral target: slope": [
+			0.984,
+			0.938,
+			1.03
+		],
+		"real wins on PythagenPat neutral target: calibration": {
+			"slope": 0.984,
+			"slope_ci": [
+				0.939,
+				1.031
+			],
+			"bin_rmse": 0.94,
+			"top_bin_gap": 1.56,
+			"top_bin_gap_ci": [
+				-0.19,
+				3.57
+			],
+			"bottom_bin_gap": 0.91,
+			"sd_pred": 12.06
+		},
+		"real wins on neutral target x win-expectancy drift: slope": [
+			1.032,
+			0.982,
+			1.084
+		],
+		"real wins on neutral target x win-expectancy drift: calibration": {
+			"slope": 1.032,
+			"slope_ci": [
+				0.98,
+				1.082
+			],
+			"bin_rmse": 0.94,
+			"top_bin_gap": 0.62,
+			"top_bin_gap_ci": [
+				-1.16,
+				2.56
+			],
+			"bottom_bin_gap": 1.96,
+			"sd_pred": 11.5
+		},
+		"rmse replacement per game share | K3 innings-aware: 1 / (rpw + runs per half inning x b) vs old target": 2.52,
+		"rmse replacement per game share | K3 innings-aware: 1 / (rpw + runs per half inning x b) vs new target": 2.85,
+		"rmse replacement per game share | K8 innings-aware x win-expectancy drift (post hoc) vs old target": 2.18,
+		"rmse replacement per game share | K8 innings-aware x win-expectancy drift (post hoc) vs new target": 2.4,
+		"rmse old replacement | K0 as built: 0.93 / rpw vs old target": 2.6,
+		"rmse old replacement | K0 as built: 0.93 / rpw vs new target": 2.94
+	},
 	"season_constants": [
 		{
 			"season": 1998,

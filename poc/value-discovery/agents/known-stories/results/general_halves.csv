@@ -1,0 +1,5 @@
+group,n_player_seasons,split,sd_diff,mean_abs_diff,median_abs_diff,p90_abs_diff,share_abs_gt_3,corr_halves,mean_diff
+"hitters (>=150 PA each half, per 650 PA)",2205,chronological,2.728,2.173,1.855,4.499,0.265,0.331,-0.154
+"hitters (>=150 PA each half, per 650 PA)",2205,random (mean of 10 seeds),2.636,2.095,,4.33,0.255,0.355,0.0
+"pitchers (>=50 IP each half, per 180 IP)",969,chronological,2.604,2.08,1.702,4.373,0.244,0.277,-0.352
+"pitchers (>=50 IP each half, per 180 IP)",969,random (mean of 10 seeds),2.601,2.049,,4.25,0.24,0.282,0.0

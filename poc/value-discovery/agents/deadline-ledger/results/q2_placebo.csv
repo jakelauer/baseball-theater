@@ -1,0 +1,7 @@
+set,predictor,beta_mean,beta_sd,beta_min,beta_max,r2_mean,n
+"primary, all seasons",full_ours,0.252,0.101,0.073,0.429,0.003,419.0
+"primary, all seasons",mix_ours,0.252,0.101,0.073,0.429,0.003,419.0
+"primary, all seasons",mix_rwar,0.304,0.121,0.067,0.52,0.004,419.0
+"primary, test",full_ours,0.301,0.17,0.076,0.595,0.007,152.0
+"primary, test",mix_ours,0.301,0.17,0.076,0.595,0.007,152.0
+"primary, test",mix_rwar,0.272,0.174,0.021,0.541,0.006,152.0

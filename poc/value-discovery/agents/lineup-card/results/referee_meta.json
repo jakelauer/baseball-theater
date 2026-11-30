@@ -1,0 +1,84 @@
+{
+	"schedule_coef": {
+		"off": -0.7377101755296656,
+		"def": -0.6613627017835576
+	},
+	"sd_within": {
+		"y_off": 2.9985759793429367,
+		"y_def": 2.8332589550249674,
+		"y": 4.174890880432047
+	},
+	"tuning": {
+		"off_lw": {
+			"k_pa": 400,
+			"prior_mean_per_600pa": -18.44093887040159
+		},
+		"off_ctx": {
+			"k_pa": 400,
+			"prior_mean_per_600pa": -19.235253703274896
+		},
+		"off_ball": {
+			"k_pa": 400,
+			"prior_mean_per_600pa": -18.93170954234064
+		},
+		"off_nobr": {
+			"k_pa": 400,
+			"prior_mean_per_600pa": -17.363451078785978
+		},
+		"off_brbat": {
+			"k_pa": 400,
+			"prior_mean_per_600pa": -18.76682323256775
+		},
+		"br_raa": {
+			"k_pa": 800,
+			"prior_mean_per_600pa": -1.0774877916156138
+		},
+		"bq_raa": {
+			"k_pa": 800,
+			"prior_mean_per_600pa": -1.4033721537817745
+		},
+		"def_seq": {
+			"k_bf": 800,
+			"k_outs": 1000,
+			"prior_pit_per_800bf": -9.37857240861644,
+			"prior_fld_per_4000outs": -0.9884930375909646
+		},
+		"def_phi0": {
+			"k_bf": 800,
+			"k_outs": 500,
+			"prior_pit_per_800bf": -9.497413087003268,
+			"prior_fld_per_4000outs": -0.15388033818581764
+		},
+		"def_phi1": {
+			"k_bf": 800,
+			"k_outs": 4000,
+			"prior_pit_per_800bf": -9.241841735633743,
+			"prior_fld_per_4000outs": -1.9487463584119402
+		},
+		"def_fg": {
+			"k_bf": 200,
+			"k_outs": 4000,
+			"prior_pit_per_800bf": -5.4892998963646935,
+			"prior_fld_per_4000outs": -1.8719639360887879
+		},
+		"def_br": {
+			"k_bf": 800,
+			"k_outs": 4000,
+			"prior_pit_per_800bf": -10.813683556977656,
+			"prior_fld_per_4000outs": -1.8719639360887879
+		},
+		"def_ctx": {
+			"k_bf": 800,
+			"k_outs": 1000,
+			"prior_pit_per_800bf": -10.769554888146073,
+			"prior_fld_per_4000outs": -1.0485701032772456
+		},
+		"comp_pit_nonbip": 400,
+		"comp_pit_bipres": 800,
+		"comp_fld_tz": 4000,
+		"comp_fld_cat": 4000
+	},
+	"regular_absent_share_of_games": 0.7462437739266455,
+	"regulars_per_team": 6.266661178117153,
+	"mean_absent_regulars_per_game": 1.2443090602231095
+}

@@ -1,0 +1,38 @@
+days 161 through 2025-09-05 his pitches caught 15271 games 106 league games 2119
+taken pitches total 266312 his 6390 edge pitches his 2045 league 83652
+opportunity pitches (runner on 1st w/ 2nd open or on 2nd w/ 3rd open) -> 5509
+advances (steal-like) after pitch -> 96
+runners out after pitch (CS / pickoff-ish) -> 11
+his adv per 1000 opp pitches -> 17.426
+league adv per 1000 -> 19.0568
+his out per 1000 -> 1.9967
+league out per 1000 -> 2.3787
+running-game runs vs league (+ = good for battery, pitcher+catcher together) -> 0.7122
+  90% interval (bootstrap over games) -> [np.float64(-3.26), np.float64(4.63)]
+pitches in the dirt (blocked ball / blocked swinging) w/ runner on: his -> 320
+  runner moved up/ scored right after: his count -> 10
+  his rate -> 0.0312
+  league rate -> 0.0139
+  runs vs league -> -1.0001
+dirt-ball share of pitches w/ runner on: his -> 0.0496
+  league -> 0.0551
+dirt-ball share  (his pitchers' dirt balls: not his skill alone) -> 
+framing: called-strike run value on edge pitches (ball vs strike, from delta_run_exp) -> 0.1159
+framing: edge pitches taken (his) -> 2045
+  called strikes (his) -> 989
+  expected from league table (leave-him-out) -> 955.0285
+  strikes above expected -> 33.9715
+  runs -> 3.9358
+  runs, 90% interval (bootstrap over games) -> [np.float64(0.06), np.float64(7.83)]
+  all taken pitches in table: above expected, runs -> 5.265
+  first half of his games: strikes above expected per 100 edge pitches -> 1.8605
+  second half -> 1.4391
+running: his advances / expected from his pitchers' own rates with other catchers -> 96 / 111.0  (league-average expectation 105.0)
+  runs split: pitchers' part vs league (advances only, + good) -> -1.083
+  runs split: catcher's remainder (advances only) -> 2.7
+  outs: his / expected from his pitchers -> 11 / 12.3
+  runs split for outs: pitchers' part -> -0.3587
+  runs split for outs: catcher remainder -> -0.5461
+framing: pitchers' own residual expectation on his edge pitches (strikes) -> -16.5437
+  catcher remainder, runs (strikes above expected minus pitchers' part) -> 5.8525
+dirt ball advances: P(X>=his | league rate) -> 0.0158

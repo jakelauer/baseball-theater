@@ -1,0 +1,86 @@
+{
+	"seed": 20261130,
+	"bootstrap_draws": 2000,
+	"kappa": 0.9299,
+	"replacement_team_win_share": 0.294238683127572,
+	"leaks_and_side_facts": {
+		"units": "runs per team-season, [mean, sd], 1998-2025 without 2020",
+		"ours sequencing-neutral: fielders + pitchers + catchers minus the team's defensive event value": [
+			0.0,
+			0.0
+		],
+		"ours RE24: same against the team's RE24 defence": [
+			0.0,
+			0.0
+		],
+		"replica of B-R's design: same against the team's RE24 defence": [
+			0.0,
+			0.0
+		],
+		"replica of FanGraphs' design: FIP + fielding rating minus the team's defensive event value": [
+			0.0,
+			28.15
+		],
+		"B-R published: fielding runs inside WAR (all fielding columns) minus defence removed from pitchers": [
+			-4.3,
+			12.55
+		],
+		"B-R published: the runs_field column alone minus defence removed from pitchers": [
+			-4.33,
+			19.06
+		],
+		"B-R published, 2003-2025: all fielding columns / runs_field alone (sd)": [
+			13.72,
+			20.27
+		],
+		"B-R published, by era, all fielding columns [mean, sd]": {
+			"1998-2012": [
+				-0.95,
+				4.28
+			],
+			"2013-2025 no 2020": [
+				-8.49,
+				17.32
+			]
+		},
+		"B-R published: correlation of fielding given with defence removed": 0.947,
+		"FanGraphs published": "not measurable: the second-hand file has no FanGraphs run sub-totals",
+		"side facts (sd, runs per team-season)": {
+			"park term, batting side": 31.9,
+			"park term, pitching side": 33.3,
+			"park, net effect on run differential": 1.7,
+			"schedule, net effect on run differential": 9.3,
+			"offensive sequencing (real runs - BaseRuns)": 22.1,
+			"defensive sequencing": 23.7,
+			"sequencing, net": 32.7,
+			"team baserunning credit (ours)": 13.7,
+			"team ball-in-play result beyond batted-ball type (ours)": 39.1,
+			"B-R pitcher park runs vs our pitching park term: correlation, slope": [
+				0.961,
+				1.01
+			],
+			"B-R opponent adjustment for pitchers (within league) vs our pitching schedule term: sd, sd, correlation": [
+				9.7,
+				7.8,
+				0.661
+			]
+		}
+	},
+	"targets_vs_each_other_rmse_test_2015_2025_no_2020": {
+		"real vs pyth": 4.25,
+		"real vs bsr": 4.9,
+		"real vs park_only": 4.9,
+		"real vs neutral": 4.96,
+		"real vs third": 5.07,
+		"pyth vs third": 3.44,
+		"bsr vs pyth": 3.16,
+		"bsr vs park_only": 0.29,
+		"bsr vs neutral": 0.92,
+		"bsr vs third": 1.25,
+		"park_only vs pyth": 3.16,
+		"park_only vs third": 1.32,
+		"neutral vs pyth": 3.31,
+		"neutral vs park_only": 0.88,
+		"neutral vs third": 0.67
+	}
+}

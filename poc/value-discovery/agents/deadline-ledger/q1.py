@@ -121,6 +121,8 @@ def main() -> None:
 	nteam = pg.groupby(["season", "player"]).team.nunique()
 	single = nteam[nteam == 1].index
 	pre = pre.set_index(["season", "player"]); post = post.set_index(["season", "player"])
+	# a few ids appear on two teams through fielding-only rows: keep players with one row each side
+	pre, post = pre[~pre.index.duplicated(keep=False)], post[~post.index.duplicated(keep=False)]
 	idx = pre.index.intersection(post.index).intersection(single)
 	sa, sb = rate_table(pre.loc[idx].reset_index()), rate_table(post.loc[idx].reset_index())
 	Dm = stay.groupby("season").Dm.first()
@@ -138,8 +140,8 @@ def main() -> None:
 		("fielders, team BIP on/off", "fld", "y_fld", lambda r1, r2: (r1.fld_outs >= MIN_FO) & (r2.fld_outs >= MIN_FO) & (r2.n_on >= 300))]
 	for era, em_m, em_s in (("all seasons", np.ones(len(mv), bool), np.ones(len(ss), bool)), ("test 2015-2025", np.isin(ms, TEST), np.isin(ss, TEST))):
 		for lab, kind, y, sel in specs:
-			mm = (sel(a, b) & a.rwar_ok & em_m).to_numpy()
-			sm = (sel(sa, sb) & em_s).to_numpy()
+			mm = (sel(a, b) & a.rwar_ok & em_m).to_numpy().copy()
+			sm = (sel(sa, sb) & em_s).to_numpy().copy()
 			if kind == "fld":
 				mm &= b.y_fld.notna().to_numpy()
 				sm &= sb.y_fld.notna().to_numpy()

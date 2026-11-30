@@ -226,7 +226,8 @@ def x_bat(d: Data, R: np.ndarray, fold: np.ndarray | None = None, srow: np.ndarr
 	s = d.gs if srow is None else srow
 	x = np.zeros(len(d.g))
 	for j in range(9):
-		x += R[s, d.B[:, j], f] * d.expPA[d.gs, j]
+		# a pitcher batting is judged against other pitchers and is not a lineup choice: he carries zero
+		x += np.where(d.BPOS[:, j] == 1, 0.0, R[s, d.B[:, j], f] * d.expPA[d.gs, j])
 	return x
 
 

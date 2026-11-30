@@ -242,8 +242,8 @@ def variants(d: pd.DataFrame, rep_team: pd.Series) -> tuple[pd.DataFrame, dict]:
 		"K4a win-expectancy model's wins per run (no fit)": d.wpr,
 		"K5 per-inning PythagenPat, fitted exponent (M12)": alpha / d.rpw,
 		# K8 (added after the first scoring pass; post hoc): K3, times the season's win-expectancy
-		# wins per run relative to its 1998-2014 mean. Structural: the Markov model is built from
-		# the season's runs-to-end-of-inning distribution, never from wins.
+		# wins per run relative to its 1998-2014 mean. Not wins-free: summed WPA per game is the
+		# game's result, so the slope uses the season's game outcomes, pooled league-wide.
 		"K8 innings-aware x win-expectancy drift (post hoc)": 1 / (d.rpw + d.r_hi * b) * we_drift(d),
 	}
 	# fitted levels on train for K4b and K6, separately for each replacement scheme
@@ -258,6 +258,12 @@ def variants(d: pd.DataFrame, rep_team: pd.Series) -> tuple[pd.DataFrame, dict]:
 		l7 = fit_through_origin((tr.C / (tr.rpw + tr.r_hi * b)).to_numpy(), y)
 		params[f"K7 level ({rep_name})"] = round(l7, 4)
 		cv["K7 innings-aware, residual level fitted <=2014"] = l7 / (d.rpw + d.r_hi * b)
+		# K9 (post hoc): the same innings-aware form, its level fitted on <=2014 against the owner's
+		# neutral expected wins instead of real wins
+		ok = tr.nw.notna().to_numpy()
+		l9 = fit_through_origin((tr.C / (tr.rpw + tr.r_hi * b)).to_numpy()[ok], (tr.nw - rx[train]).to_numpy()[ok])
+		params[f"K9 level ({rep_name})"] = round(l9, 4)
+		cv["K9 innings-aware, level fitted <=2014 on the neutral target (post hoc)"] = l9 / (d.rpw + d.r_hi * b)
 		params[f"K4b level ({rep_name})"] = round(l4, 3)
 		params[f"K6 level ({rep_name})"] = round(l6, 4)
 		# K2 rolling scale on the eight previous seasons (the prior's report-4.5 refit)
@@ -343,6 +349,10 @@ def yardstick(d: pd.DataFrame, pred: pd.DataFrame, b: float) -> dict:
 	tgt_old = d.nw
 	tgt_new = d.nw * f
 	out = {}
+	tr = (season <= TRAIN_END) & d.nw.notna().to_numpy()
+	out["train real wins on PythagenPat neutral target: slope"] = boot_slope((tgt_old[tr] * 162 / d.g[tr]).to_numpy(), (d.wd[tr] * 162 / d.g[tr]).to_numpy())
+	out["train real wins on PythagenPat wins from real runs: slope"] = boot_slope((d.pw[tr] * 162 / d.g[tr]).to_numpy(), (d.wd[tr] * 162 / d.g[tr]).to_numpy())
+	out["test real wins on PythagenPat wins from real runs: slope"] = boot_slope((d.pw[m] * 162 / d.g[m]).to_numpy(), (d.wd[m] * 162 / d.g[m]).to_numpy())
 	for lab, t in (("PythagenPat neutral target", tgt_old), ("neutral target x win-expectancy drift", tgt_new)):
 		out[f"real wins on {lab}: slope"] = boot_slope((t[m] * 162 / d.g[m]).to_numpy(), (d.wd[m] * 162 / d.g[m]).to_numpy())
 		out[f"real wins on {lab}: calibration"] = calib((t[m] + d.g[m] / 2) * 162 / d.g[m], d.w[m] * 162 / d.g[m])
@@ -394,7 +404,7 @@ def main() -> None:
 		"K2 rolling 8-season scale": (pred[("old replacement", "K2 scale refitted yearly on previous 8 seasons")] - 0.5 * d.g - d.repx) / d.C * d.rpw / KAPPA,
 	}
 	fac["K8 innings-aware x win-expectancy drift"] = d.rpw / (d.rpw + d.r_hi * b) * we_drift(d) / KAPPA
-	fac["K8, same drift also applied to the target"] = (fac["K8 innings-aware x win-expectancy drift"], we_drift(d))
+	fac["K8, same drift also applied to the target (NOT comparable: different, less spread target)"] = (fac["K8 innings-aware x win-expectancy drift"], we_drift(d))
 	fac["K3 + replacement per game share (approximate)"] = (fac["K3 innings-aware"], None, True)
 	res["other_half_neutral_target"] = other_half(d, fac)
 	res["yardstick"] = yardstick(d, pred, b)

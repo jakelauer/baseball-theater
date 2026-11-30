@@ -12,6 +12,7 @@ BOARDS = {
 	"blocking": "catcher-blocking?game_type=Regular&n=1&season_end={y}&season_start={y}&split=no&team=&type=Cat&with_team_only=1&csv=true",
 	"brv": "baserunning-run-value?game_type=Regular&n=0&season_end={y}&season_start={y}&split=no&team=&type=Run&with_team_only=1&csv=true",
 	"cthrow": "catcher-throwing?game_type=Regular&n=1&season_end={y}&season_start={y}&split=no&team=&type=Cat&with_team_only=1&csv=true",
+	"prg": "pitcher-running-game?game_type=Regular&n=0&season_end={y}&season_start={y}&split=no&team=&type=Pit&with_team_only=1&csv=true",
 	"bsrv": "basestealing-run-value?game_type=Regular&n=0&season_end={y}&season_start={y}&split=no&team=&type=Run&with_team_only=1&csv=true",
 }
 OUT.mkdir(parents=True, exist_ok=True)

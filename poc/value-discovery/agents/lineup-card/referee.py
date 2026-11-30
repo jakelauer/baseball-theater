@@ -17,9 +17,9 @@ import pandas as pd
 
 from lib import PHI, RES, Boot, Credit, Data, demean, fmt, prior_mean, rate, sp_expbf, x_bat, x_fld, x_sp
 
-KB = (50, 100, 200, 400, 800)
-KP = (50, 100, 200, 400, 800)
-KF = (500, 1000, 2000, 4000, 8000, 16000)
+KB = (50, 100, 200, 400, 800, 1600)
+KP = (50, 100, 200, 400, 800, 1600, 3200, 6400)
+KF = (500, 1000, 2000, 4000, 8000, 16000, 32000)
 OUT: dict = {}
 
 
@@ -67,7 +67,7 @@ def main() -> None:
 		off[col] = dm(x_bat(d, rate(c.bV[col], c.bPA, best, m)))
 		tune[col] = {"k_pa": best, "prior_mean_per_600pa": 600 * m}
 	# ---- defence variants
-	DEF = {"seq": ("seq", "seq", PHI), "phi0": ("seq", "seq", 0.0), "phi1": ("seq", "seq", 1.0), "fg": ("fip", "full", PHI), "br": ("ra", "full", PHI), "ctx": ("ctx", "ctx", PHI)}
+	DEF = {"seq": ("seq", "seq", PHI), "phi0": ("seq", "seq", 0.0), "phi1": ("seq", "seq", 1.0), "fg": ("fip", "full", PHI), "br": ("ra", "full", PHI), "ctx": ("ctx", "ctx", PHI), "type": ("nonbip", "full", PHI)}
 	dfn, parts = {}, {}
 	for name, (pd_, fd_, phi) in DEF.items():
 		V, BF, BPv, BPbf = c.pit(pd_, phi)
@@ -91,6 +91,7 @@ def main() -> None:
 		"Baseball-Reference-design replica": ("off_lw", "br"),
 		"ours, phi = 0 (pitcher keeps the pot)": ("off_lw", "phi0"),
 		"ours, phi = 1 (fielders get the pot)": ("off_lw", "phi1"),
+		"pitcher K/BB/HR + batted-ball type, fielders full plays-made (drops the unexplained pot)": ("off_lw", "type"),
 		"ours, baserunning to nobody": ("off_nobr", "seq"),
 		"ours, baserunning residual to the batter": ("off_brbat", "seq"),
 	}
@@ -242,6 +243,26 @@ def main() -> None:
 		xfull, yfull = np.zeros(len(g)), np.zeros(len(g)); xfull[msk], yfull[msk] = xs_, ys_
 		r = bb.slope(xfull, yfull)
 		dec.append({"regression": f"offence, games with {lab} ({(te & msk).sum()} team-games)", "predictor": "ours offence", "coef": fmt(r), "sd_x": round(r["sd_x"], 3)})
+	# why is the offence slope above 1? split the lineup into regulars and everyone else, and vary the ballast
+	xr_, xn_ = np.zeros(len(g)), np.zeros(len(g))
+	isreg = np.array([[(t, p) in key for p in row] for t, row in zip(d.gts, d.B)])
+	for j in range(9):
+		v = np.where(d.BPOS[:, j] == 1, 0.0, Rb[d.gs, d.B[:, j], d.gfold] * d.expPA[d.gs, j])
+		xr_ += np.where(isreg[:, j], v, 0.0); xn_ += np.where(isreg[:, j], 0.0, v)
+	add("offence target ~ regulars' carried-over rates + non-regular starters' rates", ["regulars (started >60% of team games)", "other starters"], [dm(xr_), dm(xn_)], Y_off)
+	for k in KB:
+		for lab, mm in (("low-playing-time prior", m_b), ("prior = league average", 0.0)):
+			r = bt.slope(dm(x_bat(d, rate(c.bV["off_lw"], c.bPA, k, mm))), Y_off)
+			dec.append({"regression": f"offence slope by ballast: k = {k} PA, {lab}", "predictor": "ours offence", "coef": fmt(r) + f"; R2 at slope 1 = {100 * r['r2_at1']:.3f}%", "sd_x": round(r["sd_x"], 3)})
+	for k in KP:
+		for des in ("nonbip", "bipres"):
+			V_, BF_, BPv_, BPbf_ = c.pit(des, PHI)
+			r = bt.slope(dm(x_sp(d, rate(V_, BF_, k, prior_mean(V_, BF_, d, 200)), BPv_, BPbf_, exp=expbf)), Ynon if des == "nonbip" else Ybip)
+			dec.append({"regression": f"starter component slope by ballast: k = {k} BF", "predictor": des, "coef": fmt(r) + f"; R2 at slope 1 = {100 * r['r2_at1']:.3f}%", "sd_x": round(r["sd_x"], 3)})
+	for k in KF:
+		FV_, FO_ = c.fld("tz", PHI)
+		r = bt.slope(dm(x_fld(d, rate(FV_, FO_, k, prior_mean(FV_, FO_, d, 1000)), range(3, 10))), Ybip)
+		dec.append({"regression": f"fielders 3-9 plays-made slope by ballast: k = {k} outs", "predictor": "tz", "coef": fmt(r) + f"; R2 at slope 1 = {100 * r['r2_at1']:.3f}%", "sd_x": round(r["sd_x"], 3)})
 	dt = pd.DataFrame(dec); dt.to_csv(RES / "t4_decomposition.csv", index=False)
 	print("\nT4 decompositions\n", dt.to_string())
 	OUT["tuning"] = tune

@@ -1,0 +1,17 @@
+player,season,split,ballast,n,proj_mean,actual_mean,miss_mean,miss_sd,miss_abs_mean,miss_min,miss_max,team_effect_mean,team_effect_abs_mean,team_effect_sd
+Jake Arrieta,2015,chronological,none (raw rate),2,4.403,4.289,0.114,3.387,2.395,-2.281,2.51,-0.118,4.217,5.964
+Jake Arrieta,2015,chronological,test's ballast,2,3.772,4.289,-0.516,2.908,2.056,-2.573,1.54,-1.181,3.679,5.203
+Jake Arrieta,2015,random 20 seeds x 2 directions,none (raw rate),40,4.227,4.289,-0.061,1.28,0.997,-3.574,2.997,-0.103,1.727,2.232
+Jake Arrieta,2015,random 20 seeds x 2 directions,test's ballast,40,3.597,4.289,-0.692,1.221,1.077,-4.211,1.693,-1.214,1.879,2.117
+Byron Buxton,2017,chronological,none (raw rate),2,1.613,1.608,0.006,4.013,2.838,-2.832,2.843,0.079,5.518,7.804
+Byron Buxton,2017,chronological,test's ballast,2,0.904,1.608,-0.704,3.129,2.213,-2.916,1.509,-1.315,4.285,6.06
+Byron Buxton,2017,random 20 seeds x 2 directions,none (raw rate),40,1.618,1.608,0.01,1.25,0.99,-3.414,3.374,0.056,1.927,2.433
+Byron Buxton,2017,random 20 seeds x 2 directions,test's ballast,40,0.903,1.608,-0.705,0.967,0.943,-3.37,1.941,-1.339,1.828,1.861
+Clayton Kershaw,2016,chronological,none (raw rate),2,2.985,3.218,-0.233,0.497,0.352,-0.585,0.118,-0.41,0.628,0.888
+Clayton Kershaw,2016,chronological,test's ballast,2,2.056,3.218,-1.163,1.582,1.163,-2.281,-0.044,-1.969,1.969,2.682
+Clayton Kershaw,2016,random 20 seeds x 2 directions,none (raw rate),40,3.157,3.218,-0.061,0.895,0.726,-1.842,1.467,-0.103,1.285,1.566
+Clayton Kershaw,2016,random 20 seeds x 2 directions,test's ballast,40,2.523,3.218,-0.695,0.861,0.875,-2.522,0.703,-1.197,1.515,1.487
+Jorge Soler,2021,chronological,none (raw rate),2,0.574,0.709,-0.135,4.802,3.396,-3.531,3.26,-0.249,6.666,9.428
+Jorge Soler,2021,chronological,test's ballast,2,0.361,0.709,-0.349,3.865,2.733,-3.082,2.385,-0.671,5.365,7.587
+Jorge Soler,2021,random 20 seeds x 2 directions,none (raw rate),40,0.72,0.709,0.011,1.086,0.806,-2.279,2.572,0.014,1.562,2.1
+Jorge Soler,2021,random 20 seeds x 2 directions,test's ballast,40,0.429,0.709,-0.28,0.856,0.698,-2.113,1.591,-0.553,1.345,1.664

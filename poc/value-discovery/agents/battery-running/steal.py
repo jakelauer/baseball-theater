@@ -13,7 +13,7 @@ from lib import *
 
 OUT = "poc/value-discovery/agents/battery-running/out"
 import os; os.makedirs(OUT, exist_ok=True)
-log = open(f"{OUT}/steal.txt", "w")
+log = open(f"{OUT}/steal.txt", "a")
 def P(*a):
 	print(*a); print(*a, file=log); log.flush()
 
@@ -33,6 +33,7 @@ vcs = np.where(d.era == "train", d.outs_pre.map(rv[("train", "cs")]), d.outs_pre
 vpk = np.where(d.era == "train", d.outs_pre.map(rv[("train", "pk")]), d.outs_pre.map(rv[("test", "pk")]))
 d["rv"] = d.att * np.where(d.sb == 1, vsb, vcs) + d.pk * vpk
 d["dsc"] = vsb - vcs
+d.to_parquet(f"{SCR}/steal_opps_rv.parquet", index=False)
 
 CTX = ["season", "outs_pre", "r3", "inn_b", "sc_b"]
 FAC = {"runner": "runner", "pitcher": "pitcher", "catcher": "f2", "batter": "batter", "bteam": "bt_s"}
@@ -51,7 +52,10 @@ def tune(df, y, mins, label, facs=FAC):
 	return vc, lam
 
 
-for era, ys in [("train", TRAIN), ("test", TEST), ("rule2023", [2023, 2024, 2025])]:
+ERAS = {"train": TRAIN, "test": TEST, "rule2023": [2023, 2024, 2025]}
+for era in (sys.argv[1:] or ERAS):
+	ys = ERAS[era]
+	res = {}
 	df = d[d.season.isin(ys)].reset_index(drop=True)
 	vca, lama = tune(df, "att", MIN_A, f"{era} attempt per opportunity")
 	att = df[df.att == 1].reset_index(drop=True)
@@ -70,4 +74,4 @@ for era, ys in [("train", TRAIN), ("test", TEST), ("rule2023", [2023, 2024, 2025
 	for k, n in [("catcher", cn), ("pitcher", pn), ("runner", rn)]:
 		P(f"  {era} SD of true {k} running-game effect: {np.sqrt(max(vcr[k][0],0)) * n:.2f} runs/season at {n:.0f} opportunities")
 	res[era] = dict(lam_att=lama, lam_sb=lams, lam_pk=lamp, lam_rv=lamr, shares=ttl, cn=cn, pn=pn, rn=rn)
-json.dump(res, open(f"{SCR}/steal_tune.json", "w"), default=float, indent=1)
+	json.dump(res, open(f"{SCR}/steal_tune_{era}.json", "w"), default=float, indent=1)

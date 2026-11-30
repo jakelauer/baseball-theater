@@ -1,0 +1,23 @@
+regression,predictor,coef,sd_x
+defence target ~ pitcher (all balls in play kept) + fielders' full plays-made rating + catcher running game,"starter+bullpen, phi=0 value","+1.07 (+0.92, +1.21)",0.198
+defence target ~ pitcher (all balls in play kept) + fielders' full plays-made rating + catcher running game,fielders 3-9 plays-made (full),"+0.99 (+0.18, +1.77)",0.035
+defence target ~ pitcher (all balls in play kept) + fielders' full plays-made rating + catcher running game,catcher steals/passed balls,"+4.94 (-2.15, +11.73)",0.004
+ball-in-play residual target ~ starter's own BIP residual + fielders' plays-made,starter BIP residual vs his team,"+0.06 (-0.12, +0.24)",0.104
+ball-in-play residual target ~ starter's own BIP residual + fielders' plays-made,fielders 3-9 plays-made (full),"+0.91 (+0.42, +1.41)",0.035
+non-BIP + type target ~ starter's K/BB/HR/type value,starter non-residual value,"+0.97 (+0.88, +1.06)",0.235
+catcher running-game target ~ catcher's steals/passed-ball value,catcher steals/passed balls,"+1.08 (+0.71, +1.41)",0.004
+ball-in-play residual target ~ position 3 starter's plays-made (alone),pos 3,"+0.71 (-1.67, +2.93)",0.008
+ball-in-play residual target ~ position 4 starter's plays-made (alone),pos 4,"+1.18 (-0.17, +2.46)",0.013
+ball-in-play residual target ~ position 5 starter's plays-made (alone),pos 5,"+0.69 (-0.73, +2.04)",0.011
+ball-in-play residual target ~ position 6 starter's plays-made (alone),pos 6,"+2.25 (+1.04, +3.36)",0.014
+ball-in-play residual target ~ position 7 starter's plays-made (alone),pos 7,"+0.60 (-0.54, +1.68)",0.014
+ball-in-play residual target ~ position 8 starter's plays-made (alone),pos 8,"+0.50 (-0.62, +1.58)",0.016
+ball-in-play residual target ~ position 9 starter's plays-made (alone),pos 9,"+0.69 (-0.56, +1.84)",0.014
+offence target ~ batting (no baserunning) + runner-credited baserunning,batting events,"+1.33 (+1.10, +1.56)",0.113
+offence target ~ batting (no baserunning) + runner-credited baserunning,baserunning (runner credit),"+3.64 (+1.59, +5.69)",0.013
+baserunning target ~ runner-credited rate,baserunning to the runner,"+1.28 (+0.65, +1.89)",0.013
+baserunning target ~ batter-credited rate,baserunning residual to the batter,"+0.72 (+0.25, +1.18)",0.015
+baserunning target ~ both,to the runner,"+1.12 (+0.50, +1.73)",0.013
+baserunning target ~ both,to the batter,"+0.42 (-0.05, +0.90)",0.015
+"offence, games with a regular absent (36257 team-games)",ours offence,"+1.35 (+1.09, +1.62)",0.116
+"offence, games with all regulars present (12329 team-games)",ours offence,"+0.68 (-0.13, +1.48)",0.071

@@ -29,7 +29,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from lib import RES, RUN_COMPS, VARIANTS, boot_idx, choose_k, demean, fmt, pieces
+from lib import RES, RUN_COMPS, VARIANTS, boot_idx, choose_k, demean, fmt
 from run_wins import boot, setup
 
 OFF = ["r_bat", "r_br", "r_batctx", "r_ballgap"]
@@ -77,19 +77,14 @@ def run(design: str) -> pd.DataFrame:
 			Y = demean(t_dst[target]).to_numpy()
 			row = {"design": design, "target": target, "variant": name, "k_pos": kp, "k_pit": kq, "sd_arr_pos": round(float(X[test][:, 2].std()), 2), "sd_arr_pit": round(float(X[test][:, 3].std()), 2)}
 			for lab, sel, idx in (("test", test, idx_t), ("all", allrows, idx_a)):
-				b, _, d = boot(X[sel], Y[sel], idx, 2)
+				b, r2p, d = boot(X[sel], Y[sel], idx, 2)
 				_, r2q, dq = boot(X[sel], Y[sel], idx, 3)
 				row |= {f"{lab}__stay_pos": fmt(b[0], d[:, 0]), f"{lab}__arr_pos": fmt(b[2], d[:, 2]), f"{lab}__stay_pit": fmt(b[1], d[:, 1]), f"{lab}__arr_pit": fmt(b[3], d[:, 3]),
-					f"{lab}__partial_r2_arr_pos": fmt(_ if False else reg(X[sel], Y[sel], 2), d[:, -1], 3), f"{lab}__partial_r2_arr_pit": fmt(r2q, dq[:, -1], 3)}
+					f"{lab}__partial_r2_arr_pos": fmt(r2p, d[:, -1], 3), f"{lab}__partial_r2_arr_pit": fmt(r2q, dq[:, -1], 3)}
 			rows.append(row)
 	role = pd.DataFrame(rows)
 	role.to_csv(RES / f"r3_{design.lower()}__roles.csv", index=False)
 	return tab, role
-
-
-def reg(X: np.ndarray, y: np.ndarray, j: int) -> float:
-	from lib import reg_stats
-	return reg_stats(X, y, j)[1]
 
 
 if __name__ == "__main__":

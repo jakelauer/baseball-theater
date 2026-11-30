@@ -16,6 +16,26 @@ ALL = COMP + ["xbc", "xbc_all", "bad_all", "own_all"]
 def aggregate():
 	rr = add_derived(load_rr())
 	cols = [f"{c}_{u}" for c in COMP for u in ("r", "b")]
+	# for team-mate baselines that share no play with the player:
+	#  mates_<bucket> = what OTHER runners did on plays he was on; n_oth = how many other runners were on at his opportunities
+	#  pt_* = play totals counted once per play (on the lead runner's row); n_play = plays with anyone on
+	bc = rr.bases.values
+	nrun = (bc & 1) + ((bc >> 1) & 1) + ((bc >> 2) & 1)
+	rr["n_oth"] = ((nrun - 1) * rr.opp.values).astype(np.int16)
+	top = np.where(bc & 4, 3, np.where(bc & 2, 2, 1))
+	lead = rr.slot.values == top
+	for k in ("clean", "bad", "stl"):
+		rr[f"mates_{k}_r"] = rr[f"lead_{k}_r"] + rr[f"trail_{k}_r"]
+	rr["mates_all_r"] = rr.mates_clean_r + rr.mates_bad_r + rr.mates_stl_r
+	rr["own_all_r"] = rr.own_clean_r + rr.own_bad_r + rr.own_stl_r
+	rr["play_bad_r"] = rr.own_bad_r + rr.oth_bad_r
+	rr["play_xbc_r"] = rr.own_all_r + rr.oth_clean_r + rr.oth_bad_r + rr.oth_stl_r
+	rr["pt_bad_all_r"] = np.where(lead, rr.play_bad_r, 0).astype(np.float32)
+	rr["pt_xbc_r"] = np.where(lead, rr.play_xbc_r, 0).astype(np.float32)
+	rr["pt_batout_r"] = np.where(lead, rr.batout_r, 0).astype(np.float32)
+	rr["n_play"] = (lead & (rr.opp.values == 1)).astype(np.int8)
+	cols += ["mates_clean_r", "mates_bad_r", "mates_stl_r", "mates_all_r", "pt_bad_all_r", "pt_xbc_r", "pt_batout_r", "n_oth", "n_play"]
+	rr.drop(columns=["own_all_r"], inplace=True)
 	ag = rr.groupby(["pid", "season", "team", "half"], observed=True)[cols + ["opp"]].sum().reset_index()
 	for u in ("r", "b"):
 		ag[f"own_all_{u}"] = ag[f"own_clean_{u}"] + ag[f"own_bad_{u}"] + ag[f"own_stl_{u}"]
@@ -79,26 +99,38 @@ def sprint_link(ag):
 	return pd.DataFrame(rows)
 
 
-def movers(ag, u="r"):
-	"""Does the bucket travel with the player (old rate) or belong to the new team (new team-mates' rate)?"""
+def movers(ag):
+	"""Does the bucket travel with the player (his old rate), or does it belong to the new team (new team-mates' rate)?
+	Team-mates' rates use only plays the player was NOT on base for, so the two share no play.
+	Only the team each stint was played for counts (largest stint per season)."""
 	ag = ag[ag.season != 2020]
-	st = ag.groupby(["pid", "season", "team"])[[f"{c}_{u}" for c in ALL] + ["opp"]].sum().reset_index()
-	tm = st.groupby(["season", "team"])[[f"{c}_{u}" for c in ALL] + ["opp"]].sum().reset_index()
+	extra = ["mates_clean_r", "mates_bad_r", "mates_stl_r", "mates_all_r", "pt_bad_all_r", "pt_xbc_r", "pt_batout_r", "n_oth", "n_play"]
+	st = ag.groupby(["pid", "season", "team"])[[f"{c}_r" for c in ALL] + extra + ["opp"]].sum().reset_index()
+	tm = st.groupby(["season", "team"])[[f"{c}_r" for c in ALL] + extra + ["opp"]].sum().reset_index()
 	st = st.merge(tm, on=["season", "team"], suffixes=("", "_tm"))
-	main = st.sort_values("opp").groupby(["pid", "season"]).tail(1)  # largest stint that season; only that team's games count
+	main = st.sort_values("opp").groupby(["pid", "season"]).tail(1)
 	nx = main.copy()
 	nx["season"] -= 1
 	p = main.merge(nx, on=["pid", "season"], suffixes=("0", "1"))
 	p = p[(p.opp0 >= 150) & (p.opp1 >= 150)]
-	# seasons 2019->2021 are not adjacent after dropping 2020; pairs are strictly t, t+1
 	p["mover"] = p.team0 != p.team1
+
+	def mates(c, t):
+		if c in ("own_clean", "own_bad", "own_stl", "own_all"):
+			k = c.replace("own_", "")
+			num = p[f"{c}_r_tm{t}"] - p[f"{c}_r{t}"] - p[f"mates_{k}_r{t}"]
+			den = p[f"opp_tm{t}"] - p[f"opp{t}"] - p[f"n_oth{t}"]
+		else:  # play-total stats: team plays he was not on
+			pt = {"bad_all": "pt_bad_all_r", "xbc": "pt_xbc_r", "batout": "pt_batout_r"}[c]
+			num = p[f"{pt}_tm{t}"] - p[f"{c}_r{t}"]
+			den = p[f"n_play_tm{t}"] - p[f"opp{t}"]
+		return (num / den).values
 	rows = []
-	for c in ALL:
-		k = f"{c}_{u}"
+	for c in ("own_clean", "own_bad", "own_stl", "own_all", "bad_all", "batout", "xbc"):
+		k = f"{c}_r"
 		old = (p[k + "0"] / p.opp0).values
 		new = (p[k + "1"] / p.opp1).values
-		mates_new = ((p[k + "_tm1"] - p[k + "1"]) / (p["opp_tm1"] - p.opp1)).values
-		mates_old = ((p[k + "_tm0"] - p[k + "0"]) / (p["opp_tm0"] - p.opp0)).values
+		mates_new, mates_old = mates(c, 1), mates(c, 0)
 		for lab, msk in (("stayer", ~p.mover.values), ("mover", p.mover.values)):
 			X = np.column_stack([np.ones(msk.sum()), old[msk], mates_new[msk], mates_old[msk]])
 			y = new[msk]
@@ -107,7 +139,7 @@ def movers(ag, u="r"):
 				return np.linalg.lstsq(X[i], y[i], rcond=None)[0][1:]
 			b = fit(np.arange(len(y)))
 			ci = boot_ci(fit, p.pid.values[msk], 300)
-			rows.append(dict(comp=c, group=lab, n=int(msk.sum()), r_old_new=np.corrcoef(old[msk], y)[0, 1],
+			rows.append(dict(comp=c, group=lab, n=int(msk.sum()), r_old_new=np.corrcoef(old[msk], y)[0, 1], r_matesnew_new=np.corrcoef(mates_new[msk], y)[0, 1],
 				b_own_old=b[0], own_lo=ci[0][0], own_hi=ci[1][0], b_mates_new=b[1], mn_lo=ci[0][1], mn_hi=ci[1][1], b_mates_old=b[2], mo_lo=ci[0][2], mo_hi=ci[1][2]))
 	return pd.DataFrame(rows)
 

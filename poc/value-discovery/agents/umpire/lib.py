@@ -10,32 +10,37 @@ def codes(*cols):
     df=pd.DataFrame({i:c for i,c in enumerate(cols)})
     return pd.factorize(pd.MultiIndex.from_frame(df))[0].astype(np.int32)
 
-def load_pa():
-    pa=pd.read_parquet(f'{SC}/pa.parquet')
-    # game ordinal within umpire-season -> odd/even half (pre-declared split)
-    g=pa[['gid','date','umphome','season']].drop_duplicates('gid').sort_values(['umphome','season','date','gid'])
-    g['ord']=g.groupby(['umphome','season']).cumcount()
-    g['half']=(g['ord']%2).astype(np.int8)
-    pa=pa.merge(g[['gid','ord','half']],on='gid',how='left')
+def load_pa(cols=None):
+    """PA table (regular season). Strings become int codes (columns ending _c) to keep memory small; names kept in .attrs."""
+    pa=pd.read_parquet(f'{SC}/pa.parquet',columns=cols)
+    for c in ['gid','umphome','batter','pitcher','site','batteam','pitteam']:
+        if c in pa:
+            f,u=pd.factorize(pa[c]); pa[c+'_c']=f.astype(np.int32); pa.attrs[c]=np.asarray(u,dtype=object); del pa[c]
     return pa
 
-def als(y, factors, lams, w=None, iters=25, tol=1e-7):
+def add_half(pa):
+    """game ordinal within umpire-season (by date, gid) -> odd/even half (pre-declared split)"""
+    g=pa[['gid_c','date','umphome_c','season']].drop_duplicates('gid_c').sort_values(['umphome_c','season','date','gid_c'])
+    g['ord']=g.groupby(['umphome_c','season']).cumcount(); g['half']=(g['ord']%2).astype(np.int8)
+    m=pd.Series(g.half.values,index=g.gid_c.values); o=pd.Series(g['ord'].values,index=g.gid_c.values)
+    pa['half']=m.reindex(pa.gid_c.values).values; pa['ord']=o.reindex(pa.gid_c.values).values
+    return pa
+
+def als(y, factors, lams, w=None, iters=25, tol=1e-6):
     """Ridge additive model y = mu + sum_f theta_f[idx_f], each theta_f shrunk to 0 with penalty lam_f (in weight units).
-    factors: list of (int array codes). Returns mu, thetas, fitted."""
-    n=len(y); w=np.ones(n) if w is None else w
-    mu=np.average(y,weights=w); thetas=[np.zeros(c.max()+1) for c in factors]
-    fit=[np.zeros(n) for _ in factors]
-    sw=[np.bincount(c,weights=w,minlength=len(t)) for c,t in zip(factors,thetas)]
-    prev=None
+    Memory-lean (float32 running fit). Returns mu, thetas, fitted."""
+    n=len(y); y=np.asarray(y,np.float32); w=None if w is None else np.asarray(w,np.float32)
+    mu=np.float32(np.average(y,weights=w)); thetas=[np.zeros(c.max()+1,np.float32) for c in factors]
+    sw=[(np.bincount(c,minlength=len(t)) if w is None else np.bincount(c,weights=w,minlength=len(t))).astype(np.float64) for c,t in zip(factors,thetas)]
+    tot=np.full(n,mu,np.float32); prev=None
     for it in range(iters):
         for k,(c,t) in enumerate(zip(factors,thetas)):
-            others=mu+sum(fit[j] for j in range(len(factors)) if j!=k)
-            r=y-others
-            num=np.bincount(c,weights=w*r,minlength=len(t))
-            t[:]=num/(sw[k]+lams[k]); fit[k]=t[c]
-        tot=mu+sum(fit)
-        mu+=np.average(y-tot,weights=w); tot=mu+sum(fit)
-        sse=np.sum(w*(y-tot)**2)
+            r=y-tot; r+=t[c]
+            num=np.bincount(c,weights=(r if w is None else r*w),minlength=len(t))
+            nt=(num/(sw[k]+lams[k])).astype(np.float32)
+            tot+=nt[c]-t[c]; t[:]=nt; del r
+        d=np.float32(np.average(y-tot,weights=w)); mu+=d; tot+=d
+        sse=float(np.average((y-tot)**2,weights=w))
         if prev is not None and abs(prev-sse)<tol*sse: break
         prev=sse
     return mu,thetas,tot

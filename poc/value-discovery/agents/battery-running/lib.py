@@ -27,7 +27,7 @@ def load(years, cols=None, filt=None):
 	return pd.concat(out, ignore_index=True)
 
 
-def fit(df, y, w, factors, ctx, ctx_scale=100.0, iters=400):
+def fit(df, y, w, factors, ctx, ctx_scale=100.0, iters=300):
 	"""factors: {name: (column, lambda)}; ctx: list of categorical columns.
 	Returns (effects {name: Series indexed by level}, fitted array, intercept)."""
 	n = len(df)
@@ -47,7 +47,7 @@ def fit(df, y, w, factors, ctx, ctx_scale=100.0, iters=400):
 	X = sp.hstack(blocks).tocsr()
 	sw = np.sqrt(wv)
 	Xw = sp.diags(sw) @ X
-	b = lsqr(Xw, sw * (yv - mu), damp=1.0, iter_lim=iters, atol=1e-10, btol=1e-10)[0]
+	b = lsqr(Xw, sw * (yv - mu), damp=1.0, iter_lim=iters, atol=1e-7, btol=1e-7)[0]
 	fitted = mu + X @ b
 	eff, k = {}, 0
 	for name, uniq, sc in meta:

@@ -64,26 +64,182 @@ oth_clean    -0.121 -0.160 -0.075 2769                    -0.249    -0.242      
   own_all     0.610  0.576  0.642 2769                     2.336     0.745       476
 
 ## Mover vs stayer, runs per opportunity, all seasons
-     comp  group    n  r_old_new  b_own_old  own_lo  own_hi  b_mates_new  mn_lo  mn_hi  b_mates_old  mo_lo  mo_hi
-own_clean stayer 4327      0.418      0.419   0.381   0.452       -0.093 -0.208  0.014       -0.019 -0.124  0.072
-own_clean  mover 1247      0.389      0.379   0.324   0.436       -0.084 -0.290  0.088       -0.278 -0.450 -0.103
-  own_bad stayer 4327      0.120      0.116   0.089   0.146        0.365  0.287  0.449        0.016 -0.062  0.099
-  own_bad  mover 1247      0.124      0.132   0.081   0.195        0.524  0.367  0.690       -0.193 -0.355 -0.053
-  own_stl stayer 4327      0.637      0.632   0.590   0.670        0.147  0.063  0.231       -0.112 -0.209 -0.018
-  own_stl  mover 1247      0.607      0.578   0.518   0.641        0.227  0.097  0.375       -0.167 -0.325 -0.034
-oth_clean stayer 4327      0.071      0.052   0.012   0.078        0.427  0.354  0.510        0.084 -0.001  0.156
-oth_clean  mover 1247      0.018      0.020  -0.038   0.071        0.437  0.289  0.587        0.035 -0.105  0.176
-  oth_bad stayer 4327      0.021      0.017  -0.012   0.047        0.559  0.485  0.618        0.010 -0.066  0.085
-  oth_bad  mover 1247     -0.081     -0.068  -0.115  -0.015        0.704  0.575  0.824       -0.144 -0.260 -0.014
-  oth_stl stayer 4327      0.139      0.090   0.053   0.125        0.606  0.525  0.687        0.083  0.005  0.152
-  oth_stl  mover 1247      0.066      0.077   0.028   0.124        0.549  0.420  0.690       -0.058 -0.216  0.087
-   batout stayer 4327      0.201      0.173   0.140   0.205        0.582  0.508  0.643       -0.044 -0.108  0.034
-   batout  mover 1247      0.090      0.088   0.027   0.139        0.718  0.585  0.840       -0.081 -0.202  0.042
-      xbc stayer 4327      0.446      0.450   0.417   0.483        0.510  0.440  0.585       -0.221 -0.290 -0.154
-      xbc  mover 1247      0.376      0.399   0.349   0.457        0.659  0.533  0.773       -0.301 -0.457 -0.166
-  xbc_all stayer 4327      0.297      0.287   0.251   0.319        0.507  0.434  0.574       -0.128 -0.196 -0.051
-  xbc_all  mover 1247      0.206      0.212   0.161   0.266        0.694  0.549  0.815       -0.173 -0.298 -0.041
-  bad_all stayer 4327      0.064      0.059   0.029   0.090        0.558  0.487  0.618       -0.003 -0.078  0.072
-  bad_all  mover 1247      0.014      0.029  -0.019   0.082        0.714  0.589  0.854       -0.172 -0.297 -0.042
-  own_all stayer 4327      0.605      0.605   0.566   0.634        0.015 -0.080  0.121       -0.111 -0.213 -0.012
-  own_all  mover 1247      0.582      0.561   0.512   0.614        0.123 -0.040  0.276       -0.331 -0.504 -0.168
+     comp  group    n  r_old_new  r_matesnew_new  b_own_old  own_lo  own_hi  b_mates_new  mn_lo  mn_hi  b_mates_old  mo_lo  mo_hi
+own_clean stayer 4327      0.418          -0.048      0.418   0.380   0.452       -0.081 -0.197  0.022       -0.051 -0.152  0.045
+own_clean  mover 1247      0.389          -0.074      0.376   0.322   0.433       -0.118 -0.332  0.063       -0.275 -0.462 -0.096
+  own_bad stayer 4327      0.120           0.032      0.120   0.091   0.150        0.065 -0.003  0.143        0.071 -0.003  0.146
+  own_bad  mover 1247      0.124           0.082      0.123   0.069   0.185        0.241  0.086  0.395       -0.156 -0.318 -0.010
+  own_stl stayer 4327      0.637           0.019      0.632   0.590   0.670        0.101  0.020  0.178       -0.101 -0.194 -0.008
+  own_stl  mover 1247      0.607          -0.010      0.576   0.517   0.640        0.178  0.047  0.317       -0.168 -0.316 -0.046
+  own_all stayer 4327      0.605          -0.075      0.603   0.563   0.633       -0.064 -0.164  0.036       -0.080 -0.184  0.017
+  own_all  mover 1247      0.582          -0.074      0.556   0.508   0.610        0.042 -0.121  0.196       -0.304 -0.476 -0.136
+  bad_all stayer 4327      0.064           0.032      0.064   0.034   0.097        0.082 -0.003  0.161        0.075 -0.023  0.163
+  bad_all  mover 1247      0.014           0.102      0.014  -0.032   0.071        0.330  0.170  0.513       -0.157 -0.322  0.024
+   batout stayer 4327      0.201           0.137      0.182   0.149   0.214        0.230  0.139  0.313        0.172  0.097  0.260
+   batout  mover 1247      0.090           0.190      0.087   0.025   0.141        0.506  0.336  0.656       -0.065 -0.203  0.101
+      xbc stayer 4327      0.446           0.042      0.450   0.418   0.480        0.093  0.005  0.179       -0.039 -0.118  0.041
+      xbc  mover 1247      0.376           0.093      0.380   0.329   0.438        0.382  0.234  0.534       -0.274 -0.455 -0.130
+
+## Mover vs stayer, runs per opportunity, test 2015-2025 only
+     comp  group    n  r_old_new  r_matesnew_new  b_own_old  own_lo  own_hi  b_mates_new  mn_lo  mn_hi  b_mates_old  mo_lo  mo_hi
+own_clean stayer 1361      0.440          -0.061      0.431   0.377   0.492       -0.216 -0.410 -0.055        0.069 -0.087  0.274
+own_clean  mover  371      0.380          -0.077      0.354   0.245   0.459       -0.142 -0.553  0.267       -0.398 -0.737 -0.032
+  own_bad stayer 1361      0.109           0.011      0.110   0.054   0.176       -0.021 -0.200  0.120        0.158  0.004  0.305
+  own_bad  mover  371      0.129           0.034      0.124   0.019   0.233        0.118 -0.233  0.479       -0.302 -0.613 -0.018
+  own_stl stayer 1361      0.616           0.023      0.591   0.529   0.651        0.105 -0.060  0.252       -0.123 -0.297  0.033
+  own_stl  mover  371      0.582           0.021      0.584   0.484   0.678        0.229 -0.070  0.465       -0.261 -0.547  0.002
+  own_all stayer 1361      0.611          -0.104      0.593   0.547   0.638       -0.217 -0.395 -0.047       -0.039 -0.206  0.111
+  own_all  mover  371      0.550          -0.114      0.509   0.410   0.604       -0.197 -0.507  0.082       -0.405 -0.737 -0.069
+  bad_all stayer 1361      0.035           0.040      0.032  -0.028   0.095        0.098 -0.070  0.255        0.186  0.021  0.376
+  bad_all  mover  371      0.010           0.066      0.017  -0.064   0.120        0.243 -0.145  0.589       -0.373 -0.741 -0.058
+   batout stayer 1361      0.127           0.194      0.090   0.039   0.150        0.393  0.235  0.531        0.214  0.053  0.385
+   batout  mover  371      0.007           0.186     -0.008  -0.108   0.103        0.476  0.162  0.763        0.007 -0.259  0.291
+      xbc stayer 1361      0.444           0.043      0.439   0.393   0.489       -0.041 -0.197  0.117        0.115 -0.046  0.278
+      xbc  mover  371      0.290           0.084      0.298   0.187   0.415        0.333  0.059  0.596       -0.276 -0.541  0.001
+
+## Mover vs stayer, runs per opportunity, fit 1998-2014 only
+     comp  group    n  r_old_new  r_matesnew_new  b_own_old  own_lo  own_hi  b_mates_new  mn_lo  mn_hi  b_mates_old  mo_lo  mo_hi
+own_clean stayer 2804      0.404          -0.046      0.405   0.360   0.448       -0.043 -0.170  0.064       -0.101 -0.221  0.025
+own_clean  mover  826      0.388          -0.057      0.381   0.303   0.442       -0.054 -0.305  0.151       -0.232 -0.451 -0.038
+  own_bad stayer 2804      0.119           0.045      0.119   0.076   0.153        0.119  0.026  0.225        0.017 -0.074  0.106
+  own_bad  mover  826      0.113           0.102      0.113   0.044   0.175        0.292  0.093  0.475       -0.088 -0.273  0.111
+  own_stl stayer 2804      0.647           0.015      0.646   0.602   0.687        0.098  0.009  0.182       -0.097 -0.206 -0.002
+  own_stl  mover  826      0.612          -0.021      0.573   0.491   0.662        0.152 -0.032  0.351       -0.137 -0.326  0.028
+  own_all stayer 2804      0.602          -0.068      0.600   0.562   0.638       -0.010 -0.122  0.100       -0.105 -0.222  0.021
+  own_all  mover  826      0.597          -0.047      0.579   0.516   0.639        0.160 -0.040  0.343       -0.224 -0.415 -0.019
+  bad_all stayer 2804      0.075           0.025      0.076   0.040   0.109        0.078 -0.031  0.214       -0.007 -0.119  0.096
+  bad_all  mover  826      0.011           0.119      0.006  -0.062   0.072        0.378  0.138  0.590       -0.055 -0.290  0.151
+   batout stayer 2804      0.227           0.106      0.211   0.173   0.255        0.156  0.060  0.275        0.148  0.035  0.236
+   batout  mover  826      0.121           0.190      0.123   0.063   0.188        0.524  0.307  0.701       -0.077 -0.249  0.075
+      xbc stayer 2804      0.448           0.039      0.455   0.412   0.492        0.149  0.034  0.249       -0.112 -0.214 -0.011
+      xbc  mover  826      0.421           0.103      0.422   0.355   0.485        0.413  0.236  0.612       -0.236 -0.425 -0.027
+
+### XBC+ bases (team extra bases above average while he is on, given the batting event): 2025, min 150 times on base at a plate appearance
+Top 10
+               name  opp     xbc_b  own_clean_r  own_bad_r  own_stl_r  oth_clean_r  oth_bad_r
+     José Caballero  266 65.099998         -0.2        1.2        6.5         -0.4        4.7
+        Trea Turner  435 62.700001          3.1        1.1        5.1          1.4       -0.1
+   Chandler Simpson  311 59.500000          5.9        2.1        7.7         -1.2        0.3
+Pete Crow-Armstrong  309 56.500000          4.8        1.3        5.1          1.4        2.0
+        Jake Mangum  301 55.599998          0.2        5.1        4.7          7.2        2.1
+         Joey Ortiz  301 55.200001          2.6        5.0        1.3          1.1        5.9
+       Taylor Walls  203 52.799999          1.4        4.9        1.5          2.2        5.1
+    Elly De La Cruz  399 47.700001          6.2        1.3        5.5         -1.7       -2.2
+       Brice Turang  467 45.200001          5.4        2.7        2.0          4.8        3.8
+       Victor Scott  291 44.099998          4.1       -0.6        6.7         -2.3        0.7
+Bottom 10
+              name  opp      xbc_b  own_clean_r  own_bad_r  own_stl_r  oth_clean_r  oth_bad_r
+         Ty France  301 -32.000000         -1.5       -1.4       -1.1         -2.7       -0.7
+    Salvador Pérez  307 -32.200001         -5.5       -2.0       -2.3          1.1       -1.4
+    Bryan Reynolds  391 -35.200001          2.2       -3.3       -2.8         -5.8       -4.0
+      Brent Rooker  380 -35.500000         -0.2       -3.7       -1.9         -2.1       -3.2
+      Jacob Wilson  377 -36.299999         -1.6       -2.0       -1.1         -4.8       -4.1
+       Pete Alonso  400 -38.299999         -2.4       -0.2       -3.0         -2.8       -2.0
+ Vladimir Guerrero  500 -40.700001          0.4       -2.6       -2.7         -7.2       -2.2
+Vinnie Pasquantino  358 -41.299999         -6.8       -2.2       -2.1          0.6       -1.9
+  Andrew McCutchen  347 -44.700001         -5.5       -0.8       -2.2         -2.0        0.6
+    Alejandro Kirk  299 -46.400002         -7.8       -0.7       -1.8          0.3       -1.8
+
+### XBC+ runs: 2025, min 150 times on base at a plate appearance
+Top 10
+               name  opp     xbc_r  own_clean_r  own_bad_r  own_stl_r  oth_clean_r  oth_bad_r
+        Jake Mangum  301 20.100000          0.2        5.1        4.7          7.2        2.1
+       Brice Turang  467 19.200001          5.4        2.7        2.0          4.8        3.8
+       Taylor Walls  203 17.700001          1.4        4.9        1.5          2.2        5.1
+         Joey Ortiz  301 17.700001          2.6        5.0        1.3          1.1        5.9
+       Trevor Story  382 16.100000          1.0        2.4        6.5          4.8        1.1
+     Fernando Tatís  476 15.900000          8.4        2.0        5.9         -1.2        0.2
+   Chandler Simpson  311 15.500000          5.9        2.1        7.7         -1.2        0.3
+   Francisco Lindor  467 15.100000          4.4        4.7        4.4          0.0        0.6
+Pete Crow-Armstrong  309 14.800000          4.8        1.3        5.1          1.4        2.0
+      Manny Machado  429 13.800000         -0.6        3.6        1.4          3.5        4.7
+Bottom 10
+              name  opp  xbc_r  own_clean_r  own_bad_r  own_stl_r  oth_clean_r  oth_bad_r
+       Pete Alonso  400  -10.5         -2.4       -0.2       -3.0         -2.8       -2.0
+         Alec Bohm  348  -10.8         -5.4       -2.5       -1.9          1.0       -1.7
+       Taylor Ward  389  -11.2         -0.5       -1.6       -1.1         -5.3       -1.5
+       Edgar Quero  249  -11.4         -3.1       -2.4       -2.8         -0.0       -2.7
+      Brent Rooker  380  -11.8         -0.2       -3.7       -1.9         -2.1       -3.2
+    Alejandro Kirk  299  -12.1         -7.8       -0.7       -1.8          0.3       -1.8
+    Bryan Reynolds  391  -12.5          2.2       -3.3       -2.8         -5.8       -4.0
+Vinnie Pasquantino  358  -13.2         -6.8       -2.2       -2.1          0.6       -1.9
+ Vladimir Guerrero  500  -13.3          0.4       -2.6       -2.7         -7.2       -2.2
+      Jacob Wilson  377  -14.1         -1.6       -2.0       -1.1         -4.8       -4.1
+
+### Runner's own credit, runs (clean + bad-defence + steals): 2025, min 150 times on base at a plate appearance
+Top 10
+               name  opp  own_all_r  own_clean_r  own_bad_r  own_stl_r  oth_clean_r  oth_bad_r
+     Corbin Carroll  395  16.700001         10.7       -1.0        7.1         -4.3       -2.8
+     Fernando Tatís  476  16.200001          8.4        2.0        5.9         -1.2        0.2
+   Chandler Simpson  311  15.800000          5.9        2.1        7.7         -1.2        0.3
+   Francisco Lindor  467  13.600000          4.4        4.7        4.4          0.0        0.6
+    Elly De La Cruz  399  13.100000          6.2        1.3        5.5         -1.7       -2.2
+         Oneil Cruz  300  12.000000          2.3        1.2        8.5         -3.4        0.2
+   Gunnar Henderson  428  11.600000          5.8       -0.4        6.3         -4.2        1.3
+       José Ramírez  416  11.300000          3.0       -0.5        8.8          1.1       -0.0
+       Byron Buxton  301  11.300000          6.2       -0.1        5.3         -3.6        0.2
+Pete Crow-Armstrong  309  11.100000          4.8        1.3        5.1          1.4        2.0
+Bottom 10
+              name  opp  own_all_r  own_clean_r  own_bad_r  own_stl_r  oth_clean_r  oth_bad_r
+  Andrew McCutchen  347       -8.6         -5.5       -0.8       -2.2         -2.0        0.6
+      Corey Seager  306       -8.6         -9.2        1.9       -1.3          7.4        1.5
+     Isaac Paredes  292       -8.8         -5.8       -0.9       -2.2          0.6        0.3
+     Andrew Vaughn  234       -8.9         -6.4       -0.4       -2.1          1.3       -0.9
+     Rafael Devers  510       -9.4         -6.3        0.3       -3.3          1.5        1.4
+    Salvador Pérez  307       -9.9         -5.5       -2.0       -2.3          1.1       -1.4
+         Alec Bohm  348       -9.9         -5.4       -2.5       -1.9          1.0       -1.7
+    Alejandro Kirk  299      -10.2         -7.8       -0.7       -1.8          0.3       -1.8
+         Josh Bell  290      -10.7         -8.4       -0.4       -1.9          3.7       -0.3
+Vinnie Pasquantino  358      -11.1         -6.8       -2.2       -2.1          0.6       -1.9
+
+### Bad-defence bases above average while he is on (all team-mates): 2025, min 150 times on base at a plate appearance
+Top 10
+          name  opp  bad_all_b  own_clean_r  own_bad_r  own_stl_r  oth_clean_r  oth_bad_r
+    Joey Ortiz  301  26.299999          2.6        5.0        1.3          1.1        5.9
+    Masyn Winn  328  25.299999          1.6        4.1       -0.9         -1.0        4.4
+  Taylor Walls  203  22.799999          1.4        4.9        1.5          2.2        5.1
+  Brice Turang  467  22.100000          5.4        2.7        2.0          4.8        3.8
+Xavier Edwards  430  20.799999          3.4        3.2        1.7         -2.1        3.5
+   Jake Mangum  301  19.500000          0.2        5.1        4.7          7.2        2.1
+Carlos Narváez  230  16.500000         -1.8        1.4       -1.9          4.3        2.8
+ Manny Machado  429  14.900000         -0.6        3.6        1.4          3.5        4.7
+José Caballero  266  14.800000         -0.2        1.2        6.5         -0.4        4.7
+ Javier Sanoja  204  14.800000         -0.5        4.4       -1.0          1.8        2.4
+Bottom 10
+             name  opp  bad_all_b  own_clean_r  own_bad_r  own_stl_r  oth_clean_r  oth_bad_r
+     Alex Bregman  336      -13.1          4.7       -3.4       -2.4         -2.3       -1.5
+      Edgar Quero  249      -13.1         -3.1       -2.4       -2.8         -0.0       -2.7
+Vladimir Guerrero  500      -14.7          0.4       -2.6       -2.7         -7.2       -2.2
+     Jacob Wilson  377      -15.7         -1.6       -2.0       -1.1         -4.8       -4.1
+     Willy Adames  420      -16.9          6.5       -3.1       -1.0         -1.5       -2.4
+     Heliot Ramos  425      -17.6          4.6       -3.4       -3.4         -0.5       -3.4
+   Bryan Reynolds  391      -17.6          2.2       -3.3       -2.8         -5.8       -4.0
+      Josh Naylor  377      -18.1         -4.0       -3.3        5.8         -3.9       -3.9
+        Juan Soto  520      -18.4         -1.4       -3.1        6.7         -3.3       -4.6
+     Brent Rooker  380      -19.4         -0.2       -3.7       -1.9         -2.1       -3.2
+
+### His own bad-defence runs: 2025, min 150 times on base at a plate appearance
+Top 10
+            name  opp  own_bad_r  own_clean_r  own_bad_r  own_stl_r  oth_clean_r  oth_bad_r
+     Jake Mangum  301        5.1          0.2        5.1        4.7          7.2        2.1
+      Joey Ortiz  301        5.0          2.6        5.0        1.3          1.1        5.9
+    Taylor Walls  203        4.9          1.4        4.9        1.5          2.2        5.1
+Francisco Lindor  467        4.7          4.4        4.7        4.4          0.0        0.6
+   Javier Sanoja  204        4.4         -0.5        4.4       -1.0          1.8        2.4
+    Jarren Duran  433        4.4          2.9        4.4        3.0         -0.8        0.7
+      Masyn Winn  328        4.1          1.6        4.1       -0.9         -1.0        4.4
+  Cody Bellinger  392        3.6         -3.4        3.6        1.0          1.0        0.7
+   Manny Machado  429        3.6         -0.6        3.6        1.4          3.5        4.7
+   Miguel Vargas  357        3.5          4.0        3.5       -0.9          1.5        0.2
+Bottom 10
+          name  opp  own_bad_r  own_clean_r  own_bad_r  own_stl_r  oth_clean_r  oth_bad_r
+     Joey Bart  218       -2.7         -3.5       -2.7       -1.5          2.8       -0.5
+Ke'Bryan Hayes  365       -2.9         -4.0       -2.9        1.1          0.3       -0.5
+     Juan Soto  520       -3.1         -1.4       -3.1        6.7         -3.3       -4.6
+  Willy Adames  420       -3.1          6.5       -3.1       -1.0         -1.5       -2.4
+   Ketel Marte  401       -3.2         -1.7       -3.2       -2.0         -0.9       -0.5
+   Josh Naylor  377       -3.3         -4.0       -3.3        5.8         -3.9       -3.9
+Bryan Reynolds  391       -3.3          2.2       -3.3       -2.8         -5.8       -4.0
+  Heliot Ramos  425       -3.4          4.6       -3.4       -3.4         -0.5       -3.4
+  Alex Bregman  336       -3.4          4.7       -3.4       -2.4         -2.3       -1.5
+  Brent Rooker  380       -3.7         -0.2       -3.7       -1.9         -2.1       -3.2

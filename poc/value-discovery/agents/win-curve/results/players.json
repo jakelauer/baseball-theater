@@ -1,0 +1,46 @@
+{
+	"split_half_r_decided_share (stints with >=150 PA each half)": [
+		0.315,
+		0.293,
+		0.335,
+		6920
+	],
+	"year_to_year_r_share_stayers": [
+		0.324,
+		0.295,
+		0.353,
+		3627
+	],
+	"year_to_year_r_excess_over_team_stayers": [
+		0.449,
+		0.422,
+		0.476,
+		3627
+	],
+	"year_to_year_r_team_share_stayers (control: team's own share)": [
+		0.173,
+		0.142,
+		0.203,
+		3627
+	],
+	"year_to_year_r_share_movers": [
+		0.186,
+		0.111,
+		0.258,
+		725
+	],
+	"year_to_year_r_excess_over_team_movers": [
+		0.307,
+		0.238,
+		0.377,
+		725
+	],
+	"year_to_year_r_team_share_movers (control: team's own share)": [
+		0.098,
+		0.029,
+		0.167,
+		725
+	],
+	"sd_share": 0.0265,
+	"mean_share": 0.1667
+}

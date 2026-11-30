@@ -18,6 +18,10 @@ the same amount PA by PA, so the battery total does not change.
 """
 from __future__ import annotations
 
+import os
+
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 from pathlib import Path
 
 import numpy as np
@@ -135,7 +139,13 @@ def main():
 	for y in years:
 		if pd.read_parquet(SCR / f"pa_{y}.parquet", columns=["ok"]).ok.sum() == 0:
 			continue
-		c, p = season(y)
+		fc, fp = SCR / f"cat_{y}.parquet", SCR / f"pit_{y}.parquet"
+		if fc.exists() and fp.exists():  # per-season cache so an interrupted run resumes
+			c, p = pd.read_parquet(fc), pd.read_parquet(fp)
+		else:
+			c, p = season(y)
+			c.to_parquet(fc, index=False)
+			p.to_parquet(fp, index=False)
 		cats.append(c)
 		pits.append(p)
 		print(y, "catchers", len(c), "pitchers", len(p), flush=True)

@@ -7,6 +7,7 @@ Outputs (git-ignored scratch/):
                        batted and pitched, plate appearances, runs scored/allowed in
                        "decided" states (win expectancy of the batting side >= .95 or
                        <= .05 before the play), game parity (odd/even team game number).
+  wpr.parquet          per season: win-expectancy wins per run (see wins_per_run).
   batter_season.parquet  one row per batter per team stint per season: PA, PA in decided
                        states, and his linear-weight runs split into decided / live states.
                        Used for the player-level (mover vs stayer) test of "wasted runs".
@@ -62,7 +63,23 @@ def season_tables(y: int) -> tuple[pd.DataFrame, pd.DataFrame]:
 	return t, b
 
 
+def wins_per_run(y: int) -> float:
+	"""Season's win-expectancy wins per run: through-origin slope, over team-games, of the
+	team's win probability added (sum of dwe batting minus pitching) on its RE24 run value.
+	`dwe` comes from the prior study's Markov model built on that season's runs-to-end-of-
+	inning distribution (poc/war/events.py). The model itself uses no results, but a game's
+	summed dwe equals its actual result minus the starting win expectancy, so this slope DOES
+	use that season's game outcomes, pooled league-wide into one number (no team record)."""
+	e = pd.read_parquet(WARDATA / "events" / f"{y}.parquet", columns=["gid", "batteam", "pitteam", "dre", "dwe"])
+	o = e.groupby(["gid", "batteam"])[["dre", "dwe"]].sum()
+	d = e.groupby(["gid", "pitteam"])[["dre", "dwe"]].sum()
+	o.index.names = d.index.names = ["gid", "team"]
+	t = o.sub(d, fill_value=0)
+	return float((t.dre * t.dwe).sum() / (t.dre ** 2).sum())
+
+
 def main() -> None:
+	pd.DataFrame({"season": range(1998, 2026), "wpr_game": [wins_per_run(y) for y in range(1998, 2026)]}).set_index("season").to_parquet(OUT / "wpr.parquet")
 	tg, bs = [], []
 	for y in range(1998, 2026):
 		t, b = season_tables(y)

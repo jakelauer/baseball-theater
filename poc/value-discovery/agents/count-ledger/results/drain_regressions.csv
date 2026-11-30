@@ -6,12 +6,20 @@ fit,D  late PAs vs bullpen on outcome-neutral early pitches,0.14516,0.13868,0.15
 fit,E  later offence runs (PAs 10-36) on outcome-neutral early pitches,0.00082,-0.00242,0.00396,79113
 fit,"F  later offence runs on early pitches, instrumented; control lineup quality",0.03028,0.00891,0.04995,79113
 fit,G  later batter-adjusted runs on outcome-neutral early pitches,-0.00042,-0.00405,0.00319,79113
-fit,"H  later batter-adjusted runs on early pitches, instrumented",0.04214,0.0182,0.06464,79113
-test,A  BF on early pitches + early results,-0.17454,-0.1805,-0.1693,45578
-test,"B  BF on outcome-neutral early pitches + results, K, BB",-0.17567,-0.18094,-0.16971,45578
-test,"C  BF on early pitches, instrument = lineup's pitch-seeing in other games; control lineup quality",-0.37458,-0.43455,-0.32204,45578
-test,D  late PAs vs bullpen on outcome-neutral early pitches,0.1799,0.1724,0.18787,45578
-test,E  later offence runs (PAs 10-36) on outcome-neutral early pitches,0.00749,0.00379,0.01207,45578
-test,"F  later offence runs on early pitches, instrumented; control lineup quality",0.02324,-0.01004,0.05947,45578
-test,G  later batter-adjusted runs on outcome-neutral early pitches,0.00581,0.0016,0.00992,45578
-test,"H  later batter-adjusted runs on early pitches, instrumented",0.02107,-0.01992,0.05297,45578
+fit,"H  later batter-adjusted runs on early pitches, instrumented",0.02991,0.00492,0.0504,79113
+fit,"I  batter-adjusted runs, PAs 10-18 only (starter still in), outcome-neutral early pitches",-0.00059,-0.00239,0.00135,79113
+fit,"J  batter-adjusted runs, PAs 19-36 only, outcome-neutral early pitches",0.00017,-0.00254,0.00262,79113
+fit,"K  batter-adjusted runs, PAs 10-18 only, instrumented",0.01557,0.00317,0.0283,79113
+fit,"L  batter-adjusted runs, PAs 19-36 only, instrumented",0.01434,-0.00487,0.03234,79113
+test,A  BF on early pitches + early results,-0.17454,-0.18015,-0.16935,45578
+test,"B  BF on outcome-neutral early pitches + results, K, BB",-0.17567,-0.1822,-0.16961,45578
+test,"C  BF on early pitches, instrument = lineup's pitch-seeing in other games; control lineup quality",-0.37458,-0.43545,-0.31474,45578
+test,D  late PAs vs bullpen on outcome-neutral early pitches,0.1799,0.17203,0.1863,45578
+test,E  later offence runs (PAs 10-36) on outcome-neutral early pitches,0.00749,0.0033,0.01168,45578
+test,"F  later offence runs on early pitches, instrumented; control lineup quality",0.02324,-0.01305,0.05691,45578
+test,G  later batter-adjusted runs on outcome-neutral early pitches,0.00581,0.00216,0.00939,45578
+test,"H  later batter-adjusted runs on early pitches, instrumented",0.02324,-0.00925,0.05812,45578
+test,"I  batter-adjusted runs, PAs 10-18 only (starter still in), outcome-neutral early pitches",0.00308,0.00083,0.00567,45578
+test,"J  batter-adjusted runs, PAs 19-36 only, outcome-neutral early pitches",0.00273,-0.00072,0.00624,45578
+test,"K  batter-adjusted runs, PAs 10-18 only, instrumented",0.01112,-0.00865,0.03288,45578
+test,"L  batter-adjusted runs, PAs 19-36 only, instrumented",0.01213,-0.01743,0.04051,45578
