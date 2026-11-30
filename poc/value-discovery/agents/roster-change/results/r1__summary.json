@@ -1,0 +1,104 @@
+{
+	"design": "R1",
+	"min source PA+BF for an arrival": 0.0,
+	"team-seasons": {
+		"train": 480,
+		"test": 270
+	},
+	"mean share of destination playing time": {
+		"stay_pa_share": 0.699,
+		"stay_outs_share": 0.635,
+		"arr_pa_share": 0.211,
+		"arr_outs_share": 0.221,
+		"nop_pa_share": 0.089,
+		"nop_outs_share": 0.144,
+		"n_arr": 14.556
+	},
+	"plain": {
+		"w_neutral": {
+			"sd of the actual change, wins per 162": 9.95,
+			"sd of predicted change (raw sum of pieces)": 5.25,
+			"slope of actual change on predicted change, held-out": 1.18,
+			"slope fitted on training seasons": 1.07,
+			"typical error (RMSE) of the training-fitted prediction, held-out": 8.02,
+			"R2 of that prediction, held-out": 0.351,
+			"correlation of the arrivals-minus-departures piece with the actual change": 0.392
+		},
+		"w_raw": {
+			"sd of the actual change, wins per 162": 10.09,
+			"sd of predicted change (raw sum of pieces)": 5.25,
+			"slope of actual change on predicted change, held-out": 1.19,
+			"slope fitted on training seasons": 1.05,
+			"typical error (RMSE) of the training-fitted prediction, held-out": 8.15,
+			"R2 of that prediction, held-out": 0.347,
+			"correlation of the arrivals-minus-departures piece with the actual change": 0.39
+		},
+		"w_nreal": {
+			"sd of the actual change, wins per 162": 11.18,
+			"sd of predicted change (raw sum of pieces)": 5.25,
+			"slope of actual change on predicted change, held-out": 1.25,
+			"slope fitted on training seasons": 1.18,
+			"typical error (RMSE) of the training-fitted prediction, held-out": 9.21,
+			"R2 of that prediction, held-out": 0.321,
+			"correlation of the arrivals-minus-departures piece with the actual change": 0.39
+		}
+	},
+	"ballasts": {
+		"ours: sequencing-neutral (phi 0.465)": [
+			200,
+			100
+		],
+		"ours: context (RE24)": [
+			200,
+			200
+		],
+		"FanGraphs-design replica": [
+			200,
+			200
+		],
+		"B-R-design replica": [
+			200,
+			200
+		],
+		"seq, phi = 0 (pitchers keep the ball-in-play pot)": [
+			400,
+			100
+		],
+		"seq, phi = 1 (fielders get the whole pot)": [
+			200,
+			200
+		],
+		"seq, nobody credited for baserunning": [
+			200,
+			100
+		],
+		"context, batter gets the whole play (runners only steals)": [
+			200,
+			200
+		],
+		"seq, full plays-made fielding": [
+			200,
+			100
+		],
+		"seq, fielders get nothing": [
+			400,
+			100
+		],
+		"NEGATIVE CONTROL: team smear": [
+			800,
+			1600
+		],
+		"control: 75% ours + 25% smear": [
+			200,
+			100
+		],
+		"control: 50% ours + 50% smear": [
+			200,
+			100
+		],
+		"control: 25% ours + 75% smear": [
+			200,
+			100
+		]
+	}
+}

@@ -1,0 +1,231 @@
+{
+	"by_season": {
+		"1998": {
+			"rows outs_pre>=3": 0,
+			"share of balls in play with unknown type": 0.001,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 205,
+			"RE left in the state after walk-off plays (runs, league)": 53.3,
+			"PA rows that also carry a steal/caught stealing": 423
+		},
+		"1999": {
+			"rows outs_pre>=3": 2,
+			"share of balls in play with unknown type": 0.0,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 204,
+			"RE left in the state after walk-off plays (runs, league)": 61.5,
+			"PA rows that also carry a steal/caught stealing": 542
+		},
+		"2000": {
+			"rows outs_pre>=3": 0,
+			"share of balls in play with unknown type": 0.009,
+			"share of BIP hits with no first fielder": 0.003,
+			"walk-off plays not ending on 3rd out": 223,
+			"RE left in the state after walk-off plays (runs, league)": 64.6,
+			"PA rows that also carry a steal/caught stealing": 445
+		},
+		"2001": {
+			"rows outs_pre>=3": 0,
+			"share of balls in play with unknown type": 0.009,
+			"share of BIP hits with no first fielder": 0.003,
+			"walk-off plays not ending on 3rd out": 190,
+			"RE left in the state after walk-off plays (runs, league)": 54.8,
+			"PA rows that also carry a steal/caught stealing": 500
+		},
+		"2002": {
+			"rows outs_pre>=3": 0,
+			"share of balls in play with unknown type": 0.006,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 219,
+			"RE left in the state after walk-off plays (runs, league)": 58.8,
+			"PA rows that also carry a steal/caught stealing": 476
+		},
+		"2003": {
+			"rows outs_pre>=3": 0,
+			"share of balls in play with unknown type": 0.002,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 205,
+			"RE left in the state after walk-off plays (runs, league)": 55.1,
+			"PA rows that also carry a steal/caught stealing": 384
+		},
+		"2004": {
+			"rows outs_pre>=3": 0,
+			"share of balls in play with unknown type": 0.007,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 219,
+			"RE left in the state after walk-off plays (runs, league)": 59.1,
+			"PA rows that also carry a steal/caught stealing": 423
+		},
+		"2005": {
+			"rows outs_pre>=3": 2,
+			"share of balls in play with unknown type": 0.008,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 208,
+			"RE left in the state after walk-off plays (runs, league)": 57.4,
+			"PA rows that also carry a steal/caught stealing": 366
+		},
+		"2006": {
+			"rows outs_pre>=3": 2,
+			"share of balls in play with unknown type": 0.009,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 215,
+			"RE left in the state after walk-off plays (runs, league)": 56.1,
+			"PA rows that also carry a steal/caught stealing": 399
+		},
+		"2007": {
+			"rows outs_pre>=3": 1,
+			"share of balls in play with unknown type": 0.009,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 215,
+			"RE left in the state after walk-off plays (runs, league)": 59.0,
+			"PA rows that also carry a steal/caught stealing": 395
+		},
+		"2008": {
+			"rows outs_pre>=3": 0,
+			"share of balls in play with unknown type": 0.009,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 229,
+			"RE left in the state after walk-off plays (runs, league)": 58.9,
+			"PA rows that also carry a steal/caught stealing": 365
+		},
+		"2009": {
+			"rows outs_pre>=3": 0,
+			"share of balls in play with unknown type": 0.009,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 216,
+			"RE left in the state after walk-off plays (runs, league)": 54.5,
+			"PA rows that also carry a steal/caught stealing": 378
+		},
+		"2010": {
+			"rows outs_pre>=3": 1,
+			"share of balls in play with unknown type": 0.007,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 221,
+			"RE left in the state after walk-off plays (runs, league)": 57.3,
+			"PA rows that also carry a steal/caught stealing": 390
+		},
+		"2011": {
+			"rows outs_pre>=3": 2,
+			"share of balls in play with unknown type": 0.012,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 244,
+			"RE left in the state after walk-off plays (runs, league)": 56.0,
+			"PA rows that also carry a steal/caught stealing": 419
+		},
+		"2012": {
+			"rows outs_pre>=3": 0,
+			"share of balls in play with unknown type": 0.011,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 206,
+			"RE left in the state after walk-off plays (runs, league)": 48.1,
+			"PA rows that also carry a steal/caught stealing": 400
+		},
+		"2013": {
+			"rows outs_pre>=3": 0,
+			"share of balls in play with unknown type": 0.008,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 239,
+			"RE left in the state after walk-off plays (runs, league)": 54.5,
+			"PA rows that also carry a steal/caught stealing": 349
+		},
+		"2014": {
+			"rows outs_pre>=3": 0,
+			"share of balls in play with unknown type": 0.008,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 226,
+			"RE left in the state after walk-off plays (runs, league)": 50.2,
+			"PA rows that also carry a steal/caught stealing": 378
+		},
+		"2015": {
+			"rows outs_pre>=3": 0,
+			"share of balls in play with unknown type": 0.002,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 208,
+			"RE left in the state after walk-off plays (runs, league)": 50.8,
+			"PA rows that also carry a steal/caught stealing": 331
+		},
+		"2016": {
+			"rows outs_pre>=3": 0,
+			"share of balls in play with unknown type": 0.01,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 192,
+			"RE left in the state after walk-off plays (runs, league)": 47.6,
+			"PA rows that also carry a steal/caught stealing": 363
+		},
+		"2017": {
+			"rows outs_pre>=3": 1,
+			"share of balls in play with unknown type": 0.003,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 205,
+			"RE left in the state after walk-off plays (runs, league)": 53.0,
+			"PA rows that also carry a steal/caught stealing": 344
+		},
+		"2018": {
+			"rows outs_pre>=3": 2,
+			"share of balls in play with unknown type": 0.003,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 215,
+			"RE left in the state after walk-off plays (runs, league)": 58.1,
+			"PA rows that also carry a steal/caught stealing": 359
+		},
+		"2019": {
+			"rows outs_pre>=3": 3,
+			"share of balls in play with unknown type": 0.01,
+			"share of BIP hits with no first fielder": 0.001,
+			"walk-off plays not ending on 3rd out": 204,
+			"RE left in the state after walk-off plays (runs, league)": 58.9,
+			"PA rows that also carry a steal/caught stealing": 350
+		},
+		"2020": {
+			"rows outs_pre>=3": 1,
+			"share of balls in play with unknown type": 0.0,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 80,
+			"RE left in the state after walk-off plays (runs, league)": 20.9,
+			"PA rows that also carry a steal/caught stealing": 116
+		},
+		"2021": {
+			"rows outs_pre>=3": 2,
+			"share of balls in play with unknown type": 0.0,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 226,
+			"RE left in the state after walk-off plays (runs, league)": 60.2,
+			"PA rows that also carry a steal/caught stealing": 287
+		},
+		"2022": {
+			"rows outs_pre>=3": 0,
+			"share of balls in play with unknown type": 0.0,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 211,
+			"RE left in the state after walk-off plays (runs, league)": 53.1,
+			"PA rows that also carry a steal/caught stealing": 318
+		},
+		"2023": {
+			"rows outs_pre>=3": 1,
+			"share of balls in play with unknown type": 0.0,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 192,
+			"RE left in the state after walk-off plays (runs, league)": 51.2,
+			"PA rows that also carry a steal/caught stealing": 393
+		},
+		"2024": {
+			"rows outs_pre>=3": 0,
+			"share of balls in play with unknown type": 0.0,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 209,
+			"RE left in the state after walk-off plays (runs, league)": 57.4,
+			"PA rows that also carry a steal/caught stealing": 402
+		},
+		"2025": {
+			"rows outs_pre>=3": 0,
+			"share of balls in play with unknown type": 0.0,
+			"share of BIP hits with no first fielder": 0.0,
+			"walk-off plays not ending on 3rd out": 223,
+			"RE left in the state after walk-off plays (runs, league)": 61.5,
+			"PA rows that also carry a steal/caught stealing": 362
+		}
+	},
+	"identity: offence credit minus team dre, max abs over team-seasons (runs)": 1.9180421172453066,
+	"identity: defence credit plus dre against, max abs over team-seasons (runs)": 5.684341886080802e-14,
+	"team-seasons checked": 840
+}

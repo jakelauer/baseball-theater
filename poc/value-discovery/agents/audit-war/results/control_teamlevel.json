@@ -1,0 +1,72 @@
+{
+	"bsr": {
+		"ours: sequencing-neutral, schedule-adjusted": {
+			"rmse": 8.994,
+			"minus_ours_seq": "+0.00 (+0.00, +0.00)"
+		},
+		"fWAR design, schedule-adjusted": {
+			"rmse": 9.199,
+			"minus_ours_seq": "+0.20 (+0.07, +0.34)"
+		},
+		"rWAR design, schedule-adjusted": {
+			"rmse": 9.195,
+			"minus_ours_seq": "+0.20 (+0.11, +0.29)"
+		},
+		"ours: context (RE24), schedule-adjusted": {
+			"rmse": 9.313,
+			"minus_ours_seq": "+0.32 (+0.20, +0.45)"
+		},
+		"CONTROL: team half-A expected wins (same kind as target), no players": {
+			"rmse": 9.217,
+			"minus_ours_seq": "+0.22 (+0.08, +0.36)"
+		},
+		"CONTROL: team half-A raw BaseRuns wins, no players": {
+			"rmse": 9.217,
+			"minus_ours_seq": "+0.22 (+0.08, +0.36)"
+		},
+		"CONTROL: team half-A REAL wins, no players": {
+			"rmse": 10.105,
+			"minus_ours_seq": "+1.11 (+0.87, +1.36)"
+		},
+		"CONTROL: constant (every team .500)": {
+			"rmse": 13.143,
+			"minus_ours_seq": "+4.15 (+3.43, +4.83)"
+		},
+		"team_seasons": 300
+	},
+	"bsr_neutral": {
+		"ours: sequencing-neutral, schedule-adjusted": {
+			"rmse": 8.877,
+			"minus_ours_seq": "+0.00 (+0.00, +0.00)"
+		},
+		"fWAR design, schedule-adjusted": {
+			"rmse": 9.087,
+			"minus_ours_seq": "+0.21 (+0.08, +0.34)"
+		},
+		"rWAR design, schedule-adjusted": {
+			"rmse": 9.064,
+			"minus_ours_seq": "+0.19 (+0.09, +0.28)"
+		},
+		"ours: context (RE24), schedule-adjusted": {
+			"rmse": 9.173,
+			"minus_ours_seq": "+0.30 (+0.18, +0.42)"
+		},
+		"CONTROL: team half-A expected wins (same kind as target), no players": {
+			"rmse": 9.128,
+			"minus_ours_seq": "+0.25 (+0.12, +0.38)"
+		},
+		"CONTROL: team half-A raw BaseRuns wins, no players": {
+			"rmse": 9.127,
+			"minus_ours_seq": "+0.25 (+0.12, +0.38)"
+		},
+		"CONTROL: team half-A REAL wins, no players": {
+			"rmse": 9.999,
+			"minus_ours_seq": "+1.12 (+0.86, +1.37)"
+		},
+		"CONTROL: constant (every team .500)": {
+			"rmse": 13.008,
+			"minus_ours_seq": "+4.13 (+3.44, +4.78)"
+		},
+		"team_seasons": 300
+	}
+}

@@ -1,0 +1,138 @@
+{
+	"C1 per-game credit rows carry the team of that game": {
+		"bat": {
+			"rows": 1415023,
+			"rows_whose_team_is_not_in_the_game": 0,
+			"player_games_with_two_teams_in_one_game": 0
+		},
+		"pit": {
+			"rows": 528021,
+			"rows_whose_team_is_not_in_the_game": 0,
+			"player_games_with_two_teams_in_one_game": 0
+		},
+		"fld": {
+			"rows": 1347168,
+			"rows_whose_team_is_not_in_the_game": 0,
+			"player_games_with_two_teams_in_one_game": 1
+		}
+	},
+	"C2 player_season rows are stints": {
+		"rows": 40470,
+		"duplicate (season, team, player) keys": 0,
+		"multi-team player-seasons": 3422,
+		"stint rows belonging to them": 7066,
+		"sum of |war_seq| in those stints, wins (1998-2025)": 3336.1,
+		"team-seasons containing at least one such stint": 834,
+		"team-seasons total": 840
+	},
+	"C3 largest |sum over stint rows - team-level recomputation|, per team-season (wins, or PA/outs)": {
+		"war_seq": 1.4210854715202004e-14,
+		"war_pos_seq": 7.993605777301127e-15,
+		"war_pit_seq": 1.0658141036401503e-14,
+		"war_ctx": 1.4210854715202004e-14,
+		"war_fip": 1.4210854715202004e-14,
+		"war_ra": 1.4210854715202004e-14,
+		"war_lev": 1.9668761772745498,
+		"war_t50": 1.4210854715202004e-14,
+		"war_t100": 1.4210854715202004e-14,
+		"war_pos_lw": 1.4210854715202004e-14,
+		"war_pit_fip": 7.105427357601002e-15,
+		"war_pit_ra": 7.105427357601002e-15,
+		"war_pos_ctx": 7.105427357601002e-15,
+		"war_pit_ctx": 7.105427357601002e-15,
+		"rep_pos": 3.552713678800501e-15,
+		"rep_pit": 5.329070518200751e-15,
+		"posadj": 7.549516567451064e-15,
+		"off_lw": 5.684341886080802e-14,
+		"fld_seq": 1.4210854715202004e-14,
+		"pit_seq": 2.842170943040401e-14,
+		"pa": 0.0,
+		"outs": 0.0
+	},
+	"C3b deadline movers: stint row vs per-game rows of that team only": {
+		"stints checked": 7066,
+		"max |PA diff|": 0.0,
+		"max |outs diff|": 0.0,
+		"max |offence runs diff|": 7.105427357601002e-15,
+		"max |pitching lw_def_raa diff|": 0.0
+	},
+	"C4 counterfactual: what booking whole seasons to one team would have done (ours, war_seq)": {
+		"season total to most-playing-time team": {
+			"team-seasons moved by >0.05 wins": 806,
+			"sd of team-total change, wins": 1.754,
+			"sd, runs": 18.23,
+			"max |change|, wins": 6.27,
+			"sd 2015-2025 ex 2020, wins": 1.898
+		},
+		"season total to last team": {
+			"team-seasons moved by >0.05 wins": 816,
+			"sd of team-total change, wins": 3.008,
+			"sd, runs": 31.25,
+			"max |change|, wins": 14.35,
+			"sd 2015-2025 ex 2020, wins": 3.756
+		}
+	},
+	"C5 published rWAR": {
+		"raw team_ID values that are season aggregates (TOT/2TM/3TM)": 0,
+		"raw lg_ID values outside AL/NL, 1998+": [
+			"AL",
+			"NL"
+		],
+		"stint rows (pid, season, team) 1998-2025": 42154,
+		"multi-team player-seasons": 3611,
+		"rows whose mapped team is not a Retrosheet team that season": 1683,
+		"unmapped codes": [
+			"ANA",
+			"ARI",
+			"ATH",
+			"ATL",
+			"BAL",
+			"BOS",
+			"CHA",
+			"CHN",
+			"CIN",
+			"CLE",
+			"COL",
+			"DET",
+			"HOU",
+			"KCA",
+			"LAN",
+			"MIA",
+			"MIL",
+			"MIN",
+			"NYA",
+			"NYN",
+			"PHI",
+			"PIT",
+			"SDN",
+			"SEA",
+			"SFN",
+			"SLN",
+			"TBA",
+			"TEX",
+			"TOR",
+			"WAS"
+		],
+		"|WAR| on unmapped rows (wins)": 1474.38,
+		"team-seasons with no rWAR rows at all": 0
+	},
+	"C6 second-hand fWAR (JEFFBAGWELL)": {
+		"has stint rows (stint_ID column)": true,
+		"season-aggregate rows (TOT/2TM)": 0,
+		"duplicate (player, season, team) rows": 0,
+		"sched: distinct values within a player-season with several stints (should equal the teams' schedule length, not stint games)": 140,
+		"stint rows 1998-2023": 37128,
+		"multi-team player-seasons": 3054,
+		"rows whose mapped team is not a Retrosheet team": 0,
+		"unmapped codes": [],
+		"stints with no rWAR partner (fWAR position value = two-site average)": 0,
+		"|position WAR| on those stints": 0.0,
+		"of which in multi-team player-seasons": 0,
+		"pitching stint check, snapshot vs today's B-R per stint: rms diff, traded stints": 0.016,
+		"same, non-traded": 0.029,
+		"n traded / non-traded pitching stints": [
+			2531,
+			13009
+		]
+	}
+}

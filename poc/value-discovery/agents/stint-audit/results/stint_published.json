@@ -1,0 +1,52 @@
+{
+	"P1 rWAR (bbref daily files): site playing time summed by team minus Retrosheet team totals": {
+		"team-seasons": 840,
+		"PA: mean abs diff (all / with traded players / without)": [
+			0.76,
+			0.77,
+			0.0
+		],
+		"PA: share of team-seasons within 10 PA": 0.981,
+		"outs: mean abs diff (all / traded / not)": [
+			0.55,
+			0.55,
+			0.0
+		],
+		"outs: share within 3 outs": 0.981,
+		"largest |PA diff|": 60.0,
+		"largest |outs diff|": 39.0
+	},
+	"P1 fWAR (JEFFBAGWELL): site playing time summed by team minus Retrosheet team totals": {
+		"team-seasons": 780,
+		"PA: mean abs diff (all / with traded players / without)": [
+			0.82,
+			0.83,
+			0.0
+		],
+		"PA: share of team-seasons within 10 PA": 0.979,
+		"outs: mean abs diff (all / traded / not)": [
+			0.59,
+			0.6,
+			0.0
+		],
+		"outs: share within 3 outs": 0.979,
+		"largest |PA diff|": 60.0,
+		"largest |outs diff|": 39.0
+	},
+	"P2 Statcast OAA split across stints by fielding outs (appendix C)": {
+		"OAA player-seasons matched": 5481,
+		"of which multi-team (season OAA apportioned)": 514,
+		"share of total |OAA runs| that was apportioned": 0.091,
+		"team-seasons 2016-2025 ex 2020": 270,
+		"slope of team pot on summed OAA runs, as in REPORT (est, lo, hi)": [
+			1.139,
+			0.9,
+			1.38
+		],
+		"same, apportioned OAA of traded fielders dropped": [
+			1.11,
+			0.851,
+			1.373
+		]
+	}
+}

@@ -1,0 +1,430 @@
+{
+	"bsr_neutral": {
+		"CONTROL mirrored (wrong) attribution of ours": {
+			"rmse": 9.823,
+			"minus_ours_same_PT": "+1.02 (team-season boot +0.78, +1.26; season boot +0.74, +1.37)",
+			"fit": {
+				"ballast": [
+					400,
+					800
+				],
+				"beta": [
+					67.288,
+					1.539,
+					2.79
+				]
+			}
+		},
+		"CONTROL mirrored (wrong) attribution of ours [fixed PT]": {
+			"rmse": 9.917,
+			"minus_ours_same_PT": "+0.99 (team-season boot +0.75, +1.23; season boot +0.71, +1.34)",
+			"fit": {
+				"ballast": [
+					400,
+					800
+				],
+				"beta": [
+					67.395,
+					1.523,
+					2.801
+				]
+			}
+		},
+		"CONTROL playing time only": {
+			"rmse": 12.177,
+			"minus_ours_same_PT": "+3.38 (team-season boot +2.67, +4.12; season boot +2.40, +4.72)",
+			"fit": {
+				"ballast": [
+					25,
+					25
+				],
+				"beta": [
+					-159.432,
+					2.5,
+					2.962
+				]
+			}
+		},
+		"CONTROL playing time only [fixed PT]": {
+			"rmse": 12.979,
+			"minus_ours_same_PT": "+4.05 (team-season boot +3.33, +4.78; season boot +3.23, +4.97)",
+			"fit": {
+				"ballast": [
+					200,
+					100
+				],
+				"beta": [
+					-15.936,
+					1.339,
+					2.166
+				]
+			}
+		},
+		"CONTROL team-average of ours": {
+			"rmse": 9.195,
+			"minus_ours_same_PT": "+0.40 (team-season boot +0.26, +0.53; season boot +0.23, +0.60)",
+			"fit": {
+				"ballast": [
+					800,
+					800
+				],
+				"beta": [
+					62.466,
+					2.353,
+					3.345
+				]
+			}
+		},
+		"CONTROL team-average of ours [fixed PT]": {
+			"rmse": 9.307,
+			"minus_ours_same_PT": "+0.38 (team-season boot +0.24, +0.52; season boot +0.22, +0.59)",
+			"fit": {
+				"ballast": [
+					800,
+					800
+				],
+				"beta": [
+					62.559,
+					2.33,
+					3.361
+				]
+			}
+		},
+		"fWAR design": {
+			"rmse": 9.018,
+			"minus_ours_same_PT": "+0.22 (team-season boot +0.09, +0.35; season boot +0.10, +0.33)",
+			"fit": {
+				"ballast": [
+					200,
+					200
+				],
+				"beta": [
+					59.44,
+					0.932,
+					1.478
+				]
+			}
+		},
+		"fWAR design [fixed PT]": {
+			"rmse": 9.206,
+			"minus_ours_same_PT": "+0.28 (team-season boot +0.14, +0.42; season boot +0.15, +0.41)",
+			"fit": {
+				"ballast": [
+					200,
+					400
+				],
+				"beta": [
+					59.772,
+					0.923,
+					2.105
+				]
+			}
+		},
+		"fWAR design, team-constrained fielding": {
+			"rmse": 8.861,
+			"minus_ours_same_PT": "+0.06 (team-season boot -0.04, +0.17; season boot -0.04, +0.17)",
+			"fit": {
+				"ballast": [
+					200,
+					200
+				],
+				"beta": [
+					59.517,
+					0.918,
+					1.488
+				]
+			}
+		},
+		"fWAR design, team-constrained fielding [fixed PT]": {
+			"rmse": 9.058,
+			"minus_ours_same_PT": "+0.13 (team-season boot +0.02, +0.25; season boot +0.01, +0.25)",
+			"fit": {
+				"ballast": [
+					200,
+					400
+				],
+				"beta": [
+					59.886,
+					0.908,
+					2.117
+				]
+			}
+		},
+		"ours: sequencing-neutral": {
+			"rmse": 8.798,
+			"minus_ours_same_PT": "+0.00 (team-season boot +0.00, +0.00; season boot +0.00, +0.00)",
+			"fit": {
+				"ballast": [
+					200,
+					50
+				],
+				"beta": [
+					59.656,
+					1.008,
+					0.871
+				]
+			}
+		},
+		"ours: sequencing-neutral [fixed PT]": {
+			"rmse": 8.925,
+			"minus_ours_same_PT": "+0.00 (team-season boot +0.00, +0.00; season boot +0.00, +0.00)",
+			"fit": {
+				"ballast": [
+					200,
+					50
+				],
+				"beta": [
+					59.779,
+					0.998,
+					0.874
+				]
+			}
+		},
+		"rWAR design": {
+			"rmse": 8.992,
+			"minus_ours_same_PT": "+0.19 (team-season boot +0.11, +0.28; season boot +0.09, +0.29)",
+			"fit": {
+				"ballast": [
+					200,
+					100
+				],
+				"beta": [
+					61.316,
+					0.95,
+					0.896
+				]
+			}
+		},
+		"rWAR design [fixed PT]": {
+			"rmse": 9.115,
+			"minus_ours_same_PT": "+0.19 (team-season boot +0.10, +0.28; season boot +0.08, +0.28)",
+			"fit": {
+				"ballast": [
+					200,
+					100
+				],
+				"beta": [
+					61.436,
+					0.943,
+					0.897
+				]
+			}
+		},
+		"team_seasons": 300
+	},
+	"bsr": {
+		"CONTROL mirrored (wrong) attribution of ours": {
+			"rmse": 9.964,
+			"minus_ours_same_PT": "+1.04 (team-season boot +0.80, +1.28; season boot +0.75, +1.35)",
+			"fit": {
+				"ballast": [
+					400,
+					800
+				],
+				"beta": [
+					67.506,
+					1.511,
+					2.768
+				]
+			}
+		},
+		"CONTROL mirrored (wrong) attribution of ours [fixed PT]": {
+			"rmse": 10.06,
+			"minus_ours_same_PT": "+1.00 (team-season boot +0.76, +1.25; season boot +0.72, +1.32)",
+			"fit": {
+				"ballast": [
+					400,
+					800
+				],
+				"beta": [
+					67.617,
+					1.494,
+					2.778
+				]
+			}
+		},
+		"CONTROL playing time only": {
+			"rmse": 12.425,
+			"minus_ours_same_PT": "+3.50 (team-season boot +2.77, +4.24; season boot +2.46, +4.76)",
+			"fit": {
+				"ballast": [
+					25,
+					25
+				],
+				"beta": [
+					-158.14,
+					2.374,
+					3.115
+				]
+			}
+		},
+		"CONTROL playing time only [fixed PT]": {
+			"rmse": 13.215,
+			"minus_ours_same_PT": "+4.16 (team-season boot +3.42, +4.92; season boot +3.24, +5.02)",
+			"fit": {
+				"ballast": [
+					200,
+					100
+				],
+				"beta": [
+					-15.002,
+					1.214,
+					2.283
+				]
+			}
+		},
+		"CONTROL team-average of ours": {
+			"rmse": 9.332,
+			"minus_ours_same_PT": "+0.41 (team-season boot +0.27, +0.55; season boot +0.23, +0.60)",
+			"fit": {
+				"ballast": [
+					800,
+					800
+				],
+				"beta": [
+					62.748,
+					2.309,
+					3.316
+				]
+			}
+		},
+		"CONTROL team-average of ours [fixed PT]": {
+			"rmse": 9.446,
+			"minus_ours_same_PT": "+0.39 (team-season boot +0.25, +0.53; season boot +0.21, +0.59)",
+			"fit": {
+				"ballast": [
+					800,
+					800
+				],
+				"beta": [
+					62.849,
+					2.286,
+					3.331
+				]
+			}
+		},
+		"fWAR design": {
+			"rmse": 9.14,
+			"minus_ours_same_PT": "+0.21 (team-season boot +0.09, +0.34; season boot +0.09, +0.33)",
+			"fit": {
+				"ballast": [
+					200,
+					200
+				],
+				"beta": [
+					59.685,
+					0.917,
+					1.471
+				]
+			}
+		},
+		"fWAR design [fixed PT]": {
+			"rmse": 9.331,
+			"minus_ours_same_PT": "+0.28 (team-season boot +0.15, +0.41; season boot +0.14, +0.41)",
+			"fit": {
+				"ballast": [
+					200,
+					400
+				],
+				"beta": [
+					60.023,
+					0.908,
+					2.095
+				]
+			}
+		},
+		"fWAR design, team-constrained fielding": {
+			"rmse": 8.986,
+			"minus_ours_same_PT": "+0.06 (team-season boot -0.04, +0.16; season boot -0.05, +0.17)",
+			"fit": {
+				"ballast": [
+					200,
+					200
+				],
+				"beta": [
+					59.777,
+					0.902,
+					1.481
+				]
+			}
+		},
+		"fWAR design, team-constrained fielding [fixed PT]": {
+			"rmse": 9.186,
+			"minus_ours_same_PT": "+0.13 (team-season boot +0.02, +0.24; season boot +0.00, +0.25)",
+			"fit": {
+				"ballast": [
+					200,
+					400
+				],
+				"beta": [
+					60.152,
+					0.891,
+					2.107
+				]
+			}
+		},
+		"ours: sequencing-neutral": {
+			"rmse": 8.926,
+			"minus_ours_same_PT": "+0.00 (team-season boot +0.00, +0.00; season boot +0.00, +0.00)",
+			"fit": {
+				"ballast": [
+					200,
+					50
+				],
+				"beta": [
+					59.987,
+					0.992,
+					0.86
+				]
+			}
+		},
+		"ours: sequencing-neutral [fixed PT]": {
+			"rmse": 9.055,
+			"minus_ours_same_PT": "+0.00 (team-season boot +0.00, +0.00; season boot +0.00, +0.00)",
+			"fit": {
+				"ballast": [
+					200,
+					50
+				],
+				"beta": [
+					60.12,
+					0.981,
+					0.863
+				]
+			}
+		},
+		"rWAR design": {
+			"rmse": 9.127,
+			"minus_ours_same_PT": "+0.20 (team-season boot +0.12, +0.29; season boot +0.10, +0.30)",
+			"fit": {
+				"ballast": [
+					200,
+					100
+				],
+				"beta": [
+					61.617,
+					0.936,
+					0.884
+				]
+			}
+		},
+		"rWAR design [fixed PT]": {
+			"rmse": 9.252,
+			"minus_ours_same_PT": "+0.20 (team-season boot +0.11, +0.29; season boot +0.09, +0.29)",
+			"fit": {
+				"ballast": [
+					200,
+					100
+				],
+				"beta": [
+					61.745,
+					0.929,
+					0.884
+				]
+			}
+		},
+		"team_seasons": 300
+	},
+	"diag: corr(team plays-made rating, team ball-in-play residual), half seasons": 0.87,
+	"diag: slope of residual on rating": 1.057
+}

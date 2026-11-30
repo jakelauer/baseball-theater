@@ -1,0 +1,84 @@
+{
+	"row identity: runs_field - (infield+outfield+catcher+good_plays), max abs": 41.0,
+	"row identity: runs_defense - (runs_field + runs_position), max abs": 23.95,
+	"team_seasons": 660,
+	"sd of removed (xRA_def_pitcher summed)": 38.9,
+	"sd of given (runs_field summed)": 29.26,
+	"given=runs_field all rows: corr(given, removed)": 0.86,
+	"given=runs_field all rows: given - removed": {
+		"mean": -5.18,
+		"sd": 20.27,
+		"mean_abs": 16.37
+	},
+	"given=runs_field all rows: given + removed": {
+		"mean": 5.82,
+		"sd": 65.79,
+		"mean_abs": 52.39
+	},
+	"given=runs_field all rows: removed = a + b*given, b": 1.144,
+	"given=runs_field all rows: residual sd after best linear fit": 19.83,
+	"given=runs_field non-pitchers: corr(given, removed)": 0.86,
+	"given=runs_field non-pitchers: given - removed": {
+		"mean": -5.18,
+		"sd": 20.27,
+		"mean_abs": 16.37
+	},
+	"given=runs_field non-pitchers: given + removed": {
+		"mean": 5.82,
+		"sd": 65.79,
+		"mean_abs": 52.39
+	},
+	"given=runs_field non-pitchers: removed = a + b*given, b": 1.144,
+	"given=runs_field non-pitchers: residual sd after best linear fit": 19.83,
+	"given=runs_field non-pitchers minus catcher: corr(given, removed)": 0.828,
+	"given=runs_field non-pitchers minus catcher: given - removed": {
+		"mean": -5.05,
+		"sd": 22.04,
+		"mean_abs": 17.75
+	},
+	"given=runs_field non-pitchers minus catcher: given + removed": {
+		"mean": 5.94,
+		"sd": 65.2,
+		"mean_abs": 51.93
+	},
+	"given=runs_field non-pitchers minus catcher: removed = a + b*given, b": 1.101,
+	"given=runs_field non-pitchers minus catcher: residual sd after best linear fit": 21.84,
+	"given=runs_field minus good_plays: corr(given, removed)": 0.77,
+	"given=runs_field minus good_plays: given - removed": {
+		"mean": -5.22,
+		"sd": 24.87,
+		"mean_abs": 19.96
+	},
+	"given=runs_field minus good_plays: given + removed": {
+		"mean": 5.78,
+		"sd": 63.54,
+		"mean_abs": 50.78
+	},
+	"given=runs_field minus good_plays: removed = a + b*given, b": 1.049,
+	"given=runs_field minus good_plays: residual sd after best linear fit": 24.83,
+	"given=runs_defense: corr(given, removed)": 0.936,
+	"given=runs_defense: given - removed": {
+		"mean": -5.23,
+		"sd": 13.74,
+		"mean_abs": 9.84
+	},
+	"given=runs_defense: given + removed": {
+		"mean": 5.77,
+		"sd": 72.82,
+		"mean_abs": 57.91
+	},
+	"given=runs_defense: removed = a + b*given, b": 1.037,
+	"given=runs_defense: residual sd after best linear fit": 13.67,
+	"2003-2012: given(all runs_field) - removed": {
+		"mean": -1.17,
+		"sd": 16.39,
+		"mean_abs": 13.03
+	},
+	"2003-2012: corr": 0.9,
+	"2013+: given(all runs_field) - removed": {
+		"mean": -8.51,
+		"sd": 22.49,
+		"mean_abs": 19.15
+	},
+	"2013+: corr": 0.838
+}
