@@ -33,12 +33,11 @@ VARIANTS = {
 	"ours: context (RE24)": ("war_pos_ctx", "war_pit_ctx"),
 	"FanGraphs-design replica": ("war_pos_lw", "war_pit_fip"),
 	"B-R-design replica": ("war_pos_lw", "war_pit_ra"),
-	"seq, phi = 0 (pitchers keep the ball-in-play pot)": ("wpos_phi0", "wpit_phi0"),
+	"seq, phi = 0 (pitchers keep the pot; fielders get nothing)": ("wpos_phi0", "wpit_phi0"),
 	"seq, phi = 1 (fielders get the whole pot)": ("wpos_phi1", "wpit_phi1"),
 	"seq, nobody credited for baserunning": ("war_pos_seq_nobr", "war_pit_seq"),
 	"context, batter gets the whole play (runners only steals)": ("war_pos_ball", "war_pit_ctx"),
 	"seq, full plays-made fielding": ("war_pos_seq_fullfld", "war_pit_ra_seq"),
-	"seq, fielders get nothing": ("war_pos_seq_nofld", "war_pit_seq_nodef"),
 	"NEGATIVE CONTROL: team smear": ("smear_pos", "smear_pit"),
 	"control: 75% ours + 25% smear": ("mix25_pos", "mix25_pit"),
 	"control: 50% ours + 50% smear": ("mix50_pos", "mix50_pit"),
@@ -73,6 +72,13 @@ def load(name: str) -> tuple[pd.DataFrame, pd.DataFrame]:
 	for a in (25, 50, 75):
 		new[f"mix{a}_pos"] = (1 - a / 100) * ps.war_pos_seq + a / 100 * new["smear_pos"]
 		new[f"mix{a}_pit"] = (1 - a / 100) * ps.war_pit_seq + a / 100 * new["smear_pit"]
+	# each variant's credit split into the part a player shares with his teammates (team rate x his playing time) and his own deviation
+	for cp, cq in VARIANTS.values():
+		for c, ptc in ((cp, "pa"), (cq, "outs")):
+			if c + "_tm" not in new and not c.startswith(("smear", "mix")):
+				v = new[c] if c in new else ps[c]
+				new[c + "_tm"] = ps[ptc] * v.groupby([ps.season, ps.team]).transform("sum") / tsum(ptc)
+				new[c + "_own"] = v - new[c + "_tm"]
 	# --- run components
 	new["r_bat"] = ps.bat_lw_raa + ps.dp_raa  # batting events at average value
 	new["r_br"] = ps.br_raa  # baserunning: extra advancement, steals, advances on errors
@@ -101,7 +107,8 @@ def load(name: str) -> tuple[pd.DataFrame, pd.DataFrame]:
 def pieces(src: pd.DataFrame, dst: pd.DataFrame, g_src: pd.Series, g_dst: pd.Series, cols: dict[str, str], min_arr: float = 0.0) -> dict:
 	"""Team pieces for every (credit column, ballast). `src` and `dst` carry a common `skey` (the destination season).
 
-	Returns {"L": {(col, k): frame[stay, arr]}, "P": {(col, k): frame[stay, dep]}, "nop": frame[pa, outs], "n": counts};
+	Returns {"L": {(col, k): frame[stay, arr]}, "P": {(col, k): frame[stay, dep]}, "pt": playing time per 162 of arrivals,
+	no-prior players and departures (PA and outs), "n": shares};
 	every frame is indexed by (skey, fr) and is per 162 team games. L = destination playing time x source rate
 	(levels); P = source playing time with the same team x the same rate ("what we had").
 	"""
@@ -137,9 +144,15 @@ def pieces(src: pd.DataFrame, dst: pd.DataFrame, g_src: pd.Series, g_dst: pd.Ser
 		for c in vals:
 			out["L"][(c, k)] = pd.DataFrame({n: ld[n][c].reindex(idx).fillna(0.0) for n in ("stay", "arr")})
 			out["P"][(c, k)] = pd.DataFrame({n: ls[n][c].reindex(idx).fillna(0.0) for n in ("stay", "dep")})
-	nop = d[cat == "nop"]
-	scn = sc_d[cat == "nop"]
-	out["nop"] = pd.DataFrame({"pa": (nop.pa * scn).groupby([nop.skey, nop.fr]).sum(), "outs": (nop.outs * scn).groupby([nop.skey, nop.fr]).sum()}).reindex(g_dst.index).fillna(0.0)
+	pt = {}
+	for c in ("arr", "nop"):
+		m = cat == c
+		for col in ("pa", "outs"):
+			pt[f"{c}_{col}"] = (d[col][m] * sc_d[m]).groupby([d.skey[m], d.fr[m]]).sum()
+	m = s_cat == "dep"
+	for col in ("pa", "outs"):
+		pt[f"dep_{col}"] = (s[col][m] * sc_s[m]).groupby([s.skey[m], s.fr[m]]).sum()
+	out["pt"] = pd.DataFrame(pt).reindex(g_dst.index).fillna(0.0)
 	share = lambda c, col: (d[col] * (cat == c)).groupby(dk).sum() / d[col].groupby(dk).sum()
 	out["n"] = pd.DataFrame({f"{c}_{col}_share": share(c, col) for c in ("stay", "arr", "nop") for col in ("pa", "outs")}).reindex(g_dst.index)
 	out["n"]["n_arr"] = pd.Series(cat == "arr").groupby(dk).sum().reindex(g_dst.index).fillna(0)

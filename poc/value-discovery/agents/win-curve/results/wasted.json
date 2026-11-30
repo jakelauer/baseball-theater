@@ -1,0 +1,96 @@
+{
+	"team_seasons": 840,
+	"definitions_tried": 2,
+	"margin": {
+		"T1_same_season_coef_per_run_per_game": [
+			-0.04,
+			-32.063,
+			0.001
+		],
+		"T1_test_r_pred_vs_res": [
+			0.686,
+			0.617,
+			0.743
+		],
+		"T1_test_r_excess_vs_res": [
+			-0.687,
+			-0.747,
+			-0.621
+		],
+		"T1_test_rmse_quality_only": 4.249,
+		"T1_test_rmse_with_wasted": 3.092,
+		"T2_split_half_r_excess": [
+			0.015,
+			-0.057,
+			0.089
+		],
+		"T2_split_half_r_pythag_residual": [
+			-0.035,
+			-0.112,
+			0.04
+		],
+		"T2_year_to_year_r_excess": [
+			0.042,
+			-0.034,
+			0.112
+		],
+		"T3_odd_excess_to_even_residual_r_all": [
+			0.033,
+			-0.022,
+			0.084
+		],
+		"T3_last_season_excess_to_this_residual_r_test": [
+			-0.053,
+			-0.179,
+			0.076
+		]
+	},
+	"state": {
+		"T1_same_season_coef_per_run_per_game": [
+			-0.04,
+			-18.988,
+			0.001
+		],
+		"T1_test_r_pred_vs_res": [
+			0.48,
+			0.387,
+			0.564
+		],
+		"T1_test_r_excess_vs_res": [
+			-0.482,
+			-0.57,
+			-0.387
+		],
+		"T1_test_rmse_quality_only": 4.249,
+		"T1_test_rmse_with_wasted": 3.727,
+		"T2_split_half_r_excess": [
+			0.016,
+			-0.052,
+			0.081
+		],
+		"T2_split_half_r_pythag_residual": [
+			-0.035,
+			-0.112,
+			0.042
+		],
+		"T2_year_to_year_r_excess": [
+			0.038,
+			-0.029,
+			0.11
+		],
+		"T3_odd_excess_to_even_residual_r_all": [
+			0.055,
+			0.003,
+			0.111
+		],
+		"T3_last_season_excess_to_this_residual_r_test": [
+			-0.056,
+			-0.17,
+			0.062
+		]
+	},
+	"slope_pythag_residual_on_pythag_wins_1998-2014": 0.002,
+	"same_slope_controlling_raw_state_net_wasted_1998-2014": 0.256,
+	"slope_pythag_residual_on_pythag_wins_2015-2025 ex 2020": -0.072,
+	"same_slope_controlling_raw_state_net_wasted_2015-2025 ex 2020": 0.212
+}

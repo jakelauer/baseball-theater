@@ -1,0 +1,17 @@
+role,group,model,n,rmse_per600,r,d_rmse_per600,lo,hi,coefs
+batter,all,whole,1619,15.22,0.508,0.0,0.0,0.0,0.608
+batter,all,battle+last,1619,15.058,0.522,-0.163,-0.285,-0.045,1.105 0.539
+batter,all,called+swung,1619,15.096,0.518,-0.124,-0.284,0.026,0.951 0.500
+batter,all,first+mid+last,1619,15.061,0.522,-0.159,-0.293,-0.038,1.142 1.097 0.539
+batter,movers,whole,208,16.052,0.371,0.0,0.0,0.0,0.608
+batter,movers,battle+last,208,15.824,0.385,-0.228,-0.575,0.116,1.105 0.539
+batter,movers,called+swung,208,15.889,0.398,-0.163,-0.594,0.288,0.951 0.500
+batter,movers,first+mid+last,208,15.823,0.385,-0.229,-0.647,0.125,1.142 1.097 0.539
+pitcher,all,whole,977,15.839,0.384,0.0,0.0,0.0,0.441
+pitcher,all,battle+last,977,15.73,0.402,-0.11,-0.297,0.081,0.955 0.360
+pitcher,all,called+swung,977,15.809,0.387,-0.031,-0.081,0.02,0.518 0.428
+pitcher,all,first+mid+last,977,15.713,0.403,-0.126,-0.301,0.064,0.723 1.055 0.358
+pitcher,movers,whole,134,15.848,0.261,0.0,0.0,0.0,0.441
+pitcher,movers,battle+last,134,15.681,0.291,-0.167,-0.661,0.31,0.955 0.360
+pitcher,movers,called+swung,134,15.736,0.274,-0.112,-0.258,0.032,0.518 0.428
+pitcher,movers,first+mid+last,134,15.695,0.288,-0.153,-0.679,0.305,0.723 1.055 0.358

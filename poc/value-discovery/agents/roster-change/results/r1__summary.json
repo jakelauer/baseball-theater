@@ -5,7 +5,7 @@
 		"train": 480,
 		"test": 270
 	},
-	"mean share of destination playing time": {
+	"mean share of destination playing time, held-out": {
 		"stay_pa_share": 0.699,
 		"stay_outs_share": 0.635,
 		"arr_pa_share": 0.211,
@@ -16,31 +16,55 @@
 	},
 	"plain": {
 		"w_neutral": {
-			"sd of the actual change, wins per 162": 9.95,
-			"sd of predicted change (raw sum of pieces)": 5.25,
-			"slope of actual change on predicted change, held-out": 1.18,
-			"slope fitted on training seasons": 1.07,
-			"typical error (RMSE) of the training-fitted prediction, held-out": 8.02,
-			"R2 of that prediction, held-out": 0.351,
-			"correlation of the arrivals-minus-departures piece with the actual change": 0.392
+			"sd of the actual change in the target, wins per 162": 9.95,
+			"whole predicted change (stayers' playing time + arrivals - departures)": {
+				"sd of the piece, wins": 5.25,
+				"slope, held-out seasons": 1.18,
+				"slope, training seasons": 1.07,
+				"correlation with the actual change, held-out": 0.587,
+				"typical error of the training-fitted prediction, held-out (RMSE, wins)": 8.02
+			},
+			"arrivals minus departures only": {
+				"sd of the piece, wins": 4.51,
+				"slope, held-out seasons": 0.89,
+				"slope, training seasons": 0.83,
+				"correlation with the actual change, held-out": 0.392,
+				"typical error of the training-fitted prediction, held-out (RMSE, wins)": 9.22
+			}
 		},
 		"w_raw": {
-			"sd of the actual change, wins per 162": 10.09,
-			"sd of predicted change (raw sum of pieces)": 5.25,
-			"slope of actual change on predicted change, held-out": 1.19,
-			"slope fitted on training seasons": 1.05,
-			"typical error (RMSE) of the training-fitted prediction, held-out": 8.15,
-			"R2 of that prediction, held-out": 0.347,
-			"correlation of the arrivals-minus-departures piece with the actual change": 0.39
+			"sd of the actual change in the target, wins per 162": 10.09,
+			"whole predicted change (stayers' playing time + arrivals - departures)": {
+				"sd of the piece, wins": 5.25,
+				"slope, held-out seasons": 1.19,
+				"slope, training seasons": 1.05,
+				"correlation with the actual change, held-out": 0.584,
+				"typical error of the training-fitted prediction, held-out (RMSE, wins)": 8.15
+			},
+			"arrivals minus departures only": {
+				"sd of the piece, wins": 4.51,
+				"slope, held-out seasons": 0.9,
+				"slope, training seasons": 0.81,
+				"correlation with the actual change, held-out": 0.39,
+				"typical error of the training-fitted prediction, held-out (RMSE, wins)": 9.35
+			}
 		},
 		"w_nreal": {
-			"sd of the actual change, wins per 162": 11.18,
-			"sd of predicted change (raw sum of pieces)": 5.25,
-			"slope of actual change on predicted change, held-out": 1.25,
-			"slope fitted on training seasons": 1.18,
-			"typical error (RMSE) of the training-fitted prediction, held-out": 9.21,
-			"R2 of that prediction, held-out": 0.321,
-			"correlation of the arrivals-minus-departures piece with the actual change": 0.39
+			"sd of the actual change in the target, wins per 162": 11.18,
+			"whole predicted change (stayers' playing time + arrivals - departures)": {
+				"sd of the piece, wins": 5.25,
+				"slope, held-out seasons": 1.25,
+				"slope, training seasons": 1.18,
+				"correlation with the actual change, held-out": 0.564,
+				"typical error of the training-fitted prediction, held-out (RMSE, wins)": 9.21
+			},
+			"arrivals minus departures only": {
+				"sd of the piece, wins": 4.51,
+				"slope, held-out seasons": 0.98,
+				"slope, training seasons": 0.87,
+				"correlation with the actual change, held-out": 0.39,
+				"typical error of the training-fitted prediction, held-out (RMSE, wins)": 10.42
+			}
 		}
 	},
 	"ballasts": {
@@ -60,7 +84,7 @@
 			200,
 			200
 		],
-		"seq, phi = 0 (pitchers keep the ball-in-play pot)": [
+		"seq, phi = 0 (pitchers keep the pot; fielders get nothing)": [
 			400,
 			100
 		],
@@ -78,10 +102,6 @@
 		],
 		"seq, full plays-made fielding": [
 			200,
-			100
-		],
-		"seq, fielders get nothing": [
-			400,
 			100
 		],
 		"NEGATIVE CONTROL: team smear": [

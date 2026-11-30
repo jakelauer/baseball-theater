@@ -1,6 +1,6 @@
 """Stage 3 (clean-room replication): calibrate on 1998-2014, score on 2015-2025 (2020 left out).
 
-Run from the worktree root:  python3 poc/value-discovery/agents/replicate-core/stage3_score.py [pieces-file] [out-json]
+Run from the worktree root:  python3 poc/value-discovery/agents/replicate-core/stage3_score.py [raw|park|parkadj]
 
 Each design is a linear combination of the pieces written by stage 2. For every design: ballasts
 (PA, BF, fielding) chosen on a grid and intercept + slopes by least squares, on training seasons only.
@@ -37,10 +37,11 @@ DESIGNS = {
     "ours_pitcher_keeps_all_bip": ours(0.0, fld=False),
     "ours_fielders_full_raw_rating": (OFF, {"pfix": 1, "ppot": 1 - PHI, "repl_p": 1}, {"fraw": 1, "cval": 1}),
     # diagnostic designs
+    "br_re24": (OFF, {"pBre": 1, "pBfld": -1, "pBcat": -1, "repl_p": 1}, {"fraw": 1, "cval": 1}),
     "br_no_fielding_removed": (OFF, {"pB": 1, "repl_p": 1}, {"cval": 0}),
     "fg_no_fielders": (OFF, {"pF": 1, "repl_p": 1}, {"cval": 1}),
 }
-FAM = {"off": "b", "brun": "b", "repl_b": "b", "pfix": "p", "ppot": "p", "pF": "p", "pB": "p", "pBfld": "p", "pBcat": "p", "repl_p": "p",
+FAM = {"off": "b", "brun": "b", "repl_b": "b", "pfix": "p", "ppot": "p", "pF": "p", "pB": "p", "pBre": "p", "park_b": "b", "park_p": "p", "pBfld": "p", "pBcat": "p", "repl_p": "p",
        "fraw": "f", "fpotsh": "f", "frawsh": "f", "cval": "f"}
 
 
@@ -69,10 +70,13 @@ def xs(mode, o, p, f):
 
 
 def main():
-    src = sys.argv[1] if len(sys.argv) > 1 else "scratch/split_pieces.npz"
-    dst = sys.argv[2] if len(sys.argv) > 2 else "results_raw_target.json"
-    Z = dict(np.load(D / src, allow_pickle=True))
-    year, y = Z["year"], Z["y"]
+    target = sys.argv[1] if len(sys.argv) > 1 else "raw"      # raw | park (park-neutral target, WAR unadjusted) | parkadj (both neutral)
+    dst = f"results_{target}.json"
+    Z = dict(np.load(D / "scratch/split_pieces.npz", allow_pickle=True))
+    year, y = Z["year"], Z["y" if target == "raw" else "y_park"]
+    designs = DESIGNS
+    if target == "parkadj":  # debit batters and credit pitchers for the parks of their half-A games
+        designs = {n: ({**so, "park_b": -1}, {**sp, "park_p": 1}, sf) for n, (so, sp, sf) in DESIGNS.items()}
     train = year <= 2014
     test = (year >= 2015) & (year != 2020)
     ts = np.array([f"{a}_{b}" for a, b in zip(year, Z["team"])])
@@ -84,7 +88,7 @@ def main():
            "n_splits": int(Z["split"].max() + 1), "modes": {}}
     for mode in ["off_def", "pos_pit", "one", "three"]:
         sse, table = {}, {}
-        for name, (so, sp, sf) in DESIGNS.items():
+        for name, (so, sp, sf) in designs.items():
             O, P, F = combo(Z, so), combo(Z, sp), combo(Z, sf)
             best = None
             for i, j, k in itertools.product(range(O.shape[0]), range(P.shape[0]), range(F.shape[0])):
@@ -106,7 +110,7 @@ def main():
             return np.sqrt(sse[name][boot].sum(axis=1) / n_per[boot].sum(axis=1))
         diffs = {}
         for a, b in [("ours", "fg"), ("ours", "br"), ("fg", "br"), ("ours_no_baserunning", "ours"), ("ours_phi0", "ours"), ("ours_phi1", "ours"),
-                     ("ours_pitcher_keeps_all_bip", "ours"), ("ours_fielders_full_raw_rating", "ours"), ("br_no_fielding_removed", "br"),
+                     ("ours_pitcher_keeps_all_bip", "ours"), ("ours_fielders_full_raw_rating", "ours"), ("br_no_fielding_removed", "br"), ("br_re24", "br"), ("ours", "br_re24"), ("fg", "br_re24"),
                      ("fg_no_fielders", "fg")]:
             dd = brmse(a) - brmse(b)
             diffs[f"{a} - {b}"] = {"diff": table[a]["rmse_test"] - table[b]["rmse_test"], "lo": float(np.percentile(dd, 2.5)),

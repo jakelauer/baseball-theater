@@ -24,7 +24,7 @@ REPL_WINS = 0.206 * 162   # a .294 team against a .500 team, wins per team-seaso
 POS_SHARE = 0.57          # share of replacement wins given to position players [memory: FanGraphs 57/43]
 
 PG_COLS = ["gid", "team", "player", "pa", "pa_pos", "bat_val", "bat_base", "run_val", "bf", "pit_base", "pit_fip", "pit_fipbip",
-           "bip", "pit_type", "pit_pot", "pit_misc", "pit_np", "cat_val", "cat_bf", "outs", "runs_chg", "fld_raw", "fld_opp"]
+           "bip", "pit_type", "pit_pot", "pit_misc", "pit_np", "cat_val", "cat_bf", "outs", "runs_chg", "fld_raw", "fld_opp", "pit_dre"]
 
 
 def baseruns(t, m):
@@ -65,6 +65,8 @@ def load_year(y):
     # Runs-allowed pitcher: league runs per out x his outs, shifted for the batters he faced, minus runs charged.
     raw = tot.runs_chg / tot.outs * pg.outs + (pg.pit_base - tot.pit_base / tot.bf * pg.bf) - pg.runs_chg
     pg["pB"] = raw - raw.sum() / tot.bf * pg.bf
+    raw = pg.pit_dre - pg.pit_base  # alternative runs-allowed pitcher: RE24 while pitching
+    pg["pBre"] = -(raw - raw.sum() / tot.bf * pg.bf)
     pg["cval"] = -(pg.cat_val - tot.cat_val / tot.cat_bf * pg.cat_bf)
     pg["fraw"] = pg.fld_raw
     rpg = tg.R_o.sum() / (len(tg) / 2)             # runs per game, both teams
@@ -75,12 +77,33 @@ def load_year(y):
     full = tg.groupby("team")[["AB_o", "H_o", "TB_o", "HR_o", "BB_o", "HBP_o"]].sum()
     full.columns = [c[:-2] for c in full.columns]
     m = fit_m(full, tg.R_o.sum())
-    return pg, tg, rpw, m
+    return pg, tg, rpw, m, float(tg.R_o.sum() / tg.PA_o.sum())
 
 
-SUMC = ["pa", "pa_pos", "bf", "bip", "fld_opp", "cat_bf", "off", "brun", "pfix", "ppot", "pF", "pB", "cval", "fraw", "repl_b", "repl_p"]
-PIECES = ["off", "brun", "repl_b", "pfix", "ppot", "pF", "pB", "pBfld", "pBcat", "repl_p", "fraw", "fpotsh", "frawsh", "cval"]
-FAMILY = {"off": "b", "brun": "b", "repl_b": "b", "pfix": "p", "ppot": "p", "pF": "p", "pB": "p", "pBfld": "p", "pBcat": "p", "repl_p": "p",
+def park_factors(alltg, tg, y, in_a):
+    """Run factor per game of season y, without using the scored half's games.
+
+    Window: seasons y-1 and y+1 in full plus this season's half-A games. For a (site, home team):
+    runs per game there over runs per game in that team's road games, corrected for the home park
+    being missing from its road games (30 parks), then regressed to 1 with weight G/(G+100).
+    """
+    nb = alltg[(alltg.year == y - 1) | (alltg.year == y + 1)]
+    w = pd.concat([nb, tg[in_a][nb.columns]])
+    w = w.assign(rt=w.R_o + w.R_d)
+    hm = w[w.home].groupby(["site", "team"]).agg(hr=("rt", "sum"), hg=("rt", "count"))
+    rd = w[~w.home].groupby("team").agg(rr=("rt", "sum"), rg=("rt", "count"))
+    g = tg[tg.home][["gid", "site", "team"]].join(hm, on=["site", "team"]).join(rd, on="team").fillna(0.0)
+    ok = (g.hg > 0) & (g.rg > 0) & (g.rr > 0)
+    raw = np.where(ok, (g.hr / g.hg.clip(lower=1)) / (g.rr.clip(lower=1) / g.rg.clip(lower=1)), 1.0)
+    f = raw * 30 / (29 + raw)
+    f = 1 + (f - 1) * g.hg.values / (g.hg.values + 100)
+    return dict(zip(g.gid.values, f))
+
+
+SUMC = ["pa", "pa_pos", "bf", "bip", "fld_opp", "cat_bf", "off", "brun", "pfix", "ppot", "pF", "pB", "pBre", "cval", "fraw", "repl_b", "repl_p",
+        "park_b", "park_p"]
+PIECES = ["off", "brun", "repl_b", "pfix", "ppot", "pF", "pB", "pBre", "pBfld", "pBcat", "repl_p", "fraw", "fpotsh", "frawsh", "cval", "park_b", "park_p"]
+FAMILY = {"off": "b", "brun": "b", "repl_b": "b", "pfix": "p", "ppot": "p", "pF": "p", "pB": "p", "pBre": "p", "park_b": "b", "park_p": "p", "pBfld": "p", "pBcat": "p", "repl_p": "p",
           "fraw": "f", "fpotsh": "f", "frawsh": "f", "cval": "c"}
 PT = {"b": "pa", "p": "bf", "f": "fld_opp", "c": "cat_bf"}
 GRID = {"b": KB, "p": KP, "f": KF, "c": KF}
@@ -102,11 +125,14 @@ def half_pieces(pgA):
 
 def main():
     rng = np.random.default_rng(SEED)
-    out = {k: [] for k in ["year", "team", "split", "dirn", "y", "g"]}
+    out = {k: [] for k in ["year", "team", "split", "dirn", "y", "y_park", "g"]}
+    alltg = pd.concat([pd.read_parquet(D / f"tg_{y}.parquet", columns=["gid", "team", "home", "site", "year", "R_o", "R_d"]) for y in YEARS])
     arrs = {p: [] for p in PIECES}
     cons = []
     for y in YEARS:
-        pg, tg, rpw, m = load_year(y)
+        pg, tg, rpw, m, rpa = load_year(y)
+        pg["park_b"] = 0.0
+        pg["park_p"] = 0.0
         # ---- conservation, full season, "ours" ----
         a = half_pieces(pg)
         tm = a.groupby("team")[["fraw", "fpotsh", "frawsh", "ppot"]].sum()
@@ -130,11 +156,17 @@ def main():
             h_pg = pg.gid.map(hmap).values
             h_tg = tg.gid.map(hmap).values
             for a_half in (0, 1):
+                pf = park_factors(alltg, tg, y, h_tg == a_half)
+                fg_ = pg.gid.map(pf).values - 1
+                pg["park_b"] = fg_ * rpa * pg.pa.values
+                pg["park_p"] = fg_ * rpa * pg.bf.values
+                tg["pk_o"] = (tg.gid.map(pf).values - 1) * rpa * tg.PA_o.values
+                tg["pk_d"] = (tg.gid.map(pf).values - 1) * rpa * tg.PA_d.values
                 A = half_pieces(pg[h_pg == a_half])
                 rate = A.groupby("player")[PIECES + ["pa", "bf", "fld_opp", "cat_bf"]].sum()
                 B = pg[h_pg != a_half].groupby(["player", "team"], sort=False)[["pa", "bf", "fld_opp", "cat_bf"]].sum().reset_index()
                 R = rate.reindex(B.player.values).fillna(0.0)
-                tB = tg[h_tg != a_half].groupby("team").agg(g=("gid", "count"), **{c: (c + "_o", "sum") for c in ["AB", "H", "TB", "HR", "BB", "HBP"]},
+                tB = tg[h_tg != a_half].groupby("team").agg(g=("gid", "count"), pk_o=("pk_o", "sum"), pk_d=("pk_d", "sum"), **{c: (c + "_o", "sum") for c in ["AB", "H", "TB", "HR", "BB", "HBP"]},
                                                            **{c + "d": (c + "_d", "sum") for c in ["AB", "H", "TB", "HR", "BB", "HBP"]})
                 rs = baseruns(tB, m)
                 dl = tB[[c + "d" for c in ["AB", "H", "TB", "HR", "BB", "HBP"]]]
@@ -142,6 +174,9 @@ def main():
                 ra = baseruns(dl, m)
                 x = ((rs + ra) / tB.g) ** 0.287
                 yv = 162 * rs ** x / (rs ** x + ra ** x)
+                rsn, ran = rs - tB.pk_o, ra - tB.pk_d   # park-neutral BaseRuns
+                xn = ((rsn + ran) / tB.g) ** 0.287
+                ypark = 162 * rsn ** xn / (rsn ** xn + ran ** xn)
                 teams = tB.index.values
                 tidx = pd.Index(teams).get_indexer(B.team.values)
                 scale = (162 / tB.g.values / rpw)  # runs in half B -> wins per 162
@@ -156,7 +191,7 @@ def main():
                         res[ki] = np.bincount(tidx, weights=pred, minlength=len(teams)) * scale
                     arrs[p].append(res)
                 out["year"].append(np.full(len(teams), y)); out["team"].append(teams); out["split"].append(np.full(len(teams), s))
-                out["dirn"].append(np.full(len(teams), a_half)); out["y"].append(yv.values); out["g"].append(tB.g.values)
+                out["dirn"].append(np.full(len(teams), a_half)); out["y"].append(yv.values); out["y_park"].append(ypark.values); out["g"].append(tB.g.values)
         print(y, "done", flush=True)
     save = {k: np.concatenate(v) for k, v in out.items()}
     for p in PIECES:

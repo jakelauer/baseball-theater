@@ -1,0 +1,124 @@
+{
+	"design": "R2",
+	"min source PA+BF for an arrival": 0.0,
+	"team-seasons": {
+		"train": 510,
+		"test": 300
+	},
+	"mean share of destination playing time, held-out": {
+		"stay_pa_share": 0.909,
+		"stay_outs_share": 0.856,
+		"arr_pa_share": 0.043,
+		"arr_outs_share": 0.071,
+		"nop_pa_share": 0.048,
+		"nop_outs_share": 0.073,
+		"n_arr": 2.957
+	},
+	"plain": {
+		"w_neutral": {
+			"sd of the actual change in the target, wins per 162": 11.34,
+			"whole predicted change (stayers' playing time + arrivals - departures)": {
+				"sd of the piece, wins": 3.5,
+				"slope, held-out seasons": 1.03,
+				"slope, training seasons": 1.17,
+				"correlation with the actual change, held-out": 0.343,
+				"typical error of the training-fitted prediction, held-out (RMSE, wins)": 10.66
+			},
+			"arrivals minus departures only": {
+				"sd of the piece, wins": 2.87,
+				"slope, held-out seasons": 0.58,
+				"slope, training seasons": 0.33,
+				"correlation with the actual change, held-out": 0.202,
+				"typical error of the training-fitted prediction, held-out (RMSE, wins)": 11.02
+			}
+		},
+		"w_raw": {
+			"sd of the actual change in the target, wins per 162": 11.61,
+			"whole predicted change (stayers' playing time + arrivals - departures)": {
+				"sd of the piece, wins": 3.5,
+				"slope, held-out seasons": 1.01,
+				"slope, training seasons": 1.14,
+				"correlation with the actual change, held-out": 0.331,
+				"typical error of the training-fitted prediction, held-out (RMSE, wins)": 10.96
+			},
+			"arrivals minus departures only": {
+				"sd of the piece, wins": 2.87,
+				"slope, held-out seasons": 0.61,
+				"slope, training seasons": 0.33,
+				"correlation with the actual change, held-out": 0.204,
+				"typical error of the training-fitted prediction, held-out (RMSE, wins)": 11.28
+			}
+		},
+		"w_nreal": {
+			"sd of the actual change in the target, wins per 162": 12.85,
+			"whole predicted change (stayers' playing time + arrivals - departures)": {
+				"sd of the piece, wins": 3.5,
+				"slope, held-out seasons": 0.94,
+				"slope, training seasons": 1.2,
+				"correlation with the actual change, held-out": 0.28,
+				"typical error of the training-fitted prediction, held-out (RMSE, wins)": 12.42
+			},
+			"arrivals minus departures only": {
+				"sd of the piece, wins": 2.87,
+				"slope, held-out seasons": 0.49,
+				"slope, training seasons": 0.09,
+				"correlation with the actual change, held-out": 0.158,
+				"typical error of the training-fitted prediction, held-out (RMSE, wins)": 12.63
+			}
+		}
+	},
+	"ballasts": {
+		"ours: sequencing-neutral (phi 0.465)": [
+			400,
+			100
+		],
+		"ours: context (RE24)": [
+			400,
+			200
+		],
+		"FanGraphs-design replica": [
+			400,
+			100
+		],
+		"B-R-design replica": [
+			400,
+			200
+		],
+		"seq, phi = 0 (pitchers keep the pot; fielders get nothing)": [
+			400,
+			100
+		],
+		"seq, phi = 1 (fielders get the whole pot)": [
+			400,
+			100
+		],
+		"seq, nobody credited for baserunning": [
+			400,
+			100
+		],
+		"context, batter gets the whole play (runners only steals)": [
+			800,
+			200
+		],
+		"seq, full plays-made fielding": [
+			400,
+			100
+		],
+		"NEGATIVE CONTROL: team smear": [
+			1600,
+			1600
+		],
+		"control: 75% ours + 25% smear": [
+			400,
+			100
+		],
+		"control: 50% ours + 50% smear": [
+			400,
+			100
+		],
+		"control: 25% ours + 75% smear": [
+			400,
+			100
+		]
+	}
+}

@@ -1,0 +1,445 @@
+{
+	"decomposition": [
+		{
+			"seasons": "1998-2014",
+			"n": 510,
+			"quantity": "predicted as summed (credited WAA + replacement wins beyond REP x games)",
+			"slope_on_credited": 1.037,
+			"ci": [
+				1.032,
+				1.042
+			]
+		},
+		{
+			"seasons": "1998-2014",
+			"n": 510,
+			"quantity": "credited wins above average C/rpw (reference = 1)",
+			"slope_on_credited": 1.0,
+			"ci": [
+				1.0,
+				1.0
+			]
+		},
+		{
+			"seasons": "1998-2014",
+			"n": 510,
+			"quantity": "credited runs less league runs per half inning x (innings pitched - innings batted)",
+			"slope_on_credited": 0.954,
+			"ci": [
+				0.952,
+				0.956
+			]
+		},
+		{
+			"seasons": "1998-2014",
+			"n": 510,
+			"quantity": "real run differential / rpw",
+			"slope_on_credited": 0.937,
+			"ci": [
+				0.916,
+				0.959
+			]
+		},
+		{
+			"seasons": "1998-2014",
+			"n": 510,
+			"quantity": "BaseRuns run differential / rpw (raw, not neutral)",
+			"slope_on_credited": 0.877,
+			"ci": [
+				0.862,
+				0.893
+			]
+		},
+		{
+			"seasons": "1998-2014",
+			"n": 510,
+			"quantity": "PythagenPat wins above .500 from real runs",
+			"slope_on_credited": 0.924,
+			"ci": [
+				0.902,
+				0.946
+			]
+		},
+		{
+			"seasons": "1998-2014",
+			"n": 510,
+			"quantity": "BaseRuns + PythagenPat expected wins (raw)",
+			"slope_on_credited": 0.866,
+			"ci": [
+				0.853,
+				0.88
+			]
+		},
+		{
+			"seasons": "1998-2014",
+			"n": 510,
+			"quantity": "neutral BaseRuns expected wins (owner's target)",
+			"slope_on_credited": 0.858,
+			"ci": [
+				0.842,
+				0.873
+			]
+		},
+		{
+			"seasons": "1998-2014",
+			"n": 510,
+			"quantity": "real wins above .500",
+			"slope_on_credited": 0.942,
+			"ci": [
+				0.913,
+				0.975
+			]
+		},
+		{
+			"seasons": "2015-2025 ex 2020",
+			"n": 300,
+			"quantity": "predicted as summed (credited WAA + replacement wins beyond REP x games)",
+			"slope_on_credited": 1.031,
+			"ci": [
+				1.026,
+				1.035
+			]
+		},
+		{
+			"seasons": "2015-2025 ex 2020",
+			"n": 300,
+			"quantity": "credited wins above average C/rpw (reference = 1)",
+			"slope_on_credited": 1.0,
+			"ci": [
+				1.0,
+				1.0
+			]
+		},
+		{
+			"seasons": "2015-2025 ex 2020",
+			"n": 300,
+			"quantity": "credited runs less league runs per half inning x (innings pitched - innings batted)",
+			"slope_on_credited": 0.958,
+			"ci": [
+				0.956,
+				0.96
+			]
+		},
+		{
+			"seasons": "2015-2025 ex 2020",
+			"n": 300,
+			"quantity": "real run differential / rpw",
+			"slope_on_credited": 0.934,
+			"ci": [
+				0.911,
+				0.957
+			]
+		},
+		{
+			"seasons": "2015-2025 ex 2020",
+			"n": 300,
+			"quantity": "BaseRuns run differential / rpw (raw, not neutral)",
+			"slope_on_credited": 0.878,
+			"ci": [
+				0.865,
+				0.892
+			]
+		},
+		{
+			"seasons": "2015-2025 ex 2020",
+			"n": 300,
+			"quantity": "PythagenPat wins above .500 from real runs",
+			"slope_on_credited": 0.911,
+			"ci": [
+				0.89,
+				0.935
+			]
+		},
+		{
+			"seasons": "2015-2025 ex 2020",
+			"n": 300,
+			"quantity": "BaseRuns + PythagenPat expected wins (raw)",
+			"slope_on_credited": 0.859,
+			"ci": [
+				0.845,
+				0.876
+			]
+		},
+		{
+			"seasons": "2015-2025 ex 2020",
+			"n": 300,
+			"quantity": "neutral BaseRuns expected wins (owner's target)",
+			"slope_on_credited": 0.845,
+			"ci": [
+				0.829,
+				0.862
+			]
+		},
+		{
+			"seasons": "2015-2025 ex 2020",
+			"n": 300,
+			"quantity": "real wins above .500",
+			"slope_on_credited": 0.85,
+			"ci": [
+				0.811,
+				0.887
+			]
+		}
+	],
+	"noise_budget": {
+		"test_var_credited_wins": 198.0,
+		"team_level_noise_sd_wins_upper_bound": 0.287,
+		"expected_slope_from_noise_alone": 0.9996,
+		"luck_sd_wins": 4.25,
+		"perfect_system_slope_95pct_range_300_team_seasons": [
+			0.965,
+			1.035
+		],
+		"for_contrast_other_half_projection_slope_real_on_projected_k25": 0.772
+	},
+	"fitted_on_1998_2014": {
+		"b_innings_per_win": 0.895,
+		"alpha_per_inning_pythagenpat": 0.952,
+		"K7 level (old replacement)": 0.9484,
+		"K4b level (old replacement)": 1.047,
+		"K6 level (old replacement)": 1.3695,
+		"K7 level (replacement per game share)": 0.9871,
+		"K4b level (replacement per game share)": 1.089,
+		"K6 level (replacement per game share)": 1.4254
+	},
+	"replacement_fix_team_max_abs_beyond_REP_x_games": 0.205761,
+	"replacement_player_checks": {
+		"pos_ratio_new_over_old_sd": 0.0308,
+		"pos_ratio_new_over_old_p5_p95": [
+			0.951,
+			1.048
+		],
+		"pos_sd_of_change_wins_per_stint": 0.051,
+		"pos_stints_n": 7174,
+		"pit_ratio_new_over_old_sd": 0.0607,
+		"pit_ratio_new_over_old_p5_p95": [
+			0.884,
+			1.069
+		],
+		"pit_sd_of_change_wins_per_stint": 0.13,
+		"pit_stints_n": 3692
+	},
+	"other_half_neutral_target": [
+		{
+			"conversion": "K0 as built: 0.93 / rpw",
+			"rmse_wins_per_162": 8.877,
+			"minus_as_built": "+0.000 (+0.000, +0.000)",
+			"team_seasons": 300
+		},
+		{
+			"conversion": "K3 innings-aware",
+			"rmse_wins_per_162": 8.876,
+			"minus_as_built": "-0.000 (-0.001, +0.000)",
+			"team_seasons": 300
+		},
+		{
+			"conversion": "K4a win-expectancy wins per run",
+			"rmse_wins_per_162": 9.041,
+			"minus_as_built": "+0.165 (+0.097, +0.233)",
+			"team_seasons": 300
+		},
+		{
+			"conversion": "K6 blowout-aware",
+			"rmse_wins_per_162": 9.087,
+			"minus_as_built": "+0.211 (+0.128, +0.298)",
+			"team_seasons": 300
+		},
+		{
+			"conversion": "K2 rolling 8-season scale",
+			"rmse_wins_per_162": 9.125,
+			"minus_as_built": "+0.248 (+0.156, +0.343)",
+			"team_seasons": 300
+		}
+	],
+	"season_constants": [
+		{
+			"season": 1998,
+			"rpw": 10.0171,
+			"r_hi": 0.5349,
+			"wpr": 0.0885,
+			"s_blow": 0.3555
+		},
+		{
+			"season": 1999,
+			"rpw": 10.4542,
+			"r_hi": 0.5698,
+			"wpr": 0.0834,
+			"s_blow": 0.3543
+		},
+		{
+			"season": 2000,
+			"rpw": 10.534,
+			"r_hi": 0.5756,
+			"wpr": 0.0821,
+			"s_blow": 0.3908
+		},
+		{
+			"season": 2001,
+			"rpw": 9.9954,
+			"r_hi": 0.5344,
+			"wpr": 0.0878,
+			"s_blow": 0.3203
+		},
+		{
+			"season": 2002,
+			"rpw": 9.7598,
+			"r_hi": 0.5162,
+			"wpr": 0.0872,
+			"s_blow": 0.3588
+		},
+		{
+			"season": 2003,
+			"rpw": 9.9245,
+			"r_hi": 0.5287,
+			"wpr": 0.0869,
+			"s_blow": 0.3242
+		},
+		{
+			"season": 2004,
+			"rpw": 10.0527,
+			"r_hi": 0.5371,
+			"wpr": 0.0872,
+			"s_blow": 0.3246
+		},
+		{
+			"season": 2005,
+			"rpw": 9.7197,
+			"r_hi": 0.5148,
+			"wpr": 0.09,
+			"s_blow": 0.3505
+		},
+		{
+			"season": 2006,
+			"rpw": 10.118,
+			"r_hi": 0.544,
+			"wpr": 0.0863,
+			"s_blow": 0.3728
+		},
+		{
+			"season": 2007,
+			"rpw": 10.025,
+			"r_hi": 0.5353,
+			"wpr": 0.0853,
+			"s_blow": 0.3784
+		},
+		{
+			"season": 2008,
+			"rpw": 9.8115,
+			"r_hi": 0.5194,
+			"wpr": 0.0891,
+			"s_blow": 0.3202
+		},
+		{
+			"season": 2009,
+			"rpw": 9.7512,
+			"r_hi": 0.5166,
+			"wpr": 0.0884,
+			"s_blow": 0.3191
+		},
+		{
+			"season": 2010,
+			"rpw": 9.4047,
+			"r_hi": 0.4905,
+			"wpr": 0.0895,
+			"s_blow": 0.3597
+		},
+		{
+			"season": 2011,
+			"rpw": 9.2495,
+			"r_hi": 0.4765,
+			"wpr": 0.0927,
+			"s_blow": 0.3423
+		},
+		{
+			"season": 2012,
+			"rpw": 9.3129,
+			"r_hi": 0.4834,
+			"wpr": 0.0953,
+			"s_blow": 0.2681
+		},
+		{
+			"season": 2013,
+			"rpw": 9.0687,
+			"r_hi": 0.4625,
+			"wpr": 0.0935,
+			"s_blow": 0.3346
+		},
+		{
+			"season": 2014,
+			"rpw": 8.9126,
+			"r_hi": 0.4517,
+			"wpr": 0.0957,
+			"s_blow": 0.2697
+		},
+		{
+			"season": 2015,
+			"rpw": 9.1984,
+			"r_hi": 0.4743,
+			"wpr": 0.0905,
+			"s_blow": 0.3317
+		},
+		{
+			"season": 2016,
+			"rpw": 9.5471,
+			"r_hi": 0.5008,
+			"wpr": 0.0899,
+			"s_blow": 0.3726
+		},
+		{
+			"season": 2017,
+			"rpw": 9.8022,
+			"r_hi": 0.5206,
+			"wpr": 0.0842,
+			"s_blow": 0.4027
+		},
+		{
+			"season": 2018,
+			"rpw": 9.5051,
+			"r_hi": 0.4959,
+			"wpr": 0.0858,
+			"s_blow": 0.3742
+		},
+		{
+			"season": 2019,
+			"rpw": 10.0776,
+			"r_hi": 0.5388,
+			"wpr": 0.0833,
+			"s_blow": 0.3551
+		},
+		{
+			"season": 2021,
+			"rpw": 9.6274,
+			"r_hi": 0.5148,
+			"wpr": 0.0856,
+			"s_blow": 0.3646
+		},
+		{
+			"season": 2022,
+			"rpw": 9.2496,
+			"r_hi": 0.4818,
+			"wpr": 0.0876,
+			"s_blow": 0.3667
+		},
+		{
+			"season": 2023,
+			"rpw": 9.7558,
+			"r_hi": 0.5192,
+			"wpr": 0.0852,
+			"s_blow": 0.3711
+		},
+		{
+			"season": 2024,
+			"rpw": 9.4184,
+			"r_hi": 0.4934,
+			"wpr": 0.0884,
+			"s_blow": 0.3308
+		},
+		{
+			"season": 2025,
+			"rpw": 9.5008,
+			"r_hi": 0.5001,
+			"wpr": 0.0835,
+			"s_blow": 0.4147
+		}
+	]
+}

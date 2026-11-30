@@ -2,7 +2,8 @@
 schedule adjustment (it uses opponents' full seasons), raw BaseRuns target of half B.
 Everything team-specific in the WAR then comes from half A only; what remains season-wide is
 league-level (linear weights, RE table, league means, replacement shares), shared by all teams.
-Run from worktree root: python3 -I poc/value-discovery/agents/audit-war/control_noleak.py
+Run from worktree root: python3 -I poc/value-discovery/agents/audit-war/control_noleak.py [park]
+(with "park": same seed and setup but the study's park factors kept, to isolate the park effect)
 """
 from __future__ import annotations
 
@@ -16,13 +17,15 @@ import control_rebuild as cr  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-cr.assemble.park_factors = lambda g: (pd.Series(dtype=float, index=pd.MultiIndex.from_arrays([[], []], names=["season", "hometeam"])), set())
+PARK = len(sys.argv) > 1 and sys.argv[1] == "park"
+if not PARK:
+	cr.assemble.park_factors = lambda g: (pd.Series(dtype=float, index=pd.MultiIndex.from_arrays([[], []], names=["season", "hometeam"])), set())
 RNG = np.random.default_rng(777)
 VERS = {"ours: sequencing-neutral": ("war_pos_seq", "war_pit_seq"), "fWAR design": ("war_pos_lw", "war_pit_fip"), "rWAR design": ("war_pos_lw", "war_pit_ra"),
 	"CONTROL team-average of ours": ("war_pos_teamavg", "war_pit_teamavg")}
 
 b = cr.assemble.Baselines()
-assert float(b.pit.pf.abs().sub(1).abs().max()) == 0.0
+assert PARK or float(b.pit.pf.sub(1).abs().max()) == 0.0
 comp = cr.targets.components(range(1998, 2026))
 games = b.g[["season", "gid"]]
 rows = []
@@ -59,6 +62,6 @@ bs = pd.DataFrame(np.sqrt(arr[idx].mean(axis=1)), columns=e.columns)
 pt = np.sqrt(e.mean())
 ref = "ours: sequencing-neutral"
 out = {n: {"rmse": round(float(pt[n]), 3), "minus_ours": f"{pt[n] - pt[ref]:+.2f} ({np.percentile(bs[n] - bs[ref], 2.5):+.2f}, {np.percentile(bs[n] - bs[ref], 97.5):+.2f})"} for n in VERS}
-out["setup"] = "no park, no schedule, raw BaseRuns target of half B; 4 splits x 2 directions; 300 test team-seasons"
-(HERE / "results" / "control_noleak.json").write_text(json.dumps(out, indent="\t") + "\n")
+out["setup"] = ("WITH park factors (same seed)," if PARK else "no park,") + " no schedule, raw BaseRuns target of half B; 4 splits x 2 directions; 300 test team-seasons"
+(HERE / "results" / ("control_noleak_withpark.json" if PARK else "control_noleak.json")).write_text(json.dumps(out, indent="\t") + "\n")
 print(json.dumps(out, indent=1))

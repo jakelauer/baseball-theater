@@ -12,7 +12,6 @@ writes compact tables to scratch/ (git-ignored):
                     batted-ball type, pot (value beyond the type's usual, defence's view).
   DE_battery.parquet pitcher x catcher cells: steal / caught-stealing / pickoff value, wild
                     pitch and passed ball value, strikeout+walk value, with opportunities.
-  P_player.parquet  playing time and main team per player-season (for mover/stayer splits).
 
 "half" is game parity within the season (odd/even game id order), for split-half tests.
 Value tables (usual value of an event in a state) pool all seasons as in poc/war/credit.py
@@ -123,7 +122,8 @@ def season(year: int, t: dict) -> dict[str, pd.DataFrame]:
 	bip_exp = (d.e_bip + d.off_bip).to_numpy()
 	c = d.loc[k, ["half", "gid", "pitteam", "pitcher", "bbt", "f2", "f3", "f4", "f5", "f6", "f7", "f8", "f9"]].copy()
 	c["pot"] = -(d.dre.to_numpy()[k] - bip_exp[k])
-	c["home"] = c.gid.str[:3] == c.pitteam
+	c["park"] = c.gid.str[:3]  # Retrosheet game ids start with the home team
+	c["home"] = c.park == c.pitteam
 	out["C_bip"] = c.drop(columns=["gid"])
 
 	# ---- D/E: pitcher x catcher cells

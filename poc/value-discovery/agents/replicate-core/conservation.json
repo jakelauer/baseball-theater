@@ -1,0 +1,13 @@
+{
+ "team_seasons": 840,
+ "max_abs_off_drift": 5.684341886080802e-14,
+ "max_abs_def_drift": 5.684341886080802e-14,
+ "max_abs_fielder_share_drift": 1.4210854715202004e-14,
+ "sd_V_minus_LW_off": 12.991842333212483,
+ "sd_V_minus_LW_def": 12.978277875434973,
+ "sd_team_pot": 40.45597106133269,
+ "sd_team_raw_fielding": 36.94837805031223,
+ "sd_unassigned_fg_design(pot_credit_minus_raw_fielding)": 22.604903300746535,
+ "corr_pot_credit_vs_raw_fielding": 0.8331936451916612,
+ "sd_sequencing_gap(run_diff_minus_credited)": 25.243068525491065
+}

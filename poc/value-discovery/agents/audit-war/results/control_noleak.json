@@ -1,0 +1,19 @@
+{
+	"ours: sequencing-neutral": {
+		"rmse": 9.057,
+		"minus_ours": "+0.00 (+0.00, +0.00)"
+	},
+	"fWAR design": {
+		"rmse": 9.096,
+		"minus_ours": "+0.04 (-0.08, +0.16)"
+	},
+	"rWAR design": {
+		"rmse": 9.286,
+		"minus_ours": "+0.23 (+0.14, +0.32)"
+	},
+	"CONTROL team-average of ours": {
+		"rmse": 9.483,
+		"minus_ours": "+0.43 (+0.29, +0.56)"
+	},
+	"setup": "no park, no schedule, raw BaseRuns target of half B; 4 splits x 2 directions; 300 test team-seasons"
+}

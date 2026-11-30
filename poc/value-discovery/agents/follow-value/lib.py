@@ -26,7 +26,7 @@ import pathlib
 import numpy as np
 import pandas as pd
 import scipy.sparse as sp
-from scipy.sparse.linalg import lsqr
+from scipy.sparse.linalg import cg, spsolve
 
 HERE = pathlib.Path(__file__).resolve().parent
 SCR = HERE / "scratch"
@@ -103,13 +103,13 @@ def mover_stayer(rates: pd.DataFrame, nmin: float, nboot: int = 500, seed: int =
 	return out
 
 
-def fit_additive(df: pd.DataFrame, blocks: list[list[str]], y: str, w: str, damp: float = 1e-2) -> list[pd.Series]:
+def fit_additive(df: pd.DataFrame, blocks: list[list[str]], y: str, w: str, damp: float = 1.0) -> list[pd.Series]:
 	"""Least squares: y (a rate per opportunity, centred) = sum over blocks of an effect.
 
 	`blocks` is a list of column groups; every column in a group indexes the same effect table
 	(e.g. one block for the pitcher, one for 'fielder at position'). Rows are weighted by w.
-	A tiny ridge only fixes the constant that a team's pitchers and catchers could trade
-	(it is not a prior: damp^2 is far below any player's opportunity count)."""
+	A ridge of one opportunity per effect only fixes the constant that a team's pitchers and
+	catchers could trade (it is not a prior: it is far below any rated player's opportunities)."""
 	n = len(df)
 	sw = np.sqrt(df[w].to_numpy(dtype=float))
 	rows, colsidx, vals = [], [], []
@@ -129,7 +129,15 @@ def fit_additive(df: pd.DataFrame, blocks: list[list[str]], y: str, w: str, damp
 		off += len(allv)
 	A = sp.csr_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(colsidx))), shape=(n, off))
 	b = df[y].to_numpy(dtype=float) * sw
-	sol = lsqr(A, b, damp=damp, atol=1e-10, btol=1e-10, iter_lim=3000)[0]
+	# normal equations with a ridge of `damp` opportunities per effect (A is weighted by sqrt(n))
+	AtA = (A.T @ A).tocsc() + damp * sp.identity(off, format="csc")
+	if off <= 8000:
+		sol = spsolve(AtA, A.T @ b)
+	else:  # large play-level fits (balls in play): Jacobi-preconditioned conjugate gradient
+		dinv = 1.0 / AtA.diagonal()
+		M = sp.diags(dinv)
+		sol, info = cg(AtA, A.T @ b, M=M, rtol=1e-9, maxiter=5000)
+		assert info == 0, f"cg did not converge ({info})"
 	out, off = [], 0
 	for lab in labels:
 		out.append(pd.Series(sol[off:off + len(lab)], index=lab))
@@ -201,3 +209,22 @@ def clean(o):
 def save(name: str, obj: dict) -> None:
 	RES.mkdir(exist_ok=True)
 	(RES / f"{name}.json").write_text(json.dumps(clean(obj), indent="\t") + "\n")
+
+
+def sprint_speed() -> pd.Series:
+	"""Statcast sprint speed (ft/s above that season's mean), indexed (season, retro id), 2016-2025.
+	[read: $WARDATA/savant/sprint_<year>.csv; id crosswalk $WARDATA/register (Chadwick)]"""
+	war = pathlib.Path("/home/user/baseball-theater/.claude/worktrees/poc-war-research/poc/war/data")
+	reg = pd.concat([pd.read_csv(f, usecols=["key_retro", "key_mlbam"], low_memory=False) for f in sorted((war / "register").glob("people-*.csv"))])
+	reg = reg.dropna().drop_duplicates("key_mlbam").set_index("key_mlbam").key_retro
+	parts = []
+	for f in sorted((war / "savant").glob("sprint_*.csv")):
+		x = pd.read_csv(f, encoding="utf-8-sig")[["player_id", "sprint_speed"]]
+		x["season"] = int(f.stem.split("_")[1])
+		parts.append(x)
+	s = pd.concat(parts)
+	s["player"] = s.player_id.map(reg)
+	s["speed"] = pd.to_numeric(s.sprint_speed, errors="coerce")
+	s = s.dropna(subset=["player", "speed"]).drop_duplicates(["season", "player"])
+	s["speed"] -= s.groupby("season").speed.transform("mean")
+	return s.set_index(["season", "player"]).speed

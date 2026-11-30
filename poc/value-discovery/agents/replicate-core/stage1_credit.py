@@ -149,6 +149,7 @@ def run_year(year: int) -> None:
     book(has, ptm, pit, "pit_np", nonbip_val * (1 - cshare))
     book(has & (cshare > 0), ptm, cat, "cat_val", nonbip_val * cshare)
     book(pa, ptm, cat, "cat_bf", one)
+    book(live, ptm, pit, "pit_dre", d.dre.values)  # alternative reading of "all runs allowed": RE24 while pitching
     # Runs charged (for the runs-allowed design) and outs recorded.
     outs_made = (d.outs_post - d.outs_pre).clip(lower=0).values.astype(float)
     book(outs_made > 0, ptm, pit, "outs", outs_made)

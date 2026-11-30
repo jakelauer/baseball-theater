@@ -1,0 +1,17 @@
+era,spec,coef,lo,hi,n
+fit,A  BF on early pitches + early results,-0.13965,-0.14434,-0.1348,79113
+fit,"B  BF on outcome-neutral early pitches + results, K, BB",-0.14327,-0.14864,-0.13823,79113
+fit,"C  BF on early pitches, instrument = lineup's pitch-seeing in other games; control lineup quality",-0.33969,-0.38303,-0.30305,79113
+fit,D  late PAs vs bullpen on outcome-neutral early pitches,0.14516,0.13868,0.15075,79113
+fit,E  later offence runs (PAs 10-36) on outcome-neutral early pitches,0.00082,-0.00242,0.00396,79113
+fit,"F  later offence runs on early pitches, instrumented; control lineup quality",0.03028,0.00891,0.04995,79113
+fit,G  later batter-adjusted runs on outcome-neutral early pitches,-0.00042,-0.00405,0.00319,79113
+fit,"H  later batter-adjusted runs on early pitches, instrumented",0.04214,0.0182,0.06464,79113
+test,A  BF on early pitches + early results,-0.17454,-0.1805,-0.1693,45578
+test,"B  BF on outcome-neutral early pitches + results, K, BB",-0.17567,-0.18094,-0.16971,45578
+test,"C  BF on early pitches, instrument = lineup's pitch-seeing in other games; control lineup quality",-0.37458,-0.43455,-0.32204,45578
+test,D  late PAs vs bullpen on outcome-neutral early pitches,0.1799,0.1724,0.18787,45578
+test,E  later offence runs (PAs 10-36) on outcome-neutral early pitches,0.00749,0.00379,0.01207,45578
+test,"F  later offence runs on early pitches, instrumented; control lineup quality",0.02324,-0.01004,0.05947,45578
+test,G  later batter-adjusted runs on outcome-neutral early pitches,0.00581,0.0016,0.00992,45578
+test,"H  later batter-adjusted runs on early pitches, instrumented",0.02107,-0.01992,0.05297,45578

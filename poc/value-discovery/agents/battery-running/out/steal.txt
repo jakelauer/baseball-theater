@@ -1,0 +1,23 @@
+train run values by outs: {'sb': {0: 0.264, 1: 0.175, 2: 0.102}, 'cs': {0: -0.621, 1: -0.432, 2: -0.233}, 'pk': {0: -0.174, 1: -0.101, 2: -0.079}}
+test run values by outs: {'sb': {0: 0.266, 1: 0.178, 2: 0.099}, 'cs': {0: -0.625, 1: -0.424, 2: -0.226}, 'pk': {0: -0.178, 1: -0.143, 2: -0.077}}
+
+[train attempt per opportunity] mean 0.0773  n=748244
+  runner   tau=0.06179  raw split-half r=0.950  levels=1215  lambda=19
+  pitcher  tau=0.02518  raw split-half r=0.794  levels=1052  lambda=112
+  catcher  tau=0.01048  raw split-half r=0.662  levels=200  lambda=649
+  batter   tau=0.01254  raw split-half r=0.483  levels=976  lambda=453
+  bteam    tau=0.01419  raw split-half r=0.647  levels=510  lambda=354
+
+[train success per attempt] mean 0.7041  n=57809
+  runner   tau=0.04113  raw split-half r=0.485  levels=651  lambda=123
+  pitcher  tau=0.04647  raw split-half r=0.536  levels=720  lambda=96
+  catcher  tau=0.04515  raw split-half r=0.691  levels=187  lambda=102
+  batter   tau=0.01940  raw split-half r=0.153  levels=699  lambda=553
+  bteam    tau=0.01182  raw split-half r=0.075  levels=483  lambda=1490
+
+[train pickoff out per opportunity] mean 0.0051  n=748244
+  runner   tau=0.00390  raw split-half r=0.509  levels=1215  lambda=336
+  pitcher  tau=0.00417  raw split-half r=0.573  levels=1052  lambda=293
+  catcher  tau=0.00092  raw split-half r=0.178  levels=200  lambda=6017
+  batter   tau=0.00062  raw split-half r=0.026  levels=976  lambda=13470
+  bteam    tau=0.00065  raw split-half r=0.047  levels=510  lambda=12024
