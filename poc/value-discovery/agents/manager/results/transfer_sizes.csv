@@ -1,0 +1,10 @@
+family,klass,comes_out_of,decision_value_sd_wins,share_that_follows_manager,manager_line_sd_wins,manager_line_max_abs_wins
+ibb,moves from players,pitchers (walk and what follows are in their runs allowed),0.15,0.43,0.07,0.22
+steal,moves from players,runners (steal and caught-stealing runs),0.14,-0.0,0.0,0.0
+bunt,moves from players,batters (bunt outcomes are in their batting runs),0.08,0.24,0.02,0.07
+ph,moves from players,pinch hitter / hitter replaced,0.18,0.21,0.04,0.16
+leave_in,moves from players,starter and the relievers not used,0.63,0.09,0.06,0.17
+lineup,moves from players,hitters (extra or fewer plate appearances),0.16,0.0,0.0,0.0
+plat_bat,moves from players,hitters (platoon-advantaged plate appearances),0.31,0.24,0.07,0.24
+plat_rel,moves from players,relievers,0.15,0.1,0.01,0.05
+pen_align,wins nobody holds,nobody (leverage is outside a context-neutral WAR),0.33,0.0,0.0,0.0

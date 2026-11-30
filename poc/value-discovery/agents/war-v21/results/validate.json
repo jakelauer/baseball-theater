@@ -1,0 +1,292 @@
+{
+	"A. outfielders: advancement charge (mirror) vs arm strength": {
+		"outfielder-seasons (1,500+ outs in the outfield, 2016-25 ex 2020)": 537,
+		"mirror outfield piece per 1,000 PA on the field vs arm strength (mph)": [
+			0.341,
+			0.253,
+			0.428
+		],
+		"same, season total runs vs arm strength": [
+			0.356,
+			0.272,
+			0.425
+		],
+		"runs per season per mph of arm (slope)": 0.276,
+		"SD of the outfield piece per season (runs)": 2.82,
+		"same piece vs outs above average (range; should be weaker than arm)": [
+			0.15,
+			0.062,
+			0.236
+		]
+	},
+	"B. infielders: double-play mirror": {
+		"infielder-seasons (1B/2B/3B/SS, 2,000+ outs)": 1035,
+		"odd vs even games correlation": 0.196,
+		"season reliability (Spearman-Brown)": 0.327,
+		"SD per season (runs)": 1.91,
+		"2B and SS (2,000+ outs) vs outs above average": [
+			0.104,
+			0.013,
+			0.192
+		],
+		"n 2B/SS": 480
+	},
+	"C. runner and batter credit vs own sprint speed (hitters 300+ PA)": {
+		"n": 2501,
+		"runner credit, v2 (0.45)": [
+			0.432,
+			0.401,
+			0.46
+		],
+		"runner credit, v2.1 (0.85; per-play 2024-25)": [
+			0.481,
+			0.454,
+			0.512
+		],
+		"v2.1 minus v2": [
+			0.049,
+			0.04,
+			0.059
+		],
+		"batter's share of advancement, v2 (0.55 of it)": [
+			-0.225,
+			-0.26,
+			-0.187
+		],
+		"batter's share, v2.1": [
+			-0.365,
+			-0.397,
+			-0.331
+		],
+		"SD runner credit v2 / v2.1 (runs)": [
+			1.99,
+			2.66
+		],
+		"SD batter's share v2 / v2.1 (runs)": [
+			1.28,
+			0.43
+		],
+		"2024-25 only (n)": 563,
+		"2024-25 batter's share: fixed 0.15 vs per-play rule, corr with own speed": [
+			[
+				-0.19,
+				-0.274,
+				-0.108
+			],
+			[
+				-0.711,
+				-0.751,
+				-0.666
+			]
+		],
+		"2024-25 runner credit: fixed 0.85 vs per-play rule, corr with own speed": [
+			[
+				0.494,
+				0.435,
+				0.553
+			],
+			[
+				0.491,
+				0.423,
+				0.548
+			]
+		],
+		"2024-25 per-play vs fixed 0.85: SD of the change per hitter (runs)": 0.66,
+		"2024-25 per-play vs fixed 0.85: SD of the batter-share change per hitter (runs)": 0.6
+	},
+	"D. catcher wild-pitch / passed-ball credit vs Savant blocking (catcher-seasons 1,500+ pitches, 2018-25 ex 2020)": {
+		"n": 389,
+		"SD of own blocking (runs)": 2.03,
+		"v2: passed balls + half of wild pitches (non-PA only)": {
+			"runs per run of his own blocking": 0.6,
+			"runs per run of pitch difficulty (ideal 0)": 0.51,
+			"correlation with own blocking": [
+				0.732,
+				0.672,
+				0.782
+			],
+			"RMS gap to his own blocking (runs)": 1.38,
+			"SD (runs)": 1.48
+		},
+		"v2 + mirror (the PA-play wild pitches and passed balls under v2's split)": {
+			"runs per run of his own blocking": 0.68,
+			"runs per run of pitch difficulty (ideal 0)": 0.62,
+			"correlation with own blocking": [
+				0.725,
+				0.659,
+				0.784
+			],
+			"RMS gap to his own blocking (runs)": 1.42,
+			"SD (runs)": 1.7
+		},
+		"v2.1: 0.15 of wild pitches and passed balls, mirror included": {
+			"runs per run of his own blocking": 0.17,
+			"runs per run of pitch difficulty (ideal 0)": 0.17,
+			"correlation with own blocking": [
+				0.714,
+				0.648,
+				0.772
+			],
+			"RMS gap to his own blocking (runs)": 1.76,
+			"SD (runs)": 0.42
+		},
+		"scorer (passed balls only), for reference": {
+			"runs per run of his own blocking": 0.2,
+			"runs per run of pitch difficulty (ideal 0)": 0.06,
+			"correlation with own blocking": [
+				0.474,
+				0.383,
+				0.555
+			],
+			"RMS gap to his own blocking (runs)": 1.79,
+			"SD (runs)": 0.82
+		}
+	},
+	"E. steal shares vs Savant running-game models (catchers 30+ attempts, pitchers 100+ runner-on opportunities)": {
+		"catcher-seasons": 365,
+		"pitcher-seasons": 4472,
+		"catcher share 0.5, pickoff-caught-stealing split (v2)": {
+			"catcher: corr with Savant catcher throwing runs": [
+				0.778,
+				0.73,
+				0.819
+			],
+			"catcher: runs per Savant run (slope)": 0.455,
+			"catcher RMS gap (runs)": 1.76,
+			"pitcher: corr with Savant running-game runs": [
+				0.431,
+				0.398,
+				0.463
+			],
+			"pitcher: runs per Savant run (slope)": 0.337,
+			"pitcher RMS gap (runs)": 0.55
+		},
+		"catcher share 0.5, pickoff-caught-stealing to the pitcher": {
+			"catcher: corr with Savant catcher throwing runs": [
+				0.809,
+				0.769,
+				0.844
+			],
+			"catcher: runs per Savant run (slope)": 0.46,
+			"catcher RMS gap (runs)": 1.7,
+			"pitcher: corr with Savant running-game runs": [
+				0.354,
+				0.314,
+				0.392
+			],
+			"pitcher: runs per Savant run (slope)": 0.309,
+			"pitcher RMS gap (runs)": 0.61
+		},
+		"catcher share 0.4, pickoff-caught-stealing split": {
+			"catcher: corr with Savant catcher throwing runs": [
+				0.762,
+				0.711,
+				0.806
+			],
+			"catcher: runs per Savant run (slope)": 0.363,
+			"catcher RMS gap (runs)": 1.9,
+			"pitcher: corr with Savant running-game runs": [
+				0.441,
+				0.409,
+				0.472
+			],
+			"pitcher: runs per Savant run (slope)": 0.41,
+			"pitcher RMS gap (runs)": 0.58
+		},
+		"catcher share 0.4, pickoff-caught-stealing to the pitcher (v2.1)": {
+			"catcher: corr with Savant catcher throwing runs": [
+				0.809,
+				0.765,
+				0.846
+			],
+			"catcher: runs per Savant run (slope)": 0.368,
+			"catcher RMS gap (runs)": 1.84,
+			"pitcher: corr with Savant running-game runs": [
+				0.381,
+				0.345,
+				0.415
+			],
+			"pitcher: runs per Savant run (slope)": 0.382,
+			"pitcher RMS gap (runs)": 0.64
+		},
+		"catcher share 0.35, pickoff-caught-stealing to the pitcher": {
+			"catcher: corr with Savant catcher throwing runs": [
+				0.809,
+				0.761,
+				0.844
+			],
+			"catcher: runs per Savant run (slope)": 0.322,
+			"catcher RMS gap (runs)": 1.92,
+			"pitcher: corr with Savant running-game runs": [
+				0.391,
+				0.355,
+				0.427
+			],
+			"pitcher: runs per Savant run (slope)": 0.418,
+			"pitcher RMS gap (runs)": 0.65
+		}
+	},
+	"F. starters: pitching credit vs contact allowed (Savant expected wOBA), 100+ IP as a starter": {
+		"n": 1093,
+		"v2": [
+			0.873,
+			0.857,
+			0.887
+		],
+		"v2.1": [
+			0.871,
+			0.855,
+			0.884
+		],
+		"v2.1 minus v2": [
+			-0.002,
+			-0.004,
+			-0.001
+		],
+		"v2.1 with the mirror variant (pitcher 0.15 of non-double-play mirror)": [
+			0.871,
+			0.855,
+			0.886
+		],
+		"the variant's extra pitcher piece vs contact": [
+			0.065,
+			0.001,
+			0.118
+		]
+	},
+	"G. Statcast fielder credit vs outs above average, by park mode": {
+		"regular fielder-seasons 2024-25": 420,
+		"players, park none": {
+			"corr with OAA": [
+				0.591,
+				0.524,
+				0.655
+			],
+			"slope": 0.721,
+			"SD of credit minus OAA (runs)": 6.03
+		},
+		"players, park season": {
+			"corr with OAA": [
+				0.608,
+				0.548,
+				0.67
+			],
+			"slope": 0.732,
+			"SD of credit minus OAA (runs)": 5.85
+		},
+		"players, park pooled": {
+			"corr with OAA": [
+				0.61,
+				0.548,
+				0.665
+			],
+			"slope": 0.736,
+			"SD of credit minus OAA (runs)": 5.84
+		},
+		"players: pooled minus season, corr": [
+			0.002,
+			-0.005,
+			0.009
+		]
+	}
+}

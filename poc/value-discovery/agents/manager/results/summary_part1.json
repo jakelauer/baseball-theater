@@ -1,0 +1,599 @@
+{
+ "roster_slope_fit_1998_2014": {
+  "A": -0.016,
+  "E": -0.053
+ },
+ "sample": {
+  "stints_100g": 783,
+  "managers": 141,
+  "stay_pairs": 569,
+  "successor_pairs": 162,
+  "mover_pairs": 70,
+  "sd_per162": {
+   "A": 4.64,
+   "E": 2.06,
+   "L1": 4.03,
+   "L2": 3.06,
+   "A_adj": 4.62,
+   "E_adj": 1.93
+  }
+ },
+ "part1_residuals": {
+  "A": {
+   "variance_components (manager, franchise, franchise x 7-year block, noise)": {
+    "sd_mgr": 0.01,
+    "sd_fr": 0.78,
+    "sd_frblock": 1.22,
+    "sd_noise_full_season": 4.36,
+    "lr_manager": 0.0,
+    "p_manager": 0.5,
+    "sd_mgr_95": [
+     0.0,
+     1.0
+    ],
+    "n": 783
+   },
+   "variance_components (manager, franchise, noise)": {
+    "sd_mgr": 0.63,
+    "sd_fr": 0.92,
+    "sd_noise_full_season": 4.46
+   },
+   "persistence": {
+    "stay (same manager, same club, next season)": {
+     "r": 0.162,
+     "lo": 0.076,
+     "hi": 0.238,
+     "n": 569
+    },
+    "successor (same club, new manager, next season)": {
+     "r": 0.207,
+     "lo": 0.033,
+     "hi": 0.376,
+     "n": 162
+    },
+    "mover (same manager, last season old club -> first season new club)": {
+     "r": -0.028,
+     "lo": -0.237,
+     "hi": 0.204,
+     "n": 70
+    }
+   },
+   "movers_3_season_means": {
+    "n_moves": 70,
+    "r_old_new": {
+     "r": -0.053,
+     "lo": -0.317,
+     "hi": 0.198,
+     "n": 70
+    },
+    "r_old_leftbehind (club keeps it after he leaves)": {
+     "r": 0.012,
+     "lo": -0.21,
+     "hi": 0.212,
+     "n": 70
+    },
+    "r_clubprior_new (club had it before he came)": {
+     "r": 0.213,
+     "lo": -0.029,
+     "hi": 0.438,
+     "n": 70
+    },
+    "new ~ manager_old + club_prior": {
+     "manager_old": [
+      0.01,
+      -0.23,
+      0.24
+     ],
+     "club_prior": [
+      0.2,
+      -0.03,
+      0.36
+     ],
+     "n": 70
+    },
+    "manager_sd_from_cross_club_cov (signed sqrt)": [
+     -0.76,
+     -1.79,
+     1.5
+    ]
+   },
+   "first3_vs_later": {
+    "r": 0.063,
+    "lo": -0.173,
+    "hi": 0.283,
+    "n": 77
+   },
+   "managers_3plus_seasons": 87,
+   "abs_z_over_2: observed / chance mean / chance 95th pct": [
+    7,
+    3.7,
+    7.0
+   ],
+   "sd_of_z: observed / chance mean / share of shuffles >= observed": [
+    1.14,
+    0.99,
+    0.01
+   ]
+  },
+  "E": {
+   "variance_components (manager, franchise, franchise x 7-year block, noise)": {
+    "sd_mgr": 0.15,
+    "sd_fr": 0.56,
+    "sd_frblock": 0.71,
+    "sd_noise_full_season": 1.83,
+    "lr_manager": 0.06,
+    "p_manager": 0.4049,
+    "sd_mgr_95": [
+     0.0,
+     0.5
+    ],
+    "n": 783
+   },
+   "variance_components (manager, franchise, noise)": {
+    "sd_mgr": 0.47,
+    "sd_fr": 0.62,
+    "sd_noise_full_season": 1.89
+   },
+   "persistence": {
+    "stay (same manager, same club, next season)": {
+     "r": 0.309,
+     "lo": 0.233,
+     "hi": 0.375,
+     "n": 569
+    },
+    "successor (same club, new manager, next season)": {
+     "r": 0.191,
+     "lo": 0.043,
+     "hi": 0.337,
+     "n": 162
+    },
+    "mover (same manager, last season old club -> first season new club)": {
+     "r": -0.049,
+     "lo": -0.26,
+     "hi": 0.168,
+     "n": 70
+    }
+   },
+   "movers_3_season_means": {
+    "n_moves": 70,
+    "r_old_new": {
+     "r": 0.025,
+     "lo": -0.22,
+     "hi": 0.236,
+     "n": 70
+    },
+    "r_old_leftbehind (club keeps it after he leaves)": {
+     "r": 0.274,
+     "lo": 0.077,
+     "hi": 0.471,
+     "n": 70
+    },
+    "r_clubprior_new (club had it before he came)": {
+     "r": 0.231,
+     "lo": 0.075,
+     "hi": 0.391,
+     "n": 70
+    },
+    "new ~ manager_old + club_prior": {
+     "manager_old": [
+      -0.03,
+      -0.22,
+      0.16
+     ],
+     "club_prior": [
+      0.21,
+      0.05,
+      0.41
+     ],
+     "n": 70
+    },
+    "manager_sd_from_cross_club_cov (signed sqrt)": [
+     0.24,
+     -0.68,
+     0.75
+    ]
+   },
+   "first3_vs_later": {
+    "r": 0.081,
+    "lo": -0.17,
+    "hi": 0.322,
+    "n": 77
+   },
+   "managers_3plus_seasons": 87,
+   "abs_z_over_2: observed / chance mean / chance 95th pct": [
+    13,
+    3.8,
+    7.0
+   ],
+   "sd_of_z: observed / chance mean / share of shuffles >= observed": [
+    1.31,
+    0.99,
+    0.0
+   ]
+  },
+  "L1": {
+   "variance_components (manager, franchise, franchise x 7-year block, noise)": {
+    "sd_mgr": 0.01,
+    "sd_fr": 0.0,
+    "sd_frblock": 0.62,
+    "sd_noise_full_season": 3.96,
+    "lr_manager": 0.0,
+    "p_manager": 0.5,
+    "sd_mgr_95": [
+     0.0,
+     0.75
+    ],
+    "n": 783
+   },
+   "variance_components (manager, franchise, noise)": {
+    "sd_mgr": 0.02,
+    "sd_fr": 0.0,
+    "sd_noise_full_season": 4.0
+   },
+   "persistence": {
+    "stay (same manager, same club, next season)": {
+     "r": 0.09,
+     "lo": 0.01,
+     "hi": 0.171,
+     "n": 569
+    },
+    "successor (same club, new manager, next season)": {
+     "r": 0.086,
+     "lo": -0.056,
+     "hi": 0.226,
+     "n": 162
+    },
+    "mover (same manager, last season old club -> first season new club)": {
+     "r": -0.116,
+     "lo": -0.321,
+     "hi": 0.132,
+     "n": 70
+    }
+   },
+   "movers_3_season_means": {
+    "n_moves": 70,
+    "r_old_new": {
+     "r": -0.202,
+     "lo": -0.446,
+     "hi": 0.057,
+     "n": 70
+    },
+    "r_old_leftbehind (club keeps it after he leaves)": {
+     "r": -0.073,
+     "lo": -0.311,
+     "hi": 0.134,
+     "n": 70
+    },
+    "r_clubprior_new (club had it before he came)": {
+     "r": 0.167,
+     "lo": -0.08,
+     "hi": 0.37,
+     "n": 70
+    },
+    "new ~ manager_old + club_prior": {
+     "manager_old": [
+      -0.2,
+      -0.53,
+      0.06
+     ],
+     "club_prior": [
+      0.12,
+      -0.09,
+      0.3
+     ],
+     "n": 70
+    },
+    "manager_sd_from_cross_club_cov (signed sqrt)": [
+     -1.11,
+     -1.66,
+     0.53
+    ]
+   },
+   "first3_vs_later": {
+    "r": 0.12,
+    "lo": -0.111,
+    "hi": 0.341,
+    "n": 77
+   },
+   "managers_3plus_seasons": 87,
+   "abs_z_over_2: observed / chance mean / chance 95th pct": [
+    4,
+    3.9,
+    7.0
+   ],
+   "sd_of_z: observed / chance mean / share of shuffles >= observed": [
+    1.03,
+    0.99,
+    0.281
+   ]
+  },
+  "L2": {
+   "variance_components (manager, franchise, franchise x 7-year block, noise)": {
+    "sd_mgr": 0.18,
+    "sd_fr": 0.52,
+    "sd_frblock": 0.53,
+    "sd_noise_full_season": 2.94,
+    "lr_manager": 0.03,
+    "p_manager": 0.4355,
+    "sd_mgr_95": [
+     0.0,
+     0.5
+    ],
+    "n": 783
+   },
+   "variance_components (manager, franchise, noise)": {
+    "sd_mgr": 0.34,
+    "sd_fr": 0.57,
+    "sd_noise_full_season": 2.96
+   },
+   "persistence": {
+    "stay (same manager, same club, next season)": {
+     "r": 0.114,
+     "lo": 0.016,
+     "hi": 0.199,
+     "n": 569
+    },
+    "successor (same club, new manager, next season)": {
+     "r": 0.131,
+     "lo": -0.021,
+     "hi": 0.273,
+     "n": 162
+    },
+    "mover (same manager, last season old club -> first season new club)": {
+     "r": 0.116,
+     "lo": -0.126,
+     "hi": 0.351,
+     "n": 70
+    }
+   },
+   "movers_3_season_means": {
+    "n_moves": 70,
+    "r_old_new": {
+     "r": 0.021,
+     "lo": -0.213,
+     "hi": 0.253,
+     "n": 70
+    },
+    "r_old_leftbehind (club keeps it after he leaves)": {
+     "r": 0.164,
+     "lo": -0.059,
+     "hi": 0.363,
+     "n": 70
+    },
+    "r_clubprior_new (club had it before he came)": {
+     "r": 0.254,
+     "lo": 0.026,
+     "hi": 0.467,
+     "n": 70
+    },
+    "new ~ manager_old + club_prior": {
+     "manager_old": [
+      0.03,
+      -0.18,
+      0.25
+     ],
+     "club_prior": [
+      0.24,
+      0.03,
+      0.47
+     ],
+     "n": 70
+    },
+    "manager_sd_from_cross_club_cov (signed sqrt)": [
+     0.32,
+     -1.02,
+     1.04
+    ]
+   },
+   "first3_vs_later": {
+    "r": 0.095,
+    "lo": -0.125,
+    "hi": 0.294,
+    "n": 77
+   },
+   "managers_3plus_seasons": 87,
+   "abs_z_over_2: observed / chance mean / chance 95th pct": [
+    6,
+    3.6,
+    7.0
+   ],
+   "sd_of_z: observed / chance mean / share of shuffles >= observed": [
+    1.08,
+    0.98,
+    0.076
+   ]
+  },
+  "A_adj": {
+   "variance_components (manager, franchise, franchise x 7-year block, noise)": {
+    "sd_mgr": 0.01,
+    "sd_fr": 0.75,
+    "sd_frblock": 1.2,
+    "sd_noise_full_season": 4.35,
+    "lr_manager": 0.0,
+    "p_manager": 0.5,
+    "sd_mgr_95": [
+     0.0,
+     1.0
+    ],
+    "n": 783
+   },
+   "variance_components (manager, franchise, noise)": {
+    "sd_mgr": 0.54,
+    "sd_fr": 0.9,
+    "sd_noise_full_season": 4.45
+   },
+   "persistence": {
+    "stay (same manager, same club, next season)": {
+     "r": 0.158,
+     "lo": 0.072,
+     "hi": 0.235,
+     "n": 569
+    },
+    "successor (same club, new manager, next season)": {
+     "r": 0.204,
+     "lo": 0.03,
+     "hi": 0.373,
+     "n": 162
+    },
+    "mover (same manager, last season old club -> first season new club)": {
+     "r": -0.02,
+     "lo": -0.231,
+     "hi": 0.211,
+     "n": 70
+    }
+   },
+   "movers_3_season_means": {
+    "n_moves": 70,
+    "r_old_new": {
+     "r": -0.057,
+     "lo": -0.325,
+     "hi": 0.202,
+     "n": 70
+    },
+    "r_old_leftbehind (club keeps it after he leaves)": {
+     "r": 0.003,
+     "lo": -0.224,
+     "hi": 0.207,
+     "n": 70
+    },
+    "r_clubprior_new (club had it before he came)": {
+     "r": 0.2,
+     "lo": -0.041,
+     "hi": 0.426,
+     "n": 70
+    },
+    "new ~ manager_old + club_prior": {
+     "manager_old": [
+      0.0,
+      -0.25,
+      0.24
+     ],
+     "club_prior": [
+      0.18,
+      -0.04,
+      0.35
+     ],
+     "n": 70
+    },
+    "manager_sd_from_cross_club_cov (signed sqrt)": [
+     -0.78,
+     -1.79,
+     1.49
+    ]
+   },
+   "first3_vs_later": {
+    "r": 0.048,
+    "lo": -0.185,
+    "hi": 0.267,
+    "n": 77
+   },
+   "managers_3plus_seasons": 87,
+   "abs_z_over_2: observed / chance mean / chance 95th pct": [
+    7,
+    3.8,
+    7.0
+   ],
+   "sd_of_z: observed / chance mean / share of shuffles >= observed": [
+    1.13,
+    0.99,
+    0.023
+   ]
+  },
+  "E_adj": {
+   "variance_components (manager, franchise, franchise x 7-year block, noise)": {
+    "sd_mgr": 0.0,
+    "sd_fr": 0.49,
+    "sd_frblock": 0.64,
+    "sd_noise_full_season": 1.73,
+    "lr_manager": 0.0,
+    "p_manager": 0.5,
+    "sd_mgr_95": [
+     0.0,
+     0.25
+    ],
+    "n": 783
+   },
+   "variance_components (manager, franchise, noise)": {
+    "sd_mgr": 0.33,
+    "sd_fr": 0.56,
+    "sd_noise_full_season": 1.8
+   },
+   "persistence": {
+    "stay (same manager, same club, next season)": {
+     "r": 0.258,
+     "lo": 0.176,
+     "hi": 0.335,
+     "n": 569
+    },
+    "successor (same club, new manager, next season)": {
+     "r": 0.143,
+     "lo": -0.006,
+     "hi": 0.302,
+     "n": 162
+    },
+    "mover (same manager, last season old club -> first season new club)": {
+     "r": -0.059,
+     "lo": -0.281,
+     "hi": 0.152,
+     "n": 70
+    }
+   },
+   "movers_3_season_means": {
+    "n_moves": 70,
+    "r_old_new": {
+     "r": -0.002,
+     "lo": -0.238,
+     "hi": 0.201,
+     "n": 70
+    },
+    "r_old_leftbehind (club keeps it after he leaves)": {
+     "r": 0.203,
+     "lo": 0.021,
+     "hi": 0.378,
+     "n": 70
+    },
+    "r_clubprior_new (club had it before he came)": {
+     "r": 0.24,
+     "lo": 0.062,
+     "hi": 0.418,
+     "n": 70
+    },
+    "new ~ manager_old + club_prior": {
+     "manager_old": [
+      -0.04,
+      -0.24,
+      0.13
+     ],
+     "club_prior": [
+      0.21,
+      0.04,
+      0.44
+     ],
+     "n": 70
+    },
+    "manager_sd_from_cross_club_cov (signed sqrt)": [
+     -0.07,
+     -0.65,
+     0.63
+    ]
+   },
+   "first3_vs_later": {
+    "r": 0.076,
+    "lo": -0.238,
+    "hi": 0.366,
+    "n": 77
+   },
+   "managers_3plus_seasons": 87,
+   "abs_z_over_2: observed / chance mean / chance 95th pct": [
+    8,
+    3.8,
+    7.0
+   ],
+   "sd_of_z: observed / chance mean / share of shuffles >= observed": [
+    1.23,
+    0.99,
+    0.0
+   ]
+  }
+ }
+}

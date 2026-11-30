@@ -1,0 +1,20 @@
+{
+	"correlation of v2 and v2.1 WAR, 2015-2025 ex 2020, 300+ PA or 50+ IP": 0.993,
+	"same, 2024-25 with the Statcast rule and framing": 0.9935,
+	"league WAR total 2025, v2 SC / v2.1 SC": [
+		1000.19,
+		1000.19
+	],
+	"2025 leaders, v2.1 with Statcast rule and framing (our own values)": {
+		"Aaron Judge": 10.18,
+		"Shohei Ohtani": 9.27,
+		"Cal Raleigh": 8.43,
+		"Paul Skenes": 7.5,
+		"Julio Rodriguez": 7.27,
+		"Geraldo Perdomo": 7.14,
+		"Fernando Tatis": 7.05,
+		"Tarik Skubal": 6.84,
+		"Brice Turang": 6.7,
+		"Cristopher Sanchez": 6.52
+	}
+}

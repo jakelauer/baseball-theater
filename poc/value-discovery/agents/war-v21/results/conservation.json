@@ -1,0 +1,193 @@
+{
+	"unplaced mirror pieces": {
+		"pitcher-row pieces with no pitcher row (runs)": 3.637978807091713e-12,
+		"fielder pieces with no fielder row (runs)": 0.0
+	},
+	"my wild-pitch pieces vs war-v2's, largest abs per row (runs)": 2.220446049250313e-16,
+	"build21 at v2 switches vs war-v2's build, largest abs (wins)": {
+		"v1": 0.0,
+		"v2": 1.1102230246251565e-16,
+		"v2 Statcast rule + framing": 1.1102230246251565e-16
+	},
+	"team mirror (no player key) + opponents' offence leftover, largest abs per team-season (runs)": 7.105427357601002e-15,
+	"team mirror per team-season, SD (runs)": 11.33,
+	"steps": {
+		"v2": {
+			"offence drift (runs)": 5.684341886080802e-14,
+			"defence drift (runs)": 5.684341886080802e-14,
+			"league offence sum minus v2's, largest abs per season (runs)": 0.0,
+			"league defence sum minus v2's, largest abs per season (runs)": 0.0,
+			"league position sum (runs)": 4.618527782440651e-14,
+			"replacement minus convention (wins)": 1.1368683772161603e-13,
+			"stint vs no-key team (wins)": 1.4210854715202004e-14
+		},
+		"1 + defensive mirror to named defenders": {
+			"offence drift (runs)": 5.684341886080802e-14,
+			"defence drift (runs)": 5.684341886080802e-14,
+			"league offence sum minus v2's, largest abs per season (runs)": 0.0,
+			"league defence sum minus v2's, largest abs per season (runs)": 2.877698079828406e-13,
+			"league position sum (runs)": 4.618527782440651e-14,
+			"replacement minus convention (wins)": 1.1368683772161603e-13,
+			"stint vs no-key team (wins)": 1.4210854715202004e-14
+		},
+		"2a + runner share 0.85": {
+			"offence drift (runs)": 5.684341886080802e-14,
+			"defence drift (runs)": 5.684341886080802e-14,
+			"league offence sum minus v2's, largest abs per season (runs)": 2.913225216616411e-13,
+			"league defence sum minus v2's, largest abs per season (runs)": 2.877698079828406e-13,
+			"league position sum (runs)": 4.618527782440651e-14,
+			"replacement minus convention (wins)": 1.1368683772161603e-13,
+			"stint vs no-key team (wins)": 1.4210854715202004e-14
+		},
+		"2b + per-play runner rule where Statcast exists (2024-25)": {
+			"offence drift (runs)": 5.684341886080802e-14,
+			"defence drift (runs)": 5.684341886080802e-14,
+			"league offence sum minus v2's, largest abs per season (runs)": 2.913225216616411e-13,
+			"league defence sum minus v2's, largest abs per season (runs)": 2.877698079828406e-13,
+			"league position sum (runs)": 4.618527782440651e-14,
+			"replacement minus convention (wins)": 1.1368683772161603e-13,
+			"stint vs no-key team (wins)": 1.4210854715202004e-14
+		},
+		"3 + park rate pooled over 2024-25 (Statcast rule only)": {
+			"offence drift (runs)": 5.684341886080802e-14,
+			"defence drift (runs)": 5.684341886080802e-14,
+			"league offence sum minus v2's, largest abs per season (runs)": 2.913225216616411e-13,
+			"league defence sum minus v2's, largest abs per season (runs)": 2.877698079828406e-13,
+			"league position sum (runs)": 4.618527782440651e-14,
+			"replacement minus convention (wins)": 1.1368683772161603e-13,
+			"stint vs no-key team (wins)": 1.4210854715202004e-14
+		},
+		"4 + running game: catcher 0.40, pickoffs to the pitcher": {
+			"offence drift (runs)": 5.684341886080802e-14,
+			"defence drift (runs)": 5.684341886080802e-14,
+			"league offence sum minus v2's, largest abs per season (runs)": 2.913225216616411e-13,
+			"league defence sum minus v2's, largest abs per season (runs)": 6.696865284538944e-13,
+			"league position sum (runs)": 4.618527782440651e-14,
+			"replacement minus convention (wins)": 1.1368683772161603e-13,
+			"stint vs no-key team (wins)": 1.4210854715202004e-14
+		},
+		"5 + wild pitches and passed balls: pitcher 0.85 of both  = v2.1": {
+			"offence drift (runs)": 5.684341886080802e-14,
+			"defence drift (runs)": 5.684341886080802e-14,
+			"league offence sum minus v2's, largest abs per season (runs)": 2.913225216616411e-13,
+			"league defence sum minus v2's, largest abs per season (runs)": 4.205524817280093e-13,
+			"league position sum (runs)": 4.618527782440651e-14,
+			"replacement minus convention (wins)": 1.1368683772161603e-13,
+			"stint vs no-key team (wins)": 1.4210854715202004e-14
+		},
+		"v2  [Statcast rule + framing, 2024-25]": {
+			"offence drift (runs)": 5.684341886080802e-14,
+			"defence drift (runs)": 2.842170943040401e-14,
+			"league offence sum minus v2's, largest abs per season (runs)": 0.0,
+			"league defence sum minus v2's, largest abs per season (runs)": 1.4210854715202004e-14,
+			"league position sum (runs)": 4.618527782440651e-14,
+			"replacement minus convention (wins)": 1.1368683772161603e-13,
+			"stint vs no-key team (wins)": 1.4210854715202004e-14
+		},
+		"1 + defensive mirror to named defenders  [Statcast rule + framing, 2024-25]": {
+			"offence drift (runs)": 5.684341886080802e-14,
+			"defence drift (runs)": 5.684341886080802e-14,
+			"league offence sum minus v2's, largest abs per season (runs)": 0.0,
+			"league defence sum minus v2's, largest abs per season (runs)": 2.877698079828406e-13,
+			"league position sum (runs)": 4.618527782440651e-14,
+			"replacement minus convention (wins)": 1.1368683772161603e-13,
+			"stint vs no-key team (wins)": 1.4210854715202004e-14
+		},
+		"2a + runner share 0.85  [Statcast rule + framing, 2024-25]": {
+			"offence drift (runs)": 5.684341886080802e-14,
+			"defence drift (runs)": 5.684341886080802e-14,
+			"league offence sum minus v2's, largest abs per season (runs)": 2.913225216616411e-13,
+			"league defence sum minus v2's, largest abs per season (runs)": 2.877698079828406e-13,
+			"league position sum (runs)": 4.618527782440651e-14,
+			"replacement minus convention (wins)": 1.1368683772161603e-13,
+			"stint vs no-key team (wins)": 1.4210854715202004e-14
+		},
+		"2b + per-play runner rule where Statcast exists (2024-25)  [Statcast rule + framing, 2024-25]": {
+			"offence drift (runs)": 5.684341886080802e-14,
+			"defence drift (runs)": 5.684341886080802e-14,
+			"league offence sum minus v2's, largest abs per season (runs)": 2.913225216616411e-13,
+			"league defence sum minus v2's, largest abs per season (runs)": 2.877698079828406e-13,
+			"league position sum (runs)": 4.618527782440651e-14,
+			"replacement minus convention (wins)": 1.1368683772161603e-13,
+			"stint vs no-key team (wins)": 1.4210854715202004e-14
+		},
+		"3 + park rate pooled over 2024-25 (Statcast rule only)  [Statcast rule + framing, 2024-25]": {
+			"offence drift (runs)": 5.684341886080802e-14,
+			"defence drift (runs)": 5.684341886080802e-14,
+			"league offence sum minus v2's, largest abs per season (runs)": 2.913225216616411e-13,
+			"league defence sum minus v2's, largest abs per season (runs)": 2.877698079828406e-13,
+			"league position sum (runs)": 4.618527782440651e-14,
+			"replacement minus convention (wins)": 1.1368683772161603e-13,
+			"stint vs no-key team (wins)": 1.4210854715202004e-14
+		},
+		"4 + running game: catcher 0.40, pickoffs to the pitcher  [Statcast rule + framing, 2024-25]": {
+			"offence drift (runs)": 5.684341886080802e-14,
+			"defence drift (runs)": 5.684341886080802e-14,
+			"league offence sum minus v2's, largest abs per season (runs)": 2.913225216616411e-13,
+			"league defence sum minus v2's, largest abs per season (runs)": 6.696865284538944e-13,
+			"league position sum (runs)": 4.618527782440651e-14,
+			"replacement minus convention (wins)": 1.1368683772161603e-13,
+			"stint vs no-key team (wins)": 1.4210854715202004e-14
+		},
+		"5 + wild pitches and passed balls: pitcher 0.85 of both  = v2.1  [Statcast rule + framing, 2024-25]": {
+			"offence drift (runs)": 5.684341886080802e-14,
+			"defence drift (runs)": 5.684341886080802e-14,
+			"league offence sum minus v2's, largest abs per season (runs)": 2.913225216616411e-13,
+			"league defence sum minus v2's, largest abs per season (runs)": 4.205524817280093e-13,
+			"league position sum (runs)": 4.618527782440651e-14,
+			"replacement minus convention (wins)": 1.1368683772161603e-13,
+			"stint vs no-key team (wins)": 1.4210854715202004e-14
+		},
+		"v2.1 + Statcast rule, park none": {
+			"offence drift (runs)": 5.684341886080802e-14,
+			"defence drift (runs)": 5.684341886080802e-14,
+			"league offence sum minus v2's, largest abs per season (runs)": 2.913225216616411e-13,
+			"league defence sum minus v2's, largest abs per season (runs)": 4.205524817280093e-13,
+			"league position sum (runs)": 4.618527782440651e-14,
+			"replacement minus convention (wins)": 1.1368683772161603e-13,
+			"stint vs no-key team (wins)": 1.4210854715202004e-14
+		},
+		"v2.1 + Statcast rule, park season (v2)": {
+			"offence drift (runs)": 5.684341886080802e-14,
+			"defence drift (runs)": 5.684341886080802e-14,
+			"league offence sum minus v2's, largest abs per season (runs)": 2.913225216616411e-13,
+			"league defence sum minus v2's, largest abs per season (runs)": 4.205524817280093e-13,
+			"league position sum (runs)": 4.618527782440651e-14,
+			"replacement minus convention (wins)": 1.1368683772161603e-13,
+			"stint vs no-key team (wins)": 1.4210854715202004e-14
+		},
+		"v2.1 with the mirror variant (pitcher takes 0.15 of the non-double-play mirror)": {
+			"offence drift (runs)": 5.684341886080802e-14,
+			"defence drift (runs)": 5.684341886080802e-14,
+			"league offence sum minus v2's, largest abs per season (runs)": 2.913225216616411e-13,
+			"league defence sum minus v2's, largest abs per season (runs)": 3.872457909892546e-13,
+			"league position sum (runs)": 4.618527782440651e-14,
+			"replacement minus convention (wins)": 1.1368683772161603e-13,
+			"stint vs no-key team (wins)": 1.4210854715202004e-14
+		},
+		"v1": {
+			"offence drift (runs)": 3.197442310920451e-14,
+			"defence drift (runs)": 2.842170943040401e-14,
+			"league offence sum minus v2's, largest abs per season (runs)": 1.0587086762825493e-12,
+			"league defence sum minus v2's, largest abs per season (runs)": 2.7711166694643907e-13,
+			"league position sum (runs)": 4.618527782440651e-14,
+			"replacement minus convention (wins)": 2.2737367544323206e-13,
+			"stint vs no-key team (wins)": 1.4210854715202004e-14
+		}
+	},
+	"seams": {
+		"per-play runner rule: batter + runner views of the matched leftover vs the unmatched, per team-game (runs)": 8.881784197001252e-16,
+		"per-play runner rule: unmatched batter view = runner view, per team-game (runs)": 8.881784197001252e-16,
+		"Statcast rule, park none: pitchers' give-up minus fielders' credit, 2024-25 total (runs)": 7.105427357601002e-14,
+		"Statcast rule, park season: pitchers' give-up minus fielders' credit, 2024-25 total (runs)": 7.105427357601002e-14,
+		"Statcast rule, park pooled: pitchers' give-up minus fielders' credit, 2024-25 total (runs)": 4.263256414560601e-14,
+		"battery piece bst: pitcher view = catcher view, per team-game (runs)": 2.220446049250313e-16,
+		"battery piece bpocs: pitcher view = catcher view, per team-game (runs)": 2.220446049250313e-16,
+		"battery piece bwp: pitcher view = catcher view, per team-game (runs)": 2.220446049250313e-16,
+		"battery piece bpb: pitcher view = catcher view, per team-game (runs)": 4.440892098500626e-16,
+		"battery piece nst: pitcher view = catcher view, per team-game (runs)": 4.440892098500626e-16,
+		"battery piece npocs: pitcher view = catcher view, per team-game (runs)": 2.220446049250313e-16,
+		"battery piece nwp: pitcher view = catcher view, per team-game (runs)": 4.440892098500626e-16,
+		"battery piece npb: pitcher view = catcher view, per team-game (runs)": 2.220446049250313e-16
+	}
+}

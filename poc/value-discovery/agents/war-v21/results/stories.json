@@ -1,0 +1,366 @@
+{
+	"Arrieta 2015 (CHN)": {
+		"v2": {
+			"first half": {
+				"starts": 18,
+				"PA": 40,
+				"outs pitched": 365,
+				"WAR": 2.89,
+				"replacement wins": 1.46,
+				"batting runs (events + double plays + his share of advancement)": -1.2,
+				"running runs": -0.1,
+				"fielding runs on balls in play (incl. his own as pitcher)": 0.4,
+				"mirror runs as a fielder (double plays, arm, errors, pot; incl. as pitcher)": 0.0,
+				"catcher runs (steals, wild pitches, passed balls, framing, battery mirror)": 0.0,
+				"pitching runs": 14.6,
+				"of which battery mirror": 0.0,
+				"of which running game / wild pitches vs prior split": -0.3,
+				"of which given up to fielders": -3.6,
+				"WAR per 180 IP": 4.28
+			},
+			"second half": {
+				"starts": 15,
+				"PA": 43,
+				"outs pitched": 322,
+				"WAR": 4.34,
+				"replacement wins": 1.23,
+				"batting runs (events + double plays + his share of advancement)": 2.7,
+				"running runs": -0.1,
+				"fielding runs on balls in play (incl. his own as pitcher)": -0.2,
+				"mirror runs as a fielder (double plays, arm, errors, pot; incl. as pitcher)": 0.0,
+				"catcher runs (steals, wild pitches, passed balls, framing, battery mirror)": 0.0,
+				"pitching runs": 27.5,
+				"of which battery mirror": 0.0,
+				"of which running game / wild pitches vs prior split": 0.0,
+				"of which given up to fielders": -7.8,
+				"WAR per 180 IP": 7.28
+			},
+			"season": {
+				"PA": 83,
+				"outs pitched": 687,
+				"WAR": 7.23,
+				"replacement wins": 2.7,
+				"batting runs (events + double plays + his share of advancement)": 1.6,
+				"running runs": -0.2,
+				"fielding runs on balls in play (incl. his own as pitcher)": 0.2,
+				"mirror runs as a fielder (double plays, arm, errors, pot; incl. as pitcher)": 0.0,
+				"catcher runs (steals, wild pitches, passed balls, framing, battery mirror)": 0.0,
+				"pitching runs": 42.1,
+				"of which battery mirror": 0.0,
+				"of which running game / wild pitches vs prior split": -0.2,
+				"of which given up to fielders": -11.4
+			}
+		},
+		"v2.1": {
+			"first half": {
+				"starts": 18,
+				"PA": 40,
+				"outs pitched": 365,
+				"WAR": 2.97,
+				"replacement wins": 1.46,
+				"batting runs (events + double plays + his share of advancement)": -1.1,
+				"running runs": -0.2,
+				"fielding runs on balls in play (incl. his own as pitcher)": 0.4,
+				"mirror runs as a fielder (double plays, arm, errors, pot; incl. as pitcher)": 0.2,
+				"catcher runs (steals, wild pitches, passed balls, framing, battery mirror)": 0.0,
+				"pitching runs": 15.2,
+				"of which battery mirror": 0.3,
+				"of which running game / wild pitches vs prior split": 0.0,
+				"of which given up to fielders": -3.6,
+				"WAR per 180 IP": 4.39
+			},
+			"second half": {
+				"starts": 15,
+				"PA": 43,
+				"outs pitched": 322,
+				"WAR": 4.24,
+				"replacement wins": 1.23,
+				"batting runs (events + double plays + his share of advancement)": 3.0,
+				"running runs": -0.2,
+				"fielding runs on balls in play (incl. his own as pitcher)": -0.2,
+				"mirror runs as a fielder (double plays, arm, errors, pot; incl. as pitcher)": -0.7,
+				"catcher runs (steals, wild pitches, passed balls, framing, battery mirror)": 0.0,
+				"pitching runs": 27.1,
+				"of which battery mirror": -0.2,
+				"of which running game / wild pitches vs prior split": -0.2,
+				"of which given up to fielders": -7.8,
+				"WAR per 180 IP": 7.11
+			},
+			"season": {
+				"PA": 83,
+				"outs pitched": 687,
+				"WAR": 7.21,
+				"replacement wins": 2.7,
+				"batting runs (events + double plays + his share of advancement)": 1.9,
+				"running runs": -0.3,
+				"fielding runs on balls in play (incl. his own as pitcher)": 0.2,
+				"mirror runs as a fielder (double plays, arm, errors, pot; incl. as pitcher)": -0.5,
+				"catcher runs (steals, wild pitches, passed balls, framing, battery mirror)": 0.0,
+				"pitching runs": 42.2,
+				"of which battery mirror": 0.1,
+				"of which running game / wild pitches vs prior split": -0.2,
+				"of which given up to fielders": -11.4
+			}
+		}
+	},
+	"2008 stints": {
+		"Manny Ramirez 2008": {
+			"v2": {
+				"BOS": {
+					"PA": 425,
+					"outs pitched": 0,
+					"WAR": 2.56,
+					"replacement wins": 1.29,
+					"batting runs (events + double plays + his share of advancement)": 22.6,
+					"running runs": -1.3,
+					"fielding runs on balls in play (incl. his own as pitcher)": -3.3,
+					"mirror runs as a fielder (double plays, arm, errors, pot; incl. as pitcher)": 0.0,
+					"catcher runs (steals, wild pitches, passed balls, framing, battery mirror)": 0.0,
+					"pitching runs": 0.0,
+					"of which battery mirror": 0.0,
+					"of which running game / wild pitches vs prior split": 0.0,
+					"of which given up to fielders": 0.0
+				},
+				"LAN": {
+					"PA": 229,
+					"outs pitched": 0,
+					"WAR": 3.77,
+					"replacement wins": 0.72,
+					"batting runs (events + double plays + his share of advancement)": 31.7,
+					"running runs": -0.5,
+					"fielding runs on balls in play (incl. his own as pitcher)": 2.3,
+					"mirror runs as a fielder (double plays, arm, errors, pot; incl. as pitcher)": 0.0,
+					"catcher runs (steals, wild pitches, passed balls, framing, battery mirror)": 0.0,
+					"pitching runs": 0.0,
+					"of which battery mirror": 0.0,
+					"of which running game / wild pitches vs prior split": 0.0,
+					"of which given up to fielders": 0.0
+				}
+			},
+			"v2.1": {
+				"BOS": {
+					"PA": 425,
+					"outs pitched": 0,
+					"WAR": 2.66,
+					"replacement wins": 1.29,
+					"batting runs (events + double plays + his share of advancement)": 21.5,
+					"running runs": -2.7,
+					"fielding runs on balls in play (incl. his own as pitcher)": -3.3,
+					"mirror runs as a fielder (double plays, arm, errors, pot; incl. as pitcher)": 3.5,
+					"catcher runs (steals, wild pitches, passed balls, framing, battery mirror)": 0.0,
+					"pitching runs": 0.0,
+					"of which battery mirror": 0.0,
+					"of which running game / wild pitches vs prior split": 0.0,
+					"of which given up to fielders": 0.0
+				},
+				"LAN": {
+					"PA": 229,
+					"outs pitched": 0,
+					"WAR": 3.68,
+					"replacement wins": 0.72,
+					"batting runs (events + double plays + his share of advancement)": 33.0,
+					"running runs": -0.3,
+					"fielding runs on balls in play (incl. his own as pitcher)": 2.3,
+					"mirror runs as a fielder (double plays, arm, errors, pot; incl. as pitcher)": -2.2,
+					"catcher runs (steals, wild pitches, passed balls, framing, battery mirror)": 0.0,
+					"pitching runs": 0.0,
+					"of which battery mirror": 0.0,
+					"of which running game / wild pitches vs prior split": 0.0,
+					"of which given up to fielders": 0.0
+				}
+			}
+		},
+		"CC Sabathia 2008": {
+			"v2": {
+				"CLE": {
+					"PA": 3,
+					"outs pitched": 367,
+					"WAR": 2.66,
+					"replacement wins": 1.46,
+					"batting runs (events + double plays + his share of advancement)": 1.3,
+					"running runs": -0.0,
+					"fielding runs on balls in play (incl. his own as pitcher)": -0.1,
+					"mirror runs as a fielder (double plays, arm, errors, pot; incl. as pitcher)": 0.0,
+					"catcher runs (steals, wild pitches, passed balls, framing, battery mirror)": 0.0,
+					"pitching runs": 11.2,
+					"of which battery mirror": 0.0,
+					"of which running game / wild pitches vs prior split": -0.4,
+					"of which given up to fielders": -1.1
+				},
+				"MIL": {
+					"PA": 50,
+					"outs pitched": 392,
+					"WAR": 4.38,
+					"replacement wins": 1.43,
+					"batting runs (events + double plays + his share of advancement)": 3.2,
+					"running runs": -0.1,
+					"fielding runs on balls in play (incl. his own as pitcher)": 0.4,
+					"mirror runs as a fielder (double plays, arm, errors, pot; incl. as pitcher)": 0.0,
+					"catcher runs (steals, wild pitches, passed balls, framing, battery mirror)": 0.0,
+					"pitching runs": 26.9,
+					"of which battery mirror": 0.0,
+					"of which running game / wild pitches vs prior split": -0.4,
+					"of which given up to fielders": -3.8
+				}
+			},
+			"v2.1": {
+				"CLE": {
+					"PA": 3,
+					"outs pitched": 367,
+					"WAR": 2.77,
+					"replacement wins": 1.46,
+					"batting runs (events + double plays + his share of advancement)": 1.3,
+					"running runs": -0.0,
+					"fielding runs on balls in play (incl. his own as pitcher)": -0.1,
+					"mirror runs as a fielder (double plays, arm, errors, pot; incl. as pitcher)": 0.4,
+					"catcher runs (steals, wild pitches, passed balls, framing, battery mirror)": 0.0,
+					"pitching runs": 12.0,
+					"of which battery mirror": -0.1,
+					"of which running game / wild pitches vs prior split": 0.5,
+					"of which given up to fielders": -1.1
+				},
+				"MIL": {
+					"PA": 50,
+					"outs pitched": 392,
+					"WAR": 4.37,
+					"replacement wins": 1.43,
+					"batting runs (events + double plays + his share of advancement)": 2.5,
+					"running runs": -0.1,
+					"fielding runs on balls in play (incl. his own as pitcher)": 0.4,
+					"mirror runs as a fielder (double plays, arm, errors, pot; incl. as pitcher)": 0.1,
+					"catcher runs (steals, wild pitches, passed balls, framing, battery mirror)": 0.0,
+					"pitching runs": 27.4,
+					"of which battery mirror": 0.1,
+					"of which running game / wild pitches vs prior split": -0.1,
+					"of which given up to fielders": -3.8
+				}
+			}
+		}
+	},
+	"2025": {
+		"Pete Crow-Armstrong 2025": {
+			"v2": {
+				"PA": 647,
+				"outs pitched": 0,
+				"WAR": 3.8,
+				"replacement wins": 1.99,
+				"batting runs (events + double plays + his share of advancement)": 12.0,
+				"running runs": 2.1,
+				"fielding runs on balls in play (incl. his own as pitcher)": -0.1,
+				"mirror runs as a fielder (double plays, arm, errors, pot; incl. as pitcher)": 0.0,
+				"catcher runs (steals, wild pitches, passed balls, framing, battery mirror)": 0.0,
+				"pitching runs": 0.0,
+				"of which battery mirror": 0.0,
+				"of which running game / wild pitches vs prior split": 0.0,
+				"of which given up to fielders": 0.0
+			},
+			"v2.1": {
+				"PA": 647,
+				"outs pitched": 0,
+				"WAR": 4.43,
+				"replacement wins": 1.99,
+				"batting runs (events + double plays + his share of advancement)": 11.7,
+				"running runs": 3.2,
+				"fielding runs on balls in play (incl. his own as pitcher)": -0.1,
+				"mirror runs as a fielder (double plays, arm, errors, pot; incl. as pitcher)": 5.6,
+				"catcher runs (steals, wild pitches, passed balls, framing, battery mirror)": 0.0,
+				"pitching runs": 0.0,
+				"of which battery mirror": 0.0,
+				"of which running game / wild pitches vs prior split": 0.0,
+				"of which given up to fielders": 0.0
+			},
+			"v2 + Statcast rule + framing": {
+				"PA": 647,
+				"outs pitched": 0,
+				"WAR": 4.7,
+				"replacement wins": 1.99,
+				"batting runs (events + double plays + his share of advancement)": 12.0,
+				"running runs": 2.1,
+				"fielding runs on balls in play (incl. his own as pitcher)": 8.9,
+				"mirror runs as a fielder (double plays, arm, errors, pot; incl. as pitcher)": 0.0,
+				"catcher runs (steals, wild pitches, passed balls, framing, battery mirror)": 0.0,
+				"pitching runs": 0.0,
+				"of which battery mirror": 0.0,
+				"of which running game / wild pitches vs prior split": 0.0,
+				"of which given up to fielders": 0.0
+			},
+			"v2.1 + Statcast rule + framing": {
+				"PA": 647,
+				"outs pitched": 0,
+				"WAR": 5.38,
+				"replacement wins": 1.99,
+				"batting runs (events + double plays + his share of advancement)": 11.7,
+				"running runs": 3.2,
+				"fielding runs on balls in play (incl. his own as pitcher)": 9.4,
+				"mirror runs as a fielder (double plays, arm, errors, pot; incl. as pitcher)": 5.6,
+				"catcher runs (steals, wild pitches, passed balls, framing, battery mirror)": 0.0,
+				"pitching runs": 0.0,
+				"of which battery mirror": 0.0,
+				"of which running game / wild pitches vs prior split": 0.0,
+				"of which given up to fielders": 0.0
+			}
+		},
+		"Cal Raleigh 2025": {
+			"v2": {
+				"PA": 705,
+				"outs pitched": 0,
+				"WAR": 7.89,
+				"replacement wins": 2.16,
+				"batting runs (events + double plays + his share of advancement)": 51.7,
+				"running runs": -2.5,
+				"fielding runs on balls in play (incl. his own as pitcher)": -0.0,
+				"mirror runs as a fielder (double plays, arm, errors, pot; incl. as pitcher)": 0.0,
+				"catcher runs (steals, wild pitches, passed balls, framing, battery mirror)": 1.0,
+				"pitching runs": 0.0,
+				"of which battery mirror": 0.0,
+				"of which running game / wild pitches vs prior split": 0.0,
+				"of which given up to fielders": 0.0
+			},
+			"v2.1": {
+				"PA": 705,
+				"outs pitched": 0,
+				"WAR": 7.62,
+				"replacement wins": 2.16,
+				"batting runs (events + double plays + his share of advancement)": 51.8,
+				"running runs": -4.8,
+				"fielding runs on balls in play (incl. his own as pitcher)": -0.0,
+				"mirror runs as a fielder (double plays, arm, errors, pot; incl. as pitcher)": 0.6,
+				"catcher runs (steals, wild pitches, passed balls, framing, battery mirror)": -0.1,
+				"pitching runs": 0.0,
+				"of which battery mirror": 0.0,
+				"of which running game / wild pitches vs prior split": 0.0,
+				"of which given up to fielders": 0.0
+			},
+			"v2 + Statcast rule + framing": {
+				"PA": 705,
+				"outs pitched": 0,
+				"WAR": 8.71,
+				"replacement wins": 2.16,
+				"batting runs (events + double plays + his share of advancement)": 51.7,
+				"running runs": -2.5,
+				"fielding runs on balls in play (incl. his own as pitcher)": -0.3,
+				"mirror runs as a fielder (double plays, arm, errors, pot; incl. as pitcher)": 0.0,
+				"catcher runs (steals, wild pitches, passed balls, framing, battery mirror)": 9.4,
+				"pitching runs": 0.0,
+				"of which battery mirror": 0.0,
+				"of which running game / wild pitches vs prior split": 0.0,
+				"of which given up to fielders": 0.0
+			},
+			"v2.1 + Statcast rule + framing": {
+				"PA": 705,
+				"outs pitched": 0,
+				"WAR": 8.43,
+				"replacement wins": 2.16,
+				"batting runs (events + double plays + his share of advancement)": 51.8,
+				"running runs": -4.8,
+				"fielding runs on balls in play (incl. his own as pitcher)": -0.3,
+				"mirror runs as a fielder (double plays, arm, errors, pot; incl. as pitcher)": 0.6,
+				"catcher runs (steals, wild pitches, passed balls, framing, battery mirror)": 8.4,
+				"pitching runs": 0.0,
+				"of which battery mirror": 0.0,
+				"of which running game / wild pitches vs prior split": 0.0,
+				"of which given up to fielders": 0.0
+			}
+		}
+	}
+}

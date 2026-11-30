@@ -1,18 +1,18 @@
 player,role,group,when,n_before,n_after,rate_before,rate_after,shift,z,persistence,physical
 George Springer,hitter,gain,2024 to 2025,614,586,-7.7,48.9,56.6,3.3,no next season in data,sweet-spot% +11.8; xwOBA on contact +0.108; launch angle +7.9; GB% -11.9; barrel% +6.7
 Cal Raleigh,hitter,gain,2024 to 2025,628,705,6.6,41.9,35.3,2.2,no next season in data,pulled-air% +7.1; launch angle +4.0; barrel% +4.0; swing tilt +2.0; sprint ft/s -0.6
-Bobby Witt,hitter,gain,2023 to 2024,694,709,10.8,51.9,41.1,2.5,+32 in 2025 (52% of the change kept),EV90 mph +2.6; BB% +2.8; pitches/PA -0.2 [2023 side partial]
-Jurickson Profar,hitter,gain,2023 to 2024,521,668,-16.2,27.3,43.4,3.0,+23 in 2025 (89% of the change kept),EV90 mph +3.4; hard-hit% +12.1; sprint ft/s +0.9; sweet-spot% -6.2; xwOBA on contact +0.056 [2023 side partial]
+Bobby Witt,hitter,gain,2023 to 2024,694,709,10.8,51.9,41.1,2.5,+32 in 2025 (52% of the change kept),EV90 mph +2.8; pitches/PA -0.2; BB% +2.3; barrel% +2.8
+Jurickson Profar,hitter,gain,2023 to 2024,521,668,-16.2,27.3,43.4,3.0,+23 in 2025 (89% of the change kept),hard-hit% +12.6; EV90 mph +3.4; sprint ft/s +0.9; xwOBA on contact +0.060; sweet-spot% -6.1
 Marcell Ozuna,hitter,gain,2022 to 2023,507,592,-15.6,35.6,51.1,3.0,+34 in 2024 (97% of the change kept),no pitch-level data in the lab for these seasons; leaderboard expected wOBA 0.337 to 0.395
 Cody Bellinger,hitter,gain,2022 to 2023,550,556,-10.8,38.6,49.3,3.0,+15 in 2024 (53% of the change kept),no pitch-level data in the lab for these seasons; leaderboard expected wOBA 0.281 to 0.325
 Brice Turang,hitter,gain,2024 to 2025,619,659,-0.3,27.1,27.4,1.9,no next season in data,swing length ft +0.7; bat speed mph +4.5; hard-hit% +17.8; attack angle +5.9; EV90 mph +3.4
 Jeremy Pena,hitter,gain,2024 to 2025,650,543,4.6,31.1,26.6,1.8,no next season in data,contact point in +3.8; pitches/PA -0.2; pulled-air% +5.0; attack angle +2.3; BB% +2.6
-Elly De La Cruz,hitter,gain,2023 to 2024,427,696,-6.9,21.5,28.4,1.4,+15 in 2025 (77% of the change kept),chase% -9.9; swing length ft -0.3; launch angle +5.2; zone-contact% -5.2; sweet-spot% +6.1 [2023 side partial]
-Vladimir Guerrero,hitter,gain,2023 to 2024,682,697,12.6,42.0,29.4,2.0,+26 in 2025 (45% of the change kept),swing length ft +0.3; zone-swing% -6.4; sprint ft/s +0.8; pitches/PA +0.2; bat speed mph +1.3 [2023 side partial]
+Elly De La Cruz,hitter,gain,2023 to 2024,427,696,-6.9,21.5,28.4,1.4,+15 in 2025 (77% of the change kept),launch angle +6.6; GB% -8.2; chase% -6.1; attack angle +3.3; sweet-spot% +6.3
+Vladimir Guerrero,hitter,gain,2023 to 2024,682,697,12.6,42.0,29.4,2.0,+26 in 2025 (45% of the change kept),sprint ft/s +0.8; zone-swing% -5.7; hard-hit% +5.8; xwOBA on contact +0.043; pitches/PA +0.2
 Aaron Judge,hitter,gain,2021 to 2022,633,696,31.3,73.1,41.9,2.3,+53 in 2023 (52% of the change kept),no pitch-level data in the lab for these seasons; leaderboard expected wOBA 0.415 to 0.466
 Spencer Torkelson,hitter,gain,2024 to 2025,381,649,-16.4,8.3,24.8,1.5,no next season in data,swing tilt +5.2; barrel% +6.8; pulled-air% +8.1; sweet-spot% +7.1; GB% -7.0
 Corbin Carroll,hitter,gain,"2024, from 2024-07-12",391,293,-8.9,51.3,60.2,3.3,+30 in 2025 (65% kept),pulled-air% +10.6; barrel% +7.9; xwOBA on contact +0.085; hard-hit% +10.6; launch angle +5.4
-Trea Turner,hitter,gain,"2023, from 2023-08-05",484,207,-14.6,70.0,84.6,3.6,+17 in 2024 (37% kept),barrel% +7.8; xwOBA on contact +0.081; pulled-air% +8.1; K% -7.0; EV90 mph +2.3 [2023 partial]
+Trea Turner,hitter,gain,"2023, from 2023-08-05",484,207,-14.6,70.0,84.6,3.6,+17 in 2024 (37% kept),barrel% +7.6; xwOBA on contact +0.079; pulled-air% +7.8; EV90 mph +2.3; K% -6.9
 Kyle Stowers,hitter,gain,2024 to 2025,209,457,-26.5,34.2,60.7,2.7,no next season in data,pulled-air% +11.2; barrel% +8.0; sprint ft/s -1.1; EV90 mph +2.8; GB% -9.8
 Michael Harris,hitter,gain,"2025, from 2025-07-22",384,257,-31.8,31.0,62.7,2.7,no next season in data,swing length ft +0.4; barrel% +7.1; xwOBA on contact +0.082; hard-hit% +9.0; GB% -7.3
 J.D. Martinez,hitter,gain,2013 to 2014,310,480,-14.0,34.2,48.2,2.7,+28 in 2015 (87% of the change kept),no pitch-level data in the lab for these seasons
@@ -20,17 +20,17 @@ Jose Bautista,hitter,gain,2009 to 2010,404,683,0.2,44.4,44.3,2.5,+64 in 2011 (14
 Daniel Murphy,hitter,gain,2015 to 2016,538,582,3.8,45.2,41.4,2.6,+20 in 2017 (40% of the change kept),no pitch-level data in the lab for these seasons
 Justin Turner,hitter,gain,2013 to 2014,214,322,0.5,41.1,40.5,1.9,+23 in 2015 (56% of the change kept),no pitch-level data in the lab for these seasons
 Trevor Rogers,pitcher,gain,2024 to 2025,373,329,-19.8,43.4,63.3,4.0,no next season in data,pitch-mix shift 18 pts; zone% +7.6; first-pitch strike% +7.6; K% +7.1; called+swinging strike% +3.5; fastball mph +1.3
-Hunter Greene,pitcher,gain,2023 to 2024,336,451,-2.1,29.4,31.5,1.5,+33 in 2025 (113% of the change kept),new FS 8%; hard-hit% -14.2; xwOBA on contact -0.079; release side ft +0.4; fastball mph -0.9; movement changed 2.8 in [2023 side partial]
-Jack Flaherty,pitcher,gain,2023 to 2024,433,486,-17.6,14.4,32.0,2.2,+6 in 2025 (73% of the change kept),BB% -5.4; chase% +5.3; called+swinging strike% +3.9; K% +7.2; whiff% +5.6; movement changed 2.0 in [2023 side partial]
+Hunter Greene,pitcher,gain,2023 to 2024,336,451,-2.1,29.4,31.5,1.5,+33 in 2025 (113% of the change kept),new FS 8%; hard-hit% -11.6; xwOBA on contact -0.070; release side ft +0.4; movement changed 2.6 in
+Jack Flaherty,pitcher,gain,2023 to 2024,433,486,-17.6,14.4,32.0,2.2,+6 in 2025 (73% of the change kept),BB% -4.3; chase% +5.3; K% +7.1; called+swinging strike% +3.7; whiff% +5.5
 Yusei Kikuchi,pitcher,gain,2022 to 2023,302,503,-38.0,2.2,40.1,2.1,+12 in 2024 (125% of the change kept),no pitch-level data in the lab for these seasons; leaderboard expected wOBA 0.365 to 0.318
-Blake Snell,pitcher,gain,"2023, from 2023-05-31",150,390,-29.4,41.3,70.7,3.5,+37 in 2024 (94% kept),called+swinging strike% +6.4; K% +11.0; xwOBA on contact -0.094; whiff% +8.8; hard-hit% -11.6 [2023 partial]
+Blake Snell,pitcher,gain,"2023, from 2023-05-31",150,390,-29.4,41.3,70.7,3.5,+37 in 2024 (94% kept),called+swinging strike% +6.4; K% +11.0; xwOBA on contact -0.094; whiff% +8.8; hard-hit% -11.6
 Hunter Brown,pitcher,gain,"2024, from 2024-06-08",166,344,-31.6,25.1,56.8,2.7,+27 in 2025 (102% kept),pitch-mix shift 24 pts; hard-hit% -9.9; xwOBA on contact -0.060; arm angle deg -4.9; release side ft -0.4; first-pitch strike% +4.9; movement changed 2.2 in
-Chris Sale,pitcher,gain,2023 to 2024,308,533,12.6,34.5,21.9,1.4,+29 in 2025 (73% of the change kept),release height ft -0.2; GB% +7.4; first-pitch strike% +4.9; arm angle deg -3.1 [2023 side partial]
+Chris Sale,pitcher,gain,2023 to 2024,308,533,12.6,34.5,21.9,1.4,+29 in 2025 (73% of the change kept),first-pitch strike% +6.1; GB% +7.5; release height ft -0.1; fastball mph +0.8
 Tarik Skubal,pitcher,gain,2022 to 2023,353,241,16.1,52.0,35.9,2.5,+38 in 2024 (61% of the change kept),no pitch-level data in the lab for these seasons; leaderboard expected wOBA 0.288 to 0.236
 Nathan Eovaldi,pitcher,gain,2024 to 2025,512,390,7.6,33.2,25.6,1.7,no next season in data,pitch-mix shift 16 pts; extension ft +0.3; fastball mph -1.4; xwOBA on contact -0.035
 Carlos Rodon,pitcher,gain,2024 to 2025,525,586,-2.3,20.5,22.8,1.7,no next season in data,new SI 10%; fastball mph -1.7; GB% +9.1; xwOBA on contact -0.058; release side ft +0.3
 Nick Pivetta,pitcher,gain,2024 to 2025,437,545,4.9,27.5,22.6,1.4,no next season in data,release side ft +0.5; first-pitch strike% -5.2; hard-hit% +6.1
-Luke Weaver,pitcher,gain,2023 to 2024,371,252,-35.3,24.9,60.2,3.5,+19 in 2025 (90% of the change kept),pitch-mix shift 28 pts; whiff% +12.0; K% +11.3; zone% -6.9; chase% +6.5; called+swinging strike% +4.7; movement changed 2.6 in [2023 side partial]
+Luke Weaver,pitcher,gain,2023 to 2024,371,252,-35.3,24.9,60.2,3.5,+19 in 2025 (90% of the change kept),pitch-mix shift 25 pts; whiff% +12.1; K% +11.8; zone% -7.0; called+swinging strike% +5.1; chase% +6.7; movement changed 2.6 in
 Louie Varland,pitcher,gain,2024 to 2025,149,218,-47.9,18.5,66.4,2.8,no next season in data,pitch-mix shift 26 pts; release side ft -0.9; chase% +8.1; fastball mph +1.9; GB% +9.4; called+swinging strike% +2.9
 Tanner Scott,pitcher,gain,2022 to 2023,188,234,-1.7,47.7,49.4,2.7,+31 in 2024 (65% of the change kept),no pitch-level data in the lab for these seasons; leaderboard expected wOBA 0.319 to 0.247
 Aroldis Chapman,pitcher,gain,2024 to 2025,185,184,25.1,65.0,39.9,2.1,no next season in data,BB% -7.8; first-pitch strike% +11.8; chase% +8.2; GB% -5.7; whiff% +3.8
@@ -41,9 +41,9 @@ Gerrit Cole,pitcher,gain,2017 to 2018,609,601,-1.6,33.8,35.3,2.8,+45 in 2019 (13
 Robbie Ray,pitcher,gain,2020 to 2021,155,580,-34.1,20.0,54.1,2.7,-7 in 2022 (50% of the change kept),no pitch-level data in the lab for these seasons; leaderboard expected wOBA 0.378 to 0.293
 Carlos Correa,hitter,decline,2022 to 2023,590,580,22.9,-15.6,-38.5,-2.5,+42 in 2024 (-50% of the change kept),no pitch-level data in the lab for these seasons; leaderboard expected wOBA 0.361 to 0.327
 Jose Abreu,hitter,decline,2022 to 2023,679,594,23.3,-12.6,-35.9,-2.5,too little play the next season,no pitch-level data in the lab for these seasons; leaderboard expected wOBA 0.374 to 0.316
-Matt Olson,hitter,decline,2023 to 2024,720,685,50.3,9.8,-40.4,-2.6,+24 in 2025 (66% of the change kept),hard-hit% -9.8; xwOBA on contact -0.072; barrel% -5.5; BB% -4.3; EV90 mph -2.3 [2023 side partial]
-Jordan Montgomery,pitcher,decline,2023 to 2024,566,351,7.7,-28.6,-36.3,-2.3,too little play the next season,pitch-mix shift 18 pts; zone% -5.1; K% -6.4; fastball mph -1.4; chase% +3.9; extension ft +0.2 [2023 side partial]
-Brandon Drury,hitter,decline,2023 to 2024,523,360,4.5,-44.5,-49.0,-2.8,too little play the next season,GB% +13.5; chase% -9.1; xwOBA on contact -0.100; barrel% -7.2; sweet-spot% -9.2 [2023 side partial]
+Matt Olson,hitter,decline,2023 to 2024,720,685,50.3,9.8,-40.4,-2.6,+24 in 2025 (66% of the change kept),BB% -4.1; hard-hit% -7.9; EV90 mph -2.1; xwOBA on contact -0.061; sprint ft/s -0.7
+Jordan Montgomery,pitcher,decline,2023 to 2024,566,351,7.7,-28.6,-36.3,-2.3,too little play the next season,pitch-mix shift 16 pts; zone% -4.3; fastball mph -1.4; K% -5.8; chase% +3.4; extension ft +0.1
+Brandon Drury,hitter,decline,2023 to 2024,523,360,4.5,-44.5,-49.0,-2.8,too little play the next season,GB% +14.2; xwOBA on contact -0.108; sweet-spot% -10.7; barrel% -7.4; chase% -8.4
 Tim Anderson,hitter,decline,2022 to 2023,351,524,-0.3,-34.7,-34.5,-2.0,-62 in 2024 (178% of the change kept),no pitch-level data in the lab for these seasons; leaderboard expected wOBA 0.342 to 0.280
 Adam Wainwright,pitcher,decline,2022 to 2023,575,303,1.7,-51.9,-53.7,-2.8,too little play the next season,no pitch-level data in the lab for these seasons; leaderboard expected wOBA 0.332 to 0.399
 Seth Lugo,pitcher,decline,2024 to 2025,620,436,20.5,-12.7,-33.2,-2.3,no next season in data,pitch-mix shift 15 pts; extension ft -0.2; BB% +3.3; chase% -4.1; hard-hit% +6.4; xwOBA on contact +0.043

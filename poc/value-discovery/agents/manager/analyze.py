@@ -2,16 +2,26 @@
 
 Reads scratch tables from managers.py, resid.py, dec.py.  Writes results/summary.json and small csv tables.
 Fit 1998-2014, confirm 2015-2025; 2020 dropped everywhere.  Seeds fixed.
-Run from the worktree root: python3 poc/value-discovery/agents/manager/analyze.py
+Run from the worktree root, one part at a time (each under 10 minutes): python3 poc/value-discovery/agents/manager/analyze.py 1 | 2 | 5
+(part 2 also runs part 3; each writes results/summary_part<N>.json)
 """
+import os
+
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+	os.environ.setdefault(_v, "1")  # one core: the machine is shared
 import json
 import warnings
 
 import numpy as np
 import pandas as pd
 from scipy import optimize, stats
+from scipy.linalg import solve_triangular
+
+import sys
 
 import lib
+
+PARTS = sys.argv[1:] or ["1", "2", "5"]
 
 warnings.simplefilter("ignore")
 OUT = {}
@@ -24,7 +34,7 @@ def wmean(x, w):
 
 
 # ------------------------------------------------------------------ variance components (maximum likelihood, numpy)
-def vc_fit(y, g, K, fix0=None):
+def vc_fit(y, g, K, fix0=None, start=None):
 	"""y ~ N(0, sum_k s_k^2 K_k + s_e^2 diag(162/g)).  K: list of 0/1 'same group' matrices.  fix0: (index, value) to pin one variance."""
 	n = len(y)
 	D = np.diag(162.0 / g)
@@ -38,13 +48,14 @@ def vc_fit(y, g, K, fix0=None):
 			L = np.linalg.cholesky(V)
 		except np.linalg.LinAlgError:
 			return 1e12
-		a = np.linalg.solve(L, y)
+		a = solve_triangular(L, y, lower=True)
 		return float(np.sum(np.log(np.diag(L))) + 0.5 * a @ a)
 
 	k = len(K) + 1 - (fix0 is not None)
 	best = None
-	for start in (np.log(np.full(k, np.var(y) / k)), np.log(np.r_[np.full(k - 1, 0.05), np.var(y)])):
-		r = optimize.minimize(nll, start, method="L-BFGS-B", bounds=[(-12, 6)] * k)
+	starts = [np.log(np.r_[np.full(k - 1, 0.3), np.var(y)])] if start is None else [start]
+	for s0 in starts:
+		r = optimize.minimize(nll, s0, method="L-BFGS-B", bounds=[(-12, 6)] * k, options={"maxiter": 60})
 		if best is None or r.fun < best.fun:
 			best = r
 	v = np.exp(best.x)
@@ -53,16 +64,20 @@ def vc_fit(y, g, K, fix0=None):
 	return v, best.fun
 
 
-def vc(T, col, names=("mgr", "fr", "frblock")):
+def vc(T, col, names=("mgr", "fr", "frblock"), profile=True):
 	y = T[col].to_numpy()
 	g = T.g.to_numpy()
 	K = [(T[n].to_numpy()[:, None] == T[n].to_numpy()[None, :]).astype(float) for n in names]
 	v, f = vc_fit(y, g, K)
-	v0, f0 = vc_fit(y, g, K, fix0=(0, 1e-10))
+	if not profile:
+		return {"sd_" + n: round(float(np.sqrt(vk)), 2) for n, vk in zip(names, v[:-1])} | {"sd_noise_full_season": round(float(np.sqrt(v[-1])), 2)}, v, K
+	warm = np.log(np.maximum(v[1:], 1e-5))
+	v0, f0 = vc_fit(y, g, K, fix0=(0, 1e-10), start=warm)
+	f = min(f, f0)
 	lr = max(2 * (f0 - f), 0.0)
-	# profile interval for the manager variance
-	grid = np.linspace(0, 3.0, 31) ** 2
-	prof = np.array([vc_fit(y, g, K, fix0=(0, max(s, 1e-10)))[1] for s in grid])
+	# profile interval for the manager variance (SD grid 0 to 3 wins in steps of 0.25)
+	grid = np.linspace(0, 3.0, 13) ** 2
+	prof = np.array([vc_fit(y, g, K, fix0=(0, max(s, 1e-10)), start=warm)[1] for s in grid])
 	inside = grid[2 * (prof - f) <= 3.84]
 	res = {"sd_" + n: round(float(np.sqrt(vk)), 2) for n, vk in zip(names, v[:-1])}
 	res.update(sd_noise_full_season=round(float(np.sqrt(v[-1])), 2), lr_manager=round(lr, 2), p_manager=round(float(0.5 * stats.chi2.sf(lr, 1)), 4),
@@ -134,12 +149,24 @@ def main() -> None:
 	OUT["sample"] = dict(stints_100g=int(len(T)), managers=int(T.mgr.nunique()), stay_pairs=int(len(st)), successor_pairs=int(len(su)), mover_pairs=int(len(mv)),
 						 sd_per162={c: round(float(T[c].std()), 2) for c in YS})
 
-	# ---------------- 1. same managers in the gaps?
+	if "1" in PARTS:
+		part1(T, st, su, mv)
+	if "2" in PARTS or "3" in PARTS:
+		part23(T, H)
+	if "5" in PARTS:
+		part5()
+	for p in PARTS:
+		json.dump(OUT, open(lib.RES / f"summary_part{''.join(PARTS)}.json", "w"), indent=1, default=float)
+	print(json.dumps(OUT, indent=1, default=float))
+
+
+def part1(T, st, su, mv):
 	P1 = {}
 	blups = {}
 	for c in YS:
 		r3, v, K = vc(T, c)
-		r2, _, _ = vc(T, c, names=("mgr", "fr"))
+		r2, _, _ = vc(T, c, names=("mgr", "fr"), profile=False)
+		print("vc done", c, r3, flush=True)
 		P1[c] = {"variance_components (manager, franchise, franchise x 7-year block, noise)": r3, "variance_components (manager, franchise, noise)": r2,
 				 "persistence": pair_stats(T, c, st, su, mv)}
 		ms, mt = mover_stats(T, c)
@@ -190,7 +217,9 @@ def main() -> None:
 				lead.append(dict(residual=c, side=side, manager=name, **r.to_dict()))
 	pd.DataFrame(lead).to_csv(lib.RES / "manager_residual_leaders.csv", index=False)
 
-	# ---------------- 2. decision families
+
+
+def part23(T, H):
 	D = T[T.season >= 1999].reset_index(drop=True)
 	st2, su2, mv2 = lib.pairs(D)
 	fam = []
@@ -242,7 +271,10 @@ def main() -> None:
 		P3[c]["r with bullpen leverage matching (fit / test)"] = [lib.corr_ci(W.pen_align[trn], y[trn], nb=1000), lib.corr_ci(W.pen_align[tst], y[tst], nb=1000)]
 	OUT["part3_regressions"] = P3
 
-	# ---------------- 5. firings: event study with a no-change benchmark
+	print(F.round(2).to_string())
+
+
+def part5():
 	Ta, _ = lib.load(1)
 	Ta["W"] = Ta.real - 81
 	Ta["C"] = Ta.cred - 81
@@ -265,13 +297,11 @@ def main() -> None:
 		pred = b[0] + b[1] * ev[c + "_m1"]
 		diff = (ev[c + "_0"] - pred).to_numpy()
 		bs = [diff[RNG.integers(0, len(diff), len(diff))].mean() for _ in range(2000)]
-		E5[c] = dict(mean_before_change=round(float(ev[c + "_m1"].mean()), 2), mean_after_change=round(float(ev[c + "_0"].mean()), 2),
+		se = float(ev[c + "_m1"].std() / np.sqrt(len(ev)))
+		E5[c] = dict(mean_before_change=round(float(ev[c + "_m1"].mean()), 2), before_95=[round(float(ev[c + "_m1"].mean() - 1.96 * se), 2), round(float(ev[c + "_m1"].mean() + 1.96 * se), 2)], mean_after_change=round(float(ev[c + "_0"].mean()), 2),
 					 expected_after_from_no_change_teams=round(float(pred.mean()), 2), change_minus_expected=[round(float(diff.mean()), 2), round(float(np.percentile(bs, 2.5)), 2), round(float(np.percentile(bs, 97.5)), 2)],
 					 carryover_slope_no_change=round(float(b[1]), 2))
 	OUT["part5_event_study"] = E5
-	json.dump(OUT, open(lib.RES / "summary.json", "w"), indent=1, default=float)
-	print(json.dumps(OUT, indent=1, default=float))
-	print(F.round(2).to_string())
 
 
 if __name__ == "__main__":

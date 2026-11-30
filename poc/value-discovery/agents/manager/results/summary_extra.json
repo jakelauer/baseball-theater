@@ -1,0 +1,251 @@
+{
+ "outlier_recurrence": {
+  "A_raw by mgr": {
+   "top": {
+    "n_team_seasons": 79,
+    "shared_pairs": 42,
+    "chance_mean": 35.7,
+    "chance_95": 49.0,
+    "p": 0.204,
+    "most": [
+     "Clint Hurdle (5)",
+     "Bruce Bochy (4)",
+     "Mike Scioscia (4)",
+     "Tony LaRussa (3)",
+     "Ned Yost (3)"
+    ]
+   },
+   "bottom": {
+    "n_team_seasons": 79,
+    "shared_pairs": 39,
+    "chance_mean": 35.5,
+    "chance_95": 48.0,
+    "p": 0.316,
+    "most": [
+     "Bob Melvin (4)",
+     "Joe Maddon (4)",
+     "Kevin Cash (4)",
+     "Buck Showalter (3)",
+     "Lou Piniella (3)",
+     "Terry Francona (3)"
+    ]
+   }
+  },
+  "A_raw by fr": {
+   "top": {
+    "n_team_seasons": 79,
+    "shared_pairs": 111,
+    "chance_mean": 99.0,
+    "chance_95": 115.0,
+    "p": 0.101,
+    "most": [
+     "PIT (7)",
+     "SLN (6)",
+     "CIN (6)",
+     "KCA (5)",
+     "WAS (4)",
+     "MIN (4)"
+    ]
+   },
+   "bottom": {
+    "n_team_seasons": 79,
+    "shared_pairs": 129,
+    "chance_mean": 99.2,
+    "chance_95": 116.0,
+    "p": 0.003,
+    "most": [
+     "TBA (8)",
+     "BOS (7)",
+     "OAK (6)",
+     "TEX (5)",
+     "CHN (5)",
+     "DET (4)"
+    ]
+   }
+  },
+  "E_raw by mgr": {
+   "top": {
+    "n_team_seasons": 79,
+    "shared_pairs": 47,
+    "chance_mean": 35.0,
+    "chance_95": 49.0,
+    "p": 0.075,
+    "most": [
+     "Buck Showalter (6)",
+     "Dusty Baker (4)",
+     "Eric Wedge (4)",
+     "Bud Black (3)",
+     "Ron Washington (3)"
+    ]
+   },
+   "bottom": {
+    "n_team_seasons": 79,
+    "shared_pairs": 78,
+    "chance_mean": 35.8,
+    "chance_95": 50.0,
+    "p": 0.0,
+    "most": [
+     "Mike Scioscia (7)",
+     "Joe Torre (6)",
+     "Ron Gardenhire (5)",
+     "Terry Francona (5)",
+     "Tom Kelly (3)",
+     "Ned Yost (3)"
+    ]
+   }
+  },
+  "E_raw by fr": {
+   "top": {
+    "n_team_seasons": 79,
+    "shared_pairs": 107,
+    "chance_mean": 99.1,
+    "chance_95": 115.0,
+    "p": 0.193,
+    "most": [
+     "BAL (6)",
+     "PIT (6)",
+     "TBA (5)",
+     "SFN (5)",
+     "DET (4)",
+     "COL (4)"
+    ]
+   },
+   "bottom": {
+    "n_team_seasons": 79,
+    "shared_pairs": 155,
+    "chance_mean": 98.4,
+    "chance_95": 114.0,
+    "p": 0.0,
+    "most": [
+     "MIN (9)",
+     "NYA (8)",
+     "CHN (7)",
+     "ANA (7)",
+     "HOU (5)",
+     "CLE (5)"
+    ]
+   }
+  },
+  "L1_raw by mgr": {
+   "top": {
+    "n_team_seasons": 79,
+    "shared_pairs": 28,
+    "chance_mean": 35.4,
+    "chance_95": 49.0,
+    "p": 0.866,
+    "most": [
+     "Bruce Bochy (4)",
+     "Joe Girardi (4)",
+     "Clint Hurdle (3)"
+    ]
+   },
+   "bottom": {
+    "n_team_seasons": 79,
+    "shared_pairs": 27,
+    "chance_mean": 33.9,
+    "chance_95": 47.0,
+    "p": 0.86,
+    "most": [
+     "Bob Melvin (4)",
+     "Bobby Cox (3)",
+     "Terry Francona (3)",
+     "Bruce Bochy (3)",
+     "A. J. Hinch (3)"
+    ]
+   }
+  },
+  "L1_raw by fr": {
+   "top": {
+    "n_team_seasons": 79,
+    "shared_pairs": 100,
+    "chance_mean": 98.9,
+    "chance_95": 114.0,
+    "p": 0.446,
+    "most": [
+     "NYA (7)",
+     "MIA (6)",
+     "SEA (4)",
+     "SFN (4)",
+     "SLN (4)",
+     "DET (4)"
+    ]
+   },
+   "bottom": {
+    "n_team_seasons": 79,
+    "shared_pairs": 103,
+    "chance_mean": 99.5,
+    "chance_95": 116.0,
+    "p": 0.331,
+    "most": [
+     "HOU (8)",
+     "TEX (5)",
+     "KCA (4)",
+     "COL (4)",
+     "OAK (4)",
+     "TOR (4)"
+    ]
+   }
+  }
+ },
+ "conservation": {
+  "test_team_seasons": 293,
+  "moved_to_manager_sd_wins": 0.12,
+  "moved_to_manager_max_abs": 0.44,
+  "largest_change_in_any_team_total": 0.0,
+  "leverage_line_added_on_top": {
+   "rms actual-minus-credited before / after adding leverage matching at face value": [
+    4.873,
+    4.842
+   ],
+   "rms run-distribution step before / after": [
+    4.258,
+    4.223
+   ],
+   "leverage_line_sd_wins": 0.33
+  }
+ },
+ "E_regression_with_roster_removed (test r2, 95%)": {
+  "E ~ total": [
+   0.059,
+   0.025,
+   0.09
+  ],
+  "E_adj ~ total": [
+   0.009,
+   -0.003,
+   0.02
+  ],
+  "E ~ nine families": [
+   0.07,
+   0.023,
+   0.116
+  ],
+  "E_adj ~ nine families": [
+   0.003,
+   -0.031,
+   0.038
+  ],
+  "E ~ nine families without starter-left-in": [
+   0.037,
+   -0.01,
+   0.083
+  ],
+  "E_adj ~ nine families without starter-left-in": [
+   0.005,
+   -0.029,
+   0.039
+  ],
+  "r(total decision value, credited wins)": {
+   "r": 0.492,
+   "lo": 0.445,
+   "hi": 0.542,
+   "n": 754
+  },
+  "r(starter-left-in value, credited wins)": {
+   "r": 0.471,
+   "lo": 0.423,
+   "hi": 0.517,
+   "n": 754
+  }
+ }
+}

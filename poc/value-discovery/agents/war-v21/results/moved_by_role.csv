@@ -1,0 +1,21 @@
+seasons,role,change,n,sd,mean,share_over_0.5,share_over_1.0,max_abs
+"2015-2025 ex 2020, Retrosheet rule",all with 300+ PA or 50+ IP,v2 -> v2.1 (wins),6186,0.198,0.005,0.036,0.001,1.28
+"2024-25, Statcast rule + framing",all with 300+ PA or 50+ IP,v2 -> v2.1 (wins),1253,0.192,0.003,0.03,0.002,1.24
+"2015-2025 ex 2020, Retrosheet rule",hitters 300+ PA,v2 -> v2.1 (wins),2769,0.283,0.003,0.08,0.002,1.28
+"2024-25, Statcast rule + framing",hitters 300+ PA,v2 -> v2.1 (wins),563,0.275,0.002,0.067,0.004,1.24
+"2015-2025 ex 2020, Retrosheet rule",starters 100+ IP,v2 -> v2.1 (wins),1226,0.089,0.034,0.001,0.0,0.61
+"2024-25, Statcast rule + framing",starters 100+ IP,v2 -> v2.1 (wins),234,0.09,0.029,0.0,0.0,0.27
+"2015-2025 ex 2020, Retrosheet rule",relievers 40+ IP,v2 -> v2.1 (wins),1781,0.058,-0.018,0.0,0.0,0.29
+"2024-25, Statcast rule + framing",relievers 40+ IP,v2 -> v2.1 (wins),372,0.06,-0.016,0.0,0.0,0.28
+"2015-2025 ex 2020, Retrosheet rule",catchers 2000+ outs caught,v2 -> v2.1 (wins),257,0.183,-0.075,0.012,0.0,0.72
+"2024-25, Statcast rule + framing",catchers 2000+ outs caught,v2 -> v2.1 (wins),53,0.166,-0.006,0.0,0.0,0.47
+"2015-2025 ex 2020, Retrosheet rule",shortstops and centre fielders 2500+ outs,v2 -> v2.1 (wins),405,0.336,0.081,0.151,0.005,1.17
+"2024-25, Statcast rule + framing",shortstops and centre fielders 2500+ outs,v2 -> v2.1 (wins),80,0.342,0.031,0.138,0.013,1.24
+"2015-2025 ex 2020, Retrosheet rule","outfielders 2500+ outs (LF, CF, RF)",v2 -> v2.1 (wins),601,0.363,0.049,0.176,0.005,1.28
+"2024-25, Statcast rule + framing","outfielders 2500+ outs (LF, CF, RF)",v2 -> v2.1 (wins),126,0.329,0.034,0.103,0.008,1.01
+"2015-2025 ex 2020, Retrosheet rule",second basemen and shortstops 2500+ outs,v2 -> v2.1 (wins),447,0.312,0.058,0.119,0.004,1.17
+"2024-25, Statcast rule + framing",second basemen and shortstops 2500+ outs,v2 -> v2.1 (wins),87,0.375,0.021,0.184,0.011,1.24
+"2015-2025 ex 2020, Retrosheet rule","fast runners 29+ ft/s, 300+ PA",v2 -> v2.1 (wins),210,0.322,0.102,0.129,0.005,1.05
+"2024-25, Statcast rule + framing","fast runners 29+ ft/s, 300+ PA",v2 -> v2.1 (wins),54,0.313,0.069,0.093,0.0,0.85
+"2015-2025 ex 2020, Retrosheet rule","slow runners under 26 ft/s, 300+ PA",v2 -> v2.1 (wins),463,0.207,-0.075,0.028,0.0,0.85
+"2024-25, Statcast rule + framing","slow runners under 26 ft/s, 300+ PA",v2 -> v2.1 (wins),85,0.191,-0.032,0.012,0.0,0.55

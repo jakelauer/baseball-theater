@@ -6,9 +6,9 @@
      "d_chase",
      "d_zswing"
     ],
-    "r2_explore": 0.0008310222239420462,
+    "r2_explore": 0.0010383122250570143,
     "r2_test_in_sample": 0.03005238263676069,
-    "r2_test_from_explore_fit": 0.007643015315770052,
+    "r2_test_from_explore_fit": -0.0010303674902840676,
     "n_test": 199
    },
    "bat_speed": {
@@ -30,7 +30,7 @@
     ],
     "r2_explore": NaN,
     "r2_test_in_sample": 0.052237369441663906,
-    "r2_test_from_explore_fit": 0.007171968888262326,
+    "r2_test_from_explore_fit": -0.010552153149634202,
     "n_test": 199
    },
    "contact_point": {
@@ -46,9 +46,9 @@
     "stats": [
      "d_zcon"
     ],
-    "r2_explore": 0.03451741568950484,
+    "r2_explore": 0.03257135024609925,
     "r2_test_in_sample": 0.0046487539965867075,
-    "r2_test_from_explore_fit": -0.012269176501904955,
+    "r2_test_from_explore_fit": -0.015004852043921213,
     "n_test": 199
    },
    "legs": {
@@ -66,9 +66,9 @@
      "d_bbpct",
      "d_xwcon"
     ],
-    "r2_explore": 0.5111553035493768,
+    "r2_explore": 0.5606538135906173,
     "r2_test_in_sample": 0.5177359511504218,
-    "r2_test_from_explore_fit": 0.4702071314120717,
+    "r2_test_from_explore_fit": 0.45287882789013933,
     "n_test": 199
    },
    "all process stats": {
@@ -87,7 +87,7 @@
     ],
     "r2_explore": NaN,
     "r2_test_in_sample": 0.1359407291392395,
-    "r2_test_from_explore_fit": -0.08735970823117767,
+    "r2_test_from_explore_fit": -0.10227530730356604,
     "n_test": 199
    }
   },
@@ -96,85 +96,85 @@
     "kind": "bat",
     "pair": "explore",
     "flag": "chase down 3+ pts",
-    "all": 0.178743961352657,
+    "all": 0.1932367149758454,
     "top_tenth_gainers": 0.23809523809523808,
-    "bottom_tenth": 0.23809523809523808,
+    "bottom_tenth": 0.19047619047619047,
     "n": 207,
     "n_top": 21,
-    "mean_change_with_flag": -0.6431223154067993,
-    "mean_change_without": -1.809734582901001
+    "mean_change_with_flag": -0.11697731167078018,
+    "mean_change_without": -1.9567145109176636
    },
    {
     "kind": "bat",
     "pair": "explore",
     "flag": "bat speed up 1+ mph",
-    "all": 0.13526570048309178,
-    "top_tenth_gainers": 0.09523809523809523,
-    "bottom_tenth": 0.2857142857142857,
+    "all": 0.09178743961352658,
+    "top_tenth_gainers": 0.047619047619047616,
+    "bottom_tenth": 0.09523809523809523,
     "n": 207,
     "n_top": 21,
-    "mean_change_with_flag": -2.863267421722412,
-    "mean_change_without": -1.4037928581237793
+    "mean_change_with_flag": 1.4269039630889893,
+    "mean_change_without": -1.9072426557540894
    },
    {
     "kind": "bat",
     "pair": "explore",
     "flag": "launch angle up 3+ deg",
-    "all": 0.1932367149758454,
-    "top_tenth_gainers": 0.09523809523809523,
+    "all": 0.18357487922705315,
+    "top_tenth_gainers": 0.14285714285714285,
     "bottom_tenth": 0.047619047619047616,
     "n": 207,
     "n_top": 21,
-    "mean_change_with_flag": 0.02576913870871067,
-    "mean_change_without": -1.9909051656723022
+    "mean_change_with_flag": 0.27787846326828003,
+    "mean_change_without": -2.02372670173645
    },
    {
     "kind": "bat",
     "pair": "explore",
     "flag": "pulled air up 4+ pts",
-    "all": 0.1642512077294686,
+    "all": 0.1111111111111111,
     "top_tenth_gainers": 0.19047619047619047,
     "bottom_tenth": 0.047619047619047616,
     "n": 207,
     "n_top": 21,
-    "mean_change_with_flag": 1.5697245597839355,
-    "mean_change_without": -2.2243993282318115
+    "mean_change_with_flag": 5.893022060394287,
+    "mean_change_without": -2.5379886627197266
    },
    {
     "kind": "bat",
     "pair": "explore",
     "flag": "zone contact up 3+ pts",
-    "all": 0.19806763285024154,
+    "all": 0.17391304347826086,
     "top_tenth_gainers": 0.42857142857142855,
-    "bottom_tenth": 0.14285714285714285,
+    "bottom_tenth": 0.047619047619047616,
     "n": 207,
     "n_top": 21,
-    "mean_change_with_flag": 4.194554328918457,
-    "mean_change_without": -3.032693862915039
+    "mean_change_with_flag": 6.853549003601074,
+    "mean_change_without": -3.3811593055725098
    },
    {
     "kind": "bat",
     "pair": "explore",
     "flag": "contact point 2+ in further out front",
-    "all": 0.13526570048309178,
+    "all": 0.11594202898550725,
     "top_tenth_gainers": 0.09523809523809523,
-    "bottom_tenth": 0.14285714285714285,
+    "bottom_tenth": 0.23809523809523808,
     "n": 207,
     "n_top": 21,
-    "mean_change_with_flag": -3.641639232635498,
-    "mean_change_without": -1.2820364236831665
+    "mean_change_with_flag": -5.691368103027344,
+    "mean_change_without": -1.0647953748703003
    },
    {
     "kind": "bat",
     "pair": "explore",
     "flag": "attack angle up 2+ deg",
-    "all": 0.11594202898550725,
+    "all": 0.1111111111111111,
     "top_tenth_gainers": 0.09523809523809523,
     "bottom_tenth": 0.19047619047619047,
     "n": 207,
     "n_top": 21,
-    "mean_change_with_flag": -3.734513521194458,
-    "mean_change_without": -1.32143235206604
+    "mean_change_with_flag": -2.9536592960357666,
+    "mean_change_without": -1.4321534633636475
    },
    {
     "kind": "bat",
@@ -300,27 +300,27 @@
      "d_fb_share",
      "d_brk"
     ],
-    "r2_explore": 0.1175046654904901,
+    "r2_explore": 0.12685807615096822,
     "r2_test_in_sample": 0.040932129104806037,
-    "r2_test_from_explore_fit": -0.03924588059270717,
+    "r2_test_from_explore_fit": -0.056873553544043665,
     "n_test": 163
    },
    "velocity": {
     "stats": [
      "d_fbv"
     ],
-    "r2_explore": 0.07206605052025916,
+    "r2_explore": 0.0732258672052577,
     "r2_test_in_sample": 0.05843906224074824,
-    "r2_test_from_explore_fit": 0.05523079626398286,
+    "r2_test_from_explore_fit": 0.055742068541623446,
     "n_test": 162
    },
    "shape": {
     "stats": [
      "shape_shift"
     ],
-    "r2_explore": 0.03311078715497828,
+    "r2_explore": 0.034541852101522275,
     "r2_test_in_sample": 0.009119818467676066,
-    "r2_test_from_explore_fit": -0.00010465299818918083,
+    "r2_test_from_explore_fit": -0.0024657616446350783,
     "n_test": 163
    },
    "release / slot": {
@@ -331,9 +331,9 @@
      "d_arm",
      "d_ext"
     ],
-    "r2_explore": 0.04076282712942725,
+    "r2_explore": 0.04108736283253944,
     "r2_test_in_sample": 0.026154682268438978,
-    "r2_test_from_explore_fit": 0.009931127969227682,
+    "r2_test_from_explore_fit": 0.01127341333836418,
     "n_test": 163
    },
    "strike throwing": {
@@ -341,9 +341,9 @@
      "d_zone",
      "d_fps"
     ],
-    "r2_explore": 0.022581095010532626,
+    "r2_explore": 0.04068098128736464,
     "r2_test_in_sample": 0.028289232498454386,
-    "r2_test_from_explore_fit": -0.0021725121361839683,
+    "r2_test_from_explore_fit": -0.019966284769453946,
     "n_test": 163
    },
    "usual (K, BB, contact quality)": {
@@ -352,9 +352,9 @@
      "d_bbpct",
      "d_xwcon"
     ],
-    "r2_explore": 0.6135090909474075,
+    "r2_explore": 0.6834042558771851,
     "r2_test_in_sample": 0.5936381402532172,
-    "r2_test_from_explore_fit": 0.5669770583899537,
+    "r2_test_from_explore_fit": 0.5598506536593186,
     "n_test": 163
    },
    "all process stats": {
@@ -373,9 +373,9 @@
      "new_share",
      "shape_shift"
     ],
-    "r2_explore": 0.22001626350987158,
+    "r2_explore": 0.2348999916017367,
     "r2_test_in_sample": 0.13375371992772267,
-    "r2_test_from_explore_fit": 0.006971220119213362,
+    "r2_test_from_explore_fit": -0.02274012013251059,
     "n_test": 162
    }
   },
@@ -384,109 +384,109 @@
     "kind": "pit",
     "pair": "explore",
     "flag": "new pitch (8%+ from <2%)",
-    "all": 0.23870967741935484,
-    "top_tenth_gainers": 0.375,
-    "bottom_tenth": 0.125,
+    "all": 0.22580645161290322,
+    "top_tenth_gainers": 0.3125,
+    "bottom_tenth": 0.1875,
     "n": 155,
     "n_top": 16,
-    "mean_change_with_flag": 6.227319240570068,
-    "mean_change_without": -2.4351322650909424
+    "mean_change_with_flag": 4.760634422302246,
+    "mean_change_without": -1.8629753589630127
    },
    {
     "kind": "pit",
     "pair": "explore",
     "flag": "mix shift 15+ pts",
-    "all": 0.4129032258064516,
-    "top_tenth_gainers": 0.5625,
-    "bottom_tenth": 0.5625,
+    "all": 0.34838709677419355,
+    "top_tenth_gainers": 0.5,
+    "bottom_tenth": 0.4375,
     "n": 155,
     "n_top": 16,
-    "mean_change_with_flag": 1.6917717456817627,
-    "mean_change_without": -1.8154749870300293
+    "mean_change_with_flag": 3.164133071899414,
+    "mean_change_without": -2.2554256916046143
    },
    {
     "kind": "pit",
     "pair": "explore",
     "flag": "fastball up 1+ mph",
-    "all": 0.0967741935483871,
+    "all": 0.07741935483870968,
     "top_tenth_gainers": 0.1875,
     "bottom_tenth": 0.0,
     "n": 155,
     "n_top": 16,
-    "mean_change_with_flag": 12.613558769226074,
-    "mean_change_without": -1.7581297159194946
+    "mean_change_with_flag": 12.951014518737793,
+    "mean_change_without": -1.4849436283111572
    },
    {
     "kind": "pit",
     "pair": "explore",
     "flag": "fastball down 1+ mph",
-    "all": 0.17419354838709677,
+    "all": 0.18064516129032257,
     "top_tenth_gainers": 0.0625,
     "bottom_tenth": 0.375,
     "n": 155,
     "n_top": 16,
-    "mean_change_with_flag": -8.371254920959473,
-    "mean_change_without": 1.3210082054138184
+    "mean_change_with_flag": -8.205789566040039,
+    "mean_change_without": 1.360844612121582
    },
    {
     "kind": "pit",
     "pair": "explore",
     "flag": "shape moved 2+ in",
-    "all": 0.24516129032258063,
-    "top_tenth_gainers": 0.5625,
+    "all": 0.2129032258064516,
+    "top_tenth_gainers": 0.3125,
     "bottom_tenth": 0.25,
     "n": 155,
     "n_top": 16,
-    "mean_change_with_flag": 5.8869709968566895,
-    "mean_change_without": -2.3986294269561768
+    "mean_change_with_flag": 2.6067612171173096,
+    "mean_change_without": -1.1717864274978638
    },
    {
     "kind": "pit",
     "pair": "explore",
     "flag": "arm angle moved 4+ deg",
-    "all": 0.16774193548387098,
+    "all": 0.16129032258064516,
     "top_tenth_gainers": 0.25,
     "bottom_tenth": 0.125,
     "n": 155,
     "n_top": 16,
-    "mean_change_with_flag": 3.879704713821411,
-    "mean_change_without": -1.223311185836792
+    "mean_change_with_flag": 3.404794216156006,
+    "mean_change_without": -1.0927281379699707
    },
    {
     "kind": "pit",
     "pair": "explore",
     "flag": "release side moved 3+ in",
-    "all": 0.2967741935483871,
-    "top_tenth_gainers": 0.3125,
+    "all": 0.2645161290322581,
+    "top_tenth_gainers": 0.25,
     "bottom_tenth": 0.25,
     "n": 155,
     "n_top": 16,
-    "mean_change_with_flag": 1.6683365106582642,
-    "mean_change_without": -1.2264065742492676
+    "mean_change_with_flag": 2.1215689182281494,
+    "mean_change_without": -1.2624485492706299
    },
    {
     "kind": "pit",
     "pair": "explore",
     "flag": "first-pitch strikes up 3+ pts",
-    "all": 0.2967741935483871,
-    "top_tenth_gainers": 0.4375,
-    "bottom_tenth": 0.1875,
+    "all": 0.3032258064516129,
+    "top_tenth_gainers": 0.375,
+    "bottom_tenth": 0.125,
     "n": 155,
     "n_top": 16,
-    "mean_change_with_flag": 4.468854904174805,
-    "mean_change_without": -2.4082767963409424
+    "mean_change_with_flag": 4.346880912780762,
+    "mean_change_without": -2.418872356414795
    },
    {
     "kind": "pit",
     "pair": "explore",
     "flag": "zone rate up 2+ pts",
-    "all": 0.2903225806451613,
-    "top_tenth_gainers": 0.25,
+    "all": 0.2838709677419355,
+    "top_tenth_gainers": 0.3125,
     "bottom_tenth": 0.1875,
     "n": 155,
     "n_top": 16,
-    "mean_change_with_flag": -1.727828860282898,
-    "mean_change_without": 0.18925000727176666
+    "mean_change_with_flag": -0.8497973084449768,
+    "mean_change_without": -0.17606955766677856
    },
    {
     "kind": "pit",

@@ -10,6 +10,10 @@ For each stint, in wins per 162 games, same games only:
 Output: scratch/stints.parquet, scratch/team_game_res.parquet (per team-game pieces for odd/even splits)
 Run from the worktree root: python3 poc/value-discovery/agents/manager/resid.py
 """
+import os
+
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+	os.environ.setdefault(_v, "1")  # one core: the machine is shared
 import pathlib
 import sys
 

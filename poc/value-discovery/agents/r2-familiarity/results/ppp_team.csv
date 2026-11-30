@@ -1,0 +1,6 @@
+test,target,rmse_before,rmse_after,diff_lo,diff_hi
+"WAR seq total, before vs after PPP fix",w_bsr,2.31227,2.29417,-0.03053,-0.00517
+"WAR seq total, before vs after PPP fix",w_pyth,2.88598,2.89005,-0.00748,0.01602
+"WAR seq total, before vs after PPP fix",w_third,2.76563,2.74953,-0.02772,-0.00418
+"WAR seq total, before vs after PPP fix",w,5.00852,4.98846,-0.03198,-0.00751
+"PythagenPat on runs, raw vs PPP excess stripped",w,4.25414,4.23468,-0.03215,-0.00688

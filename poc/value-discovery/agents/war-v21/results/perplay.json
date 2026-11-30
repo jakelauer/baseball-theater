@@ -1,0 +1,20 @@
+{
+	"2024": {
+		"balls in play with runners on": 51407,
+		"with a measured ball": 51216,
+		"share of the advancement leftover explained by the measured ball (cross-fitted R2)": 0.0132,
+		"of the remainder, by the batter's own speed": 0.0004,
+		"batter part per batter-season, SD (runs)": 0.43,
+		"whole leftover on his balls per batter-season, SD (runs)": 1.65,
+		"fixed runner share that best copies the rule (batter-season level)": 0.928
+	},
+	"2025": {
+		"balls in play with runners on": 51976,
+		"with a measured ball": 51699,
+		"share of the advancement leftover explained by the measured ball (cross-fitted R2)": 0.0242,
+		"of the remainder, by the batter's own speed": 0.0003,
+		"batter part per batter-season, SD (runs)": 0.44,
+		"whole leftover on his balls per batter-season, SD (runs)": 1.55,
+		"fixed runner share that best copies the rule (batter-season level)": 0.916
+	}
+}

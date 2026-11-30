@@ -1,0 +1,47 @@
+{
+	"pooled 2024-25 park rate": {
+		"true SD per ball": 0.00736,
+		"chance SD per ball": 0.00447,
+		"most hurt": "COL",
+		"most helped": "SEA"
+	},
+	"2024 season park rate": {
+		"true SD per ball": 0.00809,
+		"chance SD per ball": 0.00613,
+		"most hurt": "BOS",
+		"most helped": "SDN"
+	},
+	"2024 none": {
+		"team-season SD of fielder play (runs)": 24.86,
+		"team-season SD of the park part removed (runs)": 0.0
+	},
+	"2024 season": {
+		"team-season SD of fielder play (runs)": 23.99,
+		"team-season SD of the park part removed (runs)": 12.69
+	},
+	"2024 pooled": {
+		"team-season SD of fielder play (runs)": 24.58,
+		"team-season SD of the park part removed (runs)": 12.97
+	},
+	"2024 season mode vs war-v2's own table, largest abs per row (runs)": 0.0,
+	"2025 season park rate": {
+		"true SD per ball": 0.00661,
+		"chance SD per ball": 0.00613,
+		"most hurt": "COL",
+		"most helped": "SEA"
+	},
+	"2025 none": {
+		"team-season SD of fielder play (runs)": 31.27,
+		"team-season SD of the park part removed (runs)": 0.0
+	},
+	"2025 season": {
+		"team-season SD of fielder play (runs)": 26.7,
+		"team-season SD of the park part removed (runs)": 9.95
+	},
+	"2025 pooled": {
+		"team-season SD of fielder play (runs)": 26.44,
+		"team-season SD of the park part removed (runs)": 13.14
+	},
+	"2025 season mode vs war-v2's own table, largest abs per row (runs)": 0.0,
+	"single-season park rates, 2024 vs 2025 correlation over parks": 0.646
+}

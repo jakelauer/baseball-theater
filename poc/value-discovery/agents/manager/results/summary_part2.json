@@ -1,0 +1,296 @@
+{
+ "roster_slope_fit_1998_2014": {
+  "A": -0.016,
+  "E": -0.053
+ },
+ "sample": {
+  "stints_100g": 783,
+  "managers": 141,
+  "stay_pairs": 569,
+  "successor_pairs": 162,
+  "mover_pairs": 70,
+  "sd_per162": {
+   "A": 4.64,
+   "E": 2.06,
+   "L1": 4.03,
+   "L2": 3.06,
+   "A_adj": 4.62,
+   "E_adj": 1.93
+  }
+ },
+ "part2_decisions_note": "valued families in runs per 162 games (league-season centred); rates in their own units; mgr_sd = signed sqrt of the covariance of one manager's 3-season means across two clubs",
+ "part3_regressions": {
+  "A": {
+   "nine valued families (wins)": {
+    "r2_fit": 0.041,
+    "r2_test": -0.002,
+    "r2_test_95": [
+     -0.043,
+     0.04
+    ],
+    "r2_test_biggest_misses": 0.027,
+    "n_fit": 461,
+    "n_test": 293,
+    "n_big": 44,
+    "coef_fit": {
+     "ibb": 0.93,
+     "steal": 1.04,
+     "bunt": 3.5,
+     "ph": -2.26,
+     "leave_in": -0.22,
+     "lineup": -0.89,
+     "plat_bat": -1.27,
+     "plat_rel": -1.54,
+     "pen_align": 0.96
+    }
+   },
+   "total decision value (wins), one number": {
+    "r2_fit": 0.0,
+    "r2_test": -0.001,
+    "r2_test_95": [
+     -0.002,
+     -0.0
+    ],
+    "r2_test_biggest_misses": -0.002,
+    "n_fit": 461,
+    "n_test": 293,
+    "n_big": 44,
+    "coef_fit": 0.02,
+    "rms_test: residual / residual minus decision wins at face value": [
+     4.867,
+     5.097
+    ]
+   },
+   "twelve rates (z-scores)": {
+    "r2_fit": 0.048,
+    "r2_test": -0.047,
+    "r2_test_95": [
+     -0.134,
+     0.024
+    ],
+    "r2_test_biggest_misses": 0.073,
+    "n_fit": 461,
+    "n_test": 293,
+    "n_big": 44
+   },
+   "r with bullpen leverage matching (fit / test)": [
+    {
+     "r": 0.082,
+     "lo": -0.018,
+     "hi": 0.18,
+     "n": 461
+    },
+    {
+     "r": 0.128,
+     "lo": 0.024,
+     "hi": 0.234,
+     "n": 293
+    }
+   ]
+  },
+  "E": {
+   "nine valued families (wins)": {
+    "r2_fit": 0.057,
+    "r2_test": 0.07,
+    "r2_test_95": [
+     0.022,
+     0.116
+    ],
+    "r2_test_biggest_misses": 0.061,
+    "n_fit": 461,
+    "n_test": 293,
+    "n_big": 44,
+    "coef_fit": {
+     "ibb": -0.01,
+     "steal": -1.46,
+     "bunt": 0.03,
+     "ph": 0.73,
+     "leave_in": -0.23,
+     "lineup": -0.49,
+     "plat_bat": -0.52,
+     "plat_rel": 0.36,
+     "pen_align": -0.69
+    }
+   },
+   "total decision value (wins), one number": {
+    "r2_fit": 0.031,
+    "r2_test": 0.059,
+    "r2_test_95": [
+     0.024,
+     0.091
+    ],
+    "r2_test_biggest_misses": 0.086,
+    "n_fit": 461,
+    "n_test": 293,
+    "n_big": 44,
+    "coef_fit": -0.33,
+    "rms_test: residual / residual minus decision wins at face value": [
+     1.998,
+     2.427
+    ]
+   },
+   "twelve rates (z-scores)": {
+    "r2_fit": 0.091,
+    "r2_test": 0.009,
+    "r2_test_95": [
+     -0.062,
+     0.078
+    ],
+    "r2_test_biggest_misses": -0.023,
+    "n_fit": 461,
+    "n_test": 293,
+    "n_big": 44
+   },
+   "r with bullpen leverage matching (fit / test)": [
+    {
+     "r": -0.145,
+     "lo": -0.235,
+     "hi": -0.056,
+     "n": 461
+    },
+    {
+     "r": -0.104,
+     "lo": -0.227,
+     "hi": 0.024,
+     "n": 293
+    }
+   ]
+  },
+  "L1": {
+   "nine valued families (wins)": {
+    "r2_fit": 0.082,
+    "r2_test": -0.033,
+    "r2_test_95": [
+     -0.096,
+     0.028
+    ],
+    "r2_test_biggest_misses": 0.009,
+    "n_fit": 461,
+    "n_test": 293,
+    "n_big": 44,
+    "coef_fit": {
+     "ibb": 1.55,
+     "steal": 1.17,
+     "bunt": 3.62,
+     "ph": -2.41,
+     "leave_in": 0.05,
+     "lineup": -0.52,
+     "plat_bat": -0.79,
+     "plat_rel": -3.43,
+     "pen_align": 1.33
+    }
+   },
+   "total decision value (wins), one number": {
+    "r2_fit": 0.008,
+    "r2_test": -0.018,
+    "r2_test_95": [
+     -0.033,
+     -0.001
+    ],
+    "r2_test_biggest_misses": -0.033,
+    "n_fit": 461,
+    "n_test": 293,
+    "n_big": 44,
+    "coef_fit": 0.31,
+    "rms_test: residual / residual minus decision wins at face value": [
+     4.251,
+     4.44
+    ]
+   },
+   "twelve rates (z-scores)": {
+    "r2_fit": 0.087,
+    "r2_test": -0.109,
+    "r2_test_95": [
+     -0.232,
+     -0.009
+    ],
+    "r2_test_biggest_misses": 0.064,
+    "n_fit": 461,
+    "n_test": 293,
+    "n_big": 44
+   },
+   "r with bullpen leverage matching (fit / test)": [
+    {
+     "r": 0.149,
+     "lo": 0.053,
+     "hi": 0.244,
+     "n": 461
+    },
+    {
+     "r": 0.142,
+     "lo": 0.033,
+     "hi": 0.252,
+     "n": 293
+    }
+   ]
+  },
+  "L2": {
+   "nine valued families (wins)": {
+    "r2_fit": 0.023,
+    "r2_test": -0.02,
+    "r2_test_95": [
+     -0.051,
+     0.01
+    ],
+    "r2_test_biggest_misses": -0.011,
+    "n_fit": 461,
+    "n_test": 293,
+    "n_big": 44,
+    "coef_fit": {
+     "ibb": -1.07,
+     "steal": 2.37,
+     "bunt": -0.11,
+     "ph": -0.29,
+     "leave_in": -0.0,
+     "lineup": 0.12,
+     "plat_bat": 0.22,
+     "plat_rel": 0.74,
+     "pen_align": 0.17
+    }
+   },
+   "total decision value (wins), one number": {
+    "r2_fit": 0.0,
+    "r2_test": 0.0,
+    "r2_test_95": [
+     -0.004,
+     0.004
+    ],
+    "r2_test_biggest_misses": -0.002,
+    "n_fit": 461,
+    "n_test": 293,
+    "n_big": 44,
+    "coef_fit": 0.06,
+    "rms_test: residual / residual minus decision wins at face value": [
+     2.905,
+     3.043
+    ]
+   },
+   "twelve rates (z-scores)": {
+    "r2_fit": 0.046,
+    "r2_test": 0.021,
+    "r2_test_95": [
+     -0.03,
+     0.074
+    ],
+    "r2_test_biggest_misses": 0.045,
+    "n_fit": 461,
+    "n_test": 293,
+    "n_big": 44
+   },
+   "r with bullpen leverage matching (fit / test)": [
+    {
+     "r": 0.015,
+     "lo": -0.079,
+     "hi": 0.123,
+     "n": 461
+    },
+    {
+     "r": 0.04,
+     "lo": -0.088,
+     "hi": 0.151,
+     "n": 293
+    }
+   ]
+  }
+ }
+}

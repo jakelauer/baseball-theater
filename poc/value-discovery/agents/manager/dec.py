@@ -13,6 +13,10 @@ reliever appearances (leverage at entry, prior-season quality).  New here:
 Outputs: scratch/game_dec.parquet (one row per team-game), scratch/starters.parquet, scratch/platoon_value.json
 Run from the worktree root: python3 poc/value-discovery/agents/manager/dec.py
 """
+import os
+
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+	os.environ.setdefault(_v, "1")  # one core: the machine is shared
 import json
 import pathlib
 import sys

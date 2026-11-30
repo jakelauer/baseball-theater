@@ -1,0 +1,121 @@
+seasons,role,step,unit,n,sd,mean,share_over_0.5,share_over_1.0,max_abs
+2015-2025 ex 2020,all with 300+ PA or 50+ IP,1 + defensive mirror to named defenders,runs,6186,1.662,0.029,0.466,0.296,11.96
+"2024-25, Statcast rule + framing",all with 300+ PA or 50+ IP,1 + defensive mirror to named defenders,runs,1253,1.534,0.015,0.441,0.284,7.78
+2015-2025 ex 2020,all with 300+ PA or 50+ IP,2a + runner share 0.85,runs,6186,0.912,0.002,0.323,0.2,6.17
+"2024-25, Statcast rule + framing",all with 300+ PA or 50+ IP,2a + runner share 0.85,runs,1253,0.864,0.007,0.306,0.183,4.39
+2015-2025 ex 2020,all with 300+ PA or 50+ IP,2b + per-play runner rule where Statcast exists (2024-25),runs,6186,0.2,-0.001,0.04,0.011,3.19
+"2024-25, Statcast rule + framing",all with 300+ PA or 50+ IP,2b + per-play runner rule where Statcast exists (2024-25),runs,1253,0.445,-0.004,0.199,0.057,3.19
+2015-2025 ex 2020,all with 300+ PA or 50+ IP,3 + park rate pooled over 2024-25 (Statcast rule only),runs,6186,0.0,0.0,0.0,0.0,0.0
+"2024-25, Statcast rule + framing",all with 300+ PA or 50+ IP,3 + park rate pooled over 2024-25 (Statcast rule only),runs,1253,0.429,-0.002,0.188,0.033,2.81
+2015-2025 ex 2020,all with 300+ PA or 50+ IP,"4 + running game: catcher 0.40, pickoffs to the pitcher",runs,6186,0.184,-0.001,0.029,0.004,3.27
+"2024-25, Statcast rule + framing",all with 300+ PA or 50+ IP,"4 + running game: catcher 0.40, pickoffs to the pitcher",runs,1253,0.189,0.003,0.033,0.006,1.37
+2015-2025 ex 2020,all with 300+ PA or 50+ IP,5 + wild pitches and passed balls: pitcher 0.85 of both  = v2.1,runs,6186,0.492,0.021,0.162,0.044,6.87
+"2024-25, Statcast rule + framing",all with 300+ PA or 50+ IP,5 + wild pitches and passed balls: pitcher 0.85 of both  = v2.1,runs,1253,0.401,0.015,0.125,0.032,5.04
+2015-2025 ex 2020,hitters 300+ PA,1 + defensive mirror to named defenders,runs,2769,2.433,0.05,0.79,0.605,11.96
+"2024-25, Statcast rule + framing",hitters 300+ PA,1 + defensive mirror to named defenders,runs,563,2.238,0.032,0.773,0.583,7.78
+2015-2025 ex 2020,hitters 300+ PA,2a + runner share 0.85,runs,2769,1.355,-0.0,0.699,0.444,6.17
+"2024-25, Statcast rule + framing",hitters 300+ PA,2a + runner share 0.85,runs,563,1.29,0.014,0.682,0.407,4.39
+2015-2025 ex 2020,hitters 300+ PA,2b + per-play runner rule where Statcast exists (2024-25),runs,2769,0.3,-0.002,0.09,0.026,3.19
+"2024-25, Statcast rule + framing",hitters 300+ PA,2b + per-play runner rule where Statcast exists (2024-25),runs,563,0.665,-0.009,0.442,0.126,3.19
+2015-2025 ex 2020,hitters 300+ PA,3 + park rate pooled over 2024-25 (Statcast rule only),runs,2769,0.0,0.0,0.0,0.0,0.0
+"2024-25, Statcast rule + framing",hitters 300+ PA,3 + park rate pooled over 2024-25 (Statcast rule only),runs,563,0.48,-0.004,0.229,0.048,2.81
+2015-2025 ex 2020,hitters 300+ PA,"4 + running game: catcher 0.40, pickoffs to the pitcher",runs,2769,0.187,-0.004,0.037,0.007,3.27
+"2024-25, Statcast rule + framing",hitters 300+ PA,"4 + running game: catcher 0.40, pickoffs to the pitcher",runs,563,0.199,-0.001,0.05,0.009,1.37
+2015-2025 ex 2020,hitters 300+ PA,5 + wild pitches and passed balls: pitcher 0.85 of both  = v2.1,runs,2769,0.518,-0.013,0.082,0.053,6.17
+"2024-25, Statcast rule + framing",hitters 300+ PA,5 + wild pitches and passed balls: pitcher 0.85 of both  = v2.1,runs,563,0.424,-0.012,0.085,0.044,5.04
+2015-2025 ex 2020,starters 100+ IP,1 + defensive mirror to named defenders,runs,1226,0.519,0.1,0.299,0.06,2.65
+"2024-25, Statcast rule + framing",starters 100+ IP,1 + defensive mirror to named defenders,runs,234,0.522,0.061,0.248,0.068,2.65
+2015-2025 ex 2020,starters 100+ IP,2a + runner share 0.85,runs,1226,0.226,0.011,0.045,0.009,2.45
+"2024-25, Statcast rule + framing",starters 100+ IP,2a + runner share 0.85,runs,234,0.031,0.002,0.0,0.0,0.47
+2015-2025 ex 2020,starters 100+ IP,2b + per-play runner rule where Statcast exists (2024-25),runs,1226,0.002,0.0,0.0,0.0,0.07
+"2024-25, Statcast rule + framing",starters 100+ IP,2b + per-play runner rule where Statcast exists (2024-25),runs,234,0.005,0.0,0.0,0.0,0.07
+2015-2025 ex 2020,starters 100+ IP,3 + park rate pooled over 2024-25 (Statcast rule only),runs,1226,0.0,0.0,0.0,0.0,0.0
+"2024-25, Statcast rule + framing",starters 100+ IP,3 + park rate pooled over 2024-25 (Statcast rule only),runs,234,0.554,-0.0,0.342,0.06,2.4
+2015-2025 ex 2020,starters 100+ IP,"4 + running game: catcher 0.40, pickoffs to the pitcher",runs,1226,0.231,0.027,0.045,0.005,1.61
+"2024-25, Statcast rule + framing",starters 100+ IP,"4 + running game: catcher 0.40, pickoffs to the pitcher",runs,234,0.223,0.033,0.038,0.009,1.06
+2015-2025 ex 2020,starters 100+ IP,5 + wild pitches and passed balls: pitcher 0.85 of both  = v2.1,runs,1226,0.572,0.202,0.402,0.057,6.87
+"2024-25, Statcast rule + framing",starters 100+ IP,5 + wild pitches and passed balls: pitcher 0.85 of both  = v2.1,runs,234,0.404,0.194,0.269,0.017,1.74
+2015-2025 ex 2020,relievers 40+ IP,1 + defensive mirror to named defenders,runs,1781,0.384,-0.063,0.139,0.038,2.33
+"2024-25, Statcast rule + framing",relievers 40+ IP,1 + defensive mirror to named defenders,runs,372,0.366,-0.045,0.132,0.027,2.33
+2015-2025 ex 2020,relievers 40+ IP,2a + runner share 0.85,runs,1781,0.03,-0.001,0.001,0.0,0.6
+"2024-25, Statcast rule + framing",relievers 40+ IP,2a + runner share 0.85,runs,372,0.0,0.0,0.0,0.0,0.0
+2015-2025 ex 2020,relievers 40+ IP,2b + per-play runner rule where Statcast exists (2024-25),runs,1781,0.0,0.0,0.0,0.0,0.0
+"2024-25, Statcast rule + framing",relievers 40+ IP,2b + per-play runner rule where Statcast exists (2024-25),runs,372,0.0,0.0,0.0,0.0,0.0
+2015-2025 ex 2020,relievers 40+ IP,3 + park rate pooled over 2024-25 (Statcast rule only),runs,1781,0.0,0.0,0.0,0.0,0.0
+"2024-25, Statcast rule + framing",relievers 40+ IP,3 + park rate pooled over 2024-25 (Statcast rule only),runs,372,0.204,0.001,0.03,0.0,0.8
+2015-2025 ex 2020,relievers 40+ IP,"4 + running game: catcher 0.40, pickoffs to the pitcher",runs,1781,0.131,-0.023,0.007,0.0,0.85
+"2024-25, Statcast rule + framing",relievers 40+ IP,"4 + running game: catcher 0.40, pickoffs to the pitcher",runs,372,0.145,-0.016,0.008,0.0,0.85
+2015-2025 ex 2020,relievers 40+ IP,5 + wild pitches and passed balls: pitcher 0.85 of both  = v2.1,runs,1781,0.369,-0.099,0.14,0.03,1.92
+"2024-25, Statcast rule + framing",relievers 40+ IP,5 + wild pitches and passed balls: pitcher 0.85 of both  = v2.1,runs,372,0.353,-0.103,0.116,0.03,1.92
+2015-2025 ex 2020,catchers 2000+ outs caught,1 + defensive mirror to named defenders,runs,257,1.16,0.171,0.704,0.377,4.0
+"2024-25, Statcast rule + framing",catchers 2000+ outs caught,1 + defensive mirror to named defenders,runs,53,0.758,0.415,0.604,0.264,2.0
+2015-2025 ex 2020,catchers 2000+ outs caught,2a + runner share 0.85,runs,257,1.077,-0.647,0.646,0.405,3.83
+"2024-25, Statcast rule + framing",catchers 2000+ outs caught,2a + runner share 0.85,runs,53,0.999,-0.474,0.585,0.321,2.88
+2015-2025 ex 2020,catchers 2000+ outs caught,2b + per-play runner rule where Statcast exists (2024-25),runs,257,0.274,0.036,0.093,0.019,1.37
+"2024-25, Statcast rule + framing",catchers 2000+ outs caught,2b + per-play runner rule where Statcast exists (2024-25),runs,53,0.588,0.176,0.453,0.094,1.37
+2015-2025 ex 2020,catchers 2000+ outs caught,3 + park rate pooled over 2024-25 (Statcast rule only),runs,257,0.0,0.0,0.0,0.0,0.0
+"2024-25, Statcast rule + framing",catchers 2000+ outs caught,3 + park rate pooled over 2024-25 (Statcast rule only),runs,53,0.037,0.0,0.0,0.0,0.08
+2015-2025 ex 2020,catchers 2000+ outs caught,"4 + running game: catcher 0.40, pickoffs to the pitcher",runs,257,0.579,-0.062,0.335,0.07,3.27
+"2024-25, Statcast rule + framing",catchers 2000+ outs caught,"4 + running game: catcher 0.40, pickoffs to the pitcher",runs,53,0.576,-0.045,0.396,0.075,1.37
+2015-2025 ex 2020,catchers 2000+ outs caught,5 + wild pitches and passed balls: pitcher 0.85 of both  = v2.1,runs,257,1.49,-0.256,0.755,0.51,6.17
+"2024-25, Statcast rule + framing",catchers 2000+ outs caught,5 + wild pitches and passed balls: pitcher 0.85 of both  = v2.1,runs,53,1.159,-0.131,0.774,0.415,2.16
+2015-2025 ex 2020,shortstops and centre fielders 2500+ outs,1 + defensive mirror to named defenders,runs,405,3.012,0.197,0.864,0.733,10.33
+"2024-25, Statcast rule + framing",shortstops and centre fielders 2500+ outs,1 + defensive mirror to named defenders,runs,80,2.896,0.111,0.925,0.812,6.89
+2015-2025 ex 2020,shortstops and centre fielders 2500+ outs,2a + runner share 0.85,runs,405,1.29,0.681,0.711,0.494,4.23
+"2024-25, Statcast rule + framing",shortstops and centre fielders 2500+ outs,2a + runner share 0.85,runs,80,1.319,0.464,0.65,0.4,4.04
+2015-2025 ex 2020,shortstops and centre fielders 2500+ outs,2b + per-play runner rule where Statcast exists (2024-25),runs,405,0.4,-0.059,0.126,0.047,3.19
+"2024-25, Statcast rule + framing",shortstops and centre fielders 2500+ outs,2b + per-play runner rule where Statcast exists (2024-25),runs,80,0.865,-0.297,0.637,0.237,3.19
+2015-2025 ex 2020,shortstops and centre fielders 2500+ outs,3 + park rate pooled over 2024-25 (Statcast rule only),runs,405,0.0,0.0,0.0,0.0,0.0
+"2024-25, Statcast rule + framing",shortstops and centre fielders 2500+ outs,3 + park rate pooled over 2024-25 (Statcast rule only),runs,80,0.793,0.025,0.55,0.15,2.81
+2015-2025 ex 2020,shortstops and centre fielders 2500+ outs,"4 + running game: catcher 0.40, pickoffs to the pitcher",runs,405,0.0,-0.0,0.0,0.0,0.0
+"2024-25, Statcast rule + framing",shortstops and centre fielders 2500+ outs,"4 + running game: catcher 0.40, pickoffs to the pitcher",runs,80,0.0,0.0,0.0,0.0,0.0
+2015-2025 ex 2020,shortstops and centre fielders 2500+ outs,5 + wild pitches and passed balls: pitcher 0.85 of both  = v2.1,runs,405,0.001,0.0,0.0,0.0,0.02
+"2024-25, Statcast rule + framing",shortstops and centre fielders 2500+ outs,5 + wild pitches and passed balls: pitcher 0.85 of both  = v2.1,runs,80,0.0,0.0,0.0,0.0,0.0
+2015-2025 ex 2020,"outfielders 2500+ outs (LF, CF, RF)",1 + defensive mirror to named defenders,runs,601,3.41,0.175,0.884,0.769,11.96
+"2024-25, Statcast rule + framing","outfielders 2500+ outs (LF, CF, RF)",1 + defensive mirror to named defenders,runs,126,3.003,0.219,0.889,0.738,7.78
+2015-2025 ex 2020,"outfielders 2500+ outs (LF, CF, RF)",2a + runner share 0.85,runs,601,1.355,0.349,0.699,0.449,4.41
+"2024-25, Statcast rule + framing","outfielders 2500+ outs (LF, CF, RF)",2a + runner share 0.85,runs,126,1.355,0.278,0.722,0.444,4.39
+2015-2025 ex 2020,"outfielders 2500+ outs (LF, CF, RF)",2b + per-play runner rule where Statcast exists (2024-25),runs,601,0.345,-0.037,0.11,0.04,2.35
+"2024-25, Statcast rule + framing","outfielders 2500+ outs (LF, CF, RF)",2b + per-play runner rule where Statcast exists (2024-25),runs,126,0.739,-0.178,0.524,0.19,2.35
+2015-2025 ex 2020,"outfielders 2500+ outs (LF, CF, RF)",3 + park rate pooled over 2024-25 (Statcast rule only),runs,601,0.0,0.0,0.0,0.0,0.0
+"2024-25, Statcast rule + framing","outfielders 2500+ outs (LF, CF, RF)",3 + park rate pooled over 2024-25 (Statcast rule only),runs,126,0.574,0.019,0.341,0.063,2.17
+2015-2025 ex 2020,"outfielders 2500+ outs (LF, CF, RF)","4 + running game: catcher 0.40, pickoffs to the pitcher",runs,601,0.003,0.0,0.0,0.0,0.07
+"2024-25, Statcast rule + framing","outfielders 2500+ outs (LF, CF, RF)","4 + running game: catcher 0.40, pickoffs to the pitcher",runs,126,0.0,-0.0,0.0,0.0,0.0
+2015-2025 ex 2020,"outfielders 2500+ outs (LF, CF, RF)",5 + wild pitches and passed balls: pitcher 0.85 of both  = v2.1,runs,601,0.03,0.002,0.003,0.0,0.52
+"2024-25, Statcast rule + framing","outfielders 2500+ outs (LF, CF, RF)",5 + wild pitches and passed balls: pitcher 0.85 of both  = v2.1,runs,126,0.001,0.0,0.0,0.0,0.01
+2015-2025 ex 2020,second basemen and shortstops 2500+ outs,1 + defensive mirror to named defenders,runs,447,2.627,0.086,0.83,0.678,10.33
+"2024-25, Statcast rule + framing",second basemen and shortstops 2500+ outs,1 + defensive mirror to named defenders,runs,87,2.754,-0.152,0.885,0.713,7.62
+2015-2025 ex 2020,second basemen and shortstops 2500+ outs,2a + runner share 0.85,runs,447,1.372,0.536,0.716,0.503,4.37
+"2024-25, Statcast rule + framing",second basemen and shortstops 2500+ outs,2a + runner share 0.85,runs,87,1.405,0.563,0.667,0.448,4.04
+2015-2025 ex 2020,second basemen and shortstops 2500+ outs,2b + per-play runner rule where Statcast exists (2024-25),runs,447,0.341,-0.037,0.11,0.031,3.19
+"2024-25, Statcast rule + framing",second basemen and shortstops 2500+ outs,2b + per-play runner rule where Statcast exists (2024-25),runs,87,0.757,-0.191,0.563,0.161,3.19
+2015-2025 ex 2020,second basemen and shortstops 2500+ outs,3 + park rate pooled over 2024-25 (Statcast rule only),runs,447,0.0,0.0,0.0,0.0,0.0
+"2024-25, Statcast rule + framing",second basemen and shortstops 2500+ outs,3 + park rate pooled over 2024-25 (Statcast rule only),runs,87,0.751,-0.012,0.506,0.161,2.81
+2015-2025 ex 2020,second basemen and shortstops 2500+ outs,"4 + running game: catcher 0.40, pickoffs to the pitcher",runs,447,0.0,-0.0,0.0,0.0,0.0
+"2024-25, Statcast rule + framing",second basemen and shortstops 2500+ outs,"4 + running game: catcher 0.40, pickoffs to the pitcher",runs,87,0.0,-0.0,0.0,0.0,0.0
+2015-2025 ex 2020,second basemen and shortstops 2500+ outs,5 + wild pitches and passed balls: pitcher 0.85 of both  = v2.1,runs,447,0.001,0.0,0.0,0.0,0.02
+"2024-25, Statcast rule + framing",second basemen and shortstops 2500+ outs,5 + wild pitches and passed balls: pitcher 0.85 of both  = v2.1,runs,87,0.0,0.0,0.0,0.0,0.0
+2015-2025 ex 2020,"fast runners 29+ ft/s, 300+ PA",1 + defensive mirror to named defenders,runs,210,2.995,0.19,0.843,0.69,7.38
+"2024-25, Statcast rule + framing","fast runners 29+ ft/s, 300+ PA",1 + defensive mirror to named defenders,runs,54,3.102,0.152,0.907,0.815,7.38
+2015-2025 ex 2020,"fast runners 29+ ft/s, 300+ PA",2a + runner share 0.85,runs,210,1.224,1.009,0.743,0.557,4.41
+"2024-25, Statcast rule + framing","fast runners 29+ ft/s, 300+ PA",2a + runner share 0.85,runs,54,1.165,0.997,0.704,0.5,4.39
+2015-2025 ex 2020,"fast runners 29+ ft/s, 300+ PA",2b + per-play runner rule where Statcast exists (2024-25),runs,210,0.489,-0.158,0.152,0.086,3.19
+"2024-25, Statcast rule + framing","fast runners 29+ ft/s, 300+ PA",2b + per-play runner rule where Statcast exists (2024-25),runs,54,0.809,-0.615,0.593,0.333,3.19
+2015-2025 ex 2020,"fast runners 29+ ft/s, 300+ PA",3 + park rate pooled over 2024-25 (Statcast rule only),runs,210,0.0,0.0,0.0,0.0,0.0
+"2024-25, Statcast rule + framing","fast runners 29+ ft/s, 300+ PA",3 + park rate pooled over 2024-25 (Statcast rule only),runs,54,0.647,0.156,0.389,0.13,2.17
+2015-2025 ex 2020,"fast runners 29+ ft/s, 300+ PA","4 + running game: catcher 0.40, pickoffs to the pitcher",runs,210,0.0,-0.0,0.0,0.0,0.0
+"2024-25, Statcast rule + framing","fast runners 29+ ft/s, 300+ PA","4 + running game: catcher 0.40, pickoffs to the pitcher",runs,54,0.0,-0.0,0.0,0.0,0.0
+2015-2025 ex 2020,"fast runners 29+ ft/s, 300+ PA",5 + wild pitches and passed balls: pitcher 0.85 of both  = v2.1,runs,210,0.001,0.0,0.0,0.0,0.01
+"2024-25, Statcast rule + framing","fast runners 29+ ft/s, 300+ PA",5 + wild pitches and passed balls: pitcher 0.85 of both  = v2.1,runs,54,0.002,0.0,0.0,0.0,0.01
+2015-2025 ex 2020,"slow runners under 26 ft/s, 300+ PA",1 + defensive mirror to named defenders,runs,463,1.609,0.164,0.698,0.441,6.29
+"2024-25, Statcast rule + framing","slow runners under 26 ft/s, 300+ PA",1 + defensive mirror to named defenders,runs,85,1.278,0.149,0.588,0.365,3.94
+2015-2025 ex 2020,"slow runners under 26 ft/s, 300+ PA",2a + runner share 0.85,runs,463,1.201,-0.932,0.73,0.499,5.15
+"2024-25, Statcast rule + framing","slow runners under 26 ft/s, 300+ PA",2a + runner share 0.85,runs,85,1.152,-0.908,0.765,0.482,3.61
+2015-2025 ex 2020,"slow runners under 26 ft/s, 300+ PA",2b + per-play runner rule where Statcast exists (2024-25),runs,463,0.283,0.083,0.089,0.026,1.78
+"2024-25, Statcast rule + framing","slow runners under 26 ft/s, 300+ PA",2b + per-play runner rule where Statcast exists (2024-25),runs,85,0.521,0.453,0.482,0.141,1.78
+2015-2025 ex 2020,"slow runners under 26 ft/s, 300+ PA",3 + park rate pooled over 2024-25 (Statcast rule only),runs,463,0.0,0.0,0.0,0.0,0.0
+"2024-25, Statcast rule + framing","slow runners under 26 ft/s, 300+ PA",3 + park rate pooled over 2024-25 (Statcast rule only),runs,85,0.297,-0.027,0.047,0.024,1.38
+2015-2025 ex 2020,"slow runners under 26 ft/s, 300+ PA","4 + running game: catcher 0.40, pickoffs to the pitcher",runs,463,0.289,0.006,0.11,0.017,1.42
+"2024-25, Statcast rule + framing","slow runners under 26 ft/s, 300+ PA","4 + running game: catcher 0.40, pickoffs to the pitcher",runs,85,0.299,-0.007,0.153,0.024,1.24
+2015-2025 ex 2020,"slow runners under 26 ft/s, 300+ PA",5 + wild pitches and passed balls: pitcher 0.85 of both  = v2.1,runs,463,0.875,-0.081,0.233,0.158,6.04
+"2024-25, Statcast rule + framing","slow runners under 26 ft/s, 300+ PA",5 + wild pitches and passed balls: pitcher 0.85 of both  = v2.1,runs,85,0.546,0.024,0.188,0.106,1.99

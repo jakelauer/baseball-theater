@@ -1,0 +1,64 @@
+{
+	"1. park part inside the mirror (visiting defences, shrunk)": {
+		"v_of": {
+			"true park SD per PA (runs), median over seasons": 0.00087,
+			"park part per team-season, SD (runs), median over seasons": 1.35
+		},
+		"v_err": {
+			"true park SD per PA (runs), median over seasons": 0.0,
+			"park part per team-season, SD (runs), median over seasons": 0.0
+		},
+		"v_pot": {
+			"true park SD per PA (runs), median over seasons": 0.00023,
+			"park part per team-season, SD (runs), median over seasons": 0.2
+		},
+		"v_dp": {
+			"true park SD per PA (runs), median over seasons": 0.00045,
+			"park part per team-season, SD (runs), median over seasons": 0.59
+		},
+		"M": {
+			"true park SD per PA (runs), median over seasons": 0.00126,
+			"park part per team-season, SD (runs), median over seasons": 2.11
+		}
+	},
+	"2. per-play rule speed part": {
+		"2024 lineup check": {
+			"correlation of the batter's sprint speed with his runners' sprint speed, per play": -0.017,
+			"raw leftover on batter speed AND runners' speed jointly: slopes (runs per ft/s per ball)": [
+				-0.00239,
+				0.00539
+			],
+			"plays": 51076
+		},
+		"2024": {
+			"slope of the batter part on sprint speed, by fold (runs per ft/s per ball)": {
+				"0": -0.00219,
+				"1": -0.00249,
+				"2": -0.00249,
+				"3": -0.00262,
+				"4": -0.00226
+			},
+			"slope of the raw leftover on sprint speed (runs per ft/s per ball)": -0.00248,
+			"balls with runners on per regular (100+): median": 144
+		},
+		"2025 lineup check": {
+			"correlation of the batter's sprint speed with his runners' sprint speed, per play": -0.012,
+			"raw leftover on batter speed AND runners' speed jointly: slopes (runs per ft/s per ball)": [
+				-0.0023,
+				0.00601
+			],
+			"plays": 51508
+		},
+		"2025": {
+			"slope of the batter part on sprint speed, by fold (runs per ft/s per ball)": {
+				"0": -0.0022,
+				"1": -0.00187,
+				"2": -0.00234,
+				"3": -0.00265,
+				"4": -0.00223
+			},
+			"slope of the raw leftover on sprint speed (runs per ft/s per ball)": -0.00234,
+			"balls with runners on per regular (100+): median": 150
+		}
+	}
+}

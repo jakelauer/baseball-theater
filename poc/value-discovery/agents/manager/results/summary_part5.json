@@ -1,0 +1,115 @@
+{
+ "roster_slope_fit_1998_2014": {
+  "A": -0.016,
+  "E": -0.053
+ },
+ "sample": {
+  "stints_100g": 783,
+  "managers": 141,
+  "stay_pairs": 569,
+  "successor_pairs": 162,
+  "mover_pairs": 70,
+  "sd_per162": {
+   "A": 4.64,
+   "E": 2.06,
+   "L1": 4.03,
+   "L2": 3.06,
+   "A_adj": 4.62,
+   "E_adj": 1.93
+  }
+ },
+ "part5_event_study": {
+  "changes": 177,
+  "no_change_pairs": 603,
+  "W": {
+   "mean_before_change": -5.59,
+   "before_95": [
+    -7.27,
+    -3.91
+   ],
+   "mean_after_change": -1.75,
+   "expected_after_from_no_change_teams": -3.51,
+   "change_minus_expected": [
+    1.75,
+    0.28,
+    3.26
+   ],
+   "carryover_slope_no_change": 0.56
+  },
+  "C": {
+   "mean_before_change": -4.31,
+   "before_95": [
+    -5.98,
+    -2.64
+   ],
+   "mean_after_change": -1.72,
+   "expected_after_from_no_change_teams": -3.0,
+   "change_minus_expected": [
+    1.28,
+    -0.08,
+    2.69
+   ],
+   "carryover_slope_no_change": 0.63
+  },
+  "A": {
+   "mean_before_change": -1.27,
+   "before_95": [
+    -1.91,
+    -0.64
+   ],
+   "mean_after_change": -0.03,
+   "expected_after_from_no_change_teams": -0.26,
+   "change_minus_expected": [
+    0.23,
+    -0.45,
+    0.91
+   ],
+   "carryover_slope_no_change": 0.16
+  },
+  "E": {
+   "mean_before_change": 0.29,
+   "before_95": [
+    -0.0,
+    0.58
+   ],
+   "mean_after_change": 0.23,
+   "expected_after_from_no_change_teams": 0.05,
+   "change_minus_expected": [
+    0.18,
+    -0.09,
+    0.46
+   ],
+   "carryover_slope_no_change": 0.31
+  },
+  "L1": {
+   "mean_before_change": -0.72,
+   "before_95": [
+    -1.26,
+    -0.18
+   ],
+   "mean_after_change": -0.28,
+   "expected_after_from_no_change_teams": -0.01,
+   "change_minus_expected": [
+    -0.27,
+    -0.88,
+    0.31
+   ],
+   "carryover_slope_no_change": 0.1
+  },
+  "L2": {
+   "mean_before_change": -0.76,
+   "before_95": [
+    -1.17,
+    -0.35
+   ],
+   "mean_after_change": 0.04,
+   "expected_after_from_no_change_teams": -0.13,
+   "change_minus_expected": [
+    0.16,
+    -0.26,
+    0.56
+   ],
+   "carryover_slope_no_change": 0.12
+  }
+ }
+}
