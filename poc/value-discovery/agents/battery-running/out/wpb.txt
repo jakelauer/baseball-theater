@@ -1,0 +1,95 @@
+run value of a WP/PB (pure rows, 1998-2025 ex 2020): 0.262 runs, n=47625
+
+[train r_ev] rate/pitch 0.00579; pitcher share 0.83 [0.76,0.89]
+  pitcher  tau=0.00218 raw split-half r=0.728 levels=460 lambda=1207
+  catcher  tau=0.00099 raw split-half r=0.682 levels=136 lambda=5920
+
+[train r_wp] rate/pitch 0.00479; pitcher share 0.83 [0.78,0.88]
+  pitcher  tau=0.00169 raw split-half r=0.649 levels=460 lambda=1670
+  catcher  tau=0.00077 raw split-half r=0.606 levels=136 lambda=8060
+
+[train r_pb] rate/pitch 0.00099; pitcher share 0.91 [0.59,0.97]
+  pitcher  tau=0.00096 raw split-half r=0.739 levels=460 lambda=1067
+  catcher  tau=0.00031 raw split-half r=0.561 levels=136 lambda=10426
+
+[train r_blk] rate/pitch 0.03551; pitcher share 0.83 [0.76,0.89]
+  pitcher  tau=0.01053 raw split-half r=0.887 levels=323 lambda=309
+  catcher  tau=0.00479 raw split-half r=0.859 levels=98 lambda=1493
+  train SD true catcher WP+PB effect: 1.48 runs/season at 5726 pitches with runners on
+  train SD true pitcher WP+PB effect: 0.61 runs/season at 1060 pitches with runners on
+
+[test r_ev] rate/pitch 0.00631; pitcher share 0.86 [0.79,0.92]
+  pitcher  tau=0.00225 raw split-half r=0.699 levels=230 lambda=1243
+  catcher  tau=0.00092 raw split-half r=0.492 levels=97 lambda=7479
+
+[test r_wp] rate/pitch 0.00536; pitcher share 0.90 [0.84,0.95]
+  pitcher  tau=0.00210 raw split-half r=0.718 levels=230 lambda=1213
+  catcher  tau=0.00071 raw split-half r=0.394 levels=97 lambda=10540
+
+[test r_pb] rate/pitch 0.00095; pitcher share 0.60 [0.30,0.81]
+  pitcher  tau=0.00034 raw split-half r=0.236 levels=230 lambda=8014
+  catcher  tau=0.00028 raw split-half r=0.413 levels=97 lambda=12044
+
+[test r_blk] rate/pitch 0.05556; pitcher share 0.94 [0.91,0.96]
+  pitcher  tau=0.01856 raw split-half r=0.931 levels=230 lambda=152
+  catcher  tau=0.00470 raw split-half r=0.766 levels=97 lambda=2377
+  test SD true catcher WP+PB effect: 1.31 runs/season at 5462 pitches with runners on
+  test SD true pitcher WP+PB effect: 0.54 runs/season at 914 pitches with runners on
+
+train tuned split-half r (WP+PB): pitcher 0.760 (n=460), catcher 0.737 (n=136)
+
+test tuned split-half r (WP+PB): pitcher 0.720 (n=230), catcher 0.566 (n=97)
+year-to-year catcher (crossed model): stayers r=0.464 [0.40,0.53] n=526; movers r=0.400 [0.26,0.51] n=167
+year-to-year pitcher (crossed model): stayers r=0.513 [0.47,0.56] n=1364; movers r=0.464 [0.35,0.56] n=433
+year-to-year catcher (naive, alone in model): stayers r=0.470 [0.41,0.53] n=526; movers r=0.402 [0.26,0.51] n=167
+year-to-year pitcher (naive, alone in model): stayers r=0.527 [0.48,0.57] n=1364; movers r=0.445 [0.33,0.55] n=433
+same pitcher-season, different catchers: slope of residual on catcher's other-season effect = 1.21 [0.97,1.46] (4320 pitcher-seasons, 9401 cells)
+same catcher-season, different pitchers: slope on pitcher's other-season effect = 1.42 [1.34,1.49] (1839 catcher-seasons, 14968 cells)
+train pitcher: true SD on WP-labelled 0.00169, on PB-labelled 0.00096
+train catcher: true SD on WP-labelled 0.00077, on PB-labelled 0.00031
+
+2025 catcher WP+PB runs saved (crossed model), top/bottom 10:
+                       name  pitches_runners_on  runs_saved
+jansd001       Danny Jansen                4805        1.72
+langs001    Shea Langeliers                7181        1.42
+kirka001     Alejandro Kirk                6711        1.33
+fermf002      Freddy Fermin                5346        1.26
+bailp001     Patrick Bailey                7478        1.10
+kellc002       Carson Kelly                4997        1.07
+stept001   Tyler Stephenson                4032        0.89
+contw002  William Contreras                7361        0.81
+murps001        Sean Murphy                4572        0.81
+herrj003       José Herrera                3473        0.74
+ramia004    Agustín Ramírez                4206       -2.87
+ohopl001      Logan O'Hoppe                6473       -1.79
+smitw003         Will Smith                6201       -1.55
+pagep001        Pedro Pagés                6184       -1.18
+torrl001       Luis Torrens                4416       -1.16
+peres002     Salvador Pérez                5219       -1.12
+maldm001   Martín Maldonado                2911       -0.68
+teelk001          Kyle Teel                3825       -0.66
+alvaf001  Francisco Álvarez                4562       -0.61
+stalj001    Jacob Stallings                2329       -0.59
+
+2025 pitcher WP+PB runs saved (crossed model), top/bottom 10:
+                          name  pitches_runners_on  runs_saved
+warrw001           Will Warren                1218        0.76
+webbl001            Logan Webb                1382        0.69
+suarr001         Ranger Suarez                1048        0.67
+hendk001        Kyle Hendricks                 969        0.64
+gallz001            Zac Gallen                1186        0.63
+gausk001         Kevin Gausman                1145        0.58
+sprij001       Jeffrey Springs                1007        0.58
+may-d003            Dustin May                 930        0.54
+ryanj002              Joe Ryan                1034        0.54
+luzaj001         Jesús Luzardo                1146        0.52
+valdf001        Framber Valdez                1194       -0.88
+gorem001        MacKenzie Gore                1157       -0.82
+palla001        Andre Pallante                1205       -0.79
+domis001  Seranthony Domínguez                 566       -0.76
+sotog003          Gregory Soto                 639       -0.76
+lorem002      Michael Lorenzen                 893       -0.74
+leitj001           Jack Leiter                1102       -0.64
+gilbl002         Logan Gilbert                 730       -0.60
+hickj002          Jordan Hicks                 547       -0.58
+peree004            Eury Pérez                 575       -0.52

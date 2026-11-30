@@ -1,0 +1,166 @@
+{
+	"register_mlbam_with_conflicting_retro_ids": 0,
+	"savant_days": [
+		"2024-03-20",
+		"2024-06-10",
+		83
+	],
+	"savant_pa": 74240,
+	"savant_pa_missing_id": 0,
+	"join": {
+		"retro_pa": 74240,
+		"matched": 74216,
+		"rate": 0.9996767241379311,
+		"dup_keys_savant": 0,
+		"dup_keys_retro": 0,
+		"retro_rows_after_merge": 74240,
+		"savant_pa_used_twice": 0,
+		"gids_with_two_game_pks": 0,
+		"hit_agreement": 1.0
+	},
+	"inpark_balls_matched": 48604,
+	"inpark_balls_full": 48437,
+	"resolution": {
+		"type|crossfit": {
+			"share_of_pot_slope": 0.946,
+			"brier_skill": 0.187,
+			"chance_var_share_of_pot_var": 0.946,
+			"team_RF_sd": 16.4,
+			"team_chance_sd": 13.3,
+			"team_signal_sd": 9.6
+		},
+		"type|in-sample": {
+			"share_of_pot_slope": 0.946,
+			"brier_skill": 0.187,
+			"chance_var_share_of_pot_var": 0.946,
+			"team_RF_sd": 16.4,
+			"team_chance_sd": 13.3,
+			"team_signal_sd": 9.6
+		},
+		"evla6|crossfit": {
+			"share_of_pot_slope": 0.782,
+			"brier_skill": 0.338,
+			"chance_var_share_of_pot_var": 0.788,
+			"team_RF_sd": 14.5,
+			"team_chance_sd": 12.1,
+			"team_signal_sd": 8.0
+		},
+		"evla6|in-sample": {
+			"share_of_pot_slope": 0.778,
+			"brier_skill": 0.345,
+			"chance_var_share_of_pot_var": 0.786,
+			"team_RF_sd": 14.5,
+			"team_chance_sd": 12.1,
+			"team_signal_sd": 7.9
+		},
+		"evla3|crossfit": {
+			"share_of_pot_slope": 0.76,
+			"brier_skill": 0.354,
+			"chance_var_share_of_pot_var": 0.761,
+			"team_RF_sd": 14.6,
+			"team_chance_sd": 11.9,
+			"team_signal_sd": 8.4
+		},
+		"evla3|in-sample": {
+			"share_of_pot_slope": 0.756,
+			"brier_skill": 0.371,
+			"chance_var_share_of_pot_var": 0.76,
+			"team_RF_sd": 14.5,
+			"team_chance_sd": 11.9,
+			"team_signal_sd": 8.3
+		},
+		"evla3_sp15|crossfit": {
+			"share_of_pot_slope": 0.725,
+			"brier_skill": 0.358,
+			"chance_var_share_of_pot_var": 0.69,
+			"team_RF_sd": 13.5,
+			"team_chance_sd": 11.4,
+			"team_signal_sd": 7.3
+		},
+		"evla3_sp15|in-sample": {
+			"share_of_pot_slope": 0.7,
+			"brier_skill": 0.407,
+			"chance_var_share_of_pot_var": 0.678,
+			"team_RF_sd": 13.2,
+			"team_chance_sd": 11.3,
+			"team_signal_sd": 7.0
+		},
+		"evla2_sp5|crossfit": {
+			"share_of_pot_slope": 0.725,
+			"brier_skill": 0.358,
+			"chance_var_share_of_pot_var": 0.69,
+			"team_RF_sd": 13.5,
+			"team_chance_sd": 11.4,
+			"team_signal_sd": 7.3
+		},
+		"evla2_sp5|in-sample": {
+			"share_of_pot_slope": 0.7,
+			"brier_skill": 0.407,
+			"chance_var_share_of_pot_var": 0.678,
+			"team_RF_sd": 13.2,
+			"team_chance_sd": 11.3,
+			"team_signal_sd": 7.0
+		},
+		"evla3_sp10_dist15_LEAKY|crossfit": {
+			"share_of_pot_slope": 0.725,
+			"brier_skill": 0.358,
+			"chance_var_share_of_pot_var": 0.69,
+			"team_RF_sd": 13.5,
+			"team_chance_sd": 11.4,
+			"team_signal_sd": 7.3
+		},
+		"evla3_sp10_dist15_LEAKY|in-sample": {
+			"share_of_pot_slope": 0.699,
+			"brier_skill": 0.408,
+			"chance_var_share_of_pot_var": 0.676,
+			"team_RF_sd": 13.1,
+			"team_chance_sd": 11.2,
+			"team_signal_sd": 6.8
+		}
+	},
+	"pitchers": {
+		"n_starters": 0,
+		"RMS own RF (no split)": NaN,
+		"RMS RF kept, prior as coded": NaN,
+		"RMS RF kept, per play 0.465": NaN,
+		"var within-team RF per starter": NaN,
+		"mean chance var per starter": NaN,
+		"starter RF signal share (1 - chance/observed)": NaN
+	},
+	"fielders": {
+		"n_regular_fielder_stints": 0,
+		"SD credit": NaN,
+		"chance SD (RMS)": NaN,
+		"signal share of variance": NaN,
+		"pos6": {
+			"n": 0,
+			"SD": NaN,
+			"chance SD": NaN,
+			"signal share": NaN
+		},
+		"pos8": {
+			"n": 0,
+			"SD": NaN,
+			"chance SD": NaN,
+			"signal share": NaN
+		}
+	},
+	"team": {
+		"SD RF": 13.506792799413299,
+		"chance SD": 11.365221184535834,
+		"signal share": 0.29197057145406735,
+		"signal share 95%": [
+			-0.1503935626003329,
+			0.4526810816598949
+		]
+	},
+	"park": {
+		"n_parks": 0,
+		"visitor RF rate SD per ball": NaN,
+		"chance SD per ball": NaN,
+		"park SD per ball beyond chance": NaN,
+		"park SD in runs per team-season of home balls (x median home in-park balls)": NaN,
+		"corr(home defence RF rate at home, visiting defences' RF rate there)": NaN,
+		"corr(team RF rate home, same team road)": -0.09157212140392934
+	}
+}

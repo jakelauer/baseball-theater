@@ -69,12 +69,12 @@ def load() -> pd.DataFrame:
 	return pa
 
 
-def pool3(t: pd.DataFrame, main: pd.Series) -> pd.DataFrame:
-	"""Sum a (season, team, ...) table over seasons t-1..t+1 where the team kept its main site."""
+def pool3(t: pd.DataFrame, main: pd.Series, k: int = 1) -> pd.DataFrame:
+	"""Sum a (season, team, ...) table over seasons t-k..t+k where the team kept its main site."""
 	keys = list(t.index.names)
 	base = t.reset_index()
 	frames = []
-	for d in (-1, 0, 1):
+	for d in range(-k, k + 1):
 		x = base.copy()
 		x["src_site"] = pd.MultiIndex.from_arrays([x.season, x.team]).map(main).to_numpy()
 		x["season"] = x.season - d
@@ -110,12 +110,14 @@ def factors(pa: pd.DataFrame, kind: str) -> dict:
 	h, r = samples(pa, kind)
 	out, info = {}, {}
 	# component factors by side
-	cnt = {}
+	cnt, raw_c = {}, {}
 	for nm, d in (("h", h), ("r", r)):
 		c = d.groupby(["season", "team", "bh"]).ev.value_counts().unstack(fill_value=0)
 		c = c.reindex(columns=range(10), fill_value=0)
 		c["n"] = c.sum(axis=1)
+		raw_c[nm] = c
 		cnt[nm] = pool3(c, main)
+	out["compH"] = hier_comp(raw_c, main, info)
 	idx = cnt["h"].index.intersection(cnt["r"].index)
 	H, R = cnt["h"].loc[idx], cnt["r"].loc[idx]
 	train = (idx.get_level_values("season") <= TRAIN_END)
@@ -145,12 +147,47 @@ def factors(pa: pd.DataFrame, kind: str) -> dict:
 		f, s2 = shrink_add(raw, noise, tr)
 		out[tag] = f
 		info[f"{tag}: true sd of park run value per PA (3-yr), training"] = round(float(np.sqrt(s2)), 5)
-	# directional additive factors on value per batted ball, by side and pull/centre/opposite
+	out["dir"] = direction(h, r, main, info, 1, "")
+	out["dirw"] = direction(h, r, main, info, 3, " (7-yr window)")
+	out["info"] = info
+	return out
+
+
+def hier_comp(raw_c: dict, main: pd.Series, info: dict, k: int = 3) -> pd.DataFrame:
+	"""Component factors by side, shrunk in two levels: the park's both-sides factor for each
+	event toward 1, then each side's deviation from it toward 0, over a 7-season window
+	(same main site). Each level's true spread is estimated on 1998-2014."""
+	H = pool3(raw_c["h"], main, k)
+	R = pool3(raw_c["r"], main, k)
+	idx = H.index.intersection(R.index)
+	H, R = H.loc[idx], R.loc[idx]
+	both_i = idx.droplevel("bh")
+	HB, RB = H.groupby(level=["season", "team"]).sum(), R.groupby(level=["season", "team"]).sum()
+	trb = HB.index.get_level_values("season") <= TRAIN_END
+	tr = idx.get_level_values("season") <= TRAIN_END
+	comp = pd.DataFrame(index=idx)
+	for e in EVS:
+		rb = ((HB[e] + 0.5) / HB.n) / ((RB[e] + 0.5) / RB.n)
+		fb = rb * N_TEAMS / (N_TEAMS - 1 + rb)
+		nb = 1 / (HB[e] + 0.5) + 1 / (RB[e] + 0.5)
+		fbs, s2b = shrink_log(fb, nb, trb)
+		rh = ((H[e] + 0.5) / H.n) / ((R[e] + 0.5) / R.n)
+		fh = rh * N_TEAMS / (N_TEAMS - 1 + rh)
+		dev = np.log(fh) - np.log(fb.reindex(both_i).to_numpy())
+		nd = (1 / (H[e] + 0.5) + 1 / (R[e] + 0.5)) - nb.reindex(both_i).to_numpy()
+		s2d = max(float(dev[tr].var() - nd[tr].mean()), 1e-6)
+		comp[e] = np.exp(np.log(fbs.reindex(both_i).to_numpy()) + dev * s2d / (s2d + nd))
+		info[f"hier {EVN[e]}: true sd of both-sides log factor / of side deviation (7-yr), training"] = [round(float(np.sqrt(s2b)), 4), round(float(np.sqrt(s2d)), 4)]
+	return comp
+
+
+def direction(h: pd.DataFrame, r: pd.DataFrame, main: pd.Series, info: dict, k: int, tag: str) -> pd.Series:
+	"""Directional additive factors on value per batted ball, by side and pull/centre/opposite."""
 	st = {}
 	for nm, d in (("h", h), ("r", r)):
 		b = d[d.bipd]
 		g = b.assign(v2=b.v.astype(float) ** 2).groupby(["season", "team", "bh", "pdir"]).agg(s=("v", "sum"), ss=("v2", "sum"), n=("v", "size"))
-		st[nm] = pool3(g, main)
+		st[nm] = pool3(g, main, k)
 	ix = st["h"].index.intersection(st["r"].index)
 	Hs, Rs = st["h"].loc[ix], st["r"].loc[ix]
 	raw = (Hs.s / Hs.n - Rs.s / Rs.n) * (N_TEAMS - 1) / N_TEAMS
@@ -163,22 +200,22 @@ def factors(pa: pd.DataFrame, kind: str) -> dict:
 			tr = m & (ix.get_level_values("season") <= TRAIN_END)
 			s2 = max(float(raw[tr].var() - noise[tr].mean()), 1e-9)
 			dfac[m] = raw[m] * s2 / (s2 + noise[m])
-			info[f"direction {side} {['', 'pull', 'centre', 'opposite'][pd_]}: true sd of park value per batted ball, training"] = round(float(np.sqrt(s2)), 4)
-	out["dir"] = dfac
-	out["info"] = info
-	return out
+			info[f"direction{tag} {side} {['', 'pull', 'centre', 'opposite'][pd_]}: true sd of park value per batted ball, training"] = round(float(np.sqrt(s2)), 4)
+	return dfac
 
 
 def ratios(pa: pd.DataFrame, who: str, cell: pd.DataFrame, scope: str) -> pd.DataFrame:
 	"""Each player's event rates as a ratio to what the league did in the same cells
 	(batter side x pitcher hand x pitcher-batting), shrunk with N0_PA of league rate.
 	scope 'own': his season; 'other': his career minus this season (no own-season data)."""
-	exp = cell.reindex(pd.MultiIndex.from_arrays([pa.season, pa.bh, pa.ph, pa.isp])).to_numpy()
-	E = pd.DataFrame(exp, columns=cell.columns, index=pa.index)
-	E = E.astype(np.float32)
-	O = pd.get_dummies(pa.ev).reindex(columns=cell.columns, fill_value=0).astype(np.float32)
-	key = [pa.season, pa[who]]
-	Es, Os = E.groupby(key).sum(), O.groupby(key).sum()
+	es, os_ = [], []
+	for _, q in pa.groupby("season"):
+		E = pd.DataFrame(cell.reindex(pd.MultiIndex.from_arrays([q.season, q.bh, q.ph, q.isp])).to_numpy(np.float32), columns=cell.columns, index=q.index)
+		O = pd.get_dummies(q.ev).reindex(columns=cell.columns, fill_value=0).astype(np.float32)
+		key = [q.season, q[who]]
+		es.append(E.groupby(key).sum())
+		os_.append(O.groupby(key).sum())
+	Es, Os = pd.concat(es), pd.concat(os_)
 	if scope == "other":
 		pl = Es.index.get_level_values(1)
 		Es = Es.groupby(pl).transform("sum") - Es
@@ -205,41 +242,48 @@ def spray(pa: pd.DataFrame, scope: str) -> pd.DataFrame:
 
 
 def terms(pa: pd.DataFrame, fac: dict, scope: str) -> pd.DataFrame:
-	"""Per-PA park term for every variant (runs added by the park; centred per season)."""
+	"""Per-PA park term for every variant (runs added by the park; centred per season).
+	Computed one season at a time to keep memory small."""
 	lw = pa.groupby(["season", "ev"]).lw.first().unstack()
 	cell = pa.groupby(["season", "bh", "ph", "isp"]).ev.value_counts(normalize=True).unstack(fill_value=0).reindex(columns=range(10), fill_value=0)
 	rb, rp = ratios(pa, "batter", cell, scope), ratios(pa, "pitcher", cell, scope)
-	L = cell.reindex(pd.MultiIndex.from_arrays([pa.season, pa.bh, pa.ph, pa.isp])).to_numpy()
-	Rb = rb.reindex(pd.MultiIndex.from_arrays([pa.season, pa.batter])).to_numpy()
-	Rp = rp.reindex(pd.MultiIndex.from_arrays([pa.season, pa.pitcher])).to_numpy()
-	P = L * Rb * Rp
-	P[:, 0] = 0
-	s = P.sum(axis=1)
-	over = s > 0.95
-	P[over] *= (0.95 / s[over])[:, None]
-	P[:, 0] = 1 - P.sum(axis=1)
-	key = pd.MultiIndex.from_arrays([pa.season, pa.home, pa.bh])
-	comp = fac["comp"].reindex(key).to_numpy()  # columns EVS
-	comp = np.where(pa.main.to_numpy()[:, None], np.nan_to_num(comp, nan=1.0), 1.0)
-	LWs = lw.reindex(pa.season).to_numpy()
-	gain = LWs - LWs[:, [0]]  # value of the event over an out in play
+	spr = spray(pa, scope)
+	lgsp_t = pa[pa.bipd].groupby(["season", "bh"]).pdir.value_counts(normalize=True).unstack()
 	ev_col = {e: i for i, e in enumerate(EVS)}
-	T = pd.DataFrame(index=pa.index)
-	for tag, Pm in (("v2L", L), ("v2", P)):
-		T[tag] = sum(Pm[:, e] * (comp[:, ev_col[e]] - 1) * gain[:, e] for e in EVS)
-	# v3: walks and strikeouts as v2; batted balls (incl. HR, ROE) by direction
-	sp = spray(pa, scope).reindex(pd.MultiIndex.from_arrays([pa.season, pa.batter, pa.bh])).to_numpy()
-	lgsp = pa[pa.bipd].groupby(["season", "bh"]).pdir.value_counts(normalize=True).unstack().reindex(pd.MultiIndex.from_arrays([pa.season, pa.bh])).to_numpy()
-	sp = np.where(np.isnan(sp), lgsp, sp)
-	p_bip = P[:, [0, 1, 2, 3, 4, 8]].sum(axis=1)
-	dirf = np.column_stack([fac["dir"].reindex(pd.MultiIndex.from_arrays([pa.season, pa.home, pa.bh, np.full(len(pa), d)])).fillna(0).to_numpy() for d in (1, 2, 3)])
-	dirf = np.where(pa.main.to_numpy()[:, None], dirf, 0.0)
-	T["v3"] = sum(P[:, e] * (comp[:, ev_col[e]] - 1) * gain[:, e] for e in (5, 7)) + p_bip * (sp * dirf).sum(axis=1)
-	T["v1"] = np.where(pa.main, fac["v1"].reindex(pd.MultiIndex.from_arrays([pa.season, pa.home])).fillna(0).to_numpy(), 0.0)
-	T["v1h"] = np.where(pa.main, fac["v1h"].reindex(key).fillna(0).to_numpy(), 0.0)
-	for c in T.columns:
-		T[c] = T[c] - T[c].groupby(pa.season).transform("mean")
-	return T.astype(np.float32)
+	cols = ["v2L", "v2", "v2h", "v3", "v3h", "v1", "v1h"]
+	T = pd.DataFrame(0.0, index=pa.index, columns=cols, dtype=np.float32)
+	for season, q in pa.groupby("season"):
+		L = cell.reindex(pd.MultiIndex.from_arrays([q.season, q.bh, q.ph, q.isp])).to_numpy()
+		P = L * rb.reindex(pd.MultiIndex.from_arrays([q.season, q.batter])).to_numpy() * rp.reindex(pd.MultiIndex.from_arrays([q.season, q.pitcher])).to_numpy()
+		P[:, 0] = 0
+		ssum = P.sum(axis=1)
+		over = ssum > 0.95
+		P[over] *= (0.95 / ssum[over])[:, None]
+		P[:, 0] = 1 - P.sum(axis=1)
+		key = pd.MultiIndex.from_arrays([q.season, q.home, q.bh])
+		mainv = q.main.to_numpy()[:, None]
+		comp = np.where(mainv, np.nan_to_num(fac["comp"].reindex(key).to_numpy(), nan=1.0), 1.0)
+		compH = np.where(mainv, np.nan_to_num(fac["compH"].reindex(key).to_numpy(), nan=1.0), 1.0)
+		lws = lw.loc[season].to_numpy()
+		gain = lws - lws[0]
+		out = {}
+		out["v2L"] = sum(L[:, e] * (comp[:, ev_col[e]] - 1) * gain[e] for e in EVS)
+		out["v2"] = sum(P[:, e] * (comp[:, ev_col[e]] - 1) * gain[e] for e in EVS)
+		out["v2h"] = sum(P[:, e] * (compH[:, ev_col[e]] - 1) * gain[e] for e in EVS)
+		sp = spr.reindex(pd.MultiIndex.from_arrays([q.season, q.batter, q.bh])).to_numpy()
+		lgsp = lgsp_t.reindex(pd.MultiIndex.from_arrays([q.season, q.bh])).to_numpy()
+		sp = np.where(np.isnan(sp), lgsp, sp)
+		p_bip = P[:, [0, 1, 2, 3, 4, 8]].sum(axis=1)
+		for tag, dk, cm in (("v3", "dir", comp), ("v3h", "dirw", compH)):
+			dirf = np.column_stack([fac[dk].reindex(pd.MultiIndex.from_arrays([q.season, q.home, q.bh, np.full(len(q), d)])).fillna(0).to_numpy() for d in (1, 2, 3)])
+			dirf = np.where(mainv, dirf, 0.0)
+			out[tag] = sum(P[:, e] * (cm[:, ev_col[e]] - 1) * gain[e] for e in (5, 7)) + p_bip * (sp * dirf).sum(axis=1)
+		out["v1"] = np.where(q.main, fac["v1"].reindex(pd.MultiIndex.from_arrays([q.season, q.home])).fillna(0).to_numpy(), 0.0)
+		out["v1h"] = np.where(q.main, fac["v1h"].reindex(key).fillna(0).to_numpy(), 0.0)
+		for c in cols:
+			x = np.asarray(out[c], dtype=float)
+			T.loc[q.index, c] = (x - x.mean()).astype(np.float32)
+	return T
 
 
 def prior_term(pa: pd.DataFrame) -> np.ndarray:
@@ -324,6 +368,90 @@ def home_road(pa: pd.DataFrame, T: pd.DataFrame, role: str, seasons) -> dict:
 	return res
 
 
+def gap_table(pa: pd.DataFrame, T: pd.DataFrame, role: str, seasons) -> tuple[pd.DataFrame, np.ndarray, dict]:
+	"""Per player-stint-season (150+ PA home and road): weights and home-minus-road gaps."""
+	who, team = ("batter", "batteam") if role == "bat" else ("pitcher", "pitteam")
+	sel = pa.season.isin(seasons).to_numpy() & (~pa.isp.to_numpy() if role == "bat" else True)
+	d = pd.DataFrame({"season": pa.season[sel], "p": pa[who][sel], "team": pa[team][sel], "home": pa.home[sel] == pa[team][sel], "v": pa.v[sel]})
+	for c in T.columns:
+		d[c] = T[c][sel].to_numpy()
+	cols = ["v"] + list(T.columns)
+	keys = ["season", "p", "team", "home"]
+	g = d.groupby(keys)[cols].mean().assign(n=d.groupby(keys).size()).unstack("home").dropna()
+	g = g[(g[("n", True)] >= 150) & (g[("n", False)] >= 150)]
+	w = (1 / (1 / g[("n", True)] + 1 / g[("n", False)])).to_numpy()
+	return g, w, {c: (g[(c, True)] - g[(c, False)]).to_numpy() for c in cols}
+
+
+def stacked(pa: pd.DataFrame, T: pd.DataFrame, role: str) -> dict:
+	"""Weights for each layer of detail fitted on 1998-2014 home/road gaps, scored on 2015-2025.
+	Tells how much of each layer (side, components and player mix, direction) carries real
+	information once it is given the weight the training seasons say it deserves."""
+	models = {"S1 scalar": lambda x: [x["v1"]], "S2 scalar + side": lambda x: [x["v1"], x["v1h"] - x["v1"]],
+		"S3 scalar + side + components/mix (hier.)": lambda x: [x["v1"], x["v1h"] - x["v1"], x["v2h"] - x["v1h"]],
+		"S4 S3 + direction (hier.)": lambda x: [x["v1"], x["v1h"] - x["v1"], x["v2h"] - x["v1h"], x["v3h"] - x["v2h"]],
+		"S5 components/mix alone (hier.)": lambda x: [x["v2h"]]}
+	_, wtr, gtr = gap_table(pa, T, role, range(1998, 2015))
+	_, wte, gte = gap_table(pa, T, role, range(2015, 2026))
+	out, err = {}, {}
+	for nm, f in models.items():
+		X = np.column_stack([np.ones(len(wtr))] + f(gtr))
+		sw = np.sqrt(wtr)
+		b = np.linalg.lstsq(X * sw[:, None], gtr["v"] * sw, rcond=None)[0]
+		Xt = np.column_stack([np.ones(len(wte))] + f(gte))
+		err[nm] = gte["v"] - Xt[:, 1:] @ b[1:]
+		out[nm + ": fitted weights (training)"] = [round(float(x), 3) for x in b[1:]]
+	y = gte["v"]
+	boot = [RNG.integers(0, len(wte), len(wte)) for _ in range(400)]
+	base = lambda i: wrss(y[i], wte[i])
+	for nm in models:
+		f = lambda i, nm=nm: 1000 * (base(i) - wrss(err[nm][i], wte[i])) / base(i)
+		g = lambda i, nm=nm: 1000 * (wrss(err["S1 scalar"][i], wte[i]) - wrss(err[nm][i], wte[i])) / base(i)
+		bs, bd = [f(i) for i in boot], [g(i) for i in boot]
+		out[nm + ": test gap variance removed, per mille [pt, lo, hi]; gain over S1"] = [round(f(np.arange(len(y))), 2), round(float(np.percentile(bs, 2.5)), 2), round(float(np.percentile(bs, 97.5)), 2), round(g(np.arange(len(y))), 2), round(float(np.percentile(bd, 2.5)), 2), round(float(np.percentile(bd, 97.5)), 2)]
+	out["test player-stint-seasons"] = int(len(y))
+	return out
+
+
+def loo_scalar(pa: pd.DataFrame, fa: dict) -> dict:
+	"""How much of the prior study's home/road result came from the player's own games?
+	Scalar all-batters factor (v1all) for the hitter's home park, with and without his own
+	plate appearances removed from the factor (leave-self-out). 2015-2025 hitters."""
+	main = pa.groupby(["season", "home"]).main_site.first()
+	main.index.names = ["season", "team"]
+	h, r = samples(pa, "all")
+	agg = lambda d, keys: d.assign(v2=d.v.astype(float) ** 2).groupby(keys).agg(s=("v", "sum"), ss=("v2", "sum"), n=("v", "size"))
+	Hs, Rs = pool3(agg(h, ["season", "team"]), main), pool3(agg(r, ["season", "team"]), main)
+	Hb, Rb = pool3(agg(h, ["season", "team", "batter"]), main), pool3(agg(r, ["season", "team", "batter"]), main)
+	s2 = fa["info"]["v1: true sd of park run value per PA (3-yr), training"] ** 2
+	term = np.where(pa.main, fa["v1"].reindex(pd.MultiIndex.from_arrays([pa.season, pa.home])).fillna(0).to_numpy(), 0.0)
+	cs = pd.Series(term).groupby(pa.season.to_numpy()).transform("mean").to_numpy()
+	T = pd.DataFrame({"v1all": term - cs}, index=pa.index)
+	g, w, gap = gap_table(pa, T, "bat", range(2015, 2026))
+	keys = g.index.droplevel("p") if False else g.index
+	ix_t = pd.MultiIndex.from_arrays([keys.get_level_values("season"), keys.get_level_values("team")])
+	ix_b = pd.MultiIndex.from_arrays([keys.get_level_values("season"), keys.get_level_values("team"), keys.get_level_values("p")])
+	def comp(minus: bool) -> np.ndarray:
+		hs, hn = Hs.s.reindex(ix_t).to_numpy(), Hs.n.reindex(ix_t).to_numpy()
+		rs, rn = Rs.s.reindex(ix_t).to_numpy(), Rs.n.reindex(ix_t).to_numpy()
+		if minus:
+			hs, hn = hs - Hb.s.reindex(ix_b).fillna(0).to_numpy(), hn - Hb.n.reindex(ix_b).fillna(0).to_numpy()
+			rs, rn = rs - Rb.s.reindex(ix_b).fillna(0).to_numpy(), rn - Rb.n.reindex(ix_b).fillna(0).to_numpy()
+		var = (Hs.ss.reindex(ix_t).to_numpy() + Rs.ss.reindex(ix_t).to_numpy()) / (Hs.n.reindex(ix_t).to_numpy() + Rs.n.reindex(ix_t).to_numpy())
+		raw = (hs / hn - rs / rn) * (N_TEAMS - 1) / N_TEAMS
+		noise = var / hn + var / rn
+		return raw * s2 / (s2 + noise)
+	cs_s = pd.Series(cs).groupby(pa.season.to_numpy()).first()
+	c = keys.get_level_values("season").map(cs_s).to_numpy()
+	road = g[("v1all", False)].to_numpy()
+	x_in, x_out = comp(False) - c - road, comp(True) - c - road
+	y = gap["v"]
+	out = {"hitter-stint-seasons": int(len(y)), "his share of the pooled home-park sample (median)": round(float(np.median(Hb.n.reindex(ix_b).fillna(0).to_numpy() / Hs.n.reindex(ix_t).to_numpy())), 4)}
+	for nm, x in (("own games included", x_in), ("own games left out", x_out)):
+		out[nm] = {"slope of raw gap on term": round(wslope(x, y, w), 3), "slope left after adjustment": round(wslope(x, y - x, w), 3), "gap variance removed, per mille": round(1000 * (wrss(y, w) - wrss(y - x, w)) / wrss(y, w), 2)}
+	return out
+
+
 def movers(pa: pd.DataFrame, T: pd.DataFrame) -> dict:
 	"""Follows-the-player check: hitters who changed teams between consecutive seasons, 300+ PA
 	in each. Change in his whole-season value rate vs change in his season park term. Assumes he
@@ -376,9 +504,13 @@ def main() -> None:
 	res["pitchers home/road test 2015-2025 (value allowed)"] = home_road(pa, To, "pit", test)
 	print("pitchers done", flush=True)
 	res["movers (follows-the-player), test-version terms"] = movers(pa, To)
+	res["stacked layers, hitters (weights fit 1998-2014, scored 2015-2025)"] = stacked(pa, To, "bat")
+	res["stacked layers, pitchers"] = stacked(pa, To, "pit")
+	print("stacked done", flush=True)
 	del To
 	# --- production version: all-PA factors, own-season mixes
 	fa = factors(pa, "all")
+	res["circularity of an all-batters factor: hitters 2015-2025"] = loo_scalar(pa, fa)
 	res["factor spread (all version)"] = fa["info"]
 	Ta = terms(pa, fa, "own")
 	Ta["prior"] = prior_term(pa).astype(np.float32)
@@ -399,7 +531,7 @@ def main() -> None:
 		s = g.groupby(["season", who])[[c for c in keep.columns if c.startswith("park_")]].sum()
 		n = g.groupby(["season", who]).size()
 		s = s[n >= 400]
-		sz[role] = {"sd of season park term, runs": s.std().round(2).to_dict(), "sd of v2 minus v1": round(float((s.park_v2 - s.park_v1).std()), 2), "sd of v3 minus v1": round(float((s.park_v3 - s.park_v1).std()), 2), "sd of v2 minus prior": round(float((s.park_v2 - s.park_prior).std()), 2)}
+		sz[role] = {"sd of season park term, runs": s.std().round(2).to_dict(), "sd of v2 minus v1": round(float((s.park_v2 - s.park_v1).std()), 2), "sd of v2h minus v1": round(float((s.park_v2h - s.park_v1).std()), 2), "sd of v3 minus v1": round(float((s.park_v3 - s.park_v1).std()), 2), "sd of v2 minus prior": round(float((s.park_v2 - s.park_prior).std()), 2)}
 		# reliability: odd/even game split of the v2-minus-v1 term
 		gg = g.assign(odd=g.gid.str[-4:].astype(int) % 2 if False else (pd.factorize(g.gid)[0] % 2))
 		h2 = gg.groupby(["season", who, "odd"])[["park_v2", "park_v1", "park_v3"]].sum().unstack("odd")

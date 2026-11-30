@@ -119,12 +119,39 @@ def features(d):
 	return d
 
 
-def hier_mean(fit, app, y, levels, k=K):
+def grid_smooth(fit, app, y, by="cnt"):
+	"""Kernel (3x3 box, i.e. +-0.2 ft across, +-10% of zone height up/down) smoothed mean of y on the location grid
+	within each value of `by`. Used as the base prior: plain shrinkage toward a coarse parent is biased here, because
+	sparse cells sit far from the zone where the parent's rate does not apply (found and fixed, see RESULT.md)."""
+	nx, nz = 20, 26
+	nb = int(max(fit[by].max(), app[by].max())) + 1
+	S = np.zeros((nb, nx, nz))
+	N = np.zeros((nb, nx, nz))
+	bi = fit[by].to_numpy(int)
+	xi = fit.xb.to_numpy(int) + 1
+	zi = fit.zb.to_numpy(int) + 1
+	np.add.at(S, (bi, xi, zi), fit[y].to_numpy(float))
+	np.add.at(N, (bi, xi, zi), 1.0)
+	def blur(A):
+		P = np.pad(A, ((0, 0), (1, 1), (1, 1)))
+		return sum(P[:, 1 + dx:1 + dx + nx, 1 + dz:1 + dz + nz] for dx in (-1, 0, 1) for dz in (-1, 0, 1))
+	Sb, Nb = blur(S), blur(N)
+	M = np.where(Nb > 0, Sb / np.maximum(Nb, 1e-9), np.nan)
+	def look(df):
+		return M[df[by].to_numpy(int), df.xb.to_numpy(int) + 1, df.zb.to_numpy(int) + 1]
+	return look(fit), look(app)
+
+
+def hier_mean(fit, app, y, levels, k=K, base=None):
 	"""Empirical-Bayes cell mean: each level's cell mean shrunk toward the coarser level's, k pseudo-counts.
 
-	fit/app are DataFrames (fit rows train, app rows receive); levels = list of key lists, coarse to fine."""
+	fit/app are DataFrames (fit rows train, app rows receive); levels = list of key lists, coarse to fine.
+	base = optional (prior_on_fit_rows, prior_on_app_rows) arrays to start from instead of the grand mean."""
 	est = np.full(len(app), fit[y].mean())
 	prior_fit = np.full(len(fit), fit[y].mean())
+	if base is not None:
+		prior_fit = np.where(np.isnan(base[0]), prior_fit, base[0])
+		est = np.where(np.isnan(base[1]), est, base[1])
 	for keys in levels:
 		g = fit.assign(_p=prior_fit).groupby(keys, observed=True).agg(s=(y, "sum"), n=(y, "size"), p=("_p", "mean"))
 		g["m"] = (g.s + k * g.p) / (g.n + k)
@@ -137,7 +164,32 @@ def hier_mean(fit, app, y, levels, k=K):
 	return est
 
 
-LOC_LEVELS = [["sk"], ["xb2", "zb2", "sk"], ["xb", "zb", "sk"], ["xb", "zb", "cnt"], ["xb", "zb", "cnt", "grp"], ["xb", "zb", "cnt", "grp", "plat"]]
+def region(df):
+	"""Coarse zone region from the bin centres: 0 heart, 1 edge, 2 chase, 3 waste (calibration groups only)."""
+	a = (df.xb.to_numpy(float) + 0.5) * 0.2 - 1.8
+	z = (df.zb.to_numpy(float) + 0.5) * 0.1 - 0.7
+	r = np.full(len(df), 3)
+	r = np.where((np.abs(a) < 1.4) & (z > -0.4) & (z < 1.4), 2, r)
+	r = np.where((np.abs(a) < 0.95) & (z > -0.05) & (z < 1.05), 1, r)
+	r = np.where((np.abs(a) < 0.6) & (z > 0.15) & (z < 0.85), 0, r)
+	return r
+
+
+def loc_mean(fit, app, y, k=10.0):
+	"""Location model used for P(swing), E[v | swing], E[v | take]: kernel-smoothed count x location surface, then
+	the raw cell, then pitch group, then same/opposite hand, each shrunk toward the one before (k=10). Shrinkage
+	toward a smoothed surface still leaves a small rim bias, so a final calibration makes the fit-fold residual zero
+	within each count x zone-region group (12 x 4); the same offsets are applied to the other fold."""
+	bf, ba = grid_smooth(fit, app, y)
+	ef = hier_mean(fit, fit, y, LOC_LEVELS, k=k, base=(bf, bf))
+	ea = hier_mean(fit, app, y, LOC_LEVELS, k=k, base=(bf, ba))
+	key_f = fit.cnt.to_numpy(int) * 4 + region(fit)
+	key_a = app.cnt.to_numpy(int) * 4 + region(app)
+	off = pd.Series(fit[y].to_numpy(float) - ef).groupby(key_f).mean()
+	return ea + off.reindex(key_a).fillna(0.0).to_numpy()
+
+
+LOC_LEVELS = [["cnt", "xb", "zb"], ["cnt", "xb", "zb", "grp"], ["cnt", "xb", "zb", "grp", "plat"]]
 BIP_LEVELS = [["lab"], ["evb", "lab"], ["evb", "lab", "spr"]]
 
 
@@ -159,11 +211,12 @@ def stuff_fit(fit, app):
 		Zs = (Zf[okf] - mu) / sd
 		A = np.column_stack([np.ones(okf.sum()), Zs, Zs ** 2])
 		coef, *_ = np.linalg.lstsq(A, (f.v - f.es).to_numpy()[okf], rcond=None)
+		centre = (A @ coef).mean()  # league-average stuff within the group = 0 on the fit sample
 		m = (app.grp == gname).to_numpy()
 		Za = (X(app[m]) - mu) / sd
 		Aa = np.column_stack([np.ones(len(Za)), Za, Za ** 2])
 		pred = Aa @ coef
-		pred = np.where(np.isfinite(pred), pred - coef[0], 0.0)  # centre: league-average stuff = 0 within group
+		pred = np.where(np.isfinite(pred), pred - centre, 0.0)
 		out[m] = pred
 	return out
 
@@ -176,9 +229,9 @@ def split(d):
 		fit = d[d.model_ok & (d.fold != f)]
 		app_m = d.model_ok & (d.fold == f)
 		app = d[app_m]
-		d.loc[app_m, "ps"] = hier_mean(fit.assign(sw=fit.is_swing.astype(float)), app, "sw", LOC_LEVELS)
-		d.loc[app_m, "es"] = hier_mean(fit[fit.is_swing], app, "v", LOC_LEVELS)
-		d.loc[app_m, "et"] = hier_mean(fit[fit.is_take], app, "v", LOC_LEVELS)
+		d.loc[app_m, "ps"] = loc_mean(fit.assign(sw=fit.is_swing.astype(float)), app, "sw")
+		d.loc[app_m, "es"] = loc_mean(fit[fit.is_swing], app, "v")
+		d.loc[app_m, "et"] = loc_mean(fit[fit.is_take], app, "v")
 		bipf = fit[fit.description.eq("hit_into_play") & fit.evb.notna() & fit.lab.notna()]
 		bm = app_m & d.description.eq("hit_into_play") & d.evb.notna() & d.lab.notna()
 		bfit = bipf.assign(spr=bipf.spr.fillna(1))
@@ -214,7 +267,7 @@ def main():
 		"bat_team", "fld_team", "stand", "p_throws", "balls", "strikes", "cnt", "description", "events", "ev_pa", "term",
 		"pitch_type", "grp", "release_speed", "launch_speed", "launch_angle", "bat_speed", "swing_length", "plate_x", "plate_z",
 		"sz_top", "sz_bot", "estimated_woba_using_speedangle", "delta_run_exp", "v_re", "v", "lw_pa", "ps", "es", "et", "vq",
-		"ex", "dec", "xs", "call", "bip", "stuff", "unm", "is_swing", "model_ok", "des"]]
+		"ex", "dec", "xs", "call", "bip", "stuff", "unm", "is_swing", "model_ok"]]
 	out.to_parquet(os.path.join(SCR, f"ledger_{season}.parquet"), index=False)
 	pd.DataFrame({"lw": lw}).to_csv(os.path.join(SCR, f"lw_{season}.csv"))
 	pd.DataFrame({"V": vc}).to_csv(os.path.join(SCR, f"count_value_{season}.csv"))

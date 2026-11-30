@@ -9,3 +9,16 @@ year-to-year attempt catcher naive  : stayers r=0.53 [0.47,0.59] n=753; movers r
 year-to-year attempt pitcher crossed: stayers r=0.57 [0.54,0.60] n=3272; movers r=0.54 [0.48,0.59] n=1190
 year-to-year attempt pitcher naive  : stayers r=0.56 [0.53,0.58] n=3272; movers r=0.51 [0.45,0.56] n=1190
 within pitcher-season, different catchers (attempt): slope 1.07 [0.90,1.22] (7338 pitcher-seasons, 16627 cells)
+within catcher-season, different pitchers (attempt): slope 1.28 [1.24,1.33] (2097 catcher-seasons, 21369 cells)
+year-to-year success catcher crossed: stayers r=0.34 [0.27,0.42] n=691; movers r=0.33 [0.19,0.46] n=248
+year-to-year success catcher naive  : stayers r=0.35 [0.27,0.42] n=691; movers r=0.33 [0.20,0.46] n=248
+year-to-year success pitcher crossed: stayers r=0.24 [0.18,0.29] n=1482; movers r=0.17 [0.07,0.27] n=505
+year-to-year success pitcher naive  : stayers r=0.25 [0.19,0.30] n=1482; movers r=0.15 [0.06,0.25] n=505
+within pitcher-season, different catchers (success): slope 1.91 [1.47,2.31] (1513 pitcher-seasons, 3190 cells)
+within catcher-season, different pitchers (success): slope 2.68 [2.27,3.07] (1463 catcher-seasons, 6809 cells)
+year-to-year runs catcher crossed: stayers r=0.31 [0.24,0.37] n=753; movers r=0.33 [0.20,0.44] n=274
+year-to-year runs catcher naive  : stayers r=0.30 [0.23,0.37] n=753; movers r=0.32 [0.20,0.44] n=274
+year-to-year runs pitcher crossed: stayers r=0.18 [0.14,0.22] n=3272; movers r=0.20 [0.13,0.27] n=1190
+year-to-year runs pitcher naive  : stayers r=0.19 [0.15,0.22] n=3272; movers r=0.19 [0.12,0.27] n=1190
+within pitcher-season, different catchers (runs): slope 1.13 [0.95,1.31] (7338 pitcher-seasons, 16627 cells)
+within catcher-season, different pitchers (runs): slope 1.22 [1.05,1.39] (2097 catcher-seasons, 21369 cells)

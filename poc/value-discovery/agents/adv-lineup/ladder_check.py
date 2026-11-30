@@ -40,7 +40,8 @@ def team_games() -> pd.DataFrame:
 		e = pd.read_parquet(W / "events" / f"{y}.parquet", columns=COLS)
 		e = e[e.gid.isin(reg)]  # the event files also hold postseason and exhibition games
 		ev = e.ev0
-		f = pd.DataFrame({"gid": e.gid, "date": e.date, "bat": e.batteam, "pit": e.pitteam})
+		# a suspended game resumed on a later day keeps one gid: date it by its first day
+		f = pd.DataFrame({"gid": e.gid, "date": e.groupby("gid").date.transform("min"), "bat": e.batteam, "pit": e.pitteam})
 		f["h1"] = (ev == "1B").astype(int); f["h2"] = (ev == "2B").astype(int); f["h3"] = (ev == "3B").astype(int); f["hr"] = (ev == "HR").astype(int)
 		f["bb"] = ev.isin(["BB", "IBB", "HBP"]).astype(int)
 		nonab = ev.isin(["BB", "IBB", "HBP", "SF", "SH", "XI"])

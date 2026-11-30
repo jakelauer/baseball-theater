@@ -1,0 +1,19 @@
+mean run value: non-DP grounder +0.160, DP -0.823; a DP avoided is worth 0.983 runs to the offense
+
+[train] DP rate 0.343, n=186030
+  runner   tau=0.0132 raw odd/even r=0.109 levels=796 lambda=1287
+  batter   tau=0.0466 raw odd/even r=0.594 levels=802 lambda=104
+  pitcher  tau=0.0127 raw odd/even r=0.107 levels=643 lambda=1391
+  f4       tau=0.0142 raw odd/even r=0.326 levels=143 lambda=1117
+  f6       tau=0.0160 raw odd/even r=0.389 levels=123 lambda=880
+  SD true runner effect 0.48 runs/season (37 chances); batter 1.74 (38)
+  tuned odd/even r (train lambdas): runner 0.15 (n=796), batter 0.65 (n=802), pitcher 0.15 (n=643), f4 0.34 (n=143), f6 0.57 (n=123)
+
+[test] DP rate 0.342, n=101122
+  runner   tau=0.0057 raw odd/even r=0.018 levels=525 lambda=7029
+  batter   tau=0.0507 raw odd/even r=0.588 levels=529 lambda=87
+  pitcher  tau=0.0000 raw odd/even r=-0.015 levels=339 lambda=10000000
+  f4       tau=0.0143 raw odd/even r=0.261 levels=82 lambda=1105
+  f6       tau=0.0187 raw odd/even r=0.422 levels=79 lambda=642
+  SD true runner effect 0.19 runs/season (34 chances); batter 1.67 (34)
+  tuned odd/even r (train lambdas): runner 0.17 (n=525), batter 0.62 (n=529), pitcher -0.01 (n=339), f4 0.42 (n=82), f6 0.61 (n=79)
