@@ -23,7 +23,7 @@ Conserving, sequencing-neutral wins above replacement. Inputs: play-by-play with
 | Called strike or ball above the zone map (Statcast seasons) | **Catcher gets his fitted framing rate on every taken pitch he receives** | The pitcher who threw it, same amount | new |
 | Park | Batter debited, pitcher credited `PA × league runs per PA × (game park factor − 1)` | league-neutral | as v1 |
 | Schedule | Batter `+0.62 × PA × opponent's run-prevention rate`; pitcher `+0.60 × BF × opponent's offence rate` (rates from the opponent's other games; coefficients fitted 1998-2014) | sums to zero over the league | as v1 |
-| Umpire | Not booked | | under 0.4 runs a player-season |
+| Umpire | Not booked | | exposure SD 0.1-0.4 runs a player-season |
 
 ## From runs to WAR
 

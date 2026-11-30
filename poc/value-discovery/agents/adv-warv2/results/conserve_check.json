@@ -1,0 +1,54 @@
+{
+	"A double play": {
+		"team-seasons": 840,
+		"SD per team-season: prior's dp_raa (second booking)": 5.06,
+		"SD per team-season: my DP part of the leftover (inside the runners' br)": 5.91,
+		"correlation of the two": 0.637,
+		"slope of dp_raa on my DP part": 0.545,
+		"correlation of my DP part with the runners' whole br_raa": 0.566
+	},
+	"B conservation (my SPEC implementation, seasons [2005, 2012, 2019, 2024, 2025])": {
+		"team offence: max |mine - (events + park + schedule + whole leftover)| (runs)": 5.684341886080802e-14,
+		"team defence (per-play rule): max |mine - (events allowed + park + sched + battery)| (runs)": 2.842170943040401e-14,
+		"Statcast/framing": {
+			"2024": {
+				"fielders incl. pitcher-as-fielder total": -0.0,
+				"pitchers give-up total": -0.0,
+				"team max |fielders - give-up| (runs)": 7.105427357601002e-15,
+				"framing team max |cat - pit|": 8.881784197001252e-16,
+				"framing total": 0.0,
+				"framing rows: catcher rows with no fld row (my join)": 0,
+				"Statcast fielder rows with no fld/pit row (my join)": [
+					0,
+					65340,
+					0.0,
+					0.0
+				]
+			},
+			"2025": {
+				"fielders incl. pitcher-as-fielder total": -0.0,
+				"pitchers give-up total": -0.0,
+				"team max |fielders - give-up| (runs)": 7.105427357601002e-15,
+				"framing team max |cat - pit|": 1.7763568394002505e-15,
+				"framing total": -0.0,
+				"framing rows: catcher rows with no fld row (my join)": 0,
+				"Statcast fielder rows with no fld/pit row (my join)": [
+					0,
+					65676,
+					0.0,
+					0.0
+				]
+			}
+		}
+	},
+	"B mine vs war-v2 build, player-stint max abs (runs)": {
+		"offence": 1.4210854715202004e-14,
+		"pitching": 0.0,
+		"fielding": 8.881784197001252e-16
+	},
+	"C leftover not charged to any defence": {
+		"SD per team-season, batted-ball leftover earned (credited to the offence)": 11.66,
+		"SD per team-season, batted-ball leftover allowed (charged to nobody)": 11.33,
+		"corr(earned, allowed)": -0.07
+	}
+}

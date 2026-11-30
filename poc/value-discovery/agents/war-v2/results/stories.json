@@ -338,13 +338,13 @@
 			"v2 + Statcast rule + framing": {
 				"PA": 705,
 				"outs pitched": 0,
-				"WAR": 8.6,
-				"wins above average": 6.44,
+				"WAR": 8.71,
+				"wins above average": 6.55,
 				"replacement wins": 2.16,
 				"batting runs (events + double plays + his share of advancement)": 51.7,
 				"running runs": -2.5,
 				"fielding runs on balls in play": -0.3,
-				"catcher runs (steals, passed balls, wild pitches, framing)": 8.3,
+				"catcher runs (steals, passed balls, wild pitches, framing)": 9.4,
 				"position runs": 6.9,
 				"pitching runs": 0.0,
 				"of which given up to fielders": 0.0

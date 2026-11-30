@@ -140,6 +140,31 @@ def main() -> None:
 			"v2 catcher credit (+ half of wild pitches), correlation with his own blocking": corr_ci((g.cat_raa + 0.5 * g.c_cat_wp).to_numpy(), own),
 			"v2 minus v1": diff_ci(g.cat_raa.to_numpy(), (g.cat_raa + 0.5 * g.c_cat_wp).to_numpy(), own),
 			"SD of the move per catcher-season (runs)": round(float((0.5 * g.c_cat_wp).std()), 2)}
+		# 5. which fixed rule puts the least credit on the wrong man, on the catcher's side? Passed-ball and
+		# wild-pitch value while he caught, straight from the plays (centred per plate appearance caught),
+		# against Savant's own blocking in runs (blocks above expected x 0.26 runs [read: agents/battery-running/out/wpb.txt]).
+		ev = []
+		for y in sorted(set(int(v) for v in g.index.get_level_values("season"))):
+			d = pd.read_parquet(WAR / "events" / f"{y}.parquet", columns=["pa", "wp", "pb", "sb2", "sb3", "sbh", "cs2", "cs3", "csh", "di", "dre", "f2"])
+			ispa = (d.pa == 1).to_numpy()
+			steal = ((d.sb2 + d.sb3 + d.sbh + d.cs2 + d.cs3 + d.csh + d.di) > 0).to_numpy() & ~ispa
+			pb = (d.pb > 0).to_numpy() & ~ispa & ~steal
+			wp = (d.wp > 0).to_numpy() & ~ispa & ~steal & ~pb
+			e = pd.DataFrame({"season": y, "player": d.f2, "pbv": np.where(pb, -d.dre, 0.0), "wpv": np.where(wp, -d.dre, 0.0), "n": ispa.astype(int)}).groupby(["season", "player"]).sum()
+			for col in ("pbv", "wpv"):
+				e[col] -= e.n * e[col].sum() / e.n.sum()
+			ev.append(e)
+		e = pd.concat(ev).join(g[["above", "difficulty"]], how="inner")
+		own, dif = 0.26 * e.above.to_numpy(), 0.26 * e.difficulty.to_numpy()
+		rules = {"scorer: passed balls only (v1)": e.pbv, "passed balls + half of wild pitches (v2)": e.pbv + 0.5 * e.wpv, "passed balls + a quarter of wild pitches": e.pbv + 0.25 * e.wpv,
+			"15% of both pooled (battery-running's per-pitch share)": 0.15 * (e.pbv + e.wpv), "30% of both pooled": 0.3 * (e.pbv + e.wpv), "half of both pooled": 0.5 * (e.pbv + e.wpv), "all of both": e.pbv + e.wpv}
+		tab = {}
+		for k, v in rules.items():
+			v = v.to_numpy()
+			co = np.linalg.lstsq(np.column_stack([own, dif, np.ones(len(v))]), v, rcond=None)[0]
+			tab[k] = {"runs credited per run of his own blocking": round(float(co[0]), 2), "runs credited per run of pitch difficulty (should be 0)": round(float(co[1]), 2),
+				"typical gap between credit and his own blocking (RMS runs per catcher-season)": round(float(np.sqrt(np.mean((v - own) ** 2))), 2)}
+		out["5. fixed wild-pitch / passed-ball rules on the catcher's side (7 rules compared after the rule was chosen; Savant blocking is a model)"] = {"catcher-seasons": int(len(e)), "SD of his own blocking (runs)": round(float(own.std()), 2), **tab}
 	else:
 		out["4. catcher wild-pitch / passed-ball credit against Savant blocking (blocks above expected)"] = "skipped: play-validate-run's Savant blocking download is not on disk"
 	(HERE / "results" / "validate.json").write_text(json.dumps(out, indent="\t") + "\n")

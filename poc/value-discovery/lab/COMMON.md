@@ -99,3 +99,11 @@ The owner, verbatim: "It should be graded against both but there's no way to avo
 ## Machine etiquette (added mid-program; binding)
 
 The machine is shared with other work. Run every computation under `nice -n 19` (the launcher already does this for you; keep it for anything you start with nohup or in the background), use ONE core, and keep runs short. Never delete, move or write over device files (`/dev/null` etc.); never run `rm` on anything outside your own agent folder.
+
+## Every miss is a lead (added mid-program; binding)
+
+The owner, verbatim: "Any miss in value should be treated as an undiscovered value source and I want to see theories that might be contributing, favoring those which can be found in or derived from data we can get now."
+
+Treat every residual as a lead, not noise: the gap between a team's credited WAR total and its expected or actual wins; the calibration over-spread; ledger leaks; the parts of player value that do not travel with movers; the unexplained part of known stories. For each: decompose it (team, season, park, league, roster type, bullpen usage, alignment era, schedule, travel, lineup construction), look for structure, generate theories for value sources not yet credited to anyone, rank them by testability with data available now (Retrosheet play-by-play, Savant public pitch/batted-ball exports, MLB Stats API game feeds, Lahman, Chadwick), test the top ones to the lab's standards (conservation: credit moves, never added; context-neutral; full-season accounting, play-level independent measurement, roster/follows-the-player with the stability assumption stated), and report the share of the residual each theory explains with an interval, and what remains unexplained.
+
+The owner's method for finding uncredited value, verbatim: "I suspect one way to find them would be to look at the teams whose actual results differ the most from the calculated results". Outlier team-seasons (both directions, against actual and against expected wins) are studied as cases, contrasted between groups, and every candidate trait is then tested on the full population and on held-out seasons to guard against regression to the mean.

@@ -23,10 +23,10 @@ v2 is built as seven switchable steps on the prior study's player-game rows. Eve
 | b2 Forced errors: runner gets only the speed-caused part | no separate rule adopted | The speed-caused part is about 0.4 runs a season [read: agents/play-validate-run/RESULT.md]; reaching on error stays with the batter-runner, the same person |
 | c1 Pitcher/fielder split per play (fix of the team-average refund) | supported | Starters' credit vs Statcast contact allowed: 0.834 → 0.873 (+0.039; +0.031, +0.046), 1,093 starter-seasons. Beyond-contact results left on the pitcher: 0.72 → 0.49 runs per run |
 | c2 Ball-type-specific shares | not adopted | The adversary showed the per-ball shares measure chance [read: agents/adv-bip/RESULT.md]; follow-value found by-type inconclusive. Shown as a variant: moves a starter 1.6 runs SD |
-| c3 Statcast rule (2024-25): fielders get fielder play in full, pitcher the rest | supported | Pitchers vs contact 0.886 → 0.916 (+0.030; +0.014, +0.047), 234 starter-seasons. Fielders vs outs above average: r 0.49 → 0.61, slope 0.28 → 0.73, 397 fielder-seasons |
-| d1 Steals 50/50 | unchanged; unsettled | Estimates of the catcher's share run 0.35 to 0.75 by criterion [read: agents/adv-run/RESULT.md, agents/follow-value/RESULT.md] |
-| d2 Half of wild pitches to the catcher | supported in direction; size assumed | Catcher credit vs Savant blocking: 0.32 → 0.60 (+0.28; +0.22, +0.35), 389 catcher-seasons. The moved piece also correlates 0.33 with pitch difficulty |
-| d3 Framing (2024-25), catcher gains what his pitchers give up | applied, conserving | Zero-sum per pitch. Regular catchers SD 5.1 runs (2025), 6.7 (2024). zone-model's write-up still had unfilled placeholders at my final run |
+| c3 Statcast rule (2024-25): fielders get fielder play in full, pitcher the rest | supported | Pitchers vs contact 0.886 → 0.916 (+0.030; +0.014, +0.047), 234 starter-seasons. Fielders vs outs above average: r 0.49 → 0.61, slope 0.28 → 0.73, 420 fielder-seasons |
+| d1 Steals 50/50 | unchanged; unsettled | Estimates of the catcher's share run 0.35 to 0.75 by criterion; battery-running finds success is half and half and the whole running game 60/40 to the pitcher [read: agents/adv-run/RESULT.md, agents/follow-value/RESULT.md, agents/battery-running/RESULT.md] |
+| d2 Half of wild pitches to the catcher | supported in direction; size the best of seven fixed rules, checked after choosing | Catcher credit vs Savant blocking: 0.32 → 0.60 (+0.28; +0.22, +0.35), 389 catcher-seasons. Typical gap to his own blocking: 1.38 runs, against 1.79 for the scorer's rule and 1.78 for a 15% pooled share. But he also gets 0.51 runs per run of pitch difficulty |
+| d3 Framing (2024-25), catcher gains what his pitchers give up | applied, conserving | Zero-sum per pitch. Regular catchers SD 6.5 runs (2025), 6.7 (2024). zone-model: repeats year to year r 0.63 and follows catchers who changed teams (r 0.65, n 12) [read: agents/zone-model/RESULT.md] |
 | e Park and schedule as before; umpire not booked | kept | context-v2 found more detail does not help. Umpire exposure SD 0.1-0.4 runs a player-season |
 | G1 v2 sums closer to team results than the prior | supported, all four targets | N2x −0.19 (−0.28, −0.11); N0 −0.12 (−0.20, −0.03); N2 −0.37; actual −0.12 (−0.21, −0.03) |
 | G2 v2 sums closer than Baseball-Reference published | supported on expected wins; not on actual wins | N2x −1.51 (−1.81, −1.19); N0 −0.55 (−0.86, −0.24); actual +0.05 (−0.31, +0.42) |
@@ -167,11 +167,11 @@ Fast runners lose on the runner share because they had been holding their hitter
 
 | Role (n) | SD, wins | Over 0.5 | Over 1.0 |
 | --- | --- | --- | --- |
-| All (1,253) | 0.52 | 30% | 6% |
-| Hitters (563) | 0.57 | 34% | 8% |
+| All (1,253) | 0.53 | 30% | 7% |
+| Hitters (563) | 0.58 | 34% | 9% |
 | Starters (234) | 0.60 | 43% | 12% |
-| Relievers (372) | 0.36 | 17% | 0 |
-| Catchers (53) | 0.78 | 49% | 21% |
+| Relievers (372) | 0.36 | 16% | 0 |
+| Catchers (53) | 0.84 | 49% | 23% |
 | Shortstops and centre fielders (80) | 0.63 | 40% | 14% |
 | Fast runners (54) | 0.68 | 39% | 15% |
 
@@ -179,31 +179,31 @@ Fast runners lose on the runner share because they had been holding their hitter
 
 | Gainers | v1 | v2 | Change | Why |
 | --- | --- | --- | --- | --- |
-| Patrick Bailey | 0.69 | 2.86 | +2.17 | framing |
+| Patrick Bailey | 0.69 | 3.28 | +2.59 | framing +22 runs |
 | Nico Hoerner | 4.63 | 6.21 | +1.59 | fielding +15 runs |
-| Casey Mize | 1.52 | 3.03 | +1.51 | bad fielding behind him returned |
+| Alejandro Kirk | 2.24 | 3.82 | +1.59 | framing +12 runs, running +3 |
+| Casey Mize | 1.52 | 3.01 | +1.49 | bad fielding behind him returned |
 | Otto Lopez | 2.43 | 3.84 | +1.42 | fielding +12 |
 | Julio Rodriguez | 5.78 | 7.15 | +1.37 | fielding +9 |
 | Vladimir Guerrero | 3.15 | 4.52 | +1.36 | running +5, fielding +4, batting +4 |
-| Alejandro Kirk | 2.24 | 3.52 | +1.29 | framing, wild pitches |
 | Cody Bellinger | 4.21 | 5.50 | +1.29 | fielding +11 |
 | Dylan Cease | 2.29 | 3.56 | +1.27 | fielding behind him |
 | Ceddanne Rafaela | 2.40 | 3.55 | +1.15 | fielding +13 |
 
 | Losers | v1 | v2 | Change | Why |
 | --- | --- | --- | --- | --- |
-| Kevin Gausman | 5.79 | 4.00 | −1.79 | good fielding behind him returned |
-| Hunter Brown | 5.91 | 4.37 | −1.54 | same |
+| Kevin Gausman | 5.79 | 3.95 | −1.84 | good fielding behind him returned |
 | Jarren Duran | 3.66 | 2.13 | −1.52 | fielding −15 |
+| Hunter Brown | 5.91 | 4.39 | −1.52 | good fielding behind him returned |
+| Will Smith | 5.00 | 3.49 | −1.50 | framing −11 runs |
 | Eugenio Suarez | 3.86 | 2.41 | −1.46 | fielding −13 |
-| Sandy Alcantara | 2.49 | 1.05 | −1.44 | fielding behind him |
+| Sandy Alcantara | 2.49 | 1.04 | −1.45 | fielding behind him |
 | Alek Thomas | 0.73 | −0.66 | −1.39 | fielding −10 |
-| Mitchell Parker | 0.85 | −0.53 | −1.38 | fielding behind him |
+| Mitchell Parker | 0.85 | −0.50 | −1.34 | fielding behind him |
 | Brenton Doyle | −0.67 | −2.01 | −1.34 | fielding −11 (see Threats) |
 | Nolan Jones | −0.20 | −1.52 | −1.31 | fielding −12 |
-| Trevor Rogers | 4.88 | 3.57 | −1.31 | fielding behind him |
 
-v1 and v2 correlate 0.987 over regulars. In Statcast seasons the Retrosheet-rule v2 and the Statcast v2 correlate 0.967.
+v1 and v2 correlate 0.987 over regulars. In Statcast seasons the Retrosheet-rule v2 and the Statcast v2 correlate 0.966.
 
 ### 4. Do the credit moves land where physical records say?
 
@@ -214,7 +214,7 @@ Same games; no rate is carried anywhere. Savant numbers are measurements or Sava
 | Pitcher vs fielders | Starter's pitching credit vs runs implied by the contact he allowed (Savant expected wOBA), 1,093 starter-seasons 2016-25 | r 0.834 | r 0.873 (+0.039; +0.031, +0.046) |
 | | Beyond-contact results left on him, runs per run | 0.72 | 0.49 (0.39, 0.59) |
 | | Same, 2024-25, 234 starter-seasons | r 0.839, 0.74 | per play r 0.886, 0.51; **Statcast rule r 0.916, 0.29** |
-| Fielders | Ball-in-play credit vs Statcast outs above average, 397 regular fielder-seasons 2024-25 | r 0.49, 0.28 runs per run | Statcast rule r 0.61 (0.54, 0.67), 0.73 runs per run |
+| Fielders | Ball-in-play credit vs Statcast outs above average, 420 regular fielder-seasons 2024-25 | r 0.49, 0.28 runs per run | Statcast rule r 0.61 (0.54, 0.67), 0.73 runs per run |
 | Double plays | Double-play leftover vs the player's own sprint speed, 2,501 hitter-seasons | on him as runner: r 0.00 (−0.03, 0.04) | on him as batter: r 0.43 (0.40, 0.46) |
 | Runners | Runner credit vs own sprint speed | r 0.46 | r 0.43 |
 | | The batter's side of the advancement leftover vs his own sprint speed | | r −0.23 (−0.26, −0.19) |
@@ -225,9 +225,9 @@ Reading:
 - **Statcast rule.** It takes a pitcher's credit to 0.92 with his contact. It triples what a fielder gets per run of measured fielding. Still short of one for one, because the model sees the ball only.
 - **Double plays.** Clean.
 - **Runner share.** The runner's own credit loses a little speed signal (0.46 → 0.43), because steals and other running now weigh more beside a smaller advancement piece. The gain is on the batter's side: that piece is about how the ball was hit.
-- **Wild pitches.** Catchers' credit moves toward their blocking. The same piece also carries pitch difficulty (r 0.33), which is the pitcher's. A fixed share cannot separate them.
+- **Wild pitches.** Catchers' credit moves toward their blocking. The same piece also carries pitch difficulty (r 0.33), which is the pitcher's. A fixed share cannot separate them. Of seven fixed rules compared afterwards, v2's leaves the smallest gap between a catcher's credit and his own blocking (1.38 runs a season; scorer's rule 1.79; 15% of both pooled, battery-running's per-pitch share, 1.78; half of both pooled 1.43).
 
-Not validated here: steals split, framing against an outside record (no Savant framing board on disk), the 0.465.
+Not validated here: the steals split, framing against an outside record (no Savant framing board on disk), the 0.465.
 
 ### 5. Known stories under v2
 
@@ -252,21 +252,21 @@ Not validated here: steals split, framing against an outside record (no Savant f
 | CC Sabathia, CLE (367 outs) | 2.85 | 2.66 | 4.4 per 200 IP |
 | CC Sabathia, MIL (392 outs) | 4.72 | 4.38 | 6.7 per 200 IP |
 
-Ramirez gains in Boston because v1 had charged him, as a runner, for 3 runs of his team-mates' ball quality. In Los Angeles he loses 3.5 batting runs, mostly double plays now booked on him.
+Ramirez gains in Boston: as a runner he carries 3.1 fewer runs of negative advancement leftover, and as a batter he gets +1.5 from his 0.55 share. In Los Angeles he loses 3.5 batting runs: 1.8 from double plays now booked on him and 1.7 from his share of a negative advancement leftover.
 
 **2025:**
 
 | | v1 | v2, Retrosheet rule | + Statcast rule | + framing |
 | --- | --- | --- | --- | --- |
 | Pete Crow-Armstrong | 4.12 | 3.80 | 4.70 | 4.70 |
-| Cal Raleigh | 7.89 | 7.89 | 7.87 | 8.60 |
+| Cal Raleigh | 7.89 | 7.89 | 7.87 | 8.71 |
 
 - **Crow-Armstrong:** running credit falls from +3.9 to +2.1 runs (runner share). Fielding goes from −0.1 to +8.9 runs under the Statcast rule. Statcast's own count has him at +22, so v2 still under-credits him.
-- **Raleigh:** batting 55.8 → 51.7 and running −5.8 → −2.5 cancel. Catcher credit goes from +1.3 to +8.3 runs with framing (+7.3).
+- **Raleigh:** batting 55.8 → 51.7 and running −5.8 → −2.5 cancel. Catcher credit goes from +1.3 to +9.4 runs with framing (+8.4).
 
 ### What was tried
 
-One ladder of seven steps. Three extra configurations (Statcast rule; with framing; by-type shares). Three team-level sensitivity rows. One runner share (0.45) with one sensitivity (0.75). One wild-pitch share (0.5). No setting was tuned against 2015-2025. The double count (b0) was found while building, not planned.
+One ladder of seven steps. Three extra configurations (Statcast rule; with framing; by-type shares). Three team-level sensitivity rows. One runner share (0.45) with one sensitivity (0.75). One wild-pitch share (0.5); seven fixed wild-pitch rules were compared against Savant blocking afterwards, which is a check of the choice, not a blind test. No setting was tuned against 2015-2025. The double count (b0) was found while building, not planned.
 
 What is fitted, and where: 0.465 and the two schedule coefficients, by the prior study on 1998-2014. The 0.93 half-innings count comes from each season's own games and is not fitted to wins. The 0.45 comes from 2016-2025 physical data [read: agents/play-validate-run/RESULT.md] and changes no team total. Statcast tables are cross-fitted inside each season.
 
@@ -286,7 +286,7 @@ What is fitted, and where: 0.465 and the two schedule coefficients, by the prior
 - **The validation checks share data with the rules.** The Statcast rule is built from exit velocity and launch angle and then checked against Savant's expected wOBA, which uses the same inputs; that row is close to a definition. The independent ones are outs above average (knows fielder positions), sprint speed, and blocking (itself a Savant model).
 - **Fielder play is "from the ball alone".** No starting positions; one flat park rate per park from one season. Brenton Doyle gets −15 runs where Statcast counts +5; the largest gap among regulars is 21 runs, SD 5.9. About half of a regular fielder's credit is chance [read: agents/adv-bip/RESULT.md].
 - **Shares that are assumed:** runner 0.45 (range to 0.75), steals 0.5 (0.35 to 0.75), wild pitches 0.5. Each moves 1 to 2 runs per player-season.
-- **Framing** rests on zone-model, whose write-up was unfinished and whose mover test had 8 catchers. It changed under me once (a 2024 refit). I re-ran after it settled; 2025 values are unchanged.
+- **Framing** rests on zone-model alone. Its values changed during my work (a refit took 2025 regulars from SD 5.1 to 6.5 runs); the final ones are used. How much of a catcher's number is really his pitchers is weakly pinned down (1-19%) [read: agents/zone-model/RESULT.md]. No outside framing record was checked.
 - **Statcast evidence is two seasons.** 2024 was added late and replicates 2025.
 - **Coding risk.** One implementation. The v1 rebuild matches the prior exactly, and every seam is asserted, but the Statcast and framing joins have no second implementation. The doubleheader repair assumes a catcher and pitcher appear together in only one game of the day.
 - **Double plays.** Only ground-ball double plays are flagged. Line-drive double plays stay in the runner's leftover.

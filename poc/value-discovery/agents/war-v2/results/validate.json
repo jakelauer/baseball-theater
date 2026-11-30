@@ -158,5 +158,44 @@
 			0.345
 		],
 		"SD of the move per catcher-season (runs)": 1.1
+	},
+	"5. fixed wild-pitch / passed-ball rules on the catcher's side (7 rules compared after the rule was chosen; Savant blocking is a model)": {
+		"catcher-seasons": 389,
+		"SD of his own blocking (runs)": 2.03,
+		"scorer: passed balls only (v1)": {
+			"runs credited per run of his own blocking": 0.2,
+			"runs credited per run of pitch difficulty (should be 0)": 0.06,
+			"typical gap between credit and his own blocking (RMS runs per catcher-season)": 1.79
+		},
+		"passed balls + half of wild pitches (v2)": {
+			"runs credited per run of his own blocking": 0.6,
+			"runs credited per run of pitch difficulty (should be 0)": 0.51,
+			"typical gap between credit and his own blocking (RMS runs per catcher-season)": 1.38
+		},
+		"passed balls + a quarter of wild pitches": {
+			"runs credited per run of his own blocking": 0.4,
+			"runs credited per run of pitch difficulty (should be 0)": 0.29,
+			"typical gap between credit and his own blocking (RMS runs per catcher-season)": 1.5
+		},
+		"15% of both pooled (battery-running's per-pitch share)": {
+			"runs credited per run of his own blocking": 0.15,
+			"runs credited per run of pitch difficulty (should be 0)": 0.14,
+			"typical gap between credit and his own blocking (RMS runs per catcher-season)": 1.78
+		},
+		"30% of both pooled": {
+			"runs credited per run of his own blocking": 0.3,
+			"runs credited per run of pitch difficulty (should be 0)": 0.29,
+			"typical gap between credit and his own blocking (RMS runs per catcher-season)": 1.58
+		},
+		"half of both pooled": {
+			"runs credited per run of his own blocking": 0.5,
+			"runs credited per run of pitch difficulty (should be 0)": 0.48,
+			"typical gap between credit and his own blocking (RMS runs per catcher-season)": 1.43
+		},
+		"all of both": {
+			"runs credited per run of his own blocking": 1.0,
+			"runs credited per run of pitch difficulty (should be 0)": 0.97,
+			"typical gap between credit and his own blocking (RMS runs per catcher-season)": 1.74
+		}
 	}
 }
