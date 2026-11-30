@@ -1,0 +1,455 @@
+{
+	"W3 coefficients": {
+		"batters": 0.806,
+		"pitchers": 0.962
+	},
+	"schedule remainder coefficients after W3-full": {
+		"batters": 0.296,
+		"pitchers": 0.024
+	},
+	"conservation": {
+		"v2.1": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 0.986
+		},
+		"W1 step 90": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 1.158
+		},
+		"W1 linear 90": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 1.073
+		},
+		"W1 step 95": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 1.1
+		},
+		"W1 linear 95": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 1.046
+		},
+		"W1 step 98": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 1.054
+		},
+		"W1 linear 98": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 1.022
+		},
+		"W2 k=0.25": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 1.042
+		},
+		"W2 k=0.5": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 1.146
+		},
+		"W2 k=0.75": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 1.287
+		},
+		"W2 k=1.0": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 1.455
+		},
+		"W6 team": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 1.476
+		},
+		"W6 player": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 1.641
+		},
+		"W5 90 k=0": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 1.856
+		},
+		"W5 90 k=100": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 1.62
+		},
+		"W5 90 k=400": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 1.591
+		},
+		"W5 95 k=0": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 1.784
+		},
+		"W5 95 k=100": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 1.612
+		},
+		"W5 95 k=400": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 1.59
+		},
+		"W5 98 k=0": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 1.686
+		},
+		"W5 98 k=100": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 1.6
+		},
+		"W5 98 k=400": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 1.586
+		},
+		"W3pp": {
+			"largest |league-season RAA total|, runs": 3.78,
+			"SD of both teams' RAA summed per game, runs": 0.986
+		},
+		"W3full": {
+			"largest |league-season RAA total|, runs": 27.33,
+			"SD of both teams' RAA summed per game, runs": 1.117
+		},
+		"W3full, schedule dropped": {
+			"largest |league-season RAA total|, runs": 0.0,
+			"SD of both teams' RAA summed per game, runs": 1.058
+		},
+		"W2 k=0.75 + W3full": {
+			"largest |league-season RAA total|, runs": 27.33,
+			"SD of both teams' RAA summed per game, runs": 1.384
+		},
+		"W5 90 k=100 + W3full": {
+			"largest |league-season RAA total|, runs": 27.33,
+			"SD of both teams' RAA summed per game, runs": 1.623
+		},
+		"W6 team + W3full": {
+			"largest |league-season RAA total|, runs": 27.33,
+			"SD of both teams' RAA summed per game, runs": 1.565
+		},
+		"W6 player + W3full": {
+			"largest |league-season RAA total|, runs": 27.33,
+			"SD of both teams' RAA summed per game, runs": 1.722
+		}
+	},
+	"v2.1 rebuilt from the ledger vs build21, max |diff| wins per stint": 1.7763568394002505e-14,
+	"reset": {
+		"W1 step 90": {
+			"mean league-season gap per role before re-centring, runs (bat, pit, fld)": [
+				94.1,
+				-105.0,
+				186.8
+			],
+			"mean |gap|": [
+				160.7,
+				144.8,
+				186.8
+			],
+			"mean all-role gap": 176.0
+		},
+		"W1 linear 90": {
+			"mean league-season gap per role before re-centring, runs (bat, pit, fld)": [
+				76.7,
+				-77.2,
+				118.8
+			],
+			"mean |gap|": [
+				117.8,
+				105.7,
+				118.8
+			],
+			"mean all-role gap": 118.3
+		},
+		"W1 step 95": {
+			"mean league-season gap per role before re-centring, runs (bat, pit, fld)": [
+				104.4,
+				-93.6,
+				124.4
+			],
+			"mean |gap|": [
+				138.7,
+				118.0,
+				124.4
+			],
+			"mean all-role gap": 135.2
+		},
+		"W1 linear 95": {
+			"mean league-season gap per role before re-centring, runs (bat, pit, fld)": [
+				63.5,
+				-60.7,
+				81.9
+			],
+			"mean |gap|": [
+				96.6,
+				87.0,
+				81.9
+			],
+			"mean all-role gap": 84.6
+		},
+		"W1 step 98": {
+			"mean league-season gap per role before re-centring, runs (bat, pit, fld)": [
+				77.8,
+				-69.0,
+				76.2
+			],
+			"mean |gap|": [
+				106.0,
+				94.5,
+				76.2
+			],
+			"mean all-role gap": 85.1
+		},
+		"W1 linear 98": {
+			"mean league-season gap per role before re-centring, runs (bat, pit, fld)": [
+				46.9,
+				-45.7,
+				48.4
+			],
+			"mean |gap|": [
+				74.9,
+				70.2,
+				48.4
+			],
+			"mean all-role gap": 49.6
+		},
+		"W2 k=0.25": {
+			"mean league-season gap per role before re-centring, runs (bat, pit, fld)": [
+				-27.8,
+				72.2,
+				47.8
+			],
+			"mean |gap|": [
+				46.6,
+				73.6,
+				47.8
+			],
+			"mean all-role gap": 92.2
+		},
+		"W2 k=0.5": {
+			"mean league-season gap per role before re-centring, runs (bat, pit, fld)": [
+				-55.7,
+				144.4,
+				95.6
+			],
+			"mean |gap|": [
+				93.1,
+				147.1,
+				95.6
+			],
+			"mean all-role gap": 184.3
+		},
+		"W2 k=0.75": {
+			"mean league-season gap per role before re-centring, runs (bat, pit, fld)": [
+				-83.5,
+				216.6,
+				143.4
+			],
+			"mean |gap|": [
+				139.7,
+				220.7,
+				143.4
+			],
+			"mean all-role gap": 276.5
+		},
+		"W2 k=1.0": {
+			"mean league-season gap per role before re-centring, runs (bat, pit, fld)": [
+				-111.4,
+				288.8,
+				191.2
+			],
+			"mean |gap|": [
+				186.3,
+				294.2,
+				191.2
+			],
+			"mean all-role gap": 368.6
+		},
+		"W6 team": {
+			"mean league-season gap per role before re-centring, runs (bat, pit, fld)": [
+				-98.7,
+				284.7,
+				188.6
+			],
+			"mean |gap|": [
+				178.0,
+				289.7,
+				188.6
+			],
+			"mean all-role gap": 374.5
+		},
+		"W6 player": {
+			"mean league-season gap per role before re-centring, runs (bat, pit, fld)": [
+				-212.6,
+				-272.4,
+				171.6
+			],
+			"mean |gap|": [
+				236.4,
+				272.4,
+				171.6
+			],
+			"mean all-role gap": -313.3
+		},
+		"W2 k=0.75 + W3full": {
+			"mean league-season gap per role before re-centring, runs (bat, pit, fld)": [
+				119.5,
+				228.3,
+				143.4
+			],
+			"mean |gap|": [
+				157.7,
+				231.9,
+				143.4
+			],
+			"mean all-role gap": 491.2
+		},
+		"W6 team + W3full": {
+			"mean league-season gap per role before re-centring, runs (bat, pit, fld)": [
+				172.0,
+				300.9,
+				188.6
+			],
+			"mean |gap|": [
+				215.5,
+				305.2,
+				188.6
+			],
+			"mean all-role gap": 661.5
+		},
+		"W6 player + W3full": {
+			"mean league-season gap per role before re-centring, runs (bat, pit, fld)": [
+				12.5,
+				-258.8,
+				171.6
+			],
+			"mean |gap|": [
+				119.4,
+				258.8,
+				171.6
+			],
+			"mean all-role gap": -74.7
+		}
+	},
+	"W5 reset": {
+		"W5 90 k=0": {
+			"mean |league-season reset| runs, by role": {
+				"bat": 143.3,
+				"pit": 373.6,
+				"fld": 182.1
+			}
+		},
+		"W5 90 k=100": {
+			"mean |league-season reset| runs, by role": {
+				"bat": 101.8,
+				"pit": 90.5,
+				"fld": 164.5
+			}
+		},
+		"W5 90 k=400": {
+			"mean |league-season reset| runs, by role": {
+				"bat": 59.7,
+				"pit": 32.3,
+				"fld": 140.9
+			}
+		},
+		"W5 95 k=0": {
+			"mean |league-season reset| runs, by role": {
+				"bat": 113.4,
+				"pit": 315.4,
+				"fld": 120.1
+			}
+		},
+		"W5 95 k=100": {
+			"mean |league-season reset| runs, by role": {
+				"bat": 82.2,
+				"pit": 88.5,
+				"fld": 109.2
+			}
+		},
+		"W5 95 k=400": {
+			"mean |league-season reset| runs, by role": {
+				"bat": 49.3,
+				"pit": 32.1,
+				"fld": 95.1
+			}
+		},
+		"W5 98 k=0": {
+			"mean |league-season reset| runs, by role": {
+				"bat": 81.5,
+				"pit": 219.0,
+				"fld": 71.7
+			}
+		},
+		"W5 98 k=100": {
+			"mean |league-season reset| runs, by role": {
+				"bat": 59.9,
+				"pit": 87.5,
+				"fld": 66.3
+			}
+		},
+		"W5 98 k=400": {
+			"mean |league-season reset| runs, by role": {
+				"bat": 36.2,
+				"pit": 34.1,
+				"fld": 58.5
+			}
+		}
+	},
+	"W3-full size per player-season": {
+		"hitters 400+ PA": {
+			"SD W3-full term (runs)": 1.07,
+			"SD of its platoon-free version": 0.86,
+			"SD schedule term (runs)": 0.89,
+			"SD W3-full + schedule remainder": 1.13,
+			"corr W3 vs schedule": 0.109,
+			"n": 5703
+		},
+		"pitchers 400+ BF": {
+			"SD W3-full term (runs)": 1.33,
+			"SD of its platoon-free version": 1.2,
+			"SD schedule term (runs)": 1.08,
+			"SD W3-full + schedule remainder": 1.35,
+			"corr W3 vs schedule": 0.6,
+			"n": 4061
+		}
+	},
+	"schedule left after W3-full (held-out batter rows; slope of value on the schedule term: -1 = schedule untouched, 0 = absorbed)": {
+		"batting value without either term": -1.096,
+		"with W3-full term": -0.44
+	},
+	"same, pitchers": {
+		"without either": -0.821,
+		"with W3-full": -0.004
+	},
+	"team-season SD (runs): W3-full term, schedule term, corr": [
+		11.86,
+		9.19,
+		0.297
+	],
+	"fit-season (1998-2014) actual-wins RMSE, used for selection": {
+		"v2.1": 4.416,
+		"W1 step 90": 4.1001,
+		"W1 linear 90": 4.0052,
+		"W1 step 95": 4.1096,
+		"W1 linear 95": 4.0927,
+		"W1 step 98": 4.1336,
+		"W1 linear 98": 4.1881,
+		"W2 k=0.25": 3.5764,
+		"W2 k=0.5": 2.8934,
+		"W2 k=0.75": 2.4968,
+		"W2 k=1.0": 2.5234,
+		"W6 team": 2.5792,
+		"W6 player": 2.7659,
+		"W5 90 k=0": 4.1124,
+		"W5 90 k=100": 3.9734,
+		"W5 90 k=400": 4.1033,
+		"W5 95 k=0": 4.1434,
+		"W5 95 k=100": 4.0791,
+		"W5 95 k=400": 4.1802,
+		"W5 98 k=0": 4.1984,
+		"W5 98 k=100": 4.1804,
+		"W5 98 k=400": 4.2498,
+		"W3pp": 4.415,
+		"W3full": 4.4061,
+		"W3full, schedule dropped": 4.3958
+	},
+	"selected": {
+		"W1": "W1 linear 90",
+		"W2": "W2 k=0.75",
+		"best of W1/W2": "W2 k=0.75",
+		"W5": "W5 90 k=100"
+	}
+}

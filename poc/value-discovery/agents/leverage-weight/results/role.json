@@ -1,0 +1,109 @@
+{
+	"W2 role": {
+		"2015-2025 ex 2020": {
+			"rmse_N2x": 3.025,
+			"rmse_N0": 3.126,
+			"rmse_real": 4.811,
+			"slope": 0.855,
+			"top_tenth_over": 4.856,
+			"bottom_tenth_over": -3.301,
+			"paired vs v2.1": {
+				"N2x": [
+					0.825,
+					0.659,
+					0.985
+				],
+				"N0": [
+					0.409,
+					0.215,
+					0.589
+				],
+				"real": [
+					-0.004,
+					-0.178,
+					0.169
+				]
+			}
+		},
+		"1998-2014": {
+			"rmse_N2x": 3.078,
+			"rmse_N0": 3.127,
+			"rmse_real": 4.102,
+			"slope": 0.914,
+			"top_tenth_over": 2.786,
+			"bottom_tenth_over": -2.767,
+			"paired vs v2.1": {
+				"N2x": [
+					0.886,
+					0.748,
+					1.016
+				],
+				"N0": [
+					0.439,
+					0.293,
+					0.579
+				],
+				"real": [
+					-0.314,
+					-0.449,
+					-0.177
+				]
+			}
+		}
+	},
+	"W2 role k=0.5": {
+		"2015-2025 ex 2020": {
+			"rmse_N2x": 2.517,
+			"rmse_N0": 2.814,
+			"rmse_real": 4.744,
+			"slope": 0.883,
+			"top_tenth_over": 4.127,
+			"bottom_tenth_over": -2.286,
+			"paired vs v2.1": {
+				"N2x": [
+					0.318,
+					0.226,
+					0.403
+				],
+				"N0": [
+					0.097,
+					0.002,
+					0.188
+				],
+				"real": [
+					-0.071,
+					-0.16,
+					0.016
+				]
+			}
+		},
+		"1998-2014": {
+			"rmse_N2x": 2.528,
+			"rmse_N0": 2.784,
+			"rmse_real": 4.173,
+			"slope": 0.953,
+			"top_tenth_over": 2.142,
+			"bottom_tenth_over": -1.718,
+			"paired vs v2.1": {
+				"N2x": [
+					0.335,
+					0.265,
+					0.403
+				],
+				"N0": [
+					0.096,
+					0.02,
+					0.167
+				],
+				"real": [
+					-0.243,
+					-0.315,
+					-0.172
+				]
+			}
+		}
+	},
+	"W2 role: odd/even r of team change": 0.315,
+	"W2 role: change predicts residual, same games": 0.325,
+	"W2 role: change predicts residual, other games": 0.027
+}

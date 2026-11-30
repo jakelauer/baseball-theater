@@ -1,0 +1,182 @@
+{
+	"fit seasons": "1998-2014",
+	"table": [
+		{
+			"k": 50,
+			"model": "additive",
+			"share explained (per mille)": 6.531,
+			"slope of y on prediction": 0.758,
+			"PA": 3178782
+		},
+		{
+			"k": 100,
+			"model": "additive",
+			"share explained (per mille)": 7.105,
+			"slope of y on prediction": 0.833,
+			"PA": 3178782
+		},
+		{
+			"k": 200,
+			"model": "additive",
+			"share explained (per mille)": 7.44,
+			"slope of y on prediction": 0.937,
+			"PA": 3178782
+		},
+		{
+			"k": 400,
+			"model": "additive",
+			"share explained (per mille)": 7.335,
+			"slope of y on prediction": 1.064,
+			"PA": 3178782
+		},
+		{
+			"k": 800,
+			"model": "additive",
+			"share explained (per mille)": 6.729,
+			"slope of y on prediction": 1.174,
+			"PA": 3178782
+		},
+		{
+			"k": 1600,
+			"model": "additive",
+			"share explained (per mille)": 5.827,
+			"slope of y on prediction": 1.209,
+			"PA": 3178782
+		},
+		{
+			"k": 50,
+			"model": "additive+platoon",
+			"share explained (per mille)": 6.943,
+			"slope of y on prediction": 0.764,
+			"PA": 3178782
+		},
+		{
+			"k": 100,
+			"model": "additive+platoon",
+			"share explained (per mille)": 7.506,
+			"slope of y on prediction": 0.836,
+			"PA": 3178782
+		},
+		{
+			"k": 200,
+			"model": "additive+platoon",
+			"share explained (per mille)": 7.83,
+			"slope of y on prediction": 0.933,
+			"PA": 3178782
+		},
+		{
+			"k": 400,
+			"model": "additive+platoon",
+			"share explained (per mille)": 7.713,
+			"slope of y on prediction": 1.048,
+			"PA": 3178782
+		},
+		{
+			"k": 800,
+			"model": "additive+platoon",
+			"share explained (per mille)": 7.096,
+			"slope of y on prediction": 1.14,
+			"PA": 3178782
+		},
+		{
+			"k": 1600,
+			"model": "additive+platoon",
+			"share explained (per mille)": 6.185,
+			"slope of y on prediction": 1.162,
+			"PA": 3178782
+		},
+		{
+			"k": 50,
+			"model": "log5",
+			"share explained (per mille)": 6.51,
+			"slope of y on prediction": 0.74,
+			"PA": 3178782
+		},
+		{
+			"k": 100,
+			"model": "log5",
+			"share explained (per mille)": 7.13,
+			"slope of y on prediction": 0.811,
+			"PA": 3178782
+		},
+		{
+			"k": 200,
+			"model": "log5",
+			"share explained (per mille)": 7.491,
+			"slope of y on prediction": 0.906,
+			"PA": 3178782
+		},
+		{
+			"k": 400,
+			"model": "log5",
+			"share explained (per mille)": 7.387,
+			"slope of y on prediction": 1.016,
+			"PA": 3178782
+		},
+		{
+			"k": 800,
+			"model": "log5",
+			"share explained (per mille)": 6.762,
+			"slope of y on prediction": 1.101,
+			"PA": 3178782
+		},
+		{
+			"k": 1600,
+			"model": "log5",
+			"share explained (per mille)": 5.838,
+			"slope of y on prediction": 1.117,
+			"PA": 3178782
+		},
+		{
+			"k": 50,
+			"model": "log5+platoon",
+			"share explained (per mille)": 6.904,
+			"slope of y on prediction": 0.744,
+			"PA": 3178782
+		},
+		{
+			"k": 100,
+			"model": "log5+platoon",
+			"share explained (per mille)": 7.514,
+			"slope of y on prediction": 0.811,
+			"PA": 3178782
+		},
+		{
+			"k": 200,
+			"model": "log5+platoon",
+			"share explained (per mille)": 7.866,
+			"slope of y on prediction": 0.9,
+			"PA": 3178782
+		},
+		{
+			"k": 400,
+			"model": "log5+platoon",
+			"share explained (per mille)": 7.752,
+			"slope of y on prediction": 0.999,
+			"PA": 3178782
+		},
+		{
+			"k": 800,
+			"model": "log5+platoon",
+			"share explained (per mille)": 7.114,
+			"slope of y on prediction": 1.071,
+			"PA": 3178782
+		},
+		{
+			"k": 1600,
+			"model": "log5+platoon",
+			"share explained (per mille)": 6.177,
+			"slope of y on prediction": 1.077,
+			"PA": 3178782
+		}
+	],
+	"best": {
+		"k": 200,
+		"model": "log5+platoon",
+		"share explained (per mille)": 7.866,
+		"slope of y on prediction": 0.9,
+		"PA": 3178782
+	},
+	"KC8: corr of log5-minus-additive with strikeout-rate product (k=400), mean over seasons": -0.148,
+	"SD of log5-minus-additive per PA (runs), mean": 0.0049
+}

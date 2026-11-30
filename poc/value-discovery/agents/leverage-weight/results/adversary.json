@@ -1,0 +1,118 @@
+{
+	"team-seasons held out": 300,
+	"conservation: largest |league-season sum of team credit| (runs)": 0.0,
+	"unweighted": {
+		"N2x": 2.892,
+		"N0": 3.203,
+		"real": 5.024,
+		"slope": 0.859,
+		"top tenth over": 4.65,
+		"bottom tenth over": -2.84
+	},
+	"W1 linear 90": {
+		"N2x": 3.459,
+		"N0": 3.868,
+		"real": 4.751,
+		"slope": 0.854,
+		"top tenth over": 4.31,
+		"bottom tenth over": -2.76
+	},
+	"W2 k=0.75": {
+		"N2x": 4.725,
+		"N0": 4.071,
+		"real": 3.092,
+		"slope": 0.877,
+		"top tenth over": 2.96,
+		"bottom tenth over": -2.81
+	},
+	"W2 k=1": {
+		"N2x": 5.748,
+		"N0": 4.974,
+		"real": 3.224,
+		"slope": 0.858,
+		"top tenth over": 3.7,
+		"bottom tenth over": -3.89
+	},
+	"change vs own unweighted version [diff, 2.5%, 97.5%]": {
+		"W1 linear 90": {
+			"N2x": [
+				0.567,
+				0.383,
+				0.744
+			],
+			"N0": [
+				0.666,
+				0.481,
+				0.863
+			],
+			"real": [
+				-0.273,
+				-0.49,
+				-0.063
+			],
+			"top tenth change": -0.34,
+			"bottom tenth change": 0.08
+		},
+		"W2 k=0.75": {
+			"N2x": [
+				1.833,
+				1.452,
+				2.247
+			],
+			"N0": [
+				0.869,
+				0.488,
+				1.262
+			],
+			"real": [
+				-1.932,
+				-2.346,
+				-1.505
+			],
+			"top tenth change": -1.69,
+			"bottom tenth change": 0.03
+		},
+		"W2 k=1": {
+			"N2x": [
+				2.855,
+				2.376,
+				3.376
+			],
+			"N0": [
+				1.771,
+				1.286,
+				2.256
+			],
+			"real": [
+				-1.8,
+				-2.282,
+				-1.355
+			],
+			"top tenth change": -0.95,
+			"bottom tenth change": -1.04
+		}
+	},
+	"main pipeline: change vs v2.1": {
+		"W1 linear 90": {
+			"N2x": 0.502,
+			"N0": 0.642,
+			"real": -0.295,
+			"top tenth change": -0.13,
+			"bottom tenth change": 1.07
+		},
+		"W2 k=0.75": {
+			"N2x": 1.628,
+			"N0": 0.643,
+			"real": -2.126,
+			"top tenth change": -2.01,
+			"bottom tenth change": 1.13
+		},
+		"W2 k=1.0": {
+			"N2x": 2.547,
+			"N0": 1.432,
+			"real": -2.253,
+			"top tenth change": -1.95,
+			"bottom tenth change": 0.44
+		}
+	}
+}

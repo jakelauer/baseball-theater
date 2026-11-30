@@ -1,0 +1,1126 @@
+{
+	"who moves (2015-2025 ex 2020, stints; difference = variant - v2.1 WAR)": [
+		{
+			"group": "hitters 300+ PA (all)",
+			"n": 2674,
+			"v2.1 mean WAR": 2.03,
+			"W1 step 95: mean": 0.0,
+			"W1 step 95: SD": 0.44,
+			"W2 k=1.0: mean": 0.03,
+			"W2 k=1.0: SD": 0.86,
+			"W1 linear 90: mean": 0.0,
+			"W1 linear 90: SD": 0.38,
+			"W2 k=0.75: mean": 0.02,
+			"W2 k=0.75: SD": 0.65,
+			"W5 90 k=100: mean": 0.01,
+			"W5 90 k=100: SD": 0.45,
+			"W6 team: mean": 0.03,
+			"W6 team: SD": 0.86,
+			"W6 player: mean": -0.03,
+			"W6 player: SD": 0.77,
+			"W3pp: mean": -0.01,
+			"W3pp: SD": 0.03,
+			"W3full: mean": 0.01,
+			"W3full: SD": 0.1,
+			"W2 k=0.75 + W3full: mean": 0.03,
+			"W2 k=0.75 + W3full: SD": 0.65,
+			"W5 90 k=100 + W3full: mean": 0.02,
+			"W5 90 k=100 + W3full: SD": 0.46,
+			"W6 team + W3full: mean": 0.04,
+			"W6 team + W3full: SD": 0.86,
+			"W6 player + W3full: mean": -0.02,
+			"W6 player + W3full: SD": 0.76
+		},
+		{
+			"group": "hitters: most PAs in decided games or vs position players (top tenth)",
+			"n": 268,
+			"v2.1 mean WAR": 1.06,
+			"W1 step 95: mean": 0.03,
+			"W1 step 95: SD": 0.45,
+			"W2 k=1.0: mean": -0.02,
+			"W2 k=1.0: SD": 0.78,
+			"W1 linear 90: mean": 0.03,
+			"W1 linear 90: SD": 0.37,
+			"W2 k=0.75: mean": -0.01,
+			"W2 k=0.75: SD": 0.59,
+			"W5 90 k=100: mean": 0.01,
+			"W5 90 k=100: SD": 0.42,
+			"W6 team: mean": -0.02,
+			"W6 team: SD": 0.8,
+			"W6 player: mean": 0.05,
+			"W6 player: SD": 0.71,
+			"W3pp: mean": -0.0,
+			"W3pp: SD": 0.06,
+			"W3full: mean": -0.04,
+			"W3full: SD": 0.08,
+			"W2 k=0.75 + W3full: mean": -0.05,
+			"W2 k=0.75 + W3full: SD": 0.59,
+			"W5 90 k=100 + W3full: mean": -0.02,
+			"W5 90 k=100 + W3full: SD": 0.42,
+			"W6 team + W3full: mean": -0.06,
+			"W6 team + W3full: SD": 0.8,
+			"W6 player + W3full: mean": 0.02,
+			"W6 player + W3full: SD": 0.71
+		},
+		{
+			"group": "hitters on bottom-tenth teams",
+			"n": 249,
+			"v2.1 mean WAR": 0.94,
+			"W1 step 95: mean": 0.09,
+			"W1 step 95: SD": 0.43,
+			"W2 k=1.0: mean": 0.12,
+			"W2 k=1.0: SD": 0.82,
+			"W1 linear 90: mean": 0.09,
+			"W1 linear 90: SD": 0.36,
+			"W2 k=0.75: mean": 0.09,
+			"W2 k=0.75: SD": 0.62,
+			"W5 90 k=100: mean": 0.11,
+			"W5 90 k=100: SD": 0.43,
+			"W6 team: mean": 0.11,
+			"W6 team: SD": 0.84,
+			"W6 player: mean": 0.19,
+			"W6 player: SD": 0.71,
+			"W3pp: mean": 0.0,
+			"W3pp: SD": 0.03,
+			"W3full: mean": 0.01,
+			"W3full: SD": 0.08,
+			"W2 k=0.75 + W3full: mean": 0.09,
+			"W2 k=0.75 + W3full: SD": 0.63,
+			"W5 90 k=100 + W3full: mean": 0.11,
+			"W5 90 k=100 + W3full: SD": 0.44,
+			"W6 team + W3full: mean": 0.11,
+			"W6 team + W3full: SD": 0.86,
+			"W6 player + W3full: mean": 0.19,
+			"W6 player + W3full: SD": 0.72
+		},
+		{
+			"group": "hitters on top-tenth teams",
+			"n": 269,
+			"v2.1 mean WAR": 3.24,
+			"W1 step 95: mean": -0.03,
+			"W1 step 95: SD": 0.45,
+			"W2 k=1.0: mean": -0.06,
+			"W2 k=1.0: SD": 0.92,
+			"W1 linear 90: mean": -0.04,
+			"W1 linear 90: SD": 0.38,
+			"W2 k=0.75: mean": -0.04,
+			"W2 k=0.75: SD": 0.69,
+			"W5 90 k=100: mean": -0.05,
+			"W5 90 k=100: SD": 0.48,
+			"W6 team: mean": -0.02,
+			"W6 team: SD": 0.94,
+			"W6 player: mean": -0.26,
+			"W6 player: SD": 0.86,
+			"W3pp: mean": -0.01,
+			"W3pp: SD": 0.03,
+			"W3full: mean": -0.02,
+			"W3full: SD": 0.09,
+			"W2 k=0.75 + W3full: mean": -0.05,
+			"W2 k=0.75 + W3full: SD": 0.69,
+			"W5 90 k=100 + W3full: mean": -0.06,
+			"W5 90 k=100 + W3full: SD": 0.47,
+			"W6 team + W3full: mean": -0.03,
+			"W6 team + W3full: SD": 0.93,
+			"W6 player + W3full: mean": -0.26,
+			"W6 player + W3full: SD": 0.84
+		},
+		{
+			"group": "hitters: best tenth by v2.1 WAR per PA, on bottom-tenth teams",
+			"n": 37,
+			"v2.1 mean WAR": 3.76,
+			"W1 step 95: mean": 0.01,
+			"W1 step 95: SD": 0.54,
+			"W2 k=1.0: mean": 0.14,
+			"W2 k=1.0: SD": 0.86,
+			"W1 linear 90: mean": -0.01,
+			"W1 linear 90: SD": 0.44,
+			"W2 k=0.75: mean": 0.1,
+			"W2 k=0.75: SD": 0.65,
+			"W5 90 k=100: mean": -0.02,
+			"W5 90 k=100: SD": 0.55,
+			"W6 team: mean": 0.16,
+			"W6 team: SD": 0.89,
+			"W6 player: mean": -0.23,
+			"W6 player: SD": 0.77,
+			"W3pp: mean": -0.0,
+			"W3pp: SD": 0.01,
+			"W3full: mean": 0.08,
+			"W3full: SD": 0.11,
+			"W2 k=0.75 + W3full: mean": 0.18,
+			"W2 k=0.75 + W3full: SD": 0.66,
+			"W5 90 k=100 + W3full: mean": 0.05,
+			"W5 90 k=100 + W3full: SD": 0.53,
+			"W6 team + W3full: mean": 0.25,
+			"W6 team + W3full: SD": 0.9,
+			"W6 player + W3full: mean": -0.17,
+			"W6 player + W3full: SD": 0.76
+		},
+		{
+			"group": "platoon-type hitters (300-450 PA)",
+			"n": 1078,
+			"v2.1 mean WAR": 1.05,
+			"W1 step 95: mean": 0.01,
+			"W1 step 95: SD": 0.39,
+			"W2 k=1.0: mean": 0.01,
+			"W2 k=1.0: SD": 0.73,
+			"W1 linear 90: mean": 0.01,
+			"W1 linear 90: SD": 0.33,
+			"W2 k=0.75: mean": 0.01,
+			"W2 k=0.75: SD": 0.55,
+			"W5 90 k=100: mean": 0.02,
+			"W5 90 k=100: SD": 0.37,
+			"W6 team: mean": 0.01,
+			"W6 team: SD": 0.74,
+			"W6 player: mean": 0.05,
+			"W6 player: SD": 0.65,
+			"W3pp: mean": -0.0,
+			"W3pp: SD": 0.04,
+			"W3full: mean": -0.01,
+			"W3full: SD": 0.07,
+			"W2 k=0.75 + W3full: mean": -0.0,
+			"W2 k=0.75 + W3full: SD": 0.55,
+			"W5 90 k=100 + W3full: mean": 0.0,
+			"W5 90 k=100 + W3full: SD": 0.38,
+			"W6 team + W3full: mean": 0.0,
+			"W6 team + W3full: SD": 0.74,
+			"W6 player + W3full: mean": 0.04,
+			"W6 player + W3full: SD": 0.65
+		},
+		{
+			"group": "starters 100+ IP",
+			"n": 1217,
+			"v2.1 mean WAR": 2.38,
+			"W1 step 95: mean": 0.07,
+			"W1 step 95: SD": 0.37,
+			"W2 k=1.0: mean": -0.2,
+			"W2 k=1.0: SD": 0.63,
+			"W1 linear 90: mean": 0.06,
+			"W1 linear 90: SD": 0.32,
+			"W2 k=0.75: mean": -0.15,
+			"W2 k=0.75: SD": 0.47,
+			"W5 90 k=100: mean": 0.07,
+			"W5 90 k=100: SD": 0.31,
+			"W6 team: mean": -0.2,
+			"W6 team: SD": 0.63,
+			"W6 player: mean": 0.0,
+			"W6 player: SD": 0.64,
+			"W3pp: mean": -0.0,
+			"W3pp: SD": 0.0,
+			"W3full: mean": 0.09,
+			"W3full: SD": 0.09,
+			"W2 k=0.75 + W3full: mean": -0.07,
+			"W2 k=0.75 + W3full: SD": 0.48,
+			"W5 90 k=100 + W3full: mean": 0.16,
+			"W5 90 k=100 + W3full: SD": 0.32,
+			"W6 team + W3full: mean": -0.12,
+			"W6 team + W3full: SD": 0.63,
+			"W6 player + W3full: mean": 0.08,
+			"W6 player + W3full: SD": 0.64
+		},
+		{
+			"group": "starters 100+ IP on top-tenth teams",
+			"n": 126,
+			"v2.1 mean WAR": 3.34,
+			"W1 step 95: mean": 0.28,
+			"W1 step 95: SD": 0.37,
+			"W2 k=1.0: mean": -0.15,
+			"W2 k=1.0: SD": 0.61,
+			"W1 linear 90: mean": 0.26,
+			"W1 linear 90: SD": 0.31,
+			"W2 k=0.75: mean": -0.11,
+			"W2 k=0.75: SD": 0.46,
+			"W5 90 k=100: mean": 0.15,
+			"W5 90 k=100: SD": 0.29,
+			"W6 team: mean": -0.13,
+			"W6 team: SD": 0.61,
+			"W6 player: mean": 0.1,
+			"W6 player: SD": 0.61,
+			"W3pp: mean": -0.0,
+			"W3pp: SD": 0.0,
+			"W3full: mean": 0.05,
+			"W3full: SD": 0.09,
+			"W2 k=0.75 + W3full: mean": -0.07,
+			"W2 k=0.75 + W3full: SD": 0.47,
+			"W5 90 k=100 + W3full: mean": 0.21,
+			"W5 90 k=100 + W3full: SD": 0.3,
+			"W6 team + W3full: mean": -0.09,
+			"W6 team + W3full: SD": 0.63,
+			"W6 player + W3full: mean": 0.14,
+			"W6 player + W3full: SD": 0.62
+		},
+		{
+			"group": "starters 100+ IP on bottom-tenth teams",
+			"n": 108,
+			"v2.1 mean WAR": 1.13,
+			"W1 step 95: mean": -0.17,
+			"W1 step 95: SD": 0.32,
+			"W2 k=1.0: mean": -0.17,
+			"W2 k=1.0: SD": 0.68,
+			"W1 linear 90: mean": -0.15,
+			"W1 linear 90: SD": 0.27,
+			"W2 k=0.75: mean": -0.12,
+			"W2 k=0.75: SD": 0.51,
+			"W5 90 k=100: mean": 0.01,
+			"W5 90 k=100: SD": 0.27,
+			"W6 team: mean": -0.18,
+			"W6 team: SD": 0.68,
+			"W6 player: mean": 0.0,
+			"W6 player: SD": 0.69,
+			"W3pp: mean": 0.0,
+			"W3pp: SD": 0.0,
+			"W3full: mean": 0.14,
+			"W3full: SD": 0.11,
+			"W2 k=0.75 + W3full: mean": 0.0,
+			"W2 k=0.75 + W3full: SD": 0.52,
+			"W5 90 k=100 + W3full: mean": 0.15,
+			"W5 90 k=100 + W3full: SD": 0.27,
+			"W6 team + W3full: mean": -0.06,
+			"W6 team + W3full: SD": 0.68,
+			"W6 player + W3full: mean": 0.13,
+			"W6 player + W3full: SD": 0.69
+		},
+		{
+			"group": "relievers 40+ IP",
+			"n": 2014,
+			"v2.1 mean WAR": 0.61,
+			"W1 step 95: mean": -0.08,
+			"W1 step 95: SD": 0.33,
+			"W2 k=1.0: mean": 0.09,
+			"W2 k=1.0: SD": 0.79,
+			"W1 linear 90: mean": -0.07,
+			"W1 linear 90: SD": 0.27,
+			"W2 k=0.75: mean": 0.07,
+			"W2 k=0.75: SD": 0.59,
+			"W5 90 k=100: mean": -0.03,
+			"W5 90 k=100: SD": 0.3,
+			"W6 team: mean": 0.09,
+			"W6 team: SD": 0.78,
+			"W6 player: mean": -0.02,
+			"W6 player: SD": 0.59,
+			"W3pp: mean": -0.0,
+			"W3pp: SD": 0.0,
+			"W3full: mean": -0.03,
+			"W3full: SD": 0.06,
+			"W2 k=0.75 + W3full: mean": 0.04,
+			"W2 k=0.75 + W3full: SD": 0.6,
+			"W5 90 k=100 + W3full: mean": -0.06,
+			"W5 90 k=100 + W3full: SD": 0.3,
+			"W6 team + W3full: mean": 0.06,
+			"W6 team + W3full: SD": 0.79,
+			"W6 player + W3full: mean": -0.05,
+			"W6 player + W3full: SD": 0.59
+		},
+		{
+			"group": "high-leverage relievers (40+ IP, mean LI 1.5+)",
+			"n": 442,
+			"v2.1 mean WAR": 1.0,
+			"W1 step 95: mean": -0.11,
+			"W1 step 95: SD": 0.33,
+			"W2 k=1.0: mean": 0.65,
+			"W2 k=1.0: SD": 1.04,
+			"W1 linear 90: mean": -0.09,
+			"W1 linear 90: SD": 0.25,
+			"W2 k=0.75: mean": 0.5,
+			"W2 k=0.75: SD": 0.78,
+			"W5 90 k=100: mean": 0.02,
+			"W5 90 k=100: SD": 0.28,
+			"W6 team: mean": 0.65,
+			"W6 team: SD": 1.03,
+			"W6 player: mean": 0.13,
+			"W6 player: SD": 0.49,
+			"W3pp: mean": -0.0,
+			"W3pp: SD": 0.0,
+			"W3full: mean": -0.01,
+			"W3full: SD": 0.05,
+			"W2 k=0.75 + W3full: mean": 0.49,
+			"W2 k=0.75 + W3full: SD": 0.79,
+			"W5 90 k=100 + W3full: mean": 0.01,
+			"W5 90 k=100 + W3full: SD": 0.28,
+			"W6 team + W3full: mean": 0.65,
+			"W6 team + W3full: SD": 1.04,
+			"W6 player + W3full: mean": 0.13,
+			"W6 player + W3full: SD": 0.5
+		},
+		{
+			"group": "low-leverage relievers (40+ IP, mean LI under 0.8)",
+			"n": 414,
+			"v2.1 mean WAR": 0.22,
+			"W1 step 95: mean": -0.05,
+			"W1 step 95: SD": 0.37,
+			"W2 k=1.0: mean": -0.13,
+			"W2 k=1.0: SD": 0.52,
+			"W1 linear 90: mean": -0.05,
+			"W1 linear 90: SD": 0.31,
+			"W2 k=0.75: mean": -0.1,
+			"W2 k=0.75: SD": 0.39,
+			"W5 90 k=100: mean": -0.06,
+			"W5 90 k=100: SD": 0.34,
+			"W6 team: mean": -0.13,
+			"W6 team: SD": 0.52,
+			"W6 player: mean": -0.16,
+			"W6 player: SD": 0.67,
+			"W3pp: mean": -0.0,
+			"W3pp: SD": 0.0,
+			"W3full: mean": -0.04,
+			"W3full: SD": 0.06,
+			"W2 k=0.75 + W3full: mean": -0.13,
+			"W2 k=0.75 + W3full: SD": 0.4,
+			"W5 90 k=100 + W3full: mean": -0.1,
+			"W5 90 k=100 + W3full: SD": 0.35,
+			"W6 team + W3full: mean": -0.16,
+			"W6 team + W3full: SD": 0.53,
+			"W6 player + W3full: mean": -0.2,
+			"W6 player + W3full: SD": 0.68
+		}
+	],
+	"named, 2025": [
+		{
+			"variant": "W2 k=0.75",
+			"player": "Tyler Alexander",
+			"v2.1": 0.61,
+			"variant WAR": -1.68,
+			"change": -2.29
+		},
+		{
+			"variant": "W2 k=0.75",
+			"player": "Luke Jackson",
+			"v2.1": -0.07,
+			"variant WAR": -1.82,
+			"change": -1.75
+		},
+		{
+			"variant": "W2 k=0.75",
+			"player": "Lenyn Sosa",
+			"v2.1": 1.19,
+			"variant WAR": -0.52,
+			"change": -1.71
+		},
+		{
+			"variant": "W2 k=0.75",
+			"player": "Matt McLain",
+			"v2.1": 1.52,
+			"variant WAR": -0.11,
+			"change": -1.63
+		},
+		{
+			"variant": "W2 k=0.75",
+			"player": "Austin Riley",
+			"v2.1": 1.15,
+			"variant WAR": -0.46,
+			"change": -1.61
+		},
+		{
+			"variant": "W2 k=0.75",
+			"player": "Aroldis Chapman",
+			"v2.1": 2.34,
+			"variant WAR": 3.98,
+			"change": 1.64
+		},
+		{
+			"variant": "W2 k=0.75",
+			"player": "Javier Sanoja",
+			"v2.1": 0.28,
+			"variant WAR": 1.95,
+			"change": 1.67
+		},
+		{
+			"variant": "W2 k=0.75",
+			"player": "Jorge Polanco",
+			"v2.1": 2.59,
+			"variant WAR": 4.31,
+			"change": 1.72
+		},
+		{
+			"variant": "W2 k=0.75",
+			"player": "Andres Munoz",
+			"v2.1": 1.22,
+			"variant WAR": 2.97,
+			"change": 1.75
+		},
+		{
+			"variant": "W2 k=0.75",
+			"player": "Freddie Freeman",
+			"v2.1": 3.56,
+			"variant WAR": 5.35,
+			"change": 1.79
+		},
+		{
+			"variant": "W5 90 k=100",
+			"player": "Nick Kurtz",
+			"v2.1": 4.97,
+			"variant WAR": 3.67,
+			"change": -1.3
+		},
+		{
+			"variant": "W5 90 k=100",
+			"player": "Anthony Volpe",
+			"v2.1": 1.16,
+			"variant WAR": 0.07,
+			"change": -1.1
+		},
+		{
+			"variant": "W5 90 k=100",
+			"player": "Spencer Bivens",
+			"v2.1": 0.48,
+			"variant WAR": -0.5,
+			"change": -0.98
+		},
+		{
+			"variant": "W5 90 k=100",
+			"player": "Grant Anderson",
+			"v2.1": 0.35,
+			"variant WAR": -0.62,
+			"change": -0.97
+		},
+		{
+			"variant": "W5 90 k=100",
+			"player": "Ozzie Albies",
+			"v2.1": 2.78,
+			"variant WAR": 1.83,
+			"change": -0.95
+		},
+		{
+			"variant": "W5 90 k=100",
+			"player": "Brent Rooker",
+			"v2.1": 1.86,
+			"variant WAR": 2.84,
+			"change": 0.98
+		},
+		{
+			"variant": "W5 90 k=100",
+			"player": "Vladimir Guerrero",
+			"v2.1": 3.53,
+			"variant WAR": 4.59,
+			"change": 1.06
+		},
+		{
+			"variant": "W5 90 k=100",
+			"player": "Ryan O'Hearn",
+			"v2.1": 1.94,
+			"variant WAR": 3.05,
+			"change": 1.11
+		},
+		{
+			"variant": "W5 90 k=100",
+			"player": "Pete Alonso",
+			"v2.1": 2.89,
+			"variant WAR": 4.08,
+			"change": 1.19
+		},
+		{
+			"variant": "W5 90 k=100",
+			"player": "Oneil Cruz",
+			"v2.1": 1.63,
+			"variant WAR": 3.15,
+			"change": 1.52
+		},
+		{
+			"variant": "W6 team",
+			"player": "Tyler Alexander",
+			"v2.1": 0.61,
+			"variant WAR": -2.41,
+			"change": -3.02
+		},
+		{
+			"variant": "W6 team",
+			"player": "Lenyn Sosa",
+			"v2.1": 1.19,
+			"variant WAR": -1.05,
+			"change": -2.24
+		},
+		{
+			"variant": "W6 team",
+			"player": "Luke Jackson",
+			"v2.1": -0.07,
+			"variant WAR": -2.28,
+			"change": -2.21
+		},
+		{
+			"variant": "W6 team",
+			"player": "Matt McLain",
+			"v2.1": 1.52,
+			"variant WAR": -0.6,
+			"change": -2.12
+		},
+		{
+			"variant": "W6 team",
+			"player": "Austin Riley",
+			"v2.1": 1.15,
+			"variant WAR": -0.97,
+			"change": -2.11
+		},
+		{
+			"variant": "W6 team",
+			"player": "Andres Munoz",
+			"v2.1": 1.22,
+			"variant WAR": 3.31,
+			"change": 2.1
+		},
+		{
+			"variant": "W6 team",
+			"player": "Pete Alonso",
+			"v2.1": 2.89,
+			"variant WAR": 5.03,
+			"change": 2.14
+		},
+		{
+			"variant": "W6 team",
+			"player": "Josh Hader",
+			"v2.1": 1.22,
+			"variant WAR": 3.4,
+			"change": 2.18
+		},
+		{
+			"variant": "W6 team",
+			"player": "Javier Sanoja",
+			"v2.1": 0.28,
+			"variant WAR": 2.53,
+			"change": 2.25
+		},
+		{
+			"variant": "W6 team",
+			"player": "Freddie Freeman",
+			"v2.1": 3.56,
+			"variant WAR": 5.91,
+			"change": 2.35
+		},
+		{
+			"variant": "W3full",
+			"player": "Kerry Carpenter",
+			"v2.1": 1.55,
+			"variant WAR": 1.24,
+			"change": -0.31
+		},
+		{
+			"variant": "W3full",
+			"player": "Rowdy Tellez",
+			"v2.1": -0.02,
+			"variant WAR": -0.26,
+			"change": -0.24
+		},
+		{
+			"variant": "W3full",
+			"player": "Colt Keith",
+			"v2.1": 1.66,
+			"variant WAR": 1.42,
+			"change": -0.24
+		},
+		{
+			"variant": "W3full",
+			"player": "Nathan Lukes",
+			"v2.1": 1.21,
+			"variant WAR": 1.0,
+			"change": -0.21
+		},
+		{
+			"variant": "W3full",
+			"player": "Addison Barger",
+			"v2.1": 2.07,
+			"variant WAR": 1.87,
+			"change": -0.2
+		},
+		{
+			"variant": "W3full",
+			"player": "Bryce Harper",
+			"v2.1": 3.06,
+			"variant WAR": 3.38,
+			"change": 0.32
+		},
+		{
+			"variant": "W3full",
+			"player": "Jacob deGrom",
+			"v2.1": 4.49,
+			"variant WAR": 4.81,
+			"change": 0.32
+		},
+		{
+			"variant": "W3full",
+			"player": "Jake Irvin",
+			"v2.1": -0.5,
+			"variant WAR": -0.12,
+			"change": 0.38
+		},
+		{
+			"variant": "W3full",
+			"player": "Shohei Ohtani",
+			"v2.1": 9.15,
+			"variant WAR": 9.57,
+			"change": 0.43
+		},
+		{
+			"variant": "W3full",
+			"player": "Kyle Schwarber",
+			"v2.1": 4.94,
+			"variant WAR": 5.39,
+			"change": 0.46
+		}
+	],
+	"repeatability of the difference (v2.1 row = the WAR itself), regulars 400+ PA or BF, 1998-2025 ex 2020": {
+		"v2.1": {
+			"odd/even r": 0.484,
+			"season reliability (Spearman-Brown)": 0.652,
+			"year-to-year r": 0.512,
+			"SD of the season difference (regulars)": 1.868,
+			"n": 9761
+		},
+		"W1 step 95": {
+			"odd/even r": 0.036,
+			"season reliability (Spearman-Brown)": 0.069,
+			"year-to-year r": 0.071,
+			"SD of the season difference (regulars)": 0.437,
+			"n": 9761
+		},
+		"W2 k=1.0": {
+			"odd/even r": 0.027,
+			"season reliability (Spearman-Brown)": 0.052,
+			"year-to-year r": 0.044,
+			"SD of the season difference (regulars)": 0.816,
+			"n": 9761
+		},
+		"W1 linear 90": {
+			"odd/even r": 0.041,
+			"season reliability (Spearman-Brown)": 0.079,
+			"year-to-year r": 0.084,
+			"SD of the season difference (regulars)": 0.367,
+			"n": 9761
+		},
+		"W2 k=0.75": {
+			"odd/even r": 0.027,
+			"season reliability (Spearman-Brown)": 0.053,
+			"year-to-year r": 0.044,
+			"SD of the season difference (regulars)": 0.612,
+			"n": 9761
+		},
+		"W5 90 k=100": {
+			"odd/even r": -0.722,
+			"season reliability (Spearman-Brown)": -5.183,
+			"year-to-year r": 0.018,
+			"SD of the season difference (regulars)": 0.432,
+			"n": 9761
+		},
+		"W6 team": {
+			"odd/even r": 0.026,
+			"season reliability (Spearman-Brown)": 0.051,
+			"year-to-year r": 0.043,
+			"SD of the season difference (regulars)": 0.815,
+			"n": 9761
+		},
+		"W6 player": {
+			"odd/even r": 0.031,
+			"season reliability (Spearman-Brown)": 0.061,
+			"year-to-year r": 0.071,
+			"SD of the season difference (regulars)": 0.745,
+			"n": 9761
+		},
+		"W3pp": {
+			"odd/even r": 0.132,
+			"season reliability (Spearman-Brown)": 0.234,
+			"year-to-year r": 0.211,
+			"SD of the season difference (regulars)": 0.011,
+			"n": 9761
+		},
+		"W3full": {
+			"odd/even r": 0.474,
+			"season reliability (Spearman-Brown)": 0.643,
+			"year-to-year r": 0.494,
+			"SD of the season difference (regulars)": 0.118,
+			"n": 9761
+		},
+		"W2 k=0.75 + W3full": {
+			"odd/even r": 0.027,
+			"season reliability (Spearman-Brown)": 0.053,
+			"year-to-year r": 0.046,
+			"SD of the season difference (regulars)": 0.616,
+			"n": 9761
+		},
+		"W5 90 k=100 + W3full": {
+			"odd/even r": -0.7,
+			"season reliability (Spearman-Brown)": -4.664,
+			"year-to-year r": 0.071,
+			"SD of the season difference (regulars)": 0.451,
+			"n": 9761
+		},
+		"W6 team + W3full": {
+			"odd/even r": 0.024,
+			"season reliability (Spearman-Brown)": 0.047,
+			"year-to-year r": 0.041,
+			"SD of the season difference (regulars)": 0.816,
+			"n": 9761
+		},
+		"W6 player + W3full": {
+			"odd/even r": 0.027,
+			"season reliability (Spearman-Brown)": 0.052,
+			"year-to-year r": 0.069,
+			"SD of the season difference (regulars)": 0.744,
+			"n": 9761
+		}
+	},
+	"repeatability among relievers (150+ BF), with W2 split into role and timing parts": {
+		"W2 k=1.0 (all)": {
+			"odd/even r": 0.141,
+			"year-to-year r": 0.179,
+			"SD (wins)": 0.865,
+			"n": 4979
+		},
+		"role part (W2 k=1.0 - W6 player)": {
+			"odd/even r": 0.341,
+			"year-to-year r": 0.346,
+			"SD (wins)": 0.47,
+			"n": 4979
+		},
+		"timing part (W6 player - v2.1)": {
+			"odd/even r": 0.015,
+			"year-to-year r": 0.007,
+			"SD (wins)": 0.622,
+			"n": 4979
+		},
+		"W6 team": {
+			"odd/even r": 0.141,
+			"year-to-year r": 0.18,
+			"SD (wins)": 0.864,
+			"n": 4979
+		},
+		"W1 linear 90": {
+			"odd/even r": 0.044,
+			"year-to-year r": 0.041,
+			"SD (wins)": 0.289,
+			"n": 4979
+		},
+		"W3full": {
+			"odd/even r": 0.456,
+			"year-to-year r": 0.401,
+			"SD (wins)": 0.06,
+			"n": 4979
+		}
+	},
+	"team-quality bias, stints 300+ PA or BF, 1998-2025 ex 2020": {
+		"W1 step 95": {
+			"corr(difference per 600, team quality without him)": [
+				-0.002,
+				-0.02,
+				0.018
+			],
+			"slope on team quality, own v2.1 rate held fixed (wins per 600 per team win)": [
+				-0.0008,
+				-0.0016,
+				-0.0
+			],
+			"corr, above-average players only": -0.001,
+			"corr, below-average players only": -0.036
+		},
+		"W2 k=1.0": {
+			"corr(difference per 600, team quality without him)": [
+				-0.002,
+				-0.019,
+				0.016
+			],
+			"slope on team quality, own v2.1 rate held fixed (wins per 600 per team win)": [
+				-0.0007,
+				-0.0023,
+				0.001
+			],
+			"corr, above-average players only": -0.0,
+			"corr, below-average players only": -0.003
+		},
+		"W1 linear 90": {
+			"corr(difference per 600, team quality without him)": [
+				-0.005,
+				-0.022,
+				0.014
+			],
+			"slope on team quality, own v2.1 rate held fixed (wins per 600 per team win)": [
+				-0.0008,
+				-0.0015,
+				-0.0002
+			],
+			"corr, above-average players only": -0.004,
+			"corr, below-average players only": -0.047
+		},
+		"W2 k=0.75": {
+			"corr(difference per 600, team quality without him)": [
+				-0.001,
+				-0.019,
+				0.016
+			],
+			"slope on team quality, own v2.1 rate held fixed (wins per 600 per team win)": [
+				-0.0005,
+				-0.0017,
+				0.0006
+			],
+			"corr, above-average players only": -0.0,
+			"corr, below-average players only": -0.003
+		},
+		"W5 90 k=100": {
+			"corr(difference per 600, team quality without him)": [
+				-0.024,
+				-0.041,
+				-0.006
+			],
+			"slope on team quality, own v2.1 rate held fixed (wins per 600 per team win)": [
+				-0.0011,
+				-0.0018,
+				-0.0003
+			],
+			"corr, above-average players only": -0.023,
+			"corr, below-average players only": -0.037
+		},
+		"W6 team": {
+			"corr(difference per 600, team quality without him)": [
+				0.003,
+				-0.015,
+				0.02
+			],
+			"slope on team quality, own v2.1 rate held fixed (wins per 600 per team win)": [
+				-0.0004,
+				-0.0019,
+				0.0012
+			],
+			"corr, above-average players only": 0.004,
+			"corr, below-average players only": 0.001
+		},
+		"W6 player": {
+			"corr(difference per 600, team quality without him)": [
+				-0.031,
+				-0.048,
+				-0.013
+			],
+			"slope on team quality, own v2.1 rate held fixed (wins per 600 per team win)": [
+				0.0007,
+				-0.0005,
+				0.002
+			],
+			"corr, above-average players only": -0.023,
+			"corr, below-average players only": 0.007
+		},
+		"W3pp": {
+			"corr(difference per 600, team quality without him)": [
+				-0.054,
+				-0.076,
+				-0.037
+			],
+			"slope on team quality, own v2.1 rate held fixed (wins per 600 per team win)": [
+				-0.0001,
+				-0.0001,
+				-0.0001
+			],
+			"corr, above-average players only": -0.049,
+			"corr, below-average players only": -0.052
+		},
+		"W3full": {
+			"corr(difference per 600, team quality without him)": [
+				-0.163,
+				-0.18,
+				-0.147
+			],
+			"slope on team quality, own v2.1 rate held fixed (wins per 600 per team win)": [
+				-0.002,
+				-0.0022,
+				-0.0018
+			],
+			"corr, above-average players only": -0.171,
+			"corr, below-average players only": -0.143
+		},
+		"W2 k=0.75 + W3full": {
+			"corr(difference per 600, team quality without him)": [
+				-0.026,
+				-0.043,
+				-0.009
+			],
+			"slope on team quality, own v2.1 rate held fixed (wins per 600 per team win)": [
+				-0.0025,
+				-0.0036,
+				-0.0013
+			],
+			"corr, above-average players only": -0.026,
+			"corr, below-average players only": -0.024
+		},
+		"W5 90 k=100 + W3full": {
+			"corr(difference per 600, team quality without him)": [
+				-0.058,
+				-0.077,
+				-0.041
+			],
+			"slope on team quality, own v2.1 rate held fixed (wins per 600 per team win)": [
+				-0.0028,
+				-0.0037,
+				-0.0021
+			],
+			"corr, above-average players only": -0.059,
+			"corr, below-average players only": -0.065
+		},
+		"W6 team + W3full": {
+			"corr(difference per 600, team quality without him)": [
+				-0.015,
+				-0.032,
+				0.002
+			],
+			"slope on team quality, own v2.1 rate held fixed (wins per 600 per team win)": [
+				-0.0022,
+				-0.0039,
+				-0.0007
+			],
+			"corr, above-average players only": -0.015,
+			"corr, below-average players only": -0.014
+		},
+		"W6 player + W3full": {
+			"corr(difference per 600, team quality without him)": [
+				-0.05,
+				-0.067,
+				-0.032
+			],
+			"slope on team quality, own v2.1 rate held fixed (wins per 600 per team win)": [
+				-0.001,
+				-0.0023,
+				0.0002
+			],
+			"corr, above-average players only": -0.043,
+			"corr, below-average players only": -0.008
+		}
+	},
+	"movers: does a player's difference change with his team's quality?": {
+		"n moves": 1896,
+		"W1 step 95": {
+			"slope of change in difference per 600 on change in team quality, own change held fixed": [
+				-0.0008,
+				-0.0028,
+				0.0011
+			],
+			"mean change, moved to a team 10+ wins better": -0.052,
+			"n up": 551,
+			"mean change, moved to a team 10+ wins worse": -0.028,
+			"n down": 471
+		},
+		"W2 k=1.0": {
+			"slope of change in difference per 600 on change in team quality, own change held fixed": [
+				-0.0012,
+				-0.0048,
+				0.0023
+			],
+			"mean change, moved to a team 10+ wins better": -0.029,
+			"n up": 551,
+			"mean change, moved to a team 10+ wins worse": 0.044,
+			"n down": 471
+		},
+		"W1 linear 90": {
+			"slope of change in difference per 600 on change in team quality, own change held fixed": [
+				-0.0011,
+				-0.0028,
+				0.0006
+			],
+			"mean change, moved to a team 10+ wins better": -0.047,
+			"n up": 551,
+			"mean change, moved to a team 10+ wins worse": -0.018,
+			"n down": 471
+		},
+		"W2 k=0.75": {
+			"slope of change in difference per 600 on change in team quality, own change held fixed": [
+				-0.0009,
+				-0.0035,
+				0.0018
+			],
+			"mean change, moved to a team 10+ wins better": -0.022,
+			"n up": 551,
+			"mean change, moved to a team 10+ wins worse": 0.033,
+			"n down": 471
+		},
+		"W5 90 k=100": {
+			"slope of change in difference per 600 on change in team quality, own change held fixed": [
+				-0.001,
+				-0.0027,
+				0.001
+			],
+			"mean change, moved to a team 10+ wins better": -0.06,
+			"n up": 551,
+			"mean change, moved to a team 10+ wins worse": -0.024,
+			"n down": 471
+		},
+		"W6 team": {
+			"slope of change in difference per 600 on change in team quality, own change held fixed": [
+				-0.0009,
+				-0.0042,
+				0.003
+			],
+			"mean change, moved to a team 10+ wins better": -0.022,
+			"n up": 551,
+			"mean change, moved to a team 10+ wins worse": 0.038,
+			"n down": 471
+		},
+		"W6 player": {
+			"slope of change in difference per 600 on change in team quality, own change held fixed": [
+				-0.0006,
+				-0.0036,
+				0.0027
+			],
+			"mean change, moved to a team 10+ wins better": -0.014,
+			"n up": 551,
+			"mean change, moved to a team 10+ wins worse": 0.06,
+			"n down": 471
+		},
+		"W3pp": {
+			"slope of change in difference per 600 on change in team quality, own change held fixed": [
+				-0.0001,
+				-0.0002,
+				-0.0
+			],
+			"mean change, moved to a team 10+ wins better": -0.001,
+			"n up": 551,
+			"mean change, moved to a team 10+ wins worse": 0.002,
+			"n down": 471
+		},
+		"W3full": {
+			"slope of change in difference per 600 on change in team quality, own change held fixed": [
+				-0.0017,
+				-0.0021,
+				-0.0013
+			],
+			"mean change, moved to a team 10+ wins better": -0.03,
+			"n up": 551,
+			"mean change, moved to a team 10+ wins worse": 0.038,
+			"n down": 471
+		},
+		"W2 k=0.75 + W3full": {
+			"slope of change in difference per 600 on change in team quality, own change held fixed": [
+				-0.0025,
+				-0.0052,
+				0.0001
+			],
+			"mean change, moved to a team 10+ wins better": -0.049,
+			"n up": 551,
+			"mean change, moved to a team 10+ wins worse": 0.069,
+			"n down": 471
+		},
+		"W5 90 k=100 + W3full": {
+			"slope of change in difference per 600 on change in team quality, own change held fixed": [
+				-0.0024,
+				-0.0044,
+				-0.0005
+			],
+			"mean change, moved to a team 10+ wins better": -0.085,
+			"n up": 551,
+			"mean change, moved to a team 10+ wins worse": 0.009,
+			"n down": 471
+		},
+		"W6 team + W3full": {
+			"slope of change in difference per 600 on change in team quality, own change held fixed": [
+				-0.0024,
+				-0.0059,
+				0.0011
+			],
+			"mean change, moved to a team 10+ wins better": -0.048,
+			"n up": 551,
+			"mean change, moved to a team 10+ wins worse": 0.072,
+			"n down": 471
+		},
+		"W6 player + W3full": {
+			"slope of change in difference per 600 on change in team quality, own change held fixed": [
+				-0.0019,
+				-0.0049,
+				0.0015
+			],
+			"mean change, moved to a team 10+ wins better": -0.037,
+			"n up": 551,
+			"mean change, moved to a team 10+ wins worse": 0.091,
+			"n down": 471
+		}
+	}
+}
