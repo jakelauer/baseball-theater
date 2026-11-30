@@ -1,0 +1,36 @@
+{
+ "n_team_seasons": 810,
+ "n_franchises": 30,
+ "tau2_U_all": 0.0803,
+ "share removed, slope fit 1998-2014, franchise share over all seasons (their statistic)": 0.435,
+ "share removed, slope fit 1998-2014, franchise share on 2015-2025 ex 2020 only": 0.161,
+ "tau2_U_test_only": 0.0604,
+ "franchise coverage identical": true,
+ "null (a) franchise-permuted style: median, p90, p95, p99": [
+  0.064,
+  0.184,
+  0.234,
+  0.321
+ ],
+ "null (a) p-value of observed": 0.0005,
+ "null (a), held-out statistic: median, p90, p95, p99": [
+  -0.009,
+  0.189,
+  0.255,
+  0.421
+ ],
+ "null (a) held-out p-value": 0.1375,
+ "null (b) years shuffled within franchise: median, p90, p95": [
+  0.192,
+  0.268,
+  0.282
+ ],
+ "null (b) share of draws >= observed": 0.0,
+ "one at a time (all-season statistic)": {
+  "k_allowed": -0.013,
+  "bb_allowed": 0.068,
+  "hr_allowed": 0.004,
+  "gdp_allowed": 0.234,
+  "sb_allowed": 0.046
+ }
+}

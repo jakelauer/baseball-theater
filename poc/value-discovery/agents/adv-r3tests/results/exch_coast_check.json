@@ -1,0 +1,79 @@
+{
+ "runs per win 1998-2014 (gain over a non-K out, same cell, weighted by event counts)": {
+  "hr": 10.91,
+  "3b": 11.03,
+  "2b": 11.31,
+  "1b": 10.96,
+  "bb": 11.06
+ },
+ "HR minus walk, runs per win, delete-a-group jackknife SE (50 game groups)": [
+  -0.15,
+  0.035
+ ],
+ "coasting": {
+  "fit 1998-2014": {
+   "all": {
+    "up 6+ late minus other late PAs (runs per PA)": -0.0019,
+    "ci": [
+     -0.0049,
+     0.0013
+    ],
+    "PAs in cell": 77021,
+    "up 6+ late minus all PAs": [
+     -0.005,
+     -0.008,
+     -0.0023
+    ],
+    "tied late minus all PAs": 0.0009
+   },
+   "position players pitching removed": {
+    "up 6+ late minus other late PAs (runs per PA)": -0.0022,
+    "ci": [
+     -0.005,
+     0.0015
+    ],
+    "PAs in cell": 76583,
+    "up 6+ late minus all PAs": [
+     -0.0053,
+     -0.0085,
+     -0.0025
+    ],
+    "tied late minus all PAs": 0.0009
+   }
+  },
+  "held out 2015-2025 ex 2020": {
+   "all": {
+    "up 6+ late minus other late PAs (runs per PA)": 0.0089,
+    "ci": [
+     0.0047,
+     0.0132
+    ],
+    "PAs in cell": 46781,
+    "up 6+ late minus all PAs": [
+     0.0054,
+     0.001,
+     0.0092
+    ],
+    "tied late minus all PAs": 0.0022
+   },
+   "position players pitching removed": {
+    "up 6+ late minus other late PAs (runs per PA)": 0.0014,
+    "ci": [
+     -0.0028,
+     0.0052
+    ],
+    "PAs in cell": 43461,
+    "up 6+ late minus all PAs": [
+     -0.002,
+     -0.0057,
+     0.0016
+    ],
+    "tied late minus all PAs": 0.0023
+   }
+  }
+ },
+ "position-player pitcher PAs faced, by era": {
+  "fit": 526,
+  "held out": 5786
+ }
+}

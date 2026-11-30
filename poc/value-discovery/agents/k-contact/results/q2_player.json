@@ -1,0 +1,2831 @@
+{
+ "n_regular_player_seasons": {
+  "fit 1998-2014": 3625,
+  "test 2015-2025": 2078
+ },
+ "n_2023_2025": 634,
+ "components_runs_per_600PA": {
+  "typegap": {
+   "fit 1998-2014": {
+    "mean": 0.056,
+    "sd": 0.453,
+    "p05_p95": [
+     -0.74,
+     0.76
+    ],
+    "odd_even_r": 0.711,
+    "full_season_reliability": 0.831,
+    "year_to_year_r": 0.762,
+    "n_pairs": 2598,
+    "stayed_r": 0.76,
+    "moved_r": 0.764,
+    "moved_ci": [
+     0.7062,
+     0.81
+    ],
+    "n_moved": 352,
+    "slope_on_k_share_per_10pts": 0.089,
+    "r_with_k_share": 0.158
+   },
+   "test 2015-2025": {
+    "mean": 0.049,
+    "sd": 0.384,
+    "p05_p95": [
+     -0.63,
+     0.66
+    ],
+    "odd_even_r": 0.666,
+    "full_season_reliability": 0.8,
+    "year_to_year_r": 0.706,
+    "n_pairs": 1133,
+    "stayed_r": 0.713,
+    "moved_r": 0.715,
+    "moved_ci": [
+     0.5904,
+     0.8022
+    ],
+    "n_moved": 129,
+    "slope_on_k_share_per_10pts": 0.04,
+    "r_with_k_share": 0.087
+   },
+   "2023-2025": {
+    "mean": 0.031,
+    "sd": 0.4,
+    "p05_p95": [
+     -0.66,
+     0.65
+    ],
+    "odd_even_r": 0.66,
+    "full_season_reliability": 0.795,
+    "year_to_year_r": 0.701,
+    "n_pairs": 275,
+    "stayed_r": 0.703,
+    "moved_r": 0.726,
+    "moved_ci": [
+     0.477,
+     0.8976
+    ],
+    "n_moved": 25,
+    "slope_on_k_share_per_10pts": 0.039,
+    "r_with_k_share": 0.081
+   }
+  },
+  "sit": {
+   "fit 1998-2014": {
+    "mean": 0.018,
+    "sd": 5.012,
+    "p05_p95": [
+     -8.51,
+     8.01
+    ],
+    "odd_even_r": 0.39,
+    "full_season_reliability": 0.561,
+    "year_to_year_r": 0.404,
+    "n_pairs": 2598,
+    "stayed_r": 0.41,
+    "moved_r": 0.335,
+    "moved_ci": [
+     0.2441,
+     0.4216
+    ],
+    "n_moved": 352,
+    "slope_on_k_share_per_10pts": -1.136,
+    "r_with_k_share": -0.182
+   },
+   "test 2015-2025": {
+    "mean": 0.073,
+    "sd": 4.467,
+    "p05_p95": [
+     -7.3,
+     7.33
+    ],
+    "odd_even_r": 0.273,
+    "full_season_reliability": 0.429,
+    "year_to_year_r": 0.247,
+    "n_pairs": 1133,
+    "stayed_r": 0.274,
+    "moved_r": 0.164,
+    "moved_ci": [
+     -0.0115,
+     0.3553
+    ],
+    "n_moved": 129,
+    "slope_on_k_share_per_10pts": -0.528,
+    "r_with_k_share": -0.098
+   },
+   "2023-2025": {
+    "mean": 0.031,
+    "sd": 4.29,
+    "p05_p95": [
+     -7.07,
+     7.21
+    ],
+    "odd_even_r": 0.237,
+    "full_season_reliability": 0.383,
+    "year_to_year_r": 0.214,
+    "n_pairs": 275,
+    "stayed_r": 0.206,
+    "moved_r": 0.308,
+    "moved_ci": [
+     -0.0625,
+     0.6321
+    ],
+    "n_moved": 25,
+    "slope_on_k_share_per_10pts": -0.504,
+    "r_with_k_share": -0.097
+   }
+  },
+  "left": {
+   "fit 1998-2014": {
+    "mean": 0.087,
+    "sd": 2.788,
+    "p05_p95": [
+     -4.45,
+     4.65
+    ],
+    "odd_even_r": 0.172,
+    "full_season_reliability": 0.294,
+    "year_to_year_r": 0.299,
+    "n_pairs": 2598,
+    "stayed_r": 0.315,
+    "moved_r": 0.259,
+    "moved_ci": [
+     0.1716,
+     0.367
+    ],
+    "n_moved": 352,
+    "slope_on_k_share_per_10pts": 0.03,
+    "r_with_k_share": 0.009
+   },
+   "test 2015-2025": {
+    "mean": 0.045,
+    "sd": 2.664,
+    "p05_p95": [
+     -4.37,
+     4.33
+    ],
+    "odd_even_r": 0.188,
+    "full_season_reliability": 0.316,
+    "year_to_year_r": 0.263,
+    "n_pairs": 1133,
+    "stayed_r": 0.279,
+    "moved_r": 0.188,
+    "moved_ci": [
+     0.0214,
+     0.3662
+    ],
+    "n_moved": 129,
+    "slope_on_k_share_per_10pts": -0.143,
+    "r_with_k_share": -0.045
+   },
+   "2023-2025": {
+    "mean": -0.044,
+    "sd": 2.62,
+    "p05_p95": [
+     -4.48,
+     4.1
+    ],
+    "odd_even_r": 0.196,
+    "full_season_reliability": 0.327,
+    "year_to_year_r": 0.282,
+    "n_pairs": 275,
+    "stayed_r": 0.298,
+    "moved_r": 0.197,
+    "moved_ci": [
+     -0.1869,
+     0.6083
+    ],
+    "n_moved": 25,
+    "slope_on_k_share_per_10pts": -0.274,
+    "r_with_k_share": -0.086
+   }
+  },
+  "re_minus_flat": {
+   "fit 1998-2014": {
+    "mean": 0.161,
+    "sd": 5.964,
+    "p05_p95": [
+     -10.09,
+     9.6
+    ],
+    "odd_even_r": 0.371,
+    "full_season_reliability": 0.541,
+    "year_to_year_r": 0.423,
+    "n_pairs": 2598,
+    "stayed_r": 0.442,
+    "moved_r": 0.315,
+    "moved_ci": [
+     0.2011,
+     0.4077
+    ],
+    "n_moved": 352,
+    "slope_on_k_share_per_10pts": -1.017,
+    "r_with_k_share": -0.137
+   },
+   "test 2015-2025": {
+    "mean": 0.167,
+    "sd": 5.341,
+    "p05_p95": [
+     -8.8,
+     8.52
+    ],
+    "odd_even_r": 0.271,
+    "full_season_reliability": 0.426,
+    "year_to_year_r": 0.243,
+    "n_pairs": 1133,
+    "stayed_r": 0.277,
+    "moved_r": 0.143,
+    "moved_ci": [
+     -0.0022,
+     0.2832
+    ],
+    "n_moved": 129,
+    "slope_on_k_share_per_10pts": -0.631,
+    "r_with_k_share": -0.098
+   },
+   "2023-2025": {
+    "mean": 0.018,
+    "sd": 5.256,
+    "p05_p95": [
+     -8.41,
+     8.61
+    ],
+    "odd_even_r": 0.262,
+    "full_season_reliability": 0.415,
+    "year_to_year_r": 0.237,
+    "n_pairs": 275,
+    "stayed_r": 0.245,
+    "moved_r": 0.339,
+    "moved_ci": [
+     0.0719,
+     0.6159
+    ],
+    "n_moved": 25,
+    "slope_on_k_share_per_10pts": -0.739,
+    "r_with_k_share": -0.116
+   }
+  },
+  "R": {
+   "fit 1998-2014": {
+    "mean": -0.082,
+    "sd": 4.635,
+    "p05_p95": [
+     -8.07,
+     7.18
+    ],
+    "odd_even_r": 0.403,
+    "full_season_reliability": 0.575,
+    "year_to_year_r": 0.407,
+    "n_pairs": 2598,
+    "stayed_r": 0.42,
+    "moved_r": 0.33,
+    "moved_ci": [
+     0.2445,
+     0.4051
+    ],
+    "n_moved": 352,
+    "slope_on_k_share_per_10pts": -1.067,
+    "r_with_k_share": -0.185
+   },
+   "test 2015-2025": {
+    "mean": 0.018,
+    "sd": 4.086,
+    "p05_p95": [
+     -6.99,
+     6.54
+    ],
+    "odd_even_r": 0.283,
+    "full_season_reliability": 0.441,
+    "year_to_year_r": 0.254,
+    "n_pairs": 1133,
+    "stayed_r": 0.289,
+    "moved_r": 0.143,
+    "moved_ci": [
+     -0.0089,
+     0.3
+    ],
+    "n_moved": 129,
+    "slope_on_k_share_per_10pts": -0.534,
+    "r_with_k_share": -0.109
+   },
+   "2023-2025": {
+    "mean": 0.046,
+    "sd": 3.99,
+    "p05_p95": [
+     -6.54,
+     6.67
+    ],
+    "odd_even_r": 0.267,
+    "full_season_reliability": 0.422,
+    "year_to_year_r": 0.226,
+    "n_pairs": 275,
+    "stayed_r": 0.214,
+    "moved_r": 0.341,
+    "moved_ci": [
+     -0.0745,
+     0.7218
+    ],
+    "n_moved": 25,
+    "slope_on_k_share_per_10pts": -0.547,
+    "r_with_k_share": -0.113
+   }
+  },
+  "opp": {
+   "fit 1998-2014": {
+    "mean": -0.118,
+    "sd": 4.527,
+    "p05_p95": [
+     -7.84,
+     6.96
+    ],
+    "odd_even_r": 0.428,
+    "full_season_reliability": 0.599,
+    "year_to_year_r": 0.426,
+    "n_pairs": 2598,
+    "stayed_r": 0.44,
+    "moved_r": 0.35,
+    "moved_ci": [
+     0.2634,
+     0.4281
+    ],
+    "n_moved": 352,
+    "slope_on_k_share_per_10pts": -0.925,
+    "r_with_k_share": -0.164
+   },
+   "test 2015-2025": {
+    "mean": -0.038,
+    "sd": 3.934,
+    "p05_p95": [
+     -6.55,
+     6.22
+    ],
+    "odd_even_r": 0.298,
+    "full_season_reliability": 0.459,
+    "year_to_year_r": 0.259,
+    "n_pairs": 1133,
+    "stayed_r": 0.299,
+    "moved_r": 0.128,
+    "moved_ci": [
+     -0.0528,
+     0.2657
+    ],
+    "n_moved": 129,
+    "slope_on_k_share_per_10pts": -0.247,
+    "r_with_k_share": -0.052
+   },
+   "2023-2025": {
+    "mean": 0.019,
+    "sd": 3.875,
+    "p05_p95": [
+     -6.29,
+     6.25
+    ],
+    "odd_even_r": 0.29,
+    "full_season_reliability": 0.45,
+    "year_to_year_r": 0.262,
+    "n_pairs": 275,
+    "stayed_r": 0.251,
+    "moved_r": 0.409,
+    "moved_ci": [
+     0.0495,
+     0.7066
+    ],
+    "n_moved": 25,
+    "slope_on_k_share_per_10pts": -0.318,
+    "r_with_k_share": -0.068
+   }
+  },
+  "style": {
+   "fit 1998-2014": {
+    "mean": 0.036,
+    "sd": 1.007,
+    "p05_p95": [
+     -1.66,
+     1.68
+    ],
+    "odd_even_r": 0.012,
+    "full_season_reliability": 0.025,
+    "year_to_year_r": 0.022,
+    "n_pairs": 2598,
+    "stayed_r": 0.025,
+    "moved_r": -0.031,
+    "moved_ci": [
+     -0.1319,
+     0.061
+    ],
+    "n_moved": 352,
+    "slope_on_k_share_per_10pts": -0.142,
+    "r_with_k_share": -0.113
+   },
+   "test 2015-2025": {
+    "mean": 0.056,
+    "sd": 1.025,
+    "p05_p95": [
+     -1.69,
+     1.71
+    ],
+    "odd_even_r": 0.022,
+    "full_season_reliability": 0.044,
+    "year_to_year_r": 0.056,
+    "n_pairs": 1133,
+    "stayed_r": 0.049,
+    "moved_r": 0.004,
+    "moved_ci": [
+     -0.1607,
+     0.1604
+    ],
+    "n_moved": 129,
+    "slope_on_k_share_per_10pts": -0.287,
+    "r_with_k_share": -0.233
+   },
+   "2023-2025": {
+    "mean": 0.027,
+    "sd": 1.005,
+    "p05_p95": [
+     -1.73,
+     1.62
+    ],
+    "odd_even_r": 0.017,
+    "full_season_reliability": 0.033,
+    "year_to_year_r": -0.059,
+    "n_pairs": 275,
+    "stayed_r": -0.075,
+    "moved_r": -0.121,
+    "moved_ci": [
+     -0.5652,
+     0.4955
+    ],
+    "n_moved": 25,
+    "slope_on_k_share_per_10pts": -0.229,
+    "r_with_k_share": -0.189
+   }
+  },
+  "mix": {
+   "fit 1998-2014": {
+    "mean": -0.097,
+    "sd": 0.215,
+    "p05_p95": [
+     -0.43,
+     0.25
+    ],
+    "odd_even_r": 0.391,
+    "full_season_reliability": 0.562,
+    "year_to_year_r": 0.377,
+    "n_pairs": 2598,
+    "stayed_r": 0.361,
+    "moved_r": 0.448,
+    "moved_ci": [
+     0.3346,
+     0.5312
+    ],
+    "n_moved": 352,
+    "slope_on_k_share_per_10pts": -0.139,
+    "r_with_k_share": -0.519
+   },
+   "test 2015-2025": {
+    "mean": -0.105,
+    "sd": 0.254,
+    "p05_p95": [
+     -0.54,
+     0.26
+    ],
+    "odd_even_r": 0.465,
+    "full_season_reliability": 0.634,
+    "year_to_year_r": 0.464,
+    "n_pairs": 1133,
+    "stayed_r": 0.478,
+    "moved_r": 0.456,
+    "moved_ci": [
+     0.3007,
+     0.6095
+    ],
+    "n_moved": 129,
+    "slope_on_k_share_per_10pts": -0.2,
+    "r_with_k_share": -0.653
+   },
+   "2023-2025": {
+    "mean": -0.101,
+    "sd": 0.235,
+    "p05_p95": [
+     -0.52,
+     0.23
+    ],
+    "odd_even_r": 0.325,
+    "full_season_reliability": 0.491,
+    "year_to_year_r": 0.323,
+    "n_pairs": 275,
+    "stayed_r": 0.292,
+    "moved_r": 0.46,
+    "moved_ci": [
+     0.0689,
+     0.7235
+    ],
+    "n_moved": 25,
+    "slope_on_k_share_per_10pts": -0.153,
+    "r_with_k_share": -0.539
+   }
+  },
+  "beh": {
+   "fit 1998-2014": {
+    "mean": 0.134,
+    "sd": 0.984,
+    "p05_p95": [
+     -1.51,
+     1.72
+    ],
+    "odd_even_r": 0.002,
+    "full_season_reliability": 0.004,
+    "year_to_year_r": -0.0,
+    "n_pairs": 2598,
+    "stayed_r": 0.004,
+    "moved_r": -0.057,
+    "moved_ci": [
+     -0.1399,
+     0.0368
+    ],
+    "n_moved": 352,
+    "slope_on_k_share_per_10pts": -0.003,
+    "r_with_k_share": -0.003
+   },
+   "test 2015-2025": {
+    "mean": 0.161,
+    "sd": 0.979,
+    "p05_p95": [
+     -1.49,
+     1.75
+    ],
+    "odd_even_r": -0.015,
+    "full_season_reliability": -0.031,
+    "year_to_year_r": 0.014,
+    "n_pairs": 1133,
+    "stayed_r": 0.012,
+    "moved_r": -0.038,
+    "moved_ci": [
+     -0.2133,
+     0.1375
+    ],
+    "n_moved": 129,
+    "slope_on_k_share_per_10pts": -0.088,
+    "r_with_k_share": -0.074
+   },
+   "2023-2025": {
+    "mean": 0.128,
+    "sd": 0.962,
+    "p05_p95": [
+     -1.55,
+     1.62
+    ],
+    "odd_even_r": -0.015,
+    "full_season_reliability": -0.031,
+    "year_to_year_r": -0.077,
+    "n_pairs": 275,
+    "stayed_r": -0.103,
+    "moved_r": -0.13,
+    "moved_ci": [
+     -0.6419,
+     0.4918
+    ],
+    "n_moved": 25,
+    "slope_on_k_share_per_10pts": -0.076,
+    "r_with_k_share": -0.065
+   }
+  },
+  "k_tax": {
+   "fit 1998-2014": {
+    "mean": 1.834,
+    "sd": 0.979,
+    "p05_p95": [
+     0.47,
+     3.62
+    ],
+    "odd_even_r": 0.292,
+    "full_season_reliability": 0.452,
+    "year_to_year_r": 0.412,
+    "n_pairs": 2598,
+    "stayed_r": 0.383,
+    "moved_r": 0.442,
+    "moved_ci": [
+     0.3485,
+     0.5282
+    ],
+    "n_moved": 352,
+    "slope_on_k_share_per_10pts": 0.779,
+    "r_with_k_share": 0.639
+   },
+   "test 2015-2025": {
+    "mean": 2.129,
+    "sd": 1.068,
+    "p05_p95": [
+     0.63,
+     4.1
+    ],
+    "odd_even_r": 0.28,
+    "full_season_reliability": 0.437,
+    "year_to_year_r": 0.341,
+    "n_pairs": 1133,
+    "stayed_r": 0.331,
+    "moved_r": 0.46,
+    "moved_ci": [
+     0.3145,
+     0.5862
+    ],
+    "n_moved": 129,
+    "slope_on_k_share_per_10pts": 0.76,
+    "r_with_k_share": 0.592
+   },
+   "2023-2025": {
+    "mean": 2.253,
+    "sd": 1.145,
+    "p05_p95": [
+     0.63,
+     4.42
+    ],
+    "odd_even_r": 0.342,
+    "full_season_reliability": 0.509,
+    "year_to_year_r": 0.352,
+    "n_pairs": 275,
+    "stayed_r": 0.314,
+    "moved_r": 0.543,
+    "moved_ci": [
+     0.2606,
+     0.7838
+    ],
+    "n_moved": 25,
+    "slope_on_k_share_per_10pts": 0.802,
+    "r_with_k_share": 0.579
+   }
+  },
+  "por": {
+   "fit 1998-2014": {
+    "mean": 6.175,
+    "sd": 3.964,
+    "p05_p95": [
+     -0.23,
+     12.91
+    ],
+    "odd_even_r": 0.078,
+    "full_season_reliability": 0.145,
+    "year_to_year_r": 0.137,
+    "n_pairs": 2598,
+    "stayed_r": 0.136,
+    "moved_r": 0.097,
+    "moved_ci": [
+     -0.0117,
+     0.2069
+    ],
+    "n_moved": 352,
+    "slope_on_k_share_per_10pts": -0.385,
+    "r_with_k_share": -0.078
+   },
+   "test 2015-2025": {
+    "mean": 5.375,
+    "sd": 3.75,
+    "p05_p95": [
+     -0.61,
+     11.71
+    ],
+    "odd_even_r": 0.098,
+    "full_season_reliability": 0.179,
+    "year_to_year_r": 0.119,
+    "n_pairs": 1133,
+    "stayed_r": 0.119,
+    "moved_r": -0.01,
+    "moved_ci": [
+     -0.1689,
+     0.1411
+    ],
+    "n_moved": 129,
+    "slope_on_k_share_per_10pts": -0.617,
+    "r_with_k_share": -0.137
+   },
+   "2023-2025": {
+    "mean": 5.01,
+    "sd": 3.758,
+    "p05_p95": [
+     -1.12,
+     11.18
+    ],
+    "odd_even_r": 0.142,
+    "full_season_reliability": 0.249,
+    "year_to_year_r": 0.148,
+    "n_pairs": 275,
+    "stayed_r": 0.131,
+    "moved_r": 0.159,
+    "moved_ci": [
+     -0.2359,
+     0.4612
+    ],
+    "n_moved": 25,
+    "slope_on_k_share_per_10pts": -0.774,
+    "r_with_k_share": -0.17
+   }
+  },
+  "por_adv": {
+   "fit 1998-2014": {
+    "mean": 6.894,
+    "sd": 2.463,
+    "p05_p95": [
+     3.26,
+     11.28
+    ],
+    "odd_even_r": 0.167,
+    "full_season_reliability": 0.286,
+    "year_to_year_r": 0.263,
+    "n_pairs": 2598,
+    "stayed_r": 0.292,
+    "moved_r": 0.165,
+    "moved_ci": [
+     0.0648,
+     0.2588
+    ],
+    "n_moved": 352,
+    "slope_on_k_share_per_10pts": -0.524,
+    "r_with_k_share": -0.171
+   },
+   "test 2015-2025": {
+    "mean": 6.168,
+    "sd": 2.282,
+    "p05_p95": [
+     2.72,
+     10.02
+    ],
+    "odd_even_r": 0.149,
+    "full_season_reliability": 0.26,
+    "year_to_year_r": 0.191,
+    "n_pairs": 1133,
+    "stayed_r": 0.214,
+    "moved_r": 0.064,
+    "moved_ci": [
+     -0.0996,
+     0.2204
+    ],
+    "n_moved": 129,
+    "slope_on_k_share_per_10pts": -0.794,
+    "r_with_k_share": -0.29
+   },
+   "2023-2025": {
+    "mean": 6.052,
+    "sd": 2.238,
+    "p05_p95": [
+     2.66,
+     9.76
+    ],
+    "odd_even_r": 0.153,
+    "full_season_reliability": 0.265,
+    "year_to_year_r": 0.269,
+    "n_pairs": 275,
+    "stayed_r": 0.297,
+    "moved_r": 0.051,
+    "moved_ci": [
+     -0.3396,
+     0.3762
+    ],
+    "n_moved": 25,
+    "slope_on_k_share_per_10pts": -0.837,
+    "r_with_k_share": -0.309
+   }
+  },
+  "por_dp": {
+   "fit 1998-2014": {
+    "mean": -5.597,
+    "sd": 2.353,
+    "p05_p95": [
+     -9.77,
+     -2.1
+    ],
+    "odd_even_r": 0.307,
+    "full_season_reliability": 0.47,
+    "year_to_year_r": 0.438,
+    "n_pairs": 2598,
+    "stayed_r": 0.445,
+    "moved_r": 0.421,
+    "moved_ci": [
+     0.3373,
+     0.5038
+    ],
+    "n_moved": 352,
+    "slope_on_k_share_per_10pts": 0.705,
+    "r_with_k_share": 0.241
+   },
+   "test 2015-2025": {
+    "mean": -4.999,
+    "sd": 2.124,
+    "p05_p95": [
+     -8.75,
+     -1.78
+    ],
+    "odd_even_r": 0.3,
+    "full_season_reliability": 0.461,
+    "year_to_year_r": 0.406,
+    "n_pairs": 1133,
+    "stayed_r": 0.436,
+    "moved_r": 0.252,
+    "moved_ci": [
+     0.0923,
+     0.3953
+    ],
+    "n_moved": 129,
+    "slope_on_k_share_per_10pts": 0.542,
+    "r_with_k_share": 0.213
+   },
+   "2023-2025": {
+    "mean": -4.758,
+    "sd": 2.073,
+    "p05_p95": [
+     -8.24,
+     -1.61
+    ],
+    "odd_even_r": 0.287,
+    "full_season_reliability": 0.446,
+    "year_to_year_r": 0.391,
+    "n_pairs": 275,
+    "stayed_r": 0.4,
+    "moved_r": 0.26,
+    "moved_ci": [
+     -0.1273,
+     0.5884
+    ],
+    "n_moved": 25,
+    "slope_on_k_share_per_10pts": 0.455,
+    "r_with_k_share": 0.181
+   }
+  },
+  "por_roe": {
+   "fit 1998-2014": {
+    "mean": 4.878,
+    "sd": 2.594,
+    "p05_p95": [
+     1.22,
+     9.58
+    ],
+    "odd_even_r": 0.053,
+    "full_season_reliability": 0.101,
+    "year_to_year_r": 0.11,
+    "n_pairs": 2598,
+    "stayed_r": 0.102,
+    "moved_r": 0.112,
+    "moved_ci": [
+     -0.0041,
+     0.2164
+    ],
+    "n_moved": 352,
+    "slope_on_k_share_per_10pts": -0.566,
+    "r_with_k_share": -0.175
+   },
+   "test 2015-2025": {
+    "mean": 4.205,
+    "sd": 2.37,
+    "p05_p95": [
+     0.82,
+     8.46
+    ],
+    "odd_even_r": 0.061,
+    "full_season_reliability": 0.115,
+    "year_to_year_r": 0.133,
+    "n_pairs": 1133,
+    "stayed_r": 0.109,
+    "moved_r": 0.207,
+    "moved_ci": [
+     0.04,
+     0.3676
+    ],
+    "n_moved": 129,
+    "slope_on_k_share_per_10pts": -0.366,
+    "r_with_k_share": -0.129
+   },
+   "2023-2025": {
+    "mean": 3.716,
+    "sd": 2.217,
+    "p05_p95": [
+     0.74,
+     7.76
+    ],
+    "odd_even_r": 0.061,
+    "full_season_reliability": 0.116,
+    "year_to_year_r": 0.131,
+    "n_pairs": 275,
+    "stayed_r": 0.111,
+    "moved_r": -0.032,
+    "moved_ci": [
+     -0.4065,
+     0.406
+    ],
+    "n_moved": 25,
+    "slope_on_k_share_per_10pts": -0.392,
+    "r_with_k_share": -0.146
+   }
+  },
+  "outq": {
+   "fit 1998-2014": {
+    "mean": 0.236,
+    "sd": 3.861,
+    "p05_p95": [
+     -6.12,
+     6.64
+    ],
+    "odd_even_r": 0.096,
+    "full_season_reliability": 0.176,
+    "year_to_year_r": 0.167,
+    "n_pairs": 2598,
+    "stayed_r": 0.163,
+    "moved_r": 0.142,
+    "moved_ci": [
+     0.0104,
+     0.26
+    ],
+    "n_moved": 352,
+    "slope_on_k_share_per_10pts": -0.47,
+    "r_with_k_share": -0.098
+   },
+   "test 2015-2025": {
+    "mean": 0.179,
+    "sd": 3.641,
+    "p05_p95": [
+     -5.81,
+     6.07
+    ],
+    "odd_even_r": 0.107,
+    "full_season_reliability": 0.193,
+    "year_to_year_r": 0.148,
+    "n_pairs": 1133,
+    "stayed_r": 0.143,
+    "moved_r": 0.03,
+    "moved_ci": [
+     -0.1019,
+     0.203
+    ],
+    "n_moved": 129,
+    "slope_on_k_share_per_10pts": -0.619,
+    "r_with_k_share": -0.142
+   },
+   "2023-2025": {
+    "mean": -0.097,
+    "sd": 3.576,
+    "p05_p95": [
+     -5.69,
+     5.88
+    ],
+    "odd_even_r": 0.124,
+    "full_season_reliability": 0.22,
+    "year_to_year_r": 0.185,
+    "n_pairs": 275,
+    "stayed_r": 0.177,
+    "moved_r": 0.237,
+    "moved_ci": [
+     -0.0932,
+     0.57
+    ],
+    "n_moved": 25,
+    "slope_on_k_share_per_10pts": -0.814,
+    "r_with_k_share": -0.188
+   }
+  },
+  "roe_runs": {
+   "fit 1998-2014": {
+    "mean": 4.228,
+    "sd": 2.075,
+    "p05_p95": [
+     1.09,
+     8.06
+    ],
+    "odd_even_r": 0.09,
+    "full_season_reliability": 0.165,
+    "year_to_year_r": 0.207,
+    "n_pairs": 2598,
+    "stayed_r": 0.208,
+    "moved_r": 0.197,
+    "moved_ci": [
+     0.1045,
+     0.2807
+    ],
+    "n_moved": 352,
+    "slope_on_k_share_per_10pts": -0.555,
+    "r_with_k_share": -0.215
+   },
+   "test 2015-2025": {
+    "mean": 3.13,
+    "sd": 1.842,
+    "p05_p95": [
+     0.69,
+     6.63
+    ],
+    "odd_even_r": 0.156,
+    "full_season_reliability": 0.27,
+    "year_to_year_r": 0.253,
+    "n_pairs": 1133,
+    "stayed_r": 0.23,
+    "moved_r": 0.344,
+    "moved_ci": [
+     0.1886,
+     0.4751
+    ],
+    "n_moved": 129,
+    "slope_on_k_share_per_10pts": -0.308,
+    "r_with_k_share": -0.139
+   },
+   "2023-2025": {
+    "mean": 2.354,
+    "sd": 1.421,
+    "p05_p95": [
+     0.0,
+     5.06
+    ],
+    "odd_even_r": 0.046,
+    "full_season_reliability": 0.089,
+    "year_to_year_r": 0.127,
+    "n_pairs": 275,
+    "stayed_r": 0.092,
+    "moved_r": 0.296,
+    "moved_ci": [
+     -0.0756,
+     0.6064
+    ],
+    "n_moved": 25,
+    "slope_on_k_share_per_10pts": -0.231,
+    "r_with_k_share": -0.135
+   }
+  },
+  "ifh_runs": {
+   "fit 1998-2014": {
+    "mean": 11.479,
+    "sd": 6.666,
+    "p05_p95": [
+     3.69,
+     24.54
+    ],
+    "odd_even_r": 0.667,
+    "full_season_reliability": 0.8,
+    "year_to_year_r": 0.615,
+    "n_pairs": 2598,
+    "stayed_r": 0.624,
+    "moved_r": 0.617,
+    "moved_ci": [
+     0.5421,
+     0.6953
+    ],
+    "n_moved": 352,
+    "slope_on_k_share_per_10pts": -2.107,
+    "r_with_k_share": -0.254
+   },
+   "test 2015-2025": {
+    "mean": 11.125,
+    "sd": 4.888,
+    "p05_p95": [
+     4.53,
+     20.38
+    ],
+    "odd_even_r": 0.463,
+    "full_season_reliability": 0.633,
+    "year_to_year_r": 0.567,
+    "n_pairs": 1133,
+    "stayed_r": 0.556,
+    "moved_r": 0.661,
+    "moved_ci": [
+     0.5307,
+     0.7679
+    ],
+    "n_moved": 129,
+    "slope_on_k_share_per_10pts": -1.296,
+    "r_with_k_share": -0.221
+   },
+   "2023-2025": {
+    "mean": 10.987,
+    "sd": 4.769,
+    "p05_p95": [
+     4.34,
+     19.66
+    ],
+    "odd_even_r": 0.433,
+    "full_season_reliability": 0.605,
+    "year_to_year_r": 0.552,
+    "n_pairs": 275,
+    "stayed_r": 0.557,
+    "moved_r": 0.4,
+    "moved_ci": [
+     -0.0295,
+     0.7116
+    ],
+    "n_moved": 25,
+    "slope_on_k_share_per_10pts": -1.416,
+    "r_with_k_share": -0.246
+   }
+  },
+  "k_share": {
+   "fit 1998-2014": {
+    "mean": 0.251,
+    "sd": 0.08,
+    "p05_p95": [
+     0.13,
+     0.39
+    ],
+    "odd_even_r": 0.846,
+    "full_season_reliability": 0.916,
+    "year_to_year_r": 0.874,
+    "n_pairs": 2598,
+    "stayed_r": 0.869,
+    "moved_r": 0.883,
+    "moved_ci": [
+     0.858,
+     0.9017
+    ],
+    "n_moved": 352,
+    "slope_on_k_share_per_10pts": null,
+    "r_with_k_share": 1.0
+   },
+   "test 2015-2025": {
+    "mean": 0.31,
+    "sd": 0.083,
+    "p05_p95": [
+     0.18,
+     0.45
+    ],
+    "odd_even_r": 0.847,
+    "full_season_reliability": 0.917,
+    "year_to_year_r": 0.845,
+    "n_pairs": 1133,
+    "stayed_r": 0.85,
+    "moved_r": 0.829,
+    "moved_ci": [
+     0.7666,
+     0.8775
+    ],
+    "n_moved": 129,
+    "slope_on_k_share_per_10pts": null,
+    "r_with_k_share": 1.0
+   },
+   "2023-2025": {
+    "mean": 0.32,
+    "sd": 0.083,
+    "p05_p95": [
+     0.19,
+     0.46
+    ],
+    "odd_even_r": 0.841,
+    "full_season_reliability": 0.913,
+    "year_to_year_r": 0.847,
+    "n_pairs": 275,
+    "stayed_r": 0.849,
+    "moved_r": 0.81,
+    "moved_ci": [
+     0.6197,
+     0.9229
+    ],
+    "n_moved": 25,
+    "slope_on_k_share_per_10pts": null,
+    "r_with_k_share": 1.0
+   }
+  }
+ },
+ "by_k_share_quartile_per_600PA": {
+  "fit 1998-2014": {
+   "Q1": {
+    "n": 914,
+    "k_share": 0.156,
+    "k_per_600": 60.7,
+    "pitches_per_pa": 3.541,
+    "r3_lt2_pa_per_600": 31.9,
+    "dp_order_pa_per_600": 92.8,
+    "gdp_per_600": 13.56,
+    "roe_per_600": 6.1,
+    "infield_hits_per_600": 18.51,
+    "sty_r3": {
+     "mean": 0.683,
+     "ci": [
+      0.6312,
+      0.7323
+     ]
+    },
+    "sty_dpo": {
+     "mean": -0.428,
+     "ci": [
+      -0.457,
+      -0.4021
+     ]
+    },
+    "sty_oth": {
+     "mean": -0.11,
+     "ci": [
+      -0.1378,
+      -0.0812
+     ]
+    },
+    "style": {
+     "mean": 0.146,
+     "ci": [
+      0.0773,
+      0.2064
+     ]
+    },
+    "mix": {
+     "mean": 0.031,
+     "ci": [
+      0.0166,
+      0.0474
+     ]
+    },
+    "beh": {
+     "mean": 0.114,
+     "ci": [
+      0.0509,
+      0.1814
+     ]
+    },
+    "opp": {
+     "mean": 0.923,
+     "ci": [
+      0.6612,
+      1.205
+     ]
+    },
+    "typegap": {
+     "mean": -0.047,
+     "ci": [
+      -0.0784,
+      -0.0137
+     ]
+    },
+    "sit": {
+     "mean": 1.283,
+     "ci": [
+      0.9928,
+      1.6069
+     ]
+    },
+    "left": {
+     "mean": 0.022,
+     "ci": [
+      -0.1803,
+      0.2221
+     ]
+    },
+    "k_tax": {
+     "mean": 1.098,
+     "ci": [
+      1.0585,
+      1.1393
+     ]
+    },
+    "por": {
+     "mean": 6.355,
+     "ci": [
+      6.1032,
+      6.5986
+     ]
+    },
+    "por_adv": {
+     "mean": 7.245,
+     "ci": [
+      7.0688,
+      7.4025
+     ]
+    },
+    "por_dp": {
+     "mean": -6.192,
+     "ci": [
+      -6.3378,
+      -6.0422
+     ]
+    },
+    "por_roe": {
+     "mean": 5.302,
+     "ci": [
+      5.1335,
+      5.4905
+     ]
+    },
+    "outq": {
+     "mean": 0.593,
+     "ci": [
+      0.371,
+      0.8658
+     ]
+    },
+    "roe_runs": {
+     "mean": 4.65,
+     "ci": [
+      4.5259,
+      4.7831
+     ]
+    },
+    "ifh_runs": {
+     "mean": 13.556,
+     "ci": [
+      13.0789,
+      14.0773
+     ]
+    }
+   },
+   "Q2": {
+    "n": 904,
+    "k_share": 0.22,
+    "k_per_600": 85.9,
+    "pitches_per_pa": 3.661,
+    "r3_lt2_pa_per_600": 33.2,
+    "dp_order_pa_per_600": 95.0,
+    "gdp_per_600": 12.87,
+    "roe_per_600": 5.69,
+    "infield_hits_per_600": 16.44,
+    "sty_r3": {
+     "mean": 0.432,
+     "ci": [
+      0.3707,
+      0.4894
+     ]
+    },
+    "sty_dpo": {
+     "mean": -0.205,
+     "ci": [
+      -0.2335,
+      -0.1785
+     ]
+    },
+    "sty_oth": {
+     "mean": -0.098,
+     "ci": [
+      -0.1258,
+      -0.0723
+     ]
+    },
+    "style": {
+     "mean": 0.13,
+     "ci": [
+      0.0641,
+      0.1976
+     ]
+    },
+    "mix": {
+     "mean": -0.045,
+     "ci": [
+      -0.0542,
+      -0.0363
+     ]
+    },
+    "beh": {
+     "mean": 0.175,
+     "ci": [
+      0.1097,
+      0.2382
+     ]
+    },
+    "opp": {
+     "mean": 0.126,
+     "ci": [
+      -0.1542,
+      0.4091
+     ]
+    },
+    "typegap": {
+     "mean": 0.044,
+     "ci": [
+      0.016,
+      0.0708
+     ]
+    },
+    "sit": {
+     "mean": 0.305,
+     "ci": [
+      -0.034,
+      0.6131
+     ]
+    },
+    "left": {
+     "mean": 0.11,
+     "ci": [
+      -0.0608,
+      0.294
+     ]
+    },
+    "k_tax": {
+     "mean": 1.565,
+     "ci": [
+      1.5229,
+      1.6113
+     ]
+    },
+    "por": {
+     "mean": 6.363,
+     "ci": [
+      6.1238,
+      6.6484
+     ]
+    },
+    "por_adv": {
+     "mean": 7.162,
+     "ci": [
+      7.0103,
+      7.3206
+     ]
+    },
+    "por_dp": {
+     "mean": -5.807,
+     "ci": [
+      -5.9754,
+      -5.6497
+     ]
+    },
+    "por_roe": {
+     "mean": 5.007,
+     "ci": [
+      4.8444,
+      5.1418
+     ]
+    },
+    "outq": {
+     "mean": 0.411,
+     "ci": [
+      0.138,
+      0.6481
+     ]
+    },
+    "roe_runs": {
+     "mean": 4.337,
+     "ci": [
+      4.2046,
+      4.4613
+     ]
+    },
+    "ifh_runs": {
+     "mean": 12.051,
+     "ci": [
+      11.6209,
+      12.4724
+     ]
+    }
+   },
+   "Q3": {
+    "n": 900,
+    "k_share": 0.273,
+    "k_per_600": 106.2,
+    "pitches_per_pa": 3.756,
+    "r3_lt2_pa_per_600": 34.4,
+    "dp_order_pa_per_600": 96.0,
+    "gdp_per_600": 12.03,
+    "roe_per_600": 5.57,
+    "infield_hits_per_600": 15.16,
+    "sty_r3": {
+     "mean": 0.12,
+     "ci": [
+      0.0649,
+      0.1803
+     ]
+    },
+    "sty_dpo": {
+     "mean": -0.02,
+     "ci": [
+      -0.0461,
+      0.0044
+     ]
+    },
+    "sty_oth": {
+     "mean": -0.09,
+     "ci": [
+      -0.1176,
+      -0.0604
+     ]
+    },
+    "style": {
+     "mean": 0.01,
+     "ci": [
+      -0.0511,
+      0.0741
+     ]
+    },
+    "mix": {
+     "mean": -0.118,
+     "ci": [
+      -0.1264,
+      -0.1095
+     ]
+    },
+    "beh": {
+     "mean": 0.127,
+     "ci": [
+      0.068,
+      0.1939
+     ]
+    },
+    "opp": {
+     "mean": -0.559,
+     "ci": [
+      -0.804,
+      -0.2314
+     ]
+    },
+    "typegap": {
+     "mean": 0.086,
+     "ci": [
+      0.0539,
+      0.1168
+     ]
+    },
+    "sit": {
+     "mean": -0.445,
+     "ci": [
+      -0.7983,
+      -0.1448
+     ]
+    },
+    "left": {
+     "mean": 0.166,
+     "ci": [
+      -0.0014,
+      0.3599
+     ]
+    },
+    "k_tax": {
+     "mean": 2.019,
+     "ci": [
+      1.9648,
+      2.077
+     ]
+    },
+    "por": {
+     "mean": 6.336,
+     "ci": [
+      6.1072,
+      6.5796
+     ]
+    },
+    "por_adv": {
+     "mean": 6.88,
+     "ci": [
+      6.7181,
+      7.0516
+     ]
+    },
+    "por_dp": {
+     "mean": -5.456,
+     "ci": [
+      -5.6062,
+      -5.3092
+     ]
+    },
+    "por_roe": {
+     "mean": 4.911,
+     "ci": [
+      4.7326,
+      5.0917
+     ]
+    },
+    "outq": {
+     "mean": 0.352,
+     "ci": [
+      0.1016,
+      0.6123
+     ]
+    },
+    "roe_runs": {
+     "mean": 4.244,
+     "ci": [
+      4.1008,
+      4.394
+     ]
+    },
+    "ifh_runs": {
+     "mean": 11.114,
+     "ci": [
+      10.7139,
+      11.5158
+     ]
+    }
+   },
+   "Q4": {
+    "n": 907,
+    "k_share": 0.355,
+    "k_per_600": 138.1,
+    "pitches_per_pa": 3.878,
+    "r3_lt2_pa_per_600": 35.2,
+    "dp_order_pa_per_600": 95.8,
+    "gdp_per_600": 10.84,
+    "roe_per_600": 4.82,
+    "infield_hits_per_600": 12.53,
+    "sty_r3": {
+     "mean": -0.312,
+     "ci": [
+      -0.3732,
+      -0.2514
+     ]
+    },
+    "sty_dpo": {
+     "mean": 0.252,
+     "ci": [
+      0.2222,
+      0.2803
+     ]
+    },
+    "sty_oth": {
+     "mean": -0.081,
+     "ci": [
+      -0.1045,
+      -0.058
+     ]
+    },
+    "style": {
+     "mean": -0.141,
+     "ci": [
+      -0.2098,
+      -0.0749
+     ]
+    },
+    "mix": {
+     "mean": -0.259,
+     "ci": [
+      -0.2712,
+      -0.2467
+     ]
+    },
+    "beh": {
+     "mean": 0.118,
+     "ci": [
+      0.0402,
+      0.1783
+     ]
+    },
+    "opp": {
+     "mean": -0.975,
+     "ci": [
+      -1.2768,
+      -0.6798
+     ]
+    },
+    "typegap": {
+     "mean": 0.14,
+     "ci": [
+      0.1186,
+      0.1638
+     ]
+    },
+    "sit": {
+     "mean": -1.083,
+     "ci": [
+      -1.4208,
+      -0.7694
+     ]
+    },
+    "left": {
+     "mean": 0.05,
+     "ci": [
+      -0.1366,
+      0.2083
+     ]
+    },
+    "k_tax": {
+     "mean": 2.66,
+     "ci": [
+      2.6024,
+      2.7197
+     ]
+    },
+    "por": {
+     "mean": 5.647,
+     "ci": [
+      5.4283,
+      5.9193
+     ]
+    },
+    "por_adv": {
+     "mean": 6.288,
+     "ci": [
+      6.1489,
+      6.4463
+     ]
+    },
+    "por_dp": {
+     "mean": -4.93,
+     "ci": [
+      -5.065,
+      -4.7963
+     ]
+    },
+    "por_roe": {
+     "mean": 4.289,
+     "ci": [
+      4.125,
+      4.4631
+     ]
+    },
+    "outq": {
+     "mean": -0.415,
+     "ci": [
+      -0.6607,
+      -0.1786
+     ]
+    },
+    "roe_runs": {
+     "mean": 3.679,
+     "ci": [
+      3.5636,
+      3.8039
+     ]
+    },
+    "ifh_runs": {
+     "mean": 9.177,
+     "ci": [
+      8.8383,
+      9.5608
+     ]
+    }
+   }
+  },
+  "test 2015-2025": {
+   "Q1": {
+    "n": 522,
+    "k_share": 0.206,
+    "k_per_600": 82.0,
+    "pitches_per_pa": 3.669,
+    "r3_lt2_pa_per_600": 30.8,
+    "dp_order_pa_per_600": 93.0,
+    "gdp_per_600": 12.58,
+    "roe_per_600": 4.63,
+    "infield_hits_per_600": 17.25,
+    "sty_r3": {
+     "mean": 0.487,
+     "ci": [
+      0.4131,
+      0.5577
+     ]
+    },
+    "sty_dpo": {
+     "mean": -0.234,
+     "ci": [
+      -0.2706,
+      -0.2011
+     ]
+    },
+    "sty_oth": {
+     "mean": 0.129,
+     "ci": [
+      0.0875,
+      0.169
+     ]
+    },
+    "style": {
+     "mean": 0.381,
+     "ci": [
+      0.3107,
+      0.4686
+     ]
+    },
+    "mix": {
+     "mean": 0.108,
+     "ci": [
+      0.0938,
+      0.1234
+     ]
+    },
+    "beh": {
+     "mean": 0.274,
+     "ci": [
+      0.197,
+      0.3564
+     ]
+    },
+    "opp": {
+     "mean": 0.124,
+     "ci": [
+      -0.1998,
+      0.4208
+     ]
+    },
+    "typegap": {
+     "mean": 0.017,
+     "ci": [
+      -0.0243,
+      0.0533
+     ]
+    },
+    "sit": {
+     "mean": 0.502,
+     "ci": [
+      0.1456,
+      0.8651
+     ]
+    },
+    "left": {
+     "mean": 0.283,
+     "ci": [
+      0.0837,
+      0.5326
+     ]
+    },
+    "k_tax": {
+     "mean": 1.354,
+     "ci": [
+      1.2885,
+      1.4069
+     ]
+    },
+    "por": {
+     "mean": 6.115,
+     "ci": [
+      5.7673,
+      6.4727
+     ]
+    },
+    "por_adv": {
+     "mean": 7.042,
+     "ci": [
+      6.8367,
+      7.2239
+     ]
+    },
+    "por_dp": {
+     "mean": -5.447,
+     "ci": [
+      -5.6066,
+      -5.271
+     ]
+    },
+    "por_roe": {
+     "mean": 4.52,
+     "ci": [
+      4.3172,
+      4.735
+     ]
+    },
+    "outq": {
+     "mean": 0.897,
+     "ci": [
+      0.564,
+      1.247
+     ]
+    },
+    "roe_runs": {
+     "mean": 3.371,
+     "ci": [
+      3.2082,
+      3.5361
+     ]
+    },
+    "ifh_runs": {
+     "mean": 12.467,
+     "ci": [
+      12.0019,
+      12.8844
+     ]
+    }
+   },
+   "Q2": {
+    "n": 520,
+    "k_share": 0.282,
+    "k_per_600": 112.7,
+    "pitches_per_pa": 3.779,
+    "r3_lt2_pa_per_600": 30.6,
+    "dp_order_pa_per_600": 94.9,
+    "gdp_per_600": 12.09,
+    "roe_per_600": 4.43,
+    "infield_hits_per_600": 16.04,
+    "sty_r3": {
+     "mean": 0.084,
+     "ci": [
+      -0.0018,
+      0.1508
+     ]
+    },
+    "sty_dpo": {
+     "mean": -0.048,
+     "ci": [
+      -0.0846,
+      -0.0112
+     ]
+    },
+    "sty_oth": {
+     "mean": 0.084,
+     "ci": [
+      0.0443,
+      0.1202
+     ]
+    },
+    "style": {
+     "mean": 0.12,
+     "ci": [
+      0.0416,
+      0.1988
+     ]
+    },
+    "mix": {
+     "mean": -0.051,
+     "ci": [
+      -0.0613,
+      -0.0388
+     ]
+    },
+    "beh": {
+     "mean": 0.171,
+     "ci": [
+      0.0949,
+      0.2575
+     ]
+    },
+    "opp": {
+     "mean": 0.249,
+     "ci": [
+      -0.0906,
+      0.5919
+     ]
+    },
+    "typegap": {
+     "mean": 0.037,
+     "ci": [
+      0.0026,
+      0.0666
+     ]
+    },
+    "sit": {
+     "mean": 0.476,
+     "ci": [
+      0.0989,
+      0.7805
+     ]
+    },
+    "left": {
+     "mean": 0.117,
+     "ci": [
+      -0.1396,
+      0.3291
+     ]
+    },
+    "k_tax": {
+     "mean": 1.896,
+     "ci": [
+      1.826,
+      1.9692
+     ]
+    },
+    "por": {
+     "mean": 5.594,
+     "ci": [
+      5.2816,
+      5.899
+     ]
+    },
+    "por_adv": {
+     "mean": 6.338,
+     "ci": [
+      6.1445,
+      6.5081
+     ]
+    },
+    "por_dp": {
+     "mean": -5.194,
+     "ci": [
+      -5.3795,
+      -5.0262
+     ]
+    },
+    "por_roe": {
+     "mean": 4.45,
+     "ci": [
+      4.2674,
+      4.648
+     ]
+    },
+    "outq": {
+     "mean": 0.444,
+     "ci": [
+      0.152,
+      0.7595
+     ]
+    },
+    "roe_runs": {
+     "mean": 3.227,
+     "ci": [
+      3.0683,
+      3.3715
+     ]
+    },
+    "ifh_runs": {
+     "mean": 11.605,
+     "ci": [
+      11.2552,
+      11.994
+     ]
+    }
+   },
+   "Q3": {
+    "n": 515,
+    "k_share": 0.337,
+    "k_per_600": 135.0,
+    "pitches_per_pa": 3.846,
+    "r3_lt2_pa_per_600": 30.7,
+    "dp_order_pa_per_600": 96.1,
+    "gdp_per_600": 11.52,
+    "roe_per_600": 4.25,
+    "infield_hits_per_600": 14.72,
+    "sty_r3": {
+     "mean": -0.266,
+     "ci": [
+      -0.3526,
+      -0.1793
+     ]
+    },
+    "sty_dpo": {
+     "mean": 0.114,
+     "ci": [
+      0.0833,
+      0.15
+     ]
+    },
+    "sty_oth": {
+     "mean": 0.078,
+     "ci": [
+      0.0428,
+      0.1101
+     ]
+    },
+    "style": {
+     "mean": -0.074,
+     "ci": [
+      -0.1663,
+      0.0155
+     ]
+    },
+    "mix": {
+     "mean": -0.154,
+     "ci": [
+      -0.1684,
+      -0.1393
+     ]
+    },
+    "beh": {
+     "mean": 0.08,
+     "ci": [
+      0.0025,
+      0.1752
+     ]
+    },
+    "opp": {
+     "mean": -0.21,
+     "ci": [
+      -0.5088,
+      0.1122
+     ]
+    },
+    "typegap": {
+     "mean": 0.043,
+     "ci": [
+      0.0127,
+      0.0677
+     ]
+    },
+    "sit": {
+     "mean": -0.214,
+     "ci": [
+      -0.6024,
+      0.1233
+     ]
+    },
+    "left": {
+     "mean": -0.203,
+     "ci": [
+      -0.4568,
+      0.0366
+     ]
+    },
+    "k_tax": {
+     "mean": 2.316,
+     "ci": [
+      2.2374,
+      2.3996
+     ]
+    },
+    "por": {
+     "mean": 4.943,
+     "ci": [
+      4.5844,
+      5.2283
+     ]
+    },
+    "por_adv": {
+     "mean": 5.92,
+     "ci": [
+      5.7253,
+      6.1022
+     ]
+    },
+    "por_dp": {
+     "mean": -5.085,
+     "ci": [
+      -5.2352,
+      -4.9177
+     ]
+    },
+    "por_roe": {
+     "mean": 4.108,
+     "ci": [
+      3.9306,
+      4.3063
+     ]
+    },
+    "outq": {
+     "mean": -0.214,
+     "ci": [
+      -0.5336,
+      0.0964
+     ]
+    },
+    "roe_runs": {
+     "mean": 3.094,
+     "ci": [
+      2.9099,
+      3.2389
+     ]
+    },
+    "ifh_runs": {
+     "mean": 10.639,
+     "ci": [
+      10.3079,
+      11.0672
+     ]
+    }
+   },
+   "Q4": {
+    "n": 521,
+    "k_share": 0.416,
+    "k_per_600": 167.0,
+    "pitches_per_pa": 3.948,
+    "r3_lt2_pa_per_600": 31.1,
+    "dp_order_pa_per_600": 94.4,
+    "gdp_per_600": 9.68,
+    "roe_per_600": 3.88,
+    "infield_hits_per_600": 13.53,
+    "sty_r3": {
+     "mean": -0.652,
+     "ci": [
+      -0.7313,
+      -0.577
+     ]
+    },
+    "sty_dpo": {
+     "mean": 0.399,
+     "ci": [
+      0.3611,
+      0.4361
+     ]
+    },
+    "sty_oth": {
+     "mean": 0.048,
+     "ci": [
+      0.0112,
+      0.0827
+     ]
+    },
+    "style": {
+     "mean": -0.206,
+     "ci": [
+      -0.292,
+      -0.1294
+     ]
+    },
+    "mix": {
+     "mean": -0.325,
+     "ci": [
+      -0.3503,
+      -0.2996
+     ]
+    },
+    "beh": {
+     "mean": 0.12,
+     "ci": [
+      0.0405,
+      0.2133
+     ]
+    },
+    "opp": {
+     "mean": -0.315,
+     "ci": [
+      -0.6419,
+      0.0438
+     ]
+    },
+    "typegap": {
+     "mean": 0.1,
+     "ci": [
+      0.076,
+      0.1333
+     ]
+    },
+    "sit": {
+     "mean": -0.474,
+     "ci": [
+      -0.8812,
+      -0.1088
+     ]
+    },
+    "left": {
+     "mean": -0.02,
+     "ci": [
+      -0.2059,
+      0.1607
+     ]
+    },
+    "k_tax": {
+     "mean": 2.954,
+     "ci": [
+      2.8617,
+      3.0553
+     ]
+    },
+    "por": {
+     "mean": 4.841,
+     "ci": [
+      4.5276,
+      5.1373
+     ]
+    },
+    "por_adv": {
+     "mean": 5.369,
+     "ci": [
+      5.2019,
+      5.5313
+     ]
+    },
+    "por_dp": {
+     "mean": -4.271,
+     "ci": [
+      -4.4371,
+      -4.1077
+     ]
+    },
+    "por_roe": {
+     "mean": 3.743,
+     "ci": [
+      3.539,
+      3.9284
+     ]
+    },
+    "outq": {
+     "mean": -0.418,
+     "ci": [
+      -0.7579,
+      -0.1275
+     ]
+    },
+    "roe_runs": {
+     "mean": 2.826,
+     "ci": [
+      2.6793,
+      2.9633
+     ]
+    },
+    "ifh_runs": {
+     "mean": 9.783,
+     "ci": [
+      9.4535,
+      10.1709
+     ]
+    }
+   }
+  },
+  "2023-2025": {
+   "Q1": {
+    "n": 159,
+    "k_share": 0.215,
+    "k_per_600": 85.9,
+    "pitches_per_pa": 3.683,
+    "r3_lt2_pa_per_600": 31.1,
+    "dp_order_pa_per_600": 93.3,
+    "gdp_per_600": 11.77,
+    "roe_per_600": 3.61,
+    "infield_hits_per_600": 16.95,
+    "sty_r3": {
+     "mean": 0.418,
+     "ci": [
+      0.2766,
+      0.5526
+     ]
+    },
+    "sty_dpo": {
+     "mean": -0.216,
+     "ci": [
+      -0.2834,
+      -0.152
+     ]
+    },
+    "sty_oth": {
+     "mean": 0.116,
+     "ci": [
+      0.0428,
+      0.1824
+     ]
+    },
+    "style": {
+     "mean": 0.318,
+     "ci": [
+      0.1629,
+      0.4739
+     ]
+    },
+    "mix": {
+     "mean": 0.056,
+     "ci": [
+      0.0349,
+      0.0768
+     ]
+    },
+    "beh": {
+     "mean": 0.262,
+     "ci": [
+      0.1203,
+      0.3902
+     ]
+    },
+    "opp": {
+     "mean": 0.269,
+     "ci": [
+      -0.3027,
+      0.8686
+     ]
+    },
+    "typegap": {
+     "mean": 0.006,
+     "ci": [
+      -0.0626,
+      0.0782
+     ]
+    },
+    "sit": {
+     "mean": 0.5,
+     "ci": [
+      -0.1448,
+      1.1189
+     ]
+    },
+    "left": {
+     "mean": 0.294,
+     "ci": [
+      -0.1153,
+      0.7342
+     ]
+    },
+    "k_tax": {
+     "mean": 1.408,
+     "ci": [
+      1.2878,
+      1.5254
+     ]
+    },
+    "por": {
+     "mean": 6.054,
+     "ci": [
+      5.4509,
+      6.7564
+     ]
+    },
+    "por_adv": {
+     "mean": 7.151,
+     "ci": [
+      6.7604,
+      7.5187
+     ]
+    },
+    "por_dp": {
+     "mean": -5.184,
+     "ci": [
+      -5.5058,
+      -4.8678
+     ]
+    },
+    "por_roe": {
+     "mean": 4.087,
+     "ci": [
+      3.765,
+      4.5021
+     ]
+    },
+    "outq": {
+     "mean": 0.921,
+     "ci": [
+      0.399,
+      1.3833
+     ]
+    },
+    "roe_runs": {
+     "mean": 2.563,
+     "ci": [
+      2.3463,
+      2.8016
+     ]
+    },
+    "ifh_runs": {
+     "mean": 12.47,
+     "ci": [
+      11.7006,
+      13.3841
+     ]
+    }
+   },
+   "Q2": {
+    "n": 159,
+    "k_share": 0.293,
+    "k_per_600": 118.1,
+    "pitches_per_pa": 3.788,
+    "r3_lt2_pa_per_600": 30.2,
+    "dp_order_pa_per_600": 92.2,
+    "gdp_per_600": 11.26,
+    "roe_per_600": 3.6,
+    "infield_hits_per_600": 16.07,
+    "sty_r3": {
+     "mean": -0.103,
+     "ci": [
+      -0.2188,
+      0.017
+     ]
+    },
+    "sty_dpo": {
+     "mean": 0.021,
+     "ci": [
+      -0.0361,
+      0.0761
+     ]
+    },
+    "sty_oth": {
+     "mean": 0.137,
+     "ci": [
+      0.0664,
+      0.1929
+     ]
+    },
+    "style": {
+     "mean": 0.055,
+     "ci": [
+      -0.0828,
+      0.2038
+     ]
+    },
+    "mix": {
+     "mean": -0.05,
+     "ci": [
+      -0.072,
+      -0.0304
+     ]
+    },
+    "beh": {
+     "mean": 0.105,
+     "ci": [
+      -0.0295,
+      0.2465
+     ]
+    },
+    "opp": {
+     "mean": 0.292,
+     "ci": [
+      -0.2826,
+      0.8328
+     ]
+    },
+    "typegap": {
+     "mean": 0.007,
+     "ci": [
+      -0.0452,
+      0.0681
+     ]
+    },
+    "sit": {
+     "mean": 0.324,
+     "ci": [
+      -0.2662,
+      0.9352
+     ]
+    },
+    "left": {
+     "mean": 0.068,
+     "ci": [
+      -0.3638,
+      0.5194
+     ]
+    },
+    "k_tax": {
+     "mean": 2.042,
+     "ci": [
+      1.9212,
+      2.1653
+     ]
+    },
+    "por": {
+     "mean": 5.184,
+     "ci": [
+      4.6942,
+      5.6794
+     ]
+    },
+    "por_adv": {
+     "mean": 6.088,
+     "ci": [
+      5.7418,
+      6.4252
+     ]
+    },
+    "por_dp": {
+     "mean": -4.911,
+     "ci": [
+      -5.227,
+      -4.614
+     ]
+    },
+    "por_roe": {
+     "mean": 4.007,
+     "ci": [
+      3.7142,
+      4.3152
+     ]
+    },
+    "outq": {
+     "mean": 0.152,
+     "ci": [
+      -0.3207,
+      0.6904
+     ]
+    },
+    "roe_runs": {
+     "mean": 2.55,
+     "ci": [
+      2.3323,
+      2.7613
+     ]
+    },
+    "ifh_runs": {
+     "mean": 11.834,
+     "ci": [
+      11.1003,
+      12.6663
+     ]
+    }
+   },
+   "Q3": {
+    "n": 157,
+    "k_share": 0.349,
+    "k_per_600": 140.9,
+    "pitches_per_pa": 3.845,
+    "r3_lt2_pa_per_600": 30.4,
+    "dp_order_pa_per_600": 95.9,
+    "gdp_per_600": 10.64,
+    "roe_per_600": 3.08,
+    "infield_hits_per_600": 14.01,
+    "sty_r3": {
+     "mean": -0.407,
+     "ci": [
+      -0.5471,
+      -0.2684
+     ]
+    },
+    "sty_dpo": {
+     "mean": 0.196,
+     "ci": [
+      0.1276,
+      0.2594
+     ]
+    },
+    "sty_oth": {
+     "mean": 0.124,
+     "ci": [
+      0.0657,
+      0.1834
+     ]
+    },
+    "style": {
+     "mean": -0.088,
+     "ci": [
+      -0.2272,
+      0.0566
+     ]
+    },
+    "mix": {
+     "mean": -0.139,
+     "ci": [
+      -0.1674,
+      -0.1161
+     ]
+    },
+    "beh": {
+     "mean": 0.051,
+     "ci": [
+      -0.0968,
+      0.1996
+     ]
+    },
+    "opp": {
+     "mean": -0.077,
+     "ci": [
+      -0.5838,
+      0.4552
+     ]
+    },
+    "typegap": {
+     "mean": 0.016,
+     "ci": [
+      -0.0319,
+      0.0698
+     ]
+    },
+    "sit": {
+     "mean": -0.073,
+     "ci": [
+      -0.6347,
+      0.4882
+     ]
+    },
+    "left": {
+     "mean": -0.21,
+     "ci": [
+      -0.625,
+      0.2385
+     ]
+    },
+    "k_tax": {
+     "mean": 2.443,
+     "ci": [
+      2.2983,
+      2.5987
+     ]
+    },
+    "por": {
+     "mean": 4.569,
+     "ci": [
+      3.8454,
+      5.2334
+     ]
+    },
+    "por_adv": {
+     "mean": 5.738,
+     "ci": [
+      5.5013,
+      6.0466
+     ]
+    },
+    "por_dp": {
+     "mean": -4.746,
+     "ci": [
+      -5.0712,
+      -4.4219
+     ]
+    },
+    "por_roe": {
+     "mean": 3.577,
+     "ci": [
+      3.1922,
+      3.9067
+     ]
+    },
+    "outq": {
+     "mean": -0.487,
+     "ci": [
+      -1.0862,
+      0.0303
+     ]
+    },
+    "roe_runs": {
+     "mean": 2.182,
+     "ci": [
+      1.977,
+      2.4118
+     ]
+    },
+    "ifh_runs": {
+     "mean": 10.307,
+     "ci": [
+      9.6588,
+      10.9468
+     ]
+    }
+   },
+   "Q4": {
+    "n": 159,
+    "k_share": 0.424,
+    "k_per_600": 171.5,
+    "pitches_per_pa": 3.928,
+    "r3_lt2_pa_per_600": 30.9,
+    "dp_order_pa_per_600": 95.8,
+    "gdp_per_600": 9.36,
+    "roe_per_600": 2.99,
+    "infield_hits_per_600": 12.68,
+    "sty_r3": {
+     "mean": -0.726,
+     "ci": [
+      -0.853,
+      -0.601
+     ]
+    },
+    "sty_dpo": {
+     "mean": 0.454,
+     "ci": [
+      0.3876,
+      0.517
+     ]
+    },
+    "sty_oth": {
+     "mean": 0.095,
+     "ci": [
+      0.0314,
+      0.1495
+     ]
+    },
+    "style": {
+     "mean": -0.176,
+     "ci": [
+      -0.3196,
+      0.0077
+     ]
+    },
+    "mix": {
+     "mean": -0.27,
+     "ci": [
+      -0.3152,
+      -0.2188
+     ]
+    },
+    "beh": {
+     "mean": 0.094,
+     "ci": [
+      -0.0518,
+      0.2664
+     ]
+    },
+    "opp": {
+     "mean": -0.409,
+     "ci": [
+      -0.9999,
+      0.2801
+     ]
+    },
+    "typegap": {
+     "mean": 0.093,
+     "ci": [
+      0.0401,
+      0.1484
+     ]
+    },
+    "sit": {
+     "mean": -0.629,
+     "ci": [
+      -1.3542,
+      0.0818
+     ]
+    },
+    "left": {
+     "mean": -0.33,
+     "ci": [
+      -0.6922,
+      0.0659
+     ]
+    },
+    "k_tax": {
+     "mean": 3.124,
+     "ci": [
+      2.9391,
+      3.322
+     ]
+    },
+    "por": {
+     "mean": 4.229,
+     "ci": [
+      3.7674,
+      4.7337
+     ]
+    },
+    "por_adv": {
+     "mean": 5.228,
+     "ci": [
+      4.9331,
+      5.5261
+     ]
+    },
+    "por_dp": {
+     "mean": -4.191,
+     "ci": [
+      -4.457,
+      -3.9052
+     ]
+    },
+    "por_roe": {
+     "mean": 3.192,
+     "ci": [
+      2.9269,
+      3.4826
+     ]
+    },
+    "outq": {
+     "mean": -0.978,
+     "ci": [
+      -1.5015,
+      -0.4259
+     ]
+    },
+    "roe_runs": {
+     "mean": 2.119,
+     "ci": [
+      1.9148,
+      2.3644
+     ]
+    },
+    "ifh_runs": {
+     "mean": 9.33,
+     "ci": [
+      8.8368,
+      9.8195
+     ]
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,5471 @@
+{
+ "n": {
+  "fit": 510,
+  "test": 300,
+  "2023-2025": 90
+ },
+ "fit_era_sd_of_feature": {
+  "k_off": 0.0171,
+  "iso_off": 0.0177,
+  "contact_off": 0.0197,
+  "k_def": 0.0169,
+  "iso_def": 0.0144,
+  "hr_run_share": 0.0492,
+  "hr_run_share_def": 0.0336,
+  "rs_disp": 0.2613,
+  "ra_disp": 0.2627,
+  "rs_pg": 0.4524,
+  "ra_pg": 0.4808
+ },
+ "corr_k_iso_offence": {
+  "fit": 0.11,
+  "test": 0.0
+ },
+ "style_regressions": {
+  "v2 | N2x | K offence alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.091,
+    "z_k_off": {
+     "slope": 0.585,
+     "ci": [
+      0.4208,
+      0.7431
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0787,
+     "ci": [
+      0.0374,
+      0.1219
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.015,
+    "z_k_off": {
+     "slope": 0.68,
+     "ci": [
+      0.4903,
+      0.8815
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1362,
+     "ci": [
+      0.0675,
+      0.1937
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.176,
+    "z_k_off": {
+     "slope": 0.732,
+     "ci": [
+      0.3301,
+      1.1616
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1539,
+     "ci": [
+      -0.0016,
+      0.2604
+     ]
+    }
+   }
+  },
+  "v2 | N2x | contact offence alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.091,
+    "z_contact_off": {
+     "slope": -0.553,
+     "ci": [
+      -0.7151,
+      -0.3755
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0703,
+     "ci": [
+      0.0239,
+      0.1149
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.015,
+    "z_contact_off": {
+     "slope": -0.64,
+     "ci": [
+      -0.8435,
+      -0.4277
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1133,
+     "ci": [
+      0.048,
+      0.1705
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.176,
+    "z_contact_off": {
+     "slope": -0.707,
+     "ci": [
+      -1.1606,
+      -0.2924
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1344,
+     "ci": [
+      0.0089,
+      0.2372
+     ]
+    }
+   }
+  },
+  "v2 | N2x | ISO offence alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.091,
+    "z_iso_off": {
+     "slope": 0.099,
+     "ci": [
+      -0.0926,
+      0.2829
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0027,
+     "ci": [
+      -0.0071,
+      0.0127
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.015,
+    "z_iso_off": {
+     "slope": -0.24,
+     "ci": [
+      -0.4703,
+      -0.0135
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0143,
+     "ci": [
+      -0.0259,
+      -0.0026
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.176,
+    "z_iso_off": {
+     "slope": -0.132,
+     "ci": [
+      -0.5288,
+      0.3168
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0082,
+     "ci": [
+      -0.0292,
+      0.014
+     ]
+    }
+   }
+  },
+  "v2 | N2x | K given power, offence": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.091,
+    "z_k_off": {
+     "slope": 0.582,
+     "ci": [
+      0.4241,
+      0.7485
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.035,
+     "ci": [
+      -0.1486,
+      0.2185
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.079,
+     "ci": [
+      0.0344,
+      0.125
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.015,
+    "z_k_off": {
+     "slope": 0.68,
+     "ci": [
+      0.4721,
+      0.8766
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.24,
+     "ci": [
+      -0.4184,
+      -0.0228
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1315,
+     "ci": [
+      0.0637,
+      0.1917
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.176,
+    "z_k_off": {
+     "slope": 0.731,
+     "ci": [
+      0.2903,
+      1.1598
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.126,
+     "ci": [
+      -0.5222,
+      0.3089
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1513,
+     "ci": [
+      0.0015,
+      0.2513
+     ]
+    }
+   }
+  },
+  "v2 | N2x | K staff alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.091,
+    "z_k_def": {
+     "slope": -0.444,
+     "ci": [
+      -0.6522,
+      -0.2766
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0456,
+     "ci": [
+      0.0071,
+      0.0829
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.015,
+    "z_k_def": {
+     "slope": -0.773,
+     "ci": [
+      -0.9592,
+      -0.5926
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1749,
+     "ci": [
+      0.1204,
+      0.2217
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.176,
+    "z_k_def": {
+     "slope": -1.294,
+     "ci": [
+      -1.7078,
+      -0.7513
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1967,
+     "ci": [
+      0.1201,
+      0.2621
+     ]
+    }
+   }
+  },
+  "v2 | N2x | K given power, staff": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.091,
+    "z_k_def": {
+     "slope": -0.506,
+     "ci": [
+      -0.7161,
+      -0.2975
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.132,
+     "ci": [
+      -0.3226,
+      0.0807
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0486,
+     "ci": [
+      0.0112,
+      0.0871
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.015,
+    "z_k_def": {
+     "slope": -0.685,
+     "ci": [
+      -0.89,
+      -0.4785
+     ]
+    },
+    "z_iso_def": {
+     "slope": 0.178,
+     "ci": [
+      -0.0854,
+      0.4469
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1636,
+     "ci": [
+      0.1083,
+      0.2116
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.176,
+    "z_k_def": {
+     "slope": -1.314,
+     "ci": [
+      -1.7707,
+      -0.8059
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.035,
+     "ci": [
+      -0.6691,
+      0.5104
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1919,
+     "ci": [
+      0.1139,
+      0.2515
+     ]
+    }
+   }
+  },
+  "v2 | N2x | all four": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.091,
+    "z_k_off": {
+     "slope": 0.565,
+     "ci": [
+      0.4124,
+      0.7305
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.112,
+     "ci": [
+      -0.0657,
+      0.3024
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.523,
+     "ci": [
+      -0.7286,
+      -0.3192
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.194,
+     "ci": [
+      -0.3782,
+      0.0007
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1268,
+     "ci": [
+      0.0729,
+      0.1785
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.015,
+    "z_k_off": {
+     "slope": 0.546,
+     "ci": [
+      0.3613,
+      0.7159
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.08,
+     "ci": [
+      -0.115,
+      0.2892
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.658,
+     "ci": [
+      -0.876,
+      -0.4429
+     ]
+    },
+    "z_iso_def": {
+     "slope": 0.118,
+     "ci": [
+      -0.1139,
+      0.3831
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.2604,
+     "ci": [
+      0.184,
+      0.3301
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.176,
+    "z_k_off": {
+     "slope": 0.556,
+     "ci": [
+      0.2419,
+      0.8678
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.294,
+     "ci": [
+      -0.0407,
+      0.6982
+     ]
+    },
+    "z_k_def": {
+     "slope": -1.383,
+     "ci": [
+      -1.8387,
+      -0.9071
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.202,
+     "ci": [
+      -0.6806,
+      0.2819
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.3179,
+     "ci": [
+      0.1874,
+      0.4135
+     ]
+    }
+   }
+  },
+  "v2 | N0 | K offence alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.917,
+    "z_k_off": {
+     "slope": 0.074,
+     "ci": [
+      -0.1988,
+      0.3409
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0006,
+     "ci": [
+      -0.0039,
+      0.0055
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.848,
+    "z_k_off": {
+     "slope": -0.084,
+     "ci": [
+      -0.4004,
+      0.2315
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0026,
+     "ci": [
+      -0.0097,
+      0.0042
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.945,
+    "z_k_off": {
+     "slope": -0.052,
+     "ci": [
+      -0.59,
+      0.4795
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.002,
+     "ci": [
+      -0.0154,
+      0.0114
+     ]
+    }
+   }
+  },
+  "v2 | N0 | contact offence alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.917,
+    "z_contact_off": {
+     "slope": -0.077,
+     "ci": [
+      -0.339,
+      0.2034
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0007,
+     "ci": [
+      -0.0041,
+      0.0059
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.848,
+    "z_contact_off": {
+     "slope": 0.104,
+     "ci": [
+      -0.2273,
+      0.403
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.003,
+     "ci": [
+      -0.01,
+      0.0038
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.945,
+    "z_contact_off": {
+     "slope": 0.064,
+     "ci": [
+      -0.4898,
+      0.6254
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0023,
+     "ci": [
+      -0.0149,
+      0.0116
+     ]
+    }
+   }
+  },
+  "v2 | N0 | ISO offence alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.917,
+    "z_iso_off": {
+     "slope": -0.255,
+     "ci": [
+      -0.5017,
+      -0.0055
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0076,
+     "ci": [
+      -0.0079,
+      0.0221
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.848,
+    "z_iso_off": {
+     "slope": -0.105,
+     "ci": [
+      -0.4002,
+      0.2053
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0013,
+     "ci": [
+      -0.0201,
+      0.0195
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.945,
+    "z_iso_off": {
+     "slope": -0.35,
+     "ci": [
+      -0.8393,
+      0.2008
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0135,
+     "ci": [
+      -0.0167,
+      0.0446
+     ]
+    }
+   }
+  },
+  "v2 | N0 | K given power, offence": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.917,
+    "z_k_off": {
+     "slope": 0.103,
+     "ci": [
+      -0.1744,
+      0.3911
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.266,
+     "ci": [
+      -0.5221,
+      -0.0103
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0089,
+     "ci": [
+      -0.0082,
+      0.0251
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.848,
+    "z_k_off": {
+     "slope": -0.084,
+     "ci": [
+      -0.4031,
+      0.2031
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.105,
+     "ci": [
+      -0.4045,
+      0.207
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0059,
+     "ci": [
+      -0.0291,
+      0.0166
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.945,
+    "z_k_off": {
+     "slope": -0.054,
+     "ci": [
+      -0.604,
+      0.4737
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.35,
+     "ci": [
+      -0.8506,
+      0.1509
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0102,
+     "ci": [
+      -0.0299,
+      0.0481
+     ]
+    }
+   }
+  },
+  "v2 | N0 | K staff alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.917,
+    "z_k_def": {
+     "slope": -0.226,
+     "ci": [
+      -0.4849,
+      0.0115
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.006,
+     "ci": [
+      -0.0068,
+      0.0198
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.848,
+    "z_k_def": {
+     "slope": -0.411,
+     "ci": [
+      -0.6848,
+      -0.1542
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0243,
+     "ci": [
+      0.0006,
+      0.0436
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.945,
+    "z_k_def": {
+     "slope": -0.602,
+     "ci": [
+      -1.0904,
+      0.0303
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0251,
+     "ci": [
+      -0.0067,
+      0.0583
+     ]
+    }
+   }
+  },
+  "v2 | N0 | K given power, staff": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.917,
+    "z_k_def": {
+     "slope": -0.241,
+     "ci": [
+      -0.523,
+      0.0407
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.031,
+     "ci": [
+      -0.31,
+      0.2262
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0061,
+     "ci": [
+      -0.0064,
+      0.019
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.848,
+    "z_k_def": {
+     "slope": -0.456,
+     "ci": [
+      -0.7715,
+      -0.1207
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.09,
+     "ci": [
+      -0.4455,
+      0.2888
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0246,
+     "ci": [
+      0.0026,
+      0.0439
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.945,
+    "z_k_def": {
+     "slope": -0.58,
+     "ci": [
+      -1.3176,
+      0.2775
+     ]
+    },
+    "z_iso_def": {
+     "slope": 0.04,
+     "ci": [
+      -0.8152,
+      1.0223
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0247,
+     "ci": [
+      -0.0072,
+      0.0589
+     ]
+    }
+   }
+  },
+  "v2 | N0 | all four": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.917,
+    "z_k_off": {
+     "slope": 0.091,
+     "ci": [
+      -0.1912,
+      0.3544
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.241,
+     "ci": [
+      -0.4911,
+      0.0181
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.193,
+     "ci": [
+      -0.4604,
+      0.1316
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.001,
+     "ci": [
+      -0.2606,
+      0.275
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0131,
+     "ci": [
+      -0.0067,
+      0.0346
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.848,
+    "z_k_off": {
+     "slope": -0.163,
+     "ci": [
+      -0.4499,
+      0.1429
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.105,
+     "ci": [
+      -0.2126,
+      0.438
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.504,
+     "ci": [
+      -0.8372,
+      -0.1351
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.072,
+     "ci": [
+      -0.4683,
+      0.324
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0112,
+     "ci": [
+      -0.0226,
+      0.0425
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.945,
+    "z_k_off": {
+     "slope": -0.147,
+     "ci": [
+      -0.6238,
+      0.3518
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.174,
+     "ci": [
+      -0.6948,
+      0.4213
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.52,
+     "ci": [
+      -1.1947,
+      0.2681
+     ]
+    },
+    "z_iso_def": {
+     "slope": 0.1,
+     "ci": [
+      -0.8038,
+      1.0738
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0278,
+     "ci": [
+      -0.0227,
+      0.082
+     ]
+    }
+   }
+  },
+  "v2 | real_162 | K offence alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 4.463,
+    "z_k_off": {
+     "slope": 0.131,
+     "ci": [
+      -0.2762,
+      0.5446
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0009,
+     "ci": [
+      -0.0042,
+      0.0062
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 4.898,
+    "z_k_off": {
+     "slope": 0.001,
+     "ci": [
+      -0.5482,
+      0.4638
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0008,
+     "ci": [
+      -0.0077,
+      0.0064
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 4.728,
+    "z_k_off": {
+     "slope": -0.22,
+     "ci": [
+      -1.0523,
+      0.7379
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0048,
+     "ci": [
+      -0.0194,
+      0.011
+     ]
+    }
+   }
+  },
+  "v2 | real_162 | contact offence alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 4.463,
+    "z_contact_off": {
+     "slope": -0.163,
+     "ci": [
+      -0.5796,
+      0.2421
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0014,
+     "ci": [
+      -0.0051,
+      0.0079
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 4.898,
+    "z_contact_off": {
+     "slope": 0.101,
+     "ci": [
+      -0.4331,
+      0.6272
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0028,
+     "ci": [
+      -0.0113,
+      0.0055
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 4.728,
+    "z_contact_off": {
+     "slope": 0.323,
+     "ci": [
+      -0.6578,
+      1.2221
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0079,
+     "ci": [
+      -0.0249,
+      0.0103
+     ]
+    }
+   }
+  },
+  "v2 | real_162 | ISO offence alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 4.463,
+    "z_iso_off": {
+     "slope": -0.248,
+     "ci": [
+      -0.6207,
+      0.1659
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0031,
+     "ci": [
+      -0.0066,
+      0.0127
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 4.898,
+    "z_iso_off": {
+     "slope": -0.827,
+     "ci": [
+      -1.379,
+      -0.2666
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0147,
+     "ci": [
+      0.0035,
+      0.0248
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 4.728,
+    "z_iso_off": {
+     "slope": -0.862,
+     "ci": [
+      -1.7171,
+      -0.0205
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0167,
+     "ci": [
+      -0.0027,
+      0.0386
+     ]
+    }
+   }
+  },
+  "v2 | real_162 | K given power, offence": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 4.463,
+    "z_k_off": {
+     "slope": 0.16,
+     "ci": [
+      -0.269,
+      0.5635
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.266,
+     "ci": [
+      -0.6596,
+      0.144
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0044,
+     "ci": [
+      -0.0062,
+      0.0158
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 4.898,
+    "z_k_off": {
+     "slope": 0.002,
+     "ci": [
+      -0.5158,
+      0.5084
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.827,
+     "ci": [
+      -1.357,
+      -0.3304
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0143,
+     "ci": [
+      0.0007,
+      0.0295
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 4.728,
+    "z_k_off": {
+     "slope": -0.225,
+     "ci": [
+      -1.1076,
+      0.6499
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.864,
+     "ci": [
+      -1.7491,
+      -0.0322
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0116,
+     "ci": [
+      -0.0153,
+      0.0384
+     ]
+    }
+   }
+  },
+  "v2 | real_162 | K staff alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 4.463,
+    "z_k_def": {
+     "slope": 0.26,
+     "ci": [
+      -0.1142,
+      0.6231
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0034,
+     "ci": [
+      -0.0063,
+      0.0125
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 4.898,
+    "z_k_def": {
+     "slope": -0.67,
+     "ci": [
+      -1.1373,
+      -0.2336
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0252,
+     "ci": [
+      -0.0398,
+      -0.0125
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 4.728,
+    "z_k_def": {
+     "slope": -0.997,
+     "ci": [
+      -1.7913,
+      -0.1254
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0258,
+     "ci": [
+      -0.0541,
+      -0.0032
+     ]
+    }
+   }
+  },
+  "v2 | real_162 | K given power, staff": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 4.463,
+    "z_k_def": {
+     "slope": 0.126,
+     "ci": [
+      -0.2948,
+      0.5525
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.286,
+     "ci": [
+      -0.7579,
+      0.2244
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0066,
+     "ci": [
+      -0.007,
+      0.0212
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 4.898,
+    "z_k_def": {
+     "slope": -0.903,
+     "ci": [
+      -1.4298,
+      -0.3657
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.472,
+     "ci": [
+      -1.1061,
+      0.204
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0207,
+     "ci": [
+      -0.0395,
+      -0.0028
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 4.728,
+    "z_k_def": {
+     "slope": -0.457,
+     "ci": [
+      -1.4777,
+      0.6743
+     ]
+    },
+    "z_iso_def": {
+     "slope": 0.968,
+     "ci": [
+      -0.3752,
+      2.3076
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0417,
+     "ci": [
+      -0.0748,
+      -0.01
+     ]
+    }
+   }
+  },
+  "v2 | real_162 | all four": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 4.463,
+    "z_k_off": {
+     "slope": 0.191,
+     "ci": [
+      -0.2174,
+      0.6137
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.275,
+     "ci": [
+      -0.6804,
+      0.1139
+     ]
+    },
+    "z_k_def": {
+     "slope": 0.181,
+     "ci": [
+      -0.2878,
+      0.6563
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.259,
+     "ci": [
+      -0.7173,
+      0.2007
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0115,
+     "ci": [
+      -0.0073,
+      0.03
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 4.898,
+    "z_k_off": {
+     "slope": -0.057,
+     "ci": [
+      -0.6038,
+      0.3998
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.608,
+     "ci": [
+      -1.1996,
+      -0.0433
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.719,
+     "ci": [
+      -1.3077,
+      -0.1279
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.466,
+     "ci": [
+      -1.0943,
+      0.203
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0071,
+     "ci": [
+      -0.0276,
+      0.0158
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 4.728,
+    "z_k_off": {
+     "slope": -0.435,
+     "ci": [
+      -1.1083,
+      0.3859
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.678,
+     "ci": [
+      -1.5605,
+      0.2431
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.212,
+     "ci": [
+      -1.42,
+      0.948
+     ]
+    },
+    "z_iso_def": {
+     "slope": 1.173,
+     "ci": [
+      -0.3651,
+      2.5357
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0307,
+     "ci": [
+      -0.0678,
+      0.0048
+     ]
+    }
+   }
+  },
+  "v21 | N2x | K offence alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.192,
+    "z_k_off": {
+     "slope": 0.616,
+     "ci": [
+      0.4341,
+      0.785
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0792,
+     "ci": [
+      0.0354,
+      0.1254
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.199,
+    "z_k_off": {
+     "slope": 0.819,
+     "ci": [
+      0.6125,
+      1.0262
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1589,
+     "ci": [
+      0.0908,
+      0.2175
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.302,
+    "z_k_off": {
+     "slope": 0.821,
+     "ci": [
+      0.423,
+      1.239
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1695,
+     "ci": [
+      0.0325,
+      0.2753
+     ]
+    }
+   }
+  },
+  "v21 | N2x | contact offence alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.192,
+    "z_contact_off": {
+     "slope": -0.586,
+     "ci": [
+      -0.7574,
+      -0.395
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0716,
+     "ci": [
+      0.0284,
+      0.1156
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.199,
+    "z_contact_off": {
+     "slope": -0.779,
+     "ci": [
+      -0.993,
+      -0.5626
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1348,
+     "ci": [
+      0.0716,
+      0.188
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.302,
+    "z_contact_off": {
+     "slope": -0.79,
+     "ci": [
+      -1.2706,
+      -0.3874
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.147,
+     "ci": [
+      0.0289,
+      0.2518
+     ]
+    }
+   }
+  },
+  "v21 | N2x | ISO offence alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.192,
+    "z_iso_off": {
+     "slope": 0.196,
+     "ci": [
+      0.0166,
+      0.3879
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0084,
+     "ci": [
+      -0.0075,
+      0.0241
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.199,
+    "z_iso_off": {
+     "slope": -0.184,
+     "ci": [
+      -0.414,
+      0.0547
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0232,
+     "ci": [
+      -0.0434,
+      -0.0034
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.302,
+    "z_iso_off": {
+     "slope": -0.042,
+     "ci": [
+      -0.4735,
+      0.4425
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.011,
+     "ci": [
+      -0.0469,
+      0.0307
+     ]
+    }
+   }
+  },
+  "v21 | N2x | K given power, offence": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.192,
+    "z_k_off": {
+     "slope": 0.602,
+     "ci": [
+      0.4302,
+      0.7869
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.13,
+     "ci": [
+      -0.0563,
+      0.3224
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0827,
+     "ci": [
+      0.0338,
+      0.128
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.199,
+    "z_k_off": {
+     "slope": 0.819,
+     "ci": [
+      0.6063,
+      1.0323
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.185,
+     "ci": [
+      -0.3876,
+      0.0205
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1439,
+     "ci": [
+      0.0744,
+      0.2063
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.302,
+    "z_k_off": {
+     "slope": 0.821,
+     "ci": [
+      0.4022,
+      1.225
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.035,
+     "ci": [
+      -0.4542,
+      0.3832
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1627,
+     "ci": [
+      0.0306,
+      0.276
+     ]
+    }
+   }
+  },
+  "v21 | N2x | K staff alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.192,
+    "z_k_def": {
+     "slope": -0.347,
+     "ci": [
+      -0.5587,
+      -0.1556
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0254,
+     "ci": [
+      -0.0053,
+      0.0539
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.199,
+    "z_k_def": {
+     "slope": -0.796,
+     "ci": [
+      -0.9794,
+      -0.598
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1297,
+     "ci": [
+      0.0908,
+      0.1623
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.302,
+    "z_k_def": {
+     "slope": -1.37,
+     "ci": [
+      -1.7339,
+      -0.8444
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1532,
+     "ci": [
+      0.0967,
+      0.2005
+     ]
+    }
+   }
+  },
+  "v21 | N2x | K given power, staff": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.192,
+    "z_k_def": {
+     "slope": -0.406,
+     "ci": [
+      -0.628,
+      -0.1809
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.125,
+     "ci": [
+      -0.3367,
+      0.0852
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.028,
+     "ci": [
+      -0.0002,
+      0.0571
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.199,
+    "z_k_def": {
+     "slope": -0.675,
+     "ci": [
+      -0.9117,
+      -0.4216
+     ]
+    },
+    "z_iso_def": {
+     "slope": 0.245,
+     "ci": [
+      -0.0354,
+      0.5222
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1182,
+     "ci": [
+      0.079,
+      0.157
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.302,
+    "z_k_def": {
+     "slope": -1.391,
+     "ci": [
+      -1.8978,
+      -0.8252
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.039,
+     "ci": [
+      -0.6826,
+      0.6351
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1486,
+     "ci": [
+      0.0899,
+      0.1928
+     ]
+    }
+   }
+  },
+  "v21 | N2x | all four": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.192,
+    "z_k_off": {
+     "slope": 0.591,
+     "ci": [
+      0.403,
+      0.7714
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.197,
+     "ci": [
+      0.012,
+      0.3952
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.439,
+     "ci": [
+      -0.6416,
+      -0.2235
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.203,
+     "ci": [
+      -0.4249,
+      -0.0008
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1128,
+     "ci": [
+      0.0601,
+      0.1648
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.199,
+    "z_k_off": {
+     "slope": 0.677,
+     "ci": [
+      0.474,
+      0.8551
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.147,
+     "ci": [
+      -0.0568,
+      0.3682
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.657,
+     "ci": [
+      -0.9137,
+      -0.4182
+     ]
+    },
+    "z_iso_def": {
+     "slope": 0.171,
+     "ci": [
+      -0.1092,
+      0.4291
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.2391,
+     "ci": [
+      0.1663,
+      0.3031
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.302,
+    "z_k_off": {
+     "slope": 0.634,
+     "ci": [
+      0.325,
+      0.9694
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.42,
+     "ci": [
+      0.0668,
+      0.8764
+     ]
+    },
+    "z_k_def": {
+     "slope": -1.506,
+     "ci": [
+      -1.9675,
+      -1.0411
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.242,
+     "ci": [
+      -0.8044,
+      0.315
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.2975,
+     "ci": [
+      0.1695,
+      0.3938
+     ]
+    }
+   }
+  },
+  "v21 | N0 | K offence alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.688,
+    "z_k_off": {
+     "slope": 0.104,
+     "ci": [
+      -0.1683,
+      0.351
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0015,
+     "ci": [
+      -0.0054,
+      0.0095
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.716,
+    "z_k_off": {
+     "slope": 0.055,
+     "ci": [
+      -0.2435,
+      0.3632
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0002,
+     "ci": [
+      -0.0102,
+      0.0099
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.757,
+    "z_k_off": {
+     "slope": 0.038,
+     "ci": [
+      -0.4839,
+      0.557
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0004,
+     "ci": [
+      -0.0194,
+      0.0225
+     ]
+    }
+   }
+  },
+  "v21 | N0 | contact offence alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.688,
+    "z_contact_off": {
+     "slope": -0.11,
+     "ci": [
+      -0.3745,
+      0.1473
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0017,
+     "ci": [
+      -0.0059,
+      0.0093
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.716,
+    "z_contact_off": {
+     "slope": -0.035,
+     "ci": [
+      -0.3226,
+      0.2584
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0005,
+     "ci": [
+      -0.0107,
+      0.0097
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.757,
+    "z_contact_off": {
+     "slope": -0.019,
+     "ci": [
+      -0.542,
+      0.5319
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0012,
+     "ci": [
+      -0.0215,
+      0.0204
+     ]
+    }
+   }
+  },
+  "v21 | N0 | ISO offence alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.688,
+    "z_iso_off": {
+     "slope": -0.158,
+     "ci": [
+      -0.3824,
+      0.0627
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0034,
+     "ci": [
+      -0.0066,
+      0.0133
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.716,
+    "z_iso_off": {
+     "slope": -0.049,
+     "ci": [
+      -0.3228,
+      0.2418
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0011,
+     "ci": [
+      -0.0133,
+      0.0108
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.757,
+    "z_iso_off": {
+     "slope": -0.26,
+     "ci": [
+      -0.7216,
+      0.2333
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0079,
+     "ci": [
+      -0.0124,
+      0.0291
+     ]
+    }
+   }
+  },
+  "v21 | N0 | K given power, offence": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.688,
+    "z_k_off": {
+     "slope": 0.123,
+     "ci": [
+      -0.1355,
+      0.3734
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.171,
+     "ci": [
+      -0.4015,
+      0.0569
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0055,
+     "ci": [
+      -0.0085,
+      0.0192
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.716,
+    "z_k_off": {
+     "slope": 0.055,
+     "ci": [
+      -0.2297,
+      0.3631
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.049,
+     "ci": [
+      -0.3192,
+      0.2354
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0018,
+     "ci": [
+      -0.019,
+      0.0137
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.757,
+    "z_k_off": {
+     "slope": 0.036,
+     "ci": [
+      -0.4869,
+      0.5165
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.26,
+     "ci": [
+      -0.7548,
+      0.2512
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0071,
+     "ci": [
+      -0.0245,
+      0.0425
+     ]
+    }
+   }
+  },
+  "v21 | N0 | K staff alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.688,
+    "z_k_def": {
+     "slope": -0.128,
+     "ci": [
+      -0.3578,
+      0.0937
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0023,
+     "ci": [
+      -0.0058,
+      0.0102
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.716,
+    "z_k_def": {
+     "slope": -0.435,
+     "ci": [
+      -0.7006,
+      -0.1924
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0189,
+     "ci": [
+      0.0059,
+      0.0305
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.757,
+    "z_k_def": {
+     "slope": -0.678,
+     "ci": [
+      -1.1572,
+      0.011
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0205,
+     "ci": [
+      -0.0008,
+      0.0434
+     ]
+    }
+   }
+  },
+  "v21 | N0 | K given power, staff": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.688,
+    "z_k_def": {
+     "slope": -0.14,
+     "ci": [
+      -0.4015,
+      0.1338
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.025,
+     "ci": [
+      -0.3077,
+      0.2662
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0024,
+     "ci": [
+      -0.0066,
+      0.0108
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.716,
+    "z_k_def": {
+     "slope": -0.446,
+     "ci": [
+      -0.7942,
+      -0.118
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.023,
+     "ci": [
+      -0.399,
+      0.3628
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0188,
+     "ci": [
+      0.0047,
+      0.0304
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.757,
+    "z_k_def": {
+     "slope": -0.657,
+     "ci": [
+      -1.3056,
+      0.0732
+     ]
+    },
+    "z_iso_def": {
+     "slope": 0.037,
+     "ci": [
+      -0.7669,
+      0.8416
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.02,
+     "ci": [
+      0.0003,
+      0.0407
+     ]
+    }
+   }
+  },
+  "v21 | N0 | all four": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 2.688,
+    "z_k_off": {
+     "slope": 0.117,
+     "ci": [
+      -0.1414,
+      0.3671
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.157,
+     "ci": [
+      -0.3942,
+      0.0699
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.109,
+     "ci": [
+      -0.3608,
+      0.161
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.01,
+     "ci": [
+      -0.2699,
+      0.2428
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.007,
+     "ci": [
+      -0.0095,
+      0.0222
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 2.716,
+    "z_k_off": {
+     "slope": -0.031,
+     "ci": [
+      -0.3114,
+      0.257
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.172,
+     "ci": [
+      -0.1513,
+      0.4786
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.503,
+     "ci": [
+      -0.8123,
+      -0.2002
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.019,
+     "ci": [
+      -0.4114,
+      0.3531
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0117,
+     "ci": [
+      -0.0114,
+      0.0337
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 2.757,
+    "z_k_off": {
+     "slope": -0.069,
+     "ci": [
+      -0.5588,
+      0.4382
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.049,
+     "ci": [
+      -0.5648,
+      0.4933
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.643,
+     "ci": [
+      -1.2946,
+      0.1585
+     ]
+    },
+    "z_iso_def": {
+     "slope": 0.06,
+     "ci": [
+      -0.8094,
+      0.9436
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0214,
+     "ci": [
+      -0.0166,
+      0.0654
+     ]
+    }
+   }
+  },
+  "v21 | real_162 | K offence alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 4.423,
+    "z_k_off": {
+     "slope": 0.161,
+     "ci": [
+      -0.242,
+      0.5578
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0014,
+     "ci": [
+      -0.0054,
+      0.0079
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 4.816,
+    "z_k_off": {
+     "slope": 0.141,
+     "ci": [
+      -0.3323,
+      0.6201
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.001,
+     "ci": [
+      -0.0074,
+      0.0088
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 4.726,
+    "z_k_off": {
+     "slope": -0.13,
+     "ci": [
+      -0.981,
+      0.7652
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0043,
+     "ci": [
+      -0.0215,
+      0.0129
+     ]
+    }
+   }
+  },
+  "v21 | real_162 | contact offence alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 4.423,
+    "z_contact_off": {
+     "slope": -0.196,
+     "ci": [
+      -0.6054,
+      0.2153
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.002,
+     "ci": [
+      -0.006,
+      0.0095
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 4.816,
+    "z_contact_off": {
+     "slope": -0.038,
+     "ci": [
+      -0.5735,
+      0.4575
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0011,
+     "ci": [
+      -0.0116,
+      0.0086
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 4.726,
+    "z_contact_off": {
+     "slope": 0.24,
+     "ci": [
+      -0.7062,
+      1.1067
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0079,
+     "ci": [
+      -0.0285,
+      0.0131
+     ]
+    }
+   }
+  },
+  "v21 | real_162 | ISO offence alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 4.423,
+    "z_iso_off": {
+     "slope": -0.151,
+     "ci": [
+      -0.506,
+      0.2309
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0012,
+     "ci": [
+      -0.0047,
+      0.0068
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 4.816,
+    "z_iso_off": {
+     "slope": -0.771,
+     "ci": [
+      -1.3286,
+      -0.251
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0092,
+     "ci": [
+      0.0024,
+      0.0161
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 4.726,
+    "z_iso_off": {
+     "slope": -0.772,
+     "ci": [
+      -1.7519,
+      0.056
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0096,
+     "ci": [
+      -0.0024,
+      0.0234
+     ]
+    }
+   }
+  },
+  "v21 | real_162 | K given power, offence": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 4.423,
+    "z_k_off": {
+     "slope": 0.18,
+     "ci": [
+      -0.2524,
+      0.5593
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.171,
+     "ci": [
+      -0.5462,
+      0.204
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0028,
+     "ci": [
+      -0.0064,
+      0.0126
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 4.816,
+    "z_k_off": {
+     "slope": 0.141,
+     "ci": [
+      -0.3317,
+      0.6193
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.771,
+     "ci": [
+      -1.3384,
+      -0.2029
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0112,
+     "ci": [
+      -0.0006,
+      0.023
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 4.726,
+    "z_k_off": {
+     "slope": -0.135,
+     "ci": [
+      -0.981,
+      0.7942
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.774,
+     "ci": [
+      -1.6387,
+      0.1286
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0057,
+     "ci": [
+      -0.0165,
+      0.0282
+     ]
+    }
+   }
+  },
+  "v21 | real_162 | K staff alone": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 4.423,
+    "z_k_def": {
+     "slope": 0.358,
+     "ci": [
+      -0.0079,
+      0.7442
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0066,
+     "ci": [
+      -0.0067,
+      0.0206
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 4.816,
+    "z_k_def": {
+     "slope": -0.693,
+     "ci": [
+      -1.1281,
+      -0.277
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0391,
+     "ci": [
+      -0.06,
+      -0.0195
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 4.726,
+    "z_k_def": {
+     "slope": -1.073,
+     "ci": [
+      -1.8444,
+      -0.1811
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0394,
+     "ci": [
+      -0.0748,
+      -0.0095
+     ]
+    }
+   }
+  },
+  "v21 | real_162 | K given power, staff": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 4.423,
+    "z_k_def": {
+     "slope": 0.226,
+     "ci": [
+      -0.2222,
+      0.6571
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.28,
+     "ci": [
+      -0.7665,
+      0.2368
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0097,
+     "ci": [
+      -0.0079,
+      0.0265
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 4.816,
+    "z_k_def": {
+     "slope": -0.894,
+     "ci": [
+      -1.4189,
+      -0.4
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.404,
+     "ci": [
+      -1.0222,
+      0.2431
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0357,
+     "ci": [
+      -0.0595,
+      -0.0118
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 4.726,
+    "z_k_def": {
+     "slope": -0.535,
+     "ci": [
+      -1.6105,
+      0.6034
+     ]
+    },
+    "z_iso_def": {
+     "slope": 0.965,
+     "ci": [
+      -0.4717,
+      2.3279
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0553,
+     "ci": [
+      -0.1009,
+      -0.0176
+     ]
+    }
+   }
+  },
+  "v21 | real_162 | all four": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 4.423,
+    "z_k_off": {
+     "slope": 0.217,
+     "ci": [
+      -0.1723,
+      0.6042
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.19,
+     "ci": [
+      -0.5548,
+      0.1886
+     ]
+    },
+    "z_k_def": {
+     "slope": 0.265,
+     "ci": [
+      -0.1844,
+      0.7055
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.268,
+     "ci": [
+      -0.7764,
+      0.2003
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0134,
+     "ci": [
+      -0.0053,
+      0.0325
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 4.816,
+    "z_k_off": {
+     "slope": 0.075,
+     "ci": [
+      -0.3823,
+      0.5827
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.541,
+     "ci": [
+      -1.1356,
+      0.0856
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.718,
+     "ci": [
+      -1.2528,
+      -0.1531
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.413,
+     "ci": [
+      -0.9984,
+      0.2511
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0233,
+     "ci": [
+      -0.048,
+      0.0006
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 4.726,
+    "z_k_off": {
+     "slope": -0.357,
+     "ci": [
+      -1.0791,
+      0.462
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.552,
+     "ci": [
+      -1.5249,
+      0.3694
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.335,
+     "ci": [
+      -1.429,
+      0.9072
+     ]
+    },
+    "z_iso_def": {
+     "slope": 1.133,
+     "ci": [
+      -0.3321,
+      2.4898
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0495,
+     "ci": [
+      -0.0934,
+      -0.01
+     ]
+    }
+   }
+  }
+ },
+ "style_regressions_controlling_team_quality_posthoc": {
+  "v2 | N2x | K staff + own predicted wins": {
+   "fit 1998-2014": {
+    "z_k_def": {
+     "slope": -0.193,
+     "ci": [
+      -0.399,
+      0.0077
+     ]
+    },
+    "q_v2": {
+     "slope": -0.44,
+     "ci": [
+      -0.6169,
+      -0.242
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "z_k_def": {
+     "slope": -0.278,
+     "ci": [
+      -0.5222,
+      -0.0424
+     ]
+    },
+    "q_v2": {
+     "slope": -0.621,
+     "ci": [
+      -0.8518,
+      -0.3934
+     ]
+    }
+   },
+   "2023-2025": {
+    "z_k_def": {
+     "slope": -0.856,
+     "ci": [
+      -1.4215,
+      -0.2548
+     ]
+    },
+    "q_v2": {
+     "slope": -0.455,
+     "ci": [
+      -0.9107,
+      -0.0732
+     ]
+    }
+   }
+  },
+  "v2 | N2x | K offence + own predicted wins": {
+   "fit 1998-2014": {
+    "z_k_off": {
+     "slope": 0.462,
+     "ci": [
+      0.2885,
+      0.6374
+     ]
+    },
+    "q_v2": {
+     "slope": -0.418,
+     "ci": [
+      -0.6026,
+      -0.255
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "z_k_off": {
+     "slope": 0.408,
+     "ci": [
+      0.2344,
+      0.5726
+     ]
+    },
+    "q_v2": {
+     "slope": -0.695,
+     "ci": [
+      -0.8431,
+      -0.5408
+     ]
+    }
+   },
+   "2023-2025": {
+    "z_k_off": {
+     "slope": 0.431,
+     "ci": [
+      0.1138,
+      0.7333
+     ]
+    },
+    "q_v2": {
+     "slope": -0.804,
+     "ci": [
+      -1.1439,
+      -0.4129
+     ]
+    }
+   }
+  },
+  "v2 | N2x | all four + own predicted wins": {
+   "fit 1998-2014": {
+    "z_k_off": {
+     "slope": 0.231,
+     "ci": [
+      0.0339,
+      0.4311
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.76,
+     "ci": [
+      0.4931,
+      1.0002
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.244,
+     "ci": [
+      -0.4535,
+      -0.0403
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.718,
+     "ci": [
+      -0.9646,
+      -0.4682
+     ]
+    },
+    "q_v2": {
+     "slope": -1.084,
+     "ci": [
+      -1.3922,
+      -0.7417
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "z_k_off": {
+     "slope": 0.2,
+     "ci": [
+      0.0256,
+      0.3929
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.872,
+     "ci": [
+      0.581,
+      1.1727
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.227,
+     "ci": [
+      -0.4696,
+      0.0258
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.554,
+     "ci": [
+      -0.8023,
+      -0.2785
+     ]
+    },
+    "q_v2": {
+     "slope": -1.335,
+     "ci": [
+      -1.672,
+      -0.9804
+     ]
+    }
+   },
+   "2023-2025": {
+    "z_k_off": {
+     "slope": 0.287,
+     "ci": [
+      -0.0518,
+      0.6397
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.982,
+     "ci": [
+      0.3805,
+      1.5953
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.873,
+     "ci": [
+      -1.4178,
+      -0.3178
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.816,
+     "ci": [
+      -1.3219,
+      -0.2997
+     ]
+    },
+    "q_v2": {
+     "slope": -1.186,
+     "ci": [
+      -1.8555,
+      -0.5879
+     ]
+    }
+   }
+  },
+  "v2 | N0 | K staff + own predicted wins": {
+   "fit 1998-2014": {
+    "z_k_def": {
+     "slope": -0.168,
+     "ci": [
+      -0.4509,
+      0.1483
+     ]
+    },
+    "q_v2": {
+     "slope": -0.101,
+     "ci": [
+      -0.394,
+      0.1608
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "z_k_def": {
+     "slope": -0.268,
+     "ci": [
+      -0.6338,
+      0.0672
+     ]
+    },
+    "q_v2": {
+     "slope": -0.18,
+     "ci": [
+      -0.4893,
+      0.1226
+     ]
+    }
+   },
+   "2023-2025": {
+    "z_k_def": {
+     "slope": -0.155,
+     "ci": [
+      -0.9163,
+      0.6675
+     ]
+    },
+    "q_v2": {
+     "slope": -0.466,
+     "ci": [
+      -1.0614,
+      0.0609
+     ]
+    }
+   }
+  },
+  "v2 | N0 | K offence + own predicted wins": {
+   "fit 1998-2014": {
+    "z_k_off": {
+     "slope": 0.021,
+     "ci": [
+      -0.2431,
+      0.2941
+     ]
+    },
+    "q_v2": {
+     "slope": -0.178,
+     "ci": [
+      -0.4074,
+      0.0594
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "z_k_off": {
+     "slope": -0.252,
+     "ci": [
+      -0.5622,
+      0.0552
+     ]
+    },
+    "q_v2": {
+     "slope": -0.43,
+     "ci": [
+      -0.6701,
+      -0.19
+     ]
+    }
+   },
+   "2023-2025": {
+    "z_k_off": {
+     "slope": -0.294,
+     "ci": [
+      -0.8018,
+      0.2388
+     ]
+    },
+    "q_v2": {
+     "slope": -0.648,
+     "ci": [
+      -1.0269,
+      -0.2342
+     ]
+    }
+   }
+  },
+  "v2 | N0 | all four + own predicted wins": {
+   "fit 1998-2014": {
+    "z_k_off": {
+     "slope": 0.148,
+     "ci": [
+      -0.1888,
+      0.4505
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.351,
+     "ci": [
+      -0.7669,
+      0.055
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.24,
+     "ci": [
+      -0.565,
+      0.0812
+     ]
+    },
+    "z_iso_def": {
+     "slope": 0.087,
+     "ci": [
+      -0.2336,
+      0.4533
+     ]
+    },
+    "q_v2": {
+     "slope": 0.183,
+     "ci": [
+      -0.2604,
+      0.6783
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "z_k_off": {
+     "slope": -0.447,
+     "ci": [
+      -0.7859,
+      -0.0545
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.756,
+     "ci": [
+      0.2407,
+      1.2849
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.149,
+     "ci": [
+      -0.5225,
+      0.2075
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.625,
+     "ci": [
+      -1.1084,
+      -0.1386
+     ]
+    },
+    "q_v2": {
+     "slope": -1.099,
+     "ci": [
+      -1.6955,
+      -0.5197
+     ]
+    }
+   },
+   "2023-2025": {
+    "z_k_off": {
+     "slope": -0.376,
+     "ci": [
+      -0.9611,
+      0.1828
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.411,
+     "ci": [
+      -0.3579,
+      1.3696
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.087,
+     "ci": [
+      -0.9496,
+      0.9506
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.422,
+     "ci": [
+      -1.393,
+      0.5663
+     ]
+    },
+    "q_v2": {
+     "slope": -1.009,
+     "ci": [
+      -2.1227,
+      -0.0039
+     ]
+    }
+   }
+  },
+  "v2 | real_162 | K staff + own predicted wins": {
+   "fit 1998-2014": {
+    "z_k_def": {
+     "slope": 0.436,
+     "ci": [
+      0.0065,
+      0.8997
+     ]
+    },
+    "q_v2": {
+     "slope": -0.306,
+     "ci": [
+      -0.785,
+      0.1093
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "z_k_def": {
+     "slope": 0.069,
+     "ci": [
+      -0.5965,
+      0.6888
+     ]
+    },
+    "q_v2": {
+     "slope": -0.928,
+     "ci": [
+      -1.547,
+      -0.2656
+     ]
+    }
+   },
+   "2023-2025": {
+    "z_k_def": {
+     "slope": 0.233,
+     "ci": [
+      -0.9765,
+      1.6932
+     ]
+    },
+    "q_v2": {
+     "slope": -1.28,
+     "ci": [
+      -2.6218,
+      -0.054
+     ]
+    }
+   }
+  },
+  "v2 | real_162 | K offence + own predicted wins": {
+   "fit 1998-2014": {
+    "z_k_off": {
+     "slope": 0.111,
+     "ci": [
+      -0.2982,
+      0.5111
+     ]
+    },
+    "q_v2": {
+     "slope": -0.067,
+     "ci": [
+      -0.4157,
+      0.3184
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "z_k_off": {
+     "slope": -0.384,
+     "ci": [
+      -0.8772,
+      0.1296
+     ]
+    },
+    "q_v2": {
+     "slope": -0.988,
+     "ci": [
+      -1.4137,
+      -0.5176
+     ]
+    }
+   },
+   "2023-2025": {
+    "z_k_off": {
+     "slope": -0.737,
+     "ci": [
+      -1.3621,
+      0.0269
+     ]
+    },
+    "q_v2": {
+     "slope": -1.384,
+     "ci": [
+      -2.1364,
+      -0.6006
+     ]
+    }
+   }
+  },
+  "v2 | real_162 | all four + own predicted wins": {
+   "fit 1998-2014": {
+    "z_k_off": {
+     "slope": 0.038,
+     "ci": [
+      -0.4088,
+      0.4705
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.023,
+     "ci": [
+      -0.496,
+      0.5909
+     ]
+    },
+    "z_k_def": {
+     "slope": 0.309,
+     "ci": [
+      -0.1781,
+      0.8285
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.5,
+     "ci": [
+      -1.1267,
+      0.0989
+     ]
+    },
+    "q_v2": {
+     "slope": -0.498,
+     "ci": [
+      -1.1985,
+      0.1658
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "z_k_off": {
+     "slope": -0.709,
+     "ci": [
+      -1.2289,
+      -0.1809
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.886,
+     "ci": [
+      0.1553,
+      1.5928
+     ]
+    },
+    "z_k_def": {
+     "slope": 0.095,
+     "ci": [
+      -0.5037,
+      0.7277
+     ]
+    },
+    "z_iso_def": {
+     "slope": -1.733,
+     "ci": [
+      -2.5282,
+      -0.8745
+     ]
+    },
+    "q_v2": {
+     "slope": -2.52,
+     "ci": [
+      -3.4622,
+      -1.5409
+     ]
+    }
+   },
+   "2023-2025": {
+    "z_k_off": {
+     "slope": -0.846,
+     "ci": [
+      -1.5723,
+      -0.0645
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.375,
+     "ci": [
+      -0.7818,
+      1.5397
+     ]
+    },
+    "z_k_def": {
+     "slope": 0.567,
+     "ci": [
+      -0.9106,
+      1.9688
+     ]
+    },
+    "z_iso_def": {
+     "slope": 0.234,
+     "ci": [
+      -1.2854,
+      1.7742
+     ]
+    },
+    "q_v2": {
+     "slope": -1.815,
+     "ci": [
+      -3.8061,
+      -0.0263
+     ]
+    }
+   }
+  },
+  "v21 | N2x | K staff + own predicted wins": {
+   "fit 1998-2014": {
+    "z_k_def": {
+     "slope": -0.017,
+     "ci": [
+      -0.2216,
+      0.2005
+     ]
+    },
+    "q_v21": {
+     "slope": -0.587,
+     "ci": [
+      -0.7924,
+      -0.4018
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "z_k_def": {
+     "slope": -0.165,
+     "ci": [
+      -0.4001,
+      0.0889
+     ]
+    },
+    "q_v21": {
+     "slope": -0.791,
+     "ci": [
+      -1.0047,
+      -0.5826
+     ]
+    }
+   },
+   "2023-2025": {
+    "z_k_def": {
+     "slope": -0.793,
+     "ci": [
+      -1.2857,
+      -0.1832
+     ]
+    },
+    "q_v21": {
+     "slope": -0.596,
+     "ci": [
+      -1.0149,
+      -0.2643
+     ]
+    }
+   }
+  },
+  "v21 | N2x | K offence + own predicted wins": {
+   "fit 1998-2014": {
+    "z_k_off": {
+     "slope": 0.474,
+     "ci": [
+      0.2917,
+      0.6413
+     ]
+    },
+    "q_v21": {
+     "slope": -0.476,
+     "ci": [
+      -0.6497,
+      -0.3039
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "z_k_off": {
+     "slope": 0.514,
+     "ci": [
+      0.3219,
+      0.697
+     ]
+    },
+    "q_v21": {
+     "slope": -0.755,
+     "ci": [
+      -0.8988,
+      -0.6008
+     ]
+    }
+   },
+   "2023-2025": {
+    "z_k_off": {
+     "slope": 0.483,
+     "ci": [
+      0.1701,
+      0.8464
+     ]
+    },
+    "q_v21": {
+     "slope": -0.885,
+     "ci": [
+      -1.1921,
+      -0.5127
+     ]
+    }
+   }
+  },
+  "v21 | N2x | all four + own predicted wins": {
+   "fit 1998-2014": {
+    "z_k_off": {
+     "slope": 0.128,
+     "ci": [
+      -0.0621,
+      0.2998
+     ]
+    },
+    "z_iso_off": {
+     "slope": 1.073,
+     "ci": [
+      0.8415,
+      1.3145
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.068,
+     "ci": [
+      -0.2639,
+      0.1424
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.921,
+     "ci": [
+      -1.1762,
+      -0.6704
+     ]
+    },
+    "q_v21": {
+     "slope": -1.489,
+     "ci": [
+      -1.8061,
+      -1.2029
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "z_k_off": {
+     "slope": 0.22,
+     "ci": [
+      -0.0009,
+      0.4316
+     ]
+    },
+    "z_iso_off": {
+     "slope": 1.132,
+     "ci": [
+      0.8415,
+      1.435
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.115,
+     "ci": [
+      -0.3629,
+      0.1337
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.683,
+     "ci": [
+      -0.9872,
+      -0.3711
+     ]
+    },
+    "q_v21": {
+     "slope": -1.68,
+     "ci": [
+      -2.0618,
+      -1.3226
+     ]
+    }
+   },
+   "2023-2025": {
+    "z_k_off": {
+     "slope": 0.272,
+     "ci": [
+      -0.0749,
+      0.6307
+     ]
+    },
+    "z_iso_off": {
+     "slope": 1.297,
+     "ci": [
+      0.747,
+      1.8981
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.823,
+     "ci": [
+      -1.2611,
+      -0.393
+     ]
+    },
+    "z_iso_def": {
+     "slope": -1.036,
+     "ci": [
+      -1.5775,
+      -0.4703
+     ]
+    },
+    "q_v21": {
+     "slope": -1.546,
+     "ci": [
+      -2.0953,
+      -1.0264
+     ]
+    }
+   }
+  },
+  "v21 | N0 | K staff + own predicted wins": {
+   "fit 1998-2014": {
+    "z_k_def": {
+     "slope": -0.041,
+     "ci": [
+      -0.311,
+      0.2357
+     ]
+    },
+    "q_v21": {
+     "slope": -0.155,
+     "ci": [
+      -0.4385,
+      0.0984
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "z_k_def": {
+     "slope": -0.218,
+     "ci": [
+      -0.5835,
+      0.1099
+     ]
+    },
+    "q_v21": {
+     "slope": -0.272,
+     "ci": [
+      -0.5664,
+      0.0201
+     ]
+    }
+   },
+   "2023-2025": {
+    "z_k_def": {
+     "slope": -0.187,
+     "ci": [
+      -0.8539,
+      0.6165
+     ]
+    },
+    "q_v21": {
+     "slope": -0.507,
+     "ci": [
+      -0.9901,
+      -0.0412
+     ]
+    }
+   }
+  },
+  "v21 | N0 | K offence + own predicted wins": {
+   "fit 1998-2014": {
+    "z_k_off": {
+     "slope": 0.056,
+     "ci": [
+      -0.2082,
+      0.3185
+     ]
+    },
+    "q_v21": {
+     "slope": -0.161,
+     "ci": [
+      -0.3811,
+      0.0909
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "z_k_off": {
+     "slope": -0.128,
+     "ci": [
+      -0.4235,
+      0.1919
+     ]
+    },
+    "q_v21": {
+     "slope": -0.452,
+     "ci": [
+      -0.6756,
+      -0.2228
+     ]
+    }
+   },
+   "2023-2025": {
+    "z_k_off": {
+     "slope": -0.224,
+     "ci": [
+      -0.7256,
+      0.2915
+     ]
+    },
+    "q_v21": {
+     "slope": -0.684,
+     "ci": [
+      -1.0507,
+      -0.2708
+     ]
+    }
+   }
+  },
+  "v21 | N0 | all four + own predicted wins": {
+   "fit 1998-2014": {
+    "z_k_off": {
+     "slope": 0.09,
+     "ci": [
+      -0.2246,
+      0.3787
+     ]
+    },
+    "z_iso_off": {
+     "slope": -0.105,
+     "ci": [
+      -0.4877,
+      0.2652
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.087,
+     "ci": [
+      -0.3941,
+      0.1852
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.053,
+     "ci": [
+      -0.41,
+      0.2937
+     ]
+    },
+    "q_v21": {
+     "slope": -0.089,
+     "ci": [
+      -0.5041,
+      0.3477
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "z_k_off": {
+     "slope": -0.365,
+     "ci": [
+      -0.6706,
+      -0.055
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.891,
+     "ci": [
+      0.4204,
+      1.3654
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.106,
+     "ci": [
+      -0.4295,
+      0.2443
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.643,
+     "ci": [
+      -1.0796,
+      -0.1637
+     ]
+    },
+    "q_v21": {
+     "slope": -1.228,
+     "ci": [
+      -1.7213,
+      -0.6873
+     ]
+    }
+   },
+   "2023-2025": {
+    "z_k_off": {
+     "slope": -0.347,
+     "ci": [
+      -0.9485,
+      0.2201
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.625,
+     "ci": [
+      -0.0544,
+      1.4234
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.119,
+     "ci": [
+      -0.8425,
+      0.8092
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.55,
+     "ci": [
+      -1.449,
+      0.3733
+     ]
+    },
+    "q_v21": {
+     "slope": -1.187,
+     "ci": [
+      -2.1276,
+      -0.2638
+     ]
+    }
+   }
+  },
+  "v21 | real_162 | K staff + own predicted wins": {
+   "fit 1998-2014": {
+    "z_k_def": {
+     "slope": 0.584,
+     "ci": [
+      0.1324,
+      1.047
+     ]
+    },
+    "q_v21": {
+     "slope": -0.403,
+     "ci": [
+      -0.7995,
+      0.0076
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "z_k_def": {
+     "slope": 0.1,
+     "ci": [
+      -0.5227,
+      0.7435
+     ]
+    },
+    "q_v21": {
+     "slope": -0.994,
+     "ci": [
+      -1.6075,
+      -0.4576
+     ]
+    }
+   },
+   "2023-2025": {
+    "z_k_def": {
+     "slope": 0.248,
+     "ci": [
+      -1.194,
+      1.5816
+     ]
+    },
+    "q_v21": {
+     "slope": -1.364,
+     "ci": [
+      -2.5041,
+      -0.2101
+     ]
+    }
+   }
+  },
+  "v21 | real_162 | K offence + own predicted wins": {
+   "fit 1998-2014": {
+    "z_k_off": {
+     "slope": 0.134,
+     "ci": [
+      -0.2878,
+      0.5745
+     ]
+    },
+    "q_v21": {
+     "slope": -0.093,
+     "ci": [
+      -0.4356,
+      0.261
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "z_k_off": {
+     "slope": -0.265,
+     "ci": [
+      -0.7099,
+      0.2448
+     ]
+    },
+    "q_v21": {
+     "slope": -1.003,
+     "ci": [
+      -1.4403,
+      -0.5783
+     ]
+    }
+   },
+   "2023-2025": {
+    "z_k_off": {
+     "slope": -0.683,
+     "ci": [
+      -1.3474,
+      0.0428
+     ]
+    },
+    "q_v21": {
+     "slope": -1.445,
+     "ci": [
+      -2.2426,
+      -0.6461
+     ]
+    }
+   }
+  },
+  "v21 | real_162 | all four + own predicted wins": {
+   "fit 1998-2014": {
+    "z_k_off": {
+     "slope": -0.041,
+     "ci": [
+      -0.4708,
+      0.4286
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.299,
+     "ci": [
+      -0.206,
+      0.8444
+     ]
+    },
+    "z_k_def": {
+     "slope": 0.472,
+     "ci": [
+      -0.0015,
+      0.9513
+     ]
+    },
+    "z_iso_def": {
+     "slope": -0.669,
+     "ci": [
+      -1.2342,
+      -0.0885
+     ]
+    },
+    "q_v21": {
+     "slope": -0.832,
+     "ci": [
+      -1.4465,
+      -0.2123
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "z_k_off": {
+     "slope": -0.62,
+     "ci": [
+      -1.1071,
+      -0.1277
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.956,
+     "ci": [
+      0.2089,
+      1.7249
+     ]
+    },
+    "z_k_def": {
+     "slope": 0.107,
+     "ci": [
+      -0.4679,
+      0.7028
+     ]
+    },
+    "z_iso_def": {
+     "slope": -1.711,
+     "ci": [
+      -2.4604,
+      -0.9289
+     ]
+    },
+    "q_v21": {
+     "slope": -2.554,
+     "ci": [
+      -3.463,
+      -1.6477
+     ]
+    }
+   },
+   "2023-2025": {
+    "z_k_off": {
+     "slope": -0.85,
+     "ci": [
+      -1.5271,
+      -0.1175
+     ]
+    },
+    "z_iso_off": {
+     "slope": 0.642,
+     "ci": [
+      -0.3882,
+      1.7632
+     ]
+    },
+    "z_k_def": {
+     "slope": 0.595,
+     "ci": [
+      -0.7859,
+      2.0576
+     ]
+    },
+    "z_iso_def": {
+     "slope": 0.052,
+     "ci": [
+      -1.4892,
+      1.5629
+     ]
+    },
+    "q_v21": {
+     "slope": -2.106,
+     "ci": [
+      -3.9252,
+      -0.4979
+     ]
+    }
+   }
+  }
+ },
+ "corr_k_with_predicted_wins": {
+  "fit": {
+   "k_off": -0.272,
+   "k_def": 0.527
+  },
+  "test": {
+   "k_off": -0.329,
+   "k_def": 0.731
+  }
+ },
+ "team_sums_of_player_terms_as_missing_credit": {
+  "w_typegap": {
+   "sd_wins_fit": 0.152,
+   "sd_wins_test": 0.139,
+   "v2 | N2x": {
+    "fit 1998-2014": {
+     "slope": 3.085,
+     "ci": [
+      1.7897,
+      4.3168
+     ]
+    },
+    "test 2015-2025": {
+     "slope": 0.57,
+     "ci": [
+      -0.843,
+      2.0401
+     ]
+    },
+    "2023-2025": {
+     "slope": 0.026,
+     "ci": [
+      -2.9147,
+      3.067
+     ]
+    }
+   },
+   "v2 | N0": {
+    "fit 1998-2014": {
+     "slope": 0.581,
+     "ci": [
+      -1.0345,
+      2.1261
+     ]
+    },
+    "test 2015-2025": {
+     "slope": 1.204,
+     "ci": [
+      -0.8788,
+      3.4317
+     ]
+    },
+    "2023-2025": {
+     "slope": 0.762,
+     "ci": [
+      -3.8066,
+      4.8306
+     ]
+    }
+   },
+   "v2 | real_162": {
+    "fit 1998-2014": {
+     "slope": -0.927,
+     "ci": [
+      -3.591,
+      1.6821
+     ]
+    },
+    "test 2015-2025": {
+     "slope": -2.116,
+     "ci": [
+      -6.2925,
+      2.2008
+     ]
+    },
+    "2023-2025": {
+     "slope": -6.697,
+     "ci": [
+      -14.0826,
+      1.4435
+     ]
+    }
+   },
+   "v21 | N2x": {
+    "fit 1998-2014": {
+     "slope": 3.41,
+     "ci": [
+      2.0952,
+      4.6748
+     ]
+    },
+    "test 2015-2025": {
+     "slope": 0.461,
+     "ci": [
+      -1.2285,
+      2.2059
+     ]
+    },
+    "2023-2025": {
+     "slope": -1.155,
+     "ci": [
+      -4.2454,
+      2.0993
+     ]
+    }
+   },
+   "v21 | N0": {
+    "fit 1998-2014": {
+     "slope": 0.906,
+     "ci": [
+      -0.5407,
+      2.1671
+     ]
+    },
+    "test 2015-2025": {
+     "slope": 1.095,
+     "ci": [
+      -0.9493,
+      3.0497
+     ]
+    },
+    "2023-2025": {
+     "slope": -0.419,
+     "ci": [
+      -4.4646,
+      3.4862
+     ]
+    }
+   },
+   "v21 | real_162": {
+    "fit 1998-2014": {
+     "slope": -0.602,
+     "ci": [
+      -3.3548,
+      2.1396
+     ]
+    },
+    "test 2015-2025": {
+     "slope": -2.225,
+     "ci": [
+      -6.4485,
+      2.0495
+     ]
+    },
+    "2023-2025": {
+     "slope": -7.878,
+     "ci": [
+      -15.2669,
+      -0.317
+     ]
+    }
+   }
+  },
+  "w_mix": {
+   "sd_wins_fit": 0.07,
+   "sd_wins_test": 0.078,
+   "v2 | N2x": {
+    "fit 1998-2014": {
+     "slope": -6.372,
+     "ci": [
+      -8.6414,
+      -4.0862
+     ]
+    },
+    "test 2015-2025": {
+     "slope": -0.823,
+     "ci": [
+      -3.6181,
+      2.1745
+     ]
+    },
+    "2023-2025": {
+     "slope": 1.762,
+     "ci": [
+      -2.7238,
+      6.7796
+     ]
+    }
+   },
+   "v2 | N0": {
+    "fit 1998-2014": {
+     "slope": -1.124,
+     "ci": [
+      -5.2634,
+      2.5563
+     ]
+    },
+    "test 2015-2025": {
+     "slope": 5.027,
+     "ci": [
+      0.9598,
+      8.9772
+     ]
+    },
+    "2023-2025": {
+     "slope": 7.075,
+     "ci": [
+      -0.1656,
+      13.8877
+     ]
+    }
+   },
+   "v2 | real_162": {
+    "fit 1998-2014": {
+     "slope": -1.706,
+     "ci": [
+      -6.885,
+      3.0588
+     ]
+    },
+    "test 2015-2025": {
+     "slope": 8.549,
+     "ci": [
+      1.8765,
+      14.9816
+     ]
+    },
+    "2023-2025": {
+     "slope": 7.552,
+     "ci": [
+      -3.6267,
+      18.4083
+     ]
+    }
+   },
+   "v21 | N2x": {
+    "fit 1998-2014": {
+     "slope": -6.732,
+     "ci": [
+      -9.1907,
+      -4.1811
+     ]
+    },
+    "test 2015-2025": {
+     "slope": -1.397,
+     "ci": [
+      -4.5022,
+      1.8568
+     ]
+    },
+    "2023-2025": {
+     "slope": 1.492,
+     "ci": [
+      -3.4015,
+      6.7923
+     ]
+    }
+   },
+   "v21 | N0": {
+    "fit 1998-2014": {
+     "slope": -1.483,
+     "ci": [
+      -5.0641,
+      2.1851
+     ]
+    },
+    "test 2015-2025": {
+     "slope": 4.453,
+     "ci": [
+      0.5339,
+      8.2221
+     ]
+    },
+    "2023-2025": {
+     "slope": 6.806,
+     "ci": [
+      -0.5124,
+      13.7821
+     ]
+    }
+   },
+   "v21 | real_162": {
+    "fit 1998-2014": {
+     "slope": -2.065,
+     "ci": [
+      -7.4387,
+      2.8627
+     ]
+    },
+    "test 2015-2025": {
+     "slope": 7.974,
+     "ci": [
+      1.6228,
+      13.8122
+     ]
+    },
+    "2023-2025": {
+     "slope": 7.282,
+     "ci": [
+      -3.5612,
+      17.2284
+     ]
+    }
+   }
+  },
+  "w_style": {
+   "sd_wins_fit": 0.299,
+   "sd_wins_test": 0.311,
+   "v2 | N2x": {
+    "fit 1998-2014": {
+     "slope": 0.059,
+     "ci": [
+      -0.504,
+      0.6934
+     ]
+    },
+    "test 2015-2025": {
+     "slope": -0.137,
+     "ci": [
+      -0.8542,
+      0.5862
+     ]
+    },
+    "2023-2025": {
+     "slope": -0.209,
+     "ci": [
+      -1.3234,
+      1.0086
+     ]
+    }
+   },
+   "v2 | N0": {
+    "fit 1998-2014": {
+     "slope": 0.859,
+     "ci": [
+      0.0149,
+      1.7211
+     ]
+    },
+    "test 2015-2025": {
+     "slope": 1.061,
+     "ci": [
+      -0.0084,
+      2.1088
+     ]
+    },
+    "2023-2025": {
+     "slope": 0.663,
+     "ci": [
+      -1.0762,
+      2.241
+     ]
+    }
+   },
+   "v2 | real_162": {
+    "fit 1998-2014": {
+     "slope": 0.905,
+     "ci": [
+      -0.2833,
+      2.2348
+     ]
+    },
+    "test 2015-2025": {
+     "slope": 0.859,
+     "ci": [
+      -0.6956,
+      2.5389
+     ]
+    },
+    "2023-2025": {
+     "slope": 1.143,
+     "ci": [
+      -1.4791,
+      4.3509
+     ]
+    }
+   },
+   "v21 | N2x": {
+    "fit 1998-2014": {
+     "slope": 0.292,
+     "ci": [
+      -0.3874,
+      0.951
+     ]
+    },
+    "test 2015-2025": {
+     "slope": -0.035,
+     "ci": [
+      -0.7857,
+      0.7949
+     ]
+    },
+    "2023-2025": {
+     "slope": -0.076,
+     "ci": [
+      -1.4126,
+      1.5153
+     ]
+    }
+   },
+   "v21 | N0": {
+    "fit 1998-2014": {
+     "slope": 1.091,
+     "ci": [
+      0.2947,
+      1.8726
+     ]
+    },
+    "test 2015-2025": {
+     "slope": 1.163,
+     "ci": [
+      0.1219,
+      2.075
+     ]
+    },
+    "2023-2025": {
+     "slope": 0.796,
+     "ci": [
+      -0.9297,
+      2.5701
+     ]
+    }
+   },
+   "v21 | real_162": {
+    "fit 1998-2014": {
+     "slope": 1.138,
+     "ci": [
+      -0.1051,
+      2.5358
+     ]
+    },
+    "test 2015-2025": {
+     "slope": 0.961,
+     "ci": [
+      -0.5839,
+      2.6854
+     ]
+    },
+    "2023-2025": {
+     "slope": 1.276,
+     "ci": [
+      -1.4921,
+      4.2805
+     ]
+    }
+   }
+  },
+  "w_sit": {
+   "sd_wins_fit": 2.114,
+   "sd_wins_test": 2.04,
+   "v2 | N2x": {
+    "fit 1998-2014": {
+     "slope": 0.211,
+     "ci": [
+      0.125,
+      0.2951
+     ]
+    },
+    "test 2015-2025": {
+     "slope": 0.381,
+     "ci": [
+      0.2724,
+      0.5035
+     ]
+    },
+    "2023-2025": {
+     "slope": 0.465,
+     "ci": [
+      0.2196,
+      0.7046
+     ]
+    }
+   },
+   "v2 | N0": {
+    "fit 1998-2014": {
+     "slope": 0.322,
+     "ci": [
+      0.2156,
+      0.4381
+     ]
+    },
+    "test 2015-2025": {
+     "slope": 0.422,
+     "ci": [
+      0.2736,
+      0.575
+     ]
+    },
+    "2023-2025": {
+     "slope": 0.498,
+     "ci": [
+      0.2289,
+      0.7489
+     ]
+    }
+   },
+   "v2 | real_162": {
+    "fit 1998-2014": {
+     "slope": 0.333,
+     "ci": [
+      0.1357,
+      0.5105
+     ]
+    },
+    "test 2015-2025": {
+     "slope": 0.606,
+     "ci": [
+      0.3296,
+      0.8876
+     ]
+    },
+    "2023-2025": {
+     "slope": 0.804,
+     "ci": [
+      0.325,
+      1.2874
+     ]
+    }
+   },
+   "v21 | N2x": {
+    "fit 1998-2014": {
+     "slope": 0.187,
+     "ci": [
+      0.0948,
+      0.2768
+     ]
+    },
+    "test 2015-2025": {
+     "slope": 0.427,
+     "ci": [
+      0.3129,
+      0.5361
+     ]
+    },
+    "2023-2025": {
+     "slope": 0.504,
+     "ci": [
+      0.2866,
+      0.7411
+     ]
+    }
+   },
+   "v21 | N0": {
+    "fit 1998-2014": {
+     "slope": 0.298,
+     "ci": [
+      0.1923,
+      0.4015
+     ]
+    },
+    "test 2015-2025": {
+     "slope": 0.468,
+     "ci": [
+      0.314,
+      0.6195
+     ]
+    },
+    "2023-2025": {
+     "slope": 0.537,
+     "ci": [
+      0.3094,
+      0.7617
+     ]
+    }
+   },
+   "v21 | real_162": {
+    "fit 1998-2014": {
+     "slope": 0.309,
+     "ci": [
+      0.1278,
+      0.496
+     ]
+    },
+    "test 2015-2025": {
+     "slope": 0.652,
+     "ci": [
+      0.376,
+      0.9074
+     ]
+    },
+    "2023-2025": {
+     "slope": 0.843,
+     "ci": [
+      0.3896,
+      1.3373
+     ]
+    }
+   }
+  }
+ },
+ "run_distribution": {
+  "scoring lumpiness (var/mean of runs per game) on K, HR-run share, runs per game: offence": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 0.261,
+    "z_k_off": {
+     "slope": 0.026,
+     "ci": [
+      -0.0007,
+      0.0517
+     ]
+    },
+    "z_hr_run_share": {
+     "slope": -0.029,
+     "ci": [
+      -0.0558,
+      -0.0043
+     ]
+    },
+    "z_rs_pg": {
+     "slope": 0.078,
+     "ci": [
+      0.0541,
+      0.1039
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0687,
+     "ci": [
+      0.027,
+      0.1106
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 0.28,
+    "z_k_off": {
+     "slope": -0.017,
+     "ci": [
+      -0.0466,
+      0.0141
+     ]
+    },
+    "z_hr_run_share": {
+     "slope": -0.004,
+     "ci": [
+      -0.0455,
+      0.0332
+     ]
+    },
+    "z_rs_pg": {
+     "slope": 0.06,
+     "ci": [
+      0.0207,
+      0.1013
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0347,
+     "ci": [
+      -0.0177,
+      0.0843
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 0.276,
+    "z_k_off": {
+     "slope": 0.022,
+     "ci": [
+      -0.0281,
+      0.0719
+     ]
+    },
+    "z_hr_run_share": {
+     "slope": -0.01,
+     "ci": [
+      -0.0869,
+      0.0694
+     ]
+    },
+    "z_rs_pg": {
+     "slope": 0.05,
+     "ci": [
+      -0.0294,
+      0.121
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0178,
+     "ci": [
+      -0.0973,
+      0.1158
+     ]
+    }
+   }
+  },
+  "same, K alone + runs per game": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 0.261,
+    "z_k_off": {
+     "slope": 0.014,
+     "ci": [
+      -0.0086,
+      0.0372
+     ]
+    },
+    "z_rs_pg": {
+     "slope": 0.066,
+     "ci": [
+      0.0451,
+      0.0878
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0598,
+     "ci": [
+      0.0187,
+      0.096
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 0.28,
+    "z_k_off": {
+     "slope": -0.019,
+     "ci": [
+      -0.0466,
+      0.009
+     ]
+    },
+    "z_rs_pg": {
+     "slope": 0.057,
+     "ci": [
+      0.0182,
+      0.0953
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0399,
+     "ci": [
+      -0.0159,
+      0.0884
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 0.276,
+    "z_k_off": {
+     "slope": 0.019,
+     "ci": [
+      -0.0271,
+      0.0709
+     ]
+    },
+    "z_rs_pg": {
+     "slope": 0.046,
+     "ci": [
+      -0.0143,
+      0.1082
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0188,
+     "ci": [
+      -0.0846,
+      0.1072
+     ]
+    }
+   }
+  },
+  "same, staff (runs allowed)": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 0.262,
+    "z_k_def": {
+     "slope": 0.066,
+     "ci": [
+      0.0392,
+      0.0918
+     ]
+    },
+    "z_hr_run_share_def": {
+     "slope": -0.029,
+     "ci": [
+      -0.0497,
+      -0.0068
+     ]
+    },
+    "z_ra_pg": {
+     "slope": 0.058,
+     "ci": [
+      0.0294,
+      0.0897
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0515,
+     "ci": [
+      0.0119,
+      0.0888
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 0.27,
+    "z_k_def": {
+     "slope": 0.036,
+     "ci": [
+      -0.0007,
+      0.0736
+     ]
+    },
+    "z_hr_run_share_def": {
+     "slope": 0.029,
+     "ci": [
+      -0.0011,
+      0.061
+     ]
+    },
+    "z_ra_pg": {
+     "slope": 0.085,
+     "ci": [
+      0.047,
+      0.1286
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0108,
+     "ci": [
+      -0.0646,
+      0.0333
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 0.246,
+    "z_k_def": {
+     "slope": 0.068,
+     "ci": [
+      -0.0174,
+      0.1578
+     ]
+    },
+    "z_hr_run_share_def": {
+     "slope": 0.048,
+     "ci": [
+      0.0011,
+      0.0998
+     ]
+    },
+    "z_ra_pg": {
+     "slope": 0.087,
+     "ci": [
+      0.0045,
+      0.1676
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0122,
+     "ci": [
+      -0.1016,
+      0.0694
+     ]
+    }
+   }
+  },
+  "actual minus Pythagorean wins on offence K": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 3.897,
+    "z_k_off": {
+     "slope": -0.076,
+     "ci": [
+      -0.4255,
+      0.2867
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0004,
+     "ci": [
+      -0.003,
+      0.0041
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 4.25,
+    "z_k_off": {
+     "slope": 0.211,
+     "ci": [
+      -0.2249,
+      0.7017
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0025,
+     "ci": [
+      -0.0075,
+      0.0028
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 4.192,
+    "z_k_off": {
+     "slope": -0.05,
+     "ci": [
+      -0.6561,
+      0.6575
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0003,
+     "ci": [
+      -0.0088,
+      0.0087
+     ]
+    }
+   }
+  },
+  "actual minus Pythagorean wins on offence HR-run share": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 3.897,
+    "z_hr_run_share": {
+     "slope": 0.365,
+     "ci": [
+      0.0385,
+      0.6786
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0088,
+     "ci": [
+      -0.0057,
+      0.0237
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 4.25,
+    "z_hr_run_share": {
+     "slope": -0.235,
+     "ci": [
+      -0.7008,
+      0.1843
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0167,
+     "ci": [
+      -0.0341,
+      0.0005
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 4.192,
+    "z_hr_run_share": {
+     "slope": -0.314,
+     "ci": [
+      -1.1465,
+      0.4984
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0182,
+     "ci": [
+      -0.0491,
+      0.0095
+     ]
+    }
+   }
+  },
+  "actual minus Pythagorean wins on offence K + HR-run share + staff K + staff HR-run share": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 3.897,
+    "z_k_off": {
+     "slope": -0.207,
+     "ci": [
+      -0.61,
+      0.1888
+     ]
+    },
+    "z_hr_run_share": {
+     "slope": 0.427,
+     "ci": [
+      0.0773,
+      0.7688
+     ]
+    },
+    "z_k_def": {
+     "slope": 0.291,
+     "ci": [
+      -0.0424,
+      0.601
+     ]
+    },
+    "z_hr_run_share_def": {
+     "slope": -0.208,
+     "ci": [
+      -0.5522,
+      0.1456
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.0194,
+     "ci": [
+      -0.0049,
+      0.0411
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 4.25,
+    "z_k_off": {
+     "slope": 0.152,
+     "ci": [
+      -0.3279,
+      0.6448
+     ]
+    },
+    "z_hr_run_share": {
+     "slope": -0.135,
+     "ci": [
+      -0.6086,
+      0.3699
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.328,
+     "ci": [
+      -0.7492,
+      0.0912
+     ]
+    },
+    "z_hr_run_share_def": {
+     "slope": -0.291,
+     "ci": [
+      -0.7367,
+      0.1782
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0475,
+     "ci": [
+      -0.0772,
+      -0.0187
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 4.192,
+    "z_k_off": {
+     "slope": -0.141,
+     "ci": [
+      -0.8062,
+      0.631
+     ]
+    },
+    "z_hr_run_share": {
+     "slope": -0.064,
+     "ci": [
+      -0.9451,
+      0.7623
+     ]
+    },
+    "z_k_def": {
+     "slope": -0.754,
+     "ci": [
+      -1.5727,
+      0.0738
+     ]
+    },
+    "z_hr_run_share_def": {
+     "slope": 0.167,
+     "ci": [
+      -0.6398,
+      0.9638
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": -0.0501,
+     "ci": [
+      -0.1032,
+      -0.0045
+     ]
+    }
+   }
+  },
+  "actual minus Pythagorean wins on scoring lumpiness (own, allowed)": {
+   "fit 1998-2014": {
+    "n": 510,
+    "sd_resid": 3.897,
+    "z_rs_disp": {
+     "slope": -1.365,
+     "ci": [
+      -1.6757,
+      -1.0779
+     ]
+    },
+    "z_ra_disp": {
+     "slope": 1.17,
+     "ci": [
+      0.8578,
+      1.4827
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.2088,
+     "ci": [
+      0.1433,
+      0.2663
+     ]
+    }
+   },
+   "test 2015-2025": {
+    "n": 300,
+    "sd_resid": 4.25,
+    "z_rs_disp": {
+     "slope": -1.363,
+     "ci": [
+      -1.8167,
+      -0.8892
+     ]
+    },
+    "z_ra_disp": {
+     "slope": 0.916,
+     "ci": [
+      0.5199,
+      1.3295
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1802,
+     "ci": [
+      0.0816,
+      0.2635
+     ]
+    }
+   },
+   "2023-2025": {
+    "n": 90,
+    "sd_resid": 4.192,
+    "z_rs_disp": {
+     "slope": -1.236,
+     "ci": [
+      -2.0401,
+      -0.3247
+     ]
+    },
+    "z_ra_disp": {
+     "slope": 0.59,
+     "ci": [
+      -0.3723,
+      1.6065
+     ]
+    },
+    "share_removed_with_fit_era_coefs": {
+     "share": 0.1081,
+     "ci": [
+      -0.1028,
+      0.2505
+     ]
+    }
+   }
+  }
+ },
+ "league_by_era": {
+  "1998-2014": {
+   "k": 0.1766,
+   "hr_run_share": 0.3538,
+   "rs_disp": 2.1136,
+   "rs_pg": 4.6285
+  },
+  "2015-2022": {
+   "k": 0.2201,
+   "hr_run_share": 0.4096,
+   "rs_disp": 2.2072,
+   "rs_pg": 4.4955
+  },
+  "2023-2025": {
+   "k": 0.2252,
+   "hr_run_share": 0.4079,
+   "rs_disp": 2.2242,
+   "rs_pg": 4.4855
+  }
+ }
+}

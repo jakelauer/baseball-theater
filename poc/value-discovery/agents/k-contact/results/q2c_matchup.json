@@ -1,0 +1,521 @@
+{
+ "n_pa": {
+  "fit 1998-2014": 2312871,
+  "test 2015-2025": 1265704,
+  "2023-2025": 381972
+ },
+ "sd_logodds_fit": {
+  "batter": 0.4,
+  "pitcher": 0.348
+ },
+ "A_strikeout_probability": {
+  "fit 1998-2014": {
+   "const": {
+    "coef": -1.4839,
+    "ci": [
+     -1.4913,
+     -1.4778
+    ]
+   },
+   "league": {
+    "coef": 0.9842,
+    "ci": [
+     0.9362,
+     1.017
+    ]
+   },
+   "batter": {
+    "coef": 0.896,
+    "ci": [
+     0.8846,
+     0.9051
+    ]
+   },
+   "pitcher": {
+    "coef": 0.8598,
+    "ci": [
+     0.8494,
+     0.8698
+    ]
+   },
+   "batter x pitcher": {
+    "coef": -0.0312,
+    "ci": [
+     -0.0545,
+     -0.0028
+    ]
+   },
+   "heldout_loglik_gain_per_1000_PA_of_product_term (fit-era coefficients)": {
+    "gain": 0.0012,
+    "ci": [
+     -0.001,
+     0.003
+    ]
+   },
+   "high-K hitter (+2 SD) vs high-K pitcher (+1.3 SD)": {
+    "P(K) with product": 0.4038,
+    "P(K) without": 0.4065
+   },
+   "contact hitter (-2 SD) vs high-K pitcher (+1.3 SD)": {
+    "P(K) with product": 0.142,
+    "P(K) without": 0.1406
+   }
+  },
+  "test 2015-2025": {
+   "const": {
+    "coef": -1.4861,
+    "ci": [
+     -1.4992,
+     -1.4704
+    ]
+   },
+   "league": {
+    "coef": 1.0671,
+    "ci": [
+     0.9894,
+     1.1273
+    ]
+   },
+   "batter": {
+    "coef": 0.8979,
+    "ci": [
+     0.8851,
+     0.9057
+    ]
+   },
+   "pitcher": {
+    "coef": 0.839,
+    "ci": [
+     0.8224,
+     0.8567
+    ]
+   },
+   "batter x pitcher": {
+    "coef": -0.0338,
+    "ci": [
+     -0.0675,
+     0.0139
+    ]
+   },
+   "heldout_loglik_gain_per_1000_PA_of_product_term (fit-era coefficients)": {
+    "gain": 0.0009,
+    "ci": [
+     -0.0021,
+     0.003
+    ]
+   },
+   "high-K hitter (+2 SD) vs high-K pitcher (+1.3 SD)": {
+    "P(K) with product": 0.4011,
+    "P(K) without": 0.4041
+   },
+   "contact hitter (-2 SD) vs high-K pitcher (+1.3 SD)": {
+    "P(K) with product": 0.1405,
+    "P(K) without": 0.139
+   }
+  },
+  "2023-2025": {
+   "const": {
+    "coef": -1.534,
+    "ci": [
+     -1.6345,
+     -1.406
+    ]
+   },
+   "league": {
+    "coef": 1.2791,
+    "ci": [
+     0.7143,
+     1.7074
+    ]
+   },
+   "batter": {
+    "coef": 0.8954,
+    "ci": [
+     0.8694,
+     0.9161
+    ]
+   },
+   "pitcher": {
+    "coef": 0.8083,
+    "ci": [
+     0.7752,
+     0.8323
+    ]
+   },
+   "batter x pitcher": {
+    "coef": -0.0663,
+    "ci": [
+     -0.1168,
+     0.0173
+    ]
+   },
+   "heldout_loglik_gain_per_1000_PA_of_product_term (fit-era coefficients)": {
+    "gain": 0.0019,
+    "ci": [
+     -0.0023,
+     0.0046
+    ]
+   },
+   "high-K hitter (+2 SD) vs high-K pitcher (+1.3 SD)": {
+    "P(K) with product": 0.3832,
+    "P(K) without": 0.3889
+   },
+   "contact hitter (-2 SD) vs high-K pitcher (+1.3 SD)": {
+    "P(K) with product": 0.1348,
+    "P(K) without": 0.132
+   }
+  }
+ },
+ "B_run_value": {
+  "fit 1998-2014": {
+   "const": {
+    "coef": 0.00281,
+    "ci": [
+     0.00233,
+     0.00342
+    ]
+   },
+   "batter quality": {
+    "coef": 0.44049,
+    "ci": [
+     0.41959,
+     0.46282
+    ]
+   },
+   "pitcher quality": {
+    "coef": 0.24591,
+    "ci": [
+     0.21851,
+     0.27336
+    ]
+   },
+   "batter K (per SD)": {
+    "coef": -0.00151,
+    "ci": [
+     -0.00221,
+     -0.00083
+    ]
+   },
+   "pitcher K (per SD)": {
+    "coef": -0.0114,
+    "ci": [
+     -0.0122,
+     -0.01068
+    ]
+   },
+   "K x K (runs per PA per SD x SD)": {
+    "coef": -0.00302,
+    "ci": [
+     -0.00356,
+     -0.00244
+    ]
+   },
+   "quality x quality (x1000)": {
+    "coef": 0.0006,
+    "ci": [
+     9e-05,
+     0.00127
+    ]
+   },
+   "batter HR (per SD)": {
+    "coef": 0.00719,
+    "ci": [
+     0.00626,
+     0.00819
+    ]
+   },
+   "batter HR x pitcher K": {
+    "coef": -0.00165,
+    "ci": [
+     -0.00226,
+     -0.00094
+    ]
+   },
+   "non-additive K runs per hitter-season (400+ PA), using this era's coefficient": {
+    "sd": 0.139,
+    "min": -1.031,
+    "max": 0.645,
+    "n": 2925
+   },
+   "extreme hitter (+2 SD K), 600 PA all against +1.3 SD K pitchers, runs": {
+    "point": -4.71,
+    "ci": [
+     -5.56,
+     -3.8
+    ]
+   },
+   "same, 60 PA (a long October)": -0.471
+  },
+  "test 2015-2025": {
+   "const": {
+    "coef": -0.00221,
+    "ci": [
+     -0.00311,
+     -0.00119
+    ]
+   },
+   "batter quality": {
+    "coef": 0.35202,
+    "ci": [
+     0.31641,
+     0.3854
+    ]
+   },
+   "pitcher quality": {
+    "coef": 0.19549,
+    "ci": [
+     0.16257,
+     0.22276
+    ]
+   },
+   "batter K (per SD)": {
+    "coef": -0.00263,
+    "ci": [
+     -0.00383,
+     -0.00155
+    ]
+   },
+   "pitcher K (per SD)": {
+    "coef": -0.01387,
+    "ci": [
+     -0.01514,
+     -0.01278
+    ]
+   },
+   "K x K (runs per PA per SD x SD)": {
+    "coef": -0.00242,
+    "ci": [
+     -0.00339,
+     -0.00142
+    ]
+   },
+   "quality x quality (x1000)": {
+    "coef": -3e-05,
+    "ci": [
+     -0.00094,
+     0.00097
+    ]
+   },
+   "batter HR (per SD)": {
+    "coef": 0.00716,
+    "ci": [
+     0.00542,
+     0.00848
+    ]
+   },
+   "batter HR x pitcher K": {
+    "coef": -0.0028,
+    "ci": [
+     -0.00393,
+     -0.00175
+    ]
+   },
+   "non-additive K runs per hitter-season (400+ PA), using this era's coefficient": {
+    "sd": 0.09,
+    "min": -0.479,
+    "max": 0.63,
+    "n": 1389
+   },
+   "extreme hitter (+2 SD K), 600 PA all against +1.3 SD K pitchers, runs": {
+    "point": -3.78,
+    "ci": [
+     -5.29,
+     -2.21
+    ]
+   },
+   "same, 60 PA (a long October)": -0.378
+  },
+  "2023-2025": {
+   "const": {
+    "coef": -0.00539,
+    "ci": [
+     -0.00721,
+     -0.00403
+    ]
+   },
+   "batter quality": {
+    "coef": 0.33621,
+    "ci": [
+     0.28893,
+     0.40174
+    ]
+   },
+   "pitcher quality": {
+    "coef": 0.17784,
+    "ci": [
+     0.11962,
+     0.22577
+    ]
+   },
+   "batter K (per SD)": {
+    "coef": -0.00317,
+    "ci": [
+     -0.00505,
+     -0.00155
+    ]
+   },
+   "pitcher K (per SD)": {
+    "coef": -0.01306,
+    "ci": [
+     -0.01607,
+     -0.01054
+    ]
+   },
+   "K x K (runs per PA per SD x SD)": {
+    "coef": -0.00039,
+    "ci": [
+     -0.0029,
+     0.00176
+    ]
+   },
+   "quality x quality (x1000)": {
+    "coef": -0.00036,
+    "ci": [
+     -0.00164,
+     0.00132
+    ]
+   },
+   "batter HR (per SD)": {
+    "coef": 0.00814,
+    "ci": [
+     0.00582,
+     0.01061
+    ]
+   },
+   "batter HR x pitcher K": {
+    "coef": -0.00208,
+    "ci": [
+     -0.00483,
+     7e-05
+    ]
+   },
+   "non-additive K runs per hitter-season (400+ PA), using this era's coefficient": {
+    "sd": 0.012,
+    "min": -0.048,
+    "max": 0.101,
+    "n": 405
+   },
+   "extreme hitter (+2 SD K), 600 PA all against +1.3 SD K pitchers, runs": {
+    "point": -0.6,
+    "ci": [
+     -4.52,
+     2.75
+    ]
+   },
+   "same, 60 PA (a long October)": -0.06
+  }
+ },
+ "C_best_quarter_pitchers": {
+  "fit 1998-2014": {
+   "batter K slope vs best-quarter pitchers (runs per PA per SD)": {
+    "slope": -0.00149,
+    "ci": [
+     -0.00267,
+     -0.00044
+    ]
+   },
+   "batter K slope vs the rest": {
+    "slope": 0.00223,
+    "ci": [
+     0.00127,
+     0.00295
+    ]
+   },
+   "difference": {
+    "slope": -0.00372,
+    "ci": [
+     -0.00516,
+     -0.00218
+    ]
+   },
+   "batter quality slope vs best quarter": {
+    "slope": 0.51157,
+    "ci": [
+     0.47834,
+     0.54939
+    ]
+   },
+   "batter quality slope vs the rest": {
+    "slope": 0.57557,
+    "ci": [
+     0.5558,
+     0.59845
+    ]
+   }
+  },
+  "test 2015-2025": {
+   "batter K slope vs best-quarter pitchers (runs per PA per SD)": {
+    "slope": -0.0017,
+    "ci": [
+     -0.00365,
+     4e-05
+    ]
+   },
+   "batter K slope vs the rest": {
+    "slope": 0.00072,
+    "ci": [
+     -0.0004,
+     0.00181
+    ]
+   },
+   "difference": {
+    "slope": -0.00242,
+    "ci": [
+     -0.00469,
+     -0.0003
+    ]
+   },
+   "batter quality slope vs best quarter": {
+    "slope": 0.42786,
+    "ci": [
+     0.37554,
+     0.48323
+    ]
+   },
+   "batter quality slope vs the rest": {
+    "slope": 0.48101,
+    "ci": [
+     0.44653,
+     0.51449
+    ]
+   }
+  },
+  "2023-2025": {
+   "batter K slope vs best-quarter pitchers (runs per PA per SD)": {
+    "slope": -0.00045,
+    "ci": [
+     -0.0039,
+     0.00216
+    ]
+   },
+   "batter K slope vs the rest": {
+    "slope": 5e-05,
+    "ci": [
+     -0.00193,
+     0.0017
+    ]
+   },
+   "difference": {
+    "slope": -0.0005,
+    "ci": [
+     -0.00471,
+     0.00348
+    ]
+   },
+   "batter quality slope vs best quarter": {
+    "slope": 0.4507,
+    "ci": [
+     0.38383,
+     0.52072
+    ]
+   },
+   "batter quality slope vs the rest": {
+    "slope": 0.47034,
+    "ci": [
+     0.42428,
+     0.52994
+    ]
+   }
+  }
+ }
+}

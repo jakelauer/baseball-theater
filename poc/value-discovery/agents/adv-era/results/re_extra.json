@@ -1,0 +1,342 @@
+{
+ "pitch drain slope by season (BF per extra pitch in first nine batters, within pitcher-season)": {
+  "1998": {
+   "starts": 4122,
+   "share of starts usable": 0.848,
+   "slope": -0.0883,
+   "mean BF": 26.37,
+   "mean p9": 34.1
+  },
+  "1999": {
+   "starts": 4808,
+   "share of starts usable": 0.991,
+   "slope": -0.0867,
+   "mean BF": 25.95,
+   "mean p9": 34.5
+  },
+  "2000": {
+   "starts": 4824,
+   "share of starts usable": 0.993,
+   "slope": -0.1052,
+   "mean BF": 26.1,
+   "mean p9": 34.5
+  },
+  "2001": {
+   "starts": 4828,
+   "share of starts usable": 0.994,
+   "slope": -0.1071,
+   "mean BF": 25.71,
+   "mean p9": 34.2
+  },
+  "2002": {
+   "starts": 4830,
+   "share of starts usable": 0.995,
+   "slope": -0.1058,
+   "mean BF": 25.6,
+   "mean p9": 34.3
+  },
+  "2003": {
+   "starts": 4816,
+   "share of starts usable": 0.991,
+   "slope": -0.1092,
+   "mean BF": 25.61,
+   "mean p9": 34.4
+  },
+  "2004": {
+   "starts": 4821,
+   "share of starts usable": 0.993,
+   "slope": -0.1204,
+   "mean BF": 25.56,
+   "mean p9": 34.6
+  },
+  "2005": {
+   "starts": 4840,
+   "share of starts usable": 0.995,
+   "slope": -0.1388,
+   "mean BF": 25.81,
+   "mean p9": 34.3
+  },
+  "2006": {
+   "starts": 4829,
+   "share of starts usable": 0.994,
+   "slope": -0.1226,
+   "mean BF": 25.43,
+   "mean p9": 34.6
+  },
+  "2007": {
+   "starts": 4822,
+   "share of starts usable": 0.992,
+   "slope": -0.138,
+   "mean BF": 25.29,
+   "mean p9": 34.6
+  },
+  "2008": {
+   "starts": 4828,
+   "share of starts usable": 0.995,
+   "slope": -0.1404,
+   "mean BF": 25.19,
+   "mean p9": 34.8
+  },
+  "2009": {
+   "starts": 4831,
+   "share of starts usable": 0.994,
+   "slope": -0.1615,
+   "mean BF": 25.17,
+   "mean p9": 35.2
+  },
+  "2010": {
+   "starts": 4840,
+   "share of starts usable": 0.996,
+   "slope": -0.1473,
+   "mean BF": 25.63,
+   "mean p9": 35.1
+  },
+  "2011": {
+   "starts": 4841,
+   "share of starts usable": 0.997,
+   "slope": -0.1467,
+   "mean BF": 25.71,
+   "mean p9": 34.9
+  },
+  "2012": {
+   "starts": 4834,
+   "share of starts usable": 0.995,
+   "slope": -0.1601,
+   "mean BF": 25.12,
+   "mean p9": 35.0
+  },
+  "2013": {
+   "starts": 4828,
+   "share of starts usable": 0.993,
+   "slope": -0.168,
+   "mean BF": 25.11,
+   "mean p9": 35.2
+  },
+  "2014": {
+   "starts": 4844,
+   "share of starts usable": 0.997,
+   "slope": -0.1584,
+   "mean BF": 25.18,
+   "mean p9": 35.0
+  },
+  "2015": {
+   "starts": 4835,
+   "share of starts usable": 0.995,
+   "slope": -0.1417,
+   "mean BF": 24.64,
+   "mean p9": 34.7
+  },
+  "2016": {
+   "starts": 4817,
+   "share of starts usable": 0.992,
+   "slope": -0.1464,
+   "mean BF": 24.21,
+   "mean p9": 35.2
+  },
+  "2017": {
+   "starts": 4575,
+   "share of starts usable": 0.941,
+   "slope": -0.161,
+   "mean BF": 23.74,
+   "mean p9": 35.6
+  },
+  "2018": {
+   "starts": 4523,
+   "share of starts usable": 0.931,
+   "slope": -0.1689,
+   "mean BF": 23.14,
+   "mean p9": 35.6
+  },
+  "2019": {
+   "starts": 4465,
+   "share of starts usable": 0.919,
+   "slope": -0.1554,
+   "mean BF": 22.82,
+   "mean p9": 35.8
+  },
+  "2020": {
+   "starts": 1708,
+   "share of starts usable": 0.951,
+   "slope": -0.1455,
+   "mean BF": 20.88,
+   "mean p9": 36.2
+  },
+  "2021": {
+   "starts": 4554,
+   "share of starts usable": 0.937,
+   "slope": -0.1651,
+   "mean BF": 21.8,
+   "mean p9": 35.5
+  },
+  "2022": {
+   "starts": 4685,
+   "share of starts usable": 0.964,
+   "slope": -0.1741,
+   "mean BF": 22.36,
+   "mean p9": 35.6
+  },
+  "2023": {
+   "starts": 4632,
+   "share of starts usable": 0.953,
+   "slope": -0.1807,
+   "mean BF": 22.55,
+   "mean p9": 35.7
+  },
+  "2024": {
+   "starts": 4676,
+   "share of starts usable": 0.963,
+   "slope": -0.1758,
+   "mean BF": 22.49,
+   "mean p9": 35.5
+  },
+  "2025": {
+   "starts": 4690,
+   "share of starts usable": 0.965,
+   "slope": -0.1853,
+   "mean BF": 22.29,
+   "mean p9": 35.4
+  }
+ },
+ "intentional walks by season": {
+  "1998": {
+   "per team-game": 0.219,
+   "gift per IBB": 0.202,
+   "gift runs per team per 162": 7.19
+  },
+  "1999": {
+   "per team-game": 0.228,
+   "gift per IBB": 0.193,
+   "gift runs per team per 162": 7.14
+  },
+  "2000": {
+   "per team-game": 0.249,
+   "gift per IBB": 0.212,
+   "gift runs per team per 162": 8.56
+  },
+  "2001": {
+   "per team-game": 0.285,
+   "gift per IBB": 0.196,
+   "gift runs per team per 162": 9.05
+  },
+  "2002": {
+   "per team-game": 0.299,
+   "gift per IBB": 0.19,
+   "gift runs per team per 162": 9.22
+  },
+  "2003": {
+   "per team-game": 0.271,
+   "gift per IBB": 0.181,
+   "gift runs per team per 162": 7.94
+  },
+  "2004": {
+   "per team-game": 0.284,
+   "gift per IBB": 0.204,
+   "gift runs per team per 162": 9.42
+  },
+  "2005": {
+   "per team-game": 0.25,
+   "gift per IBB": 0.175,
+   "gift runs per team per 162": 7.1
+  },
+  "2006": {
+   "per team-game": 0.29,
+   "gift per IBB": 0.204,
+   "gift runs per team per 162": 9.61
+  },
+  "2007": {
+   "per team-game": 0.271,
+   "gift per IBB": 0.182,
+   "gift runs per team per 162": 8.01
+  },
+  "2008": {
+   "per team-game": 0.27,
+   "gift per IBB": 0.197,
+   "gift runs per team per 162": 8.6
+  },
+  "2009": {
+   "per team-game": 0.242,
+   "gift per IBB": 0.198,
+   "gift runs per team per 162": 7.78
+  },
+  "2010": {
+   "per team-game": 0.25,
+   "gift per IBB": 0.188,
+   "gift runs per team per 162": 7.6
+  },
+  "2011": {
+   "per team-game": 0.253,
+   "gift per IBB": 0.186,
+   "gift runs per team per 162": 7.63
+  },
+  "2012": {
+   "per team-game": 0.217,
+   "gift per IBB": 0.172,
+   "gift runs per team per 162": 6.07
+  },
+  "2013": {
+   "per team-game": 0.209,
+   "gift per IBB": 0.183,
+   "gift runs per team per 162": 6.19
+  },
+  "2014": {
+   "per team-game": 0.203,
+   "gift per IBB": 0.159,
+   "gift runs per team per 162": 5.21
+  },
+  "2015": {
+   "per team-game": 0.196,
+   "gift per IBB": 0.203,
+   "gift runs per team per 162": 6.44
+  },
+  "2016": {
+   "per team-game": 0.192,
+   "gift per IBB": 0.177,
+   "gift runs per team per 162": 5.52
+  },
+  "2017": {
+   "per team-game": 0.2,
+   "gift per IBB": 0.207,
+   "gift runs per team per 162": 6.68
+  },
+  "2018": {
+   "per team-game": 0.191,
+   "gift per IBB": 0.186,
+   "gift runs per team per 162": 5.75
+  },
+  "2019": {
+   "per team-game": 0.155,
+   "gift per IBB": 0.191,
+   "gift runs per team per 162": 4.8
+  },
+  "2020": {
+   "per team-game": 0.112,
+   "gift per IBB": 0.242,
+   "gift runs per team per 162": 4.41
+  },
+  "2021": {
+   "per team-game": 0.145,
+   "gift per IBB": 0.226,
+   "gift runs per team per 162": 5.3
+  },
+  "2022": {
+   "per team-game": 0.098,
+   "gift per IBB": 0.21,
+   "gift runs per team per 162": 3.33
+  },
+  "2023": {
+   "per team-game": 0.098,
+   "gift per IBB": 0.223,
+   "gift runs per team per 162": 3.52
+  },
+  "2024": {
+   "per team-game": 0.105,
+   "gift per IBB": 0.217,
+   "gift runs per team per 162": 3.68
+  },
+  "2025": {
+   "per team-game": 0.114,
+   "gift per IBB": 0.237,
+   "gift runs per team per 162": 4.4
+  }
+ }
+}

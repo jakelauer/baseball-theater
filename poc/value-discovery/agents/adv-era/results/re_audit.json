@@ -1,0 +1,388 @@
+{
+ "sprint leaderboard coverage": {
+  "2016": {
+   "rows": 590,
+   "matched to retro id": 1.0,
+   "min competitive runs": 5
+  },
+  "2017": {
+   "rows": 584,
+   "matched to retro id": 1.0,
+   "min competitive runs": 5
+  },
+  "2018": {
+   "rows": 587,
+   "matched to retro id": 1.0,
+   "min competitive runs": 5
+  },
+  "2019": {
+   "rows": 602,
+   "matched to retro id": 1.0,
+   "min competitive runs": 5
+  },
+  "2020": {
+   "rows": 507,
+   "matched to retro id": 1.0,
+   "min competitive runs": 5
+  },
+  "2021": {
+   "rows": 602,
+   "matched to retro id": 1.0,
+   "min competitive runs": 5
+  },
+  "2022": {
+   "rows": 628,
+   "matched to retro id": 1.0,
+   "min competitive runs": 5
+  },
+  "2023": {
+   "rows": 614,
+   "matched to retro id": 1.0,
+   "min competitive runs": 5
+  },
+  "2024": {
+   "rows": 606,
+   "matched to retro id": 1.0,
+   "min competitive runs": 5
+  },
+  "2025": {
+   "rows": 617,
+   "matched to retro id": 1.0,
+   "min competitive runs": 5
+  }
+ },
+ "definition checks by season": {
+  "2016": {
+   "cs2 rows that are pickoff-caught-stealing (POCS)": 0.157,
+   "cs2 rows that are on a plate appearance (mostly K+CS)": 0.145,
+   "sb2 rows on a plate appearance": 0.093,
+   "cs2 rows with an error (runner may be safe)": 0.002,
+   "all-rows SB value, CS value": [
+    0.14,
+    -0.421
+   ],
+   "share of pitch-string characters that are V (automatic ball)": 0.0,
+   "POCS of second per 100 attempts (POCS out)": 4.86
+  },
+  "2017": {
+   "cs2 rows that are pickoff-caught-stealing (POCS)": 0.166,
+   "cs2 rows that are on a plate appearance (mostly K+CS)": 0.168,
+   "sb2 rows on a plate appearance": 0.078,
+   "cs2 rows with an error (runner may be safe)": 0.008,
+   "all-rows SB value, CS value": [
+    0.165,
+    -0.443
+   ],
+   "share of pitch-string characters that are V (automatic ball)": 0.0046,
+   "POCS of second per 100 attempts (POCS out)": 4.93
+  },
+  "2018": {
+   "cs2 rows that are pickoff-caught-stealing (POCS)": 0.157,
+   "cs2 rows that are on a plate appearance (mostly K+CS)": 0.181,
+   "sb2 rows on a plate appearance": 0.081,
+   "cs2 rows with an error (runner may be safe)": 0.007,
+   "all-rows SB value, CS value": [
+    0.133,
+    -0.434
+   ],
+   "share of pitch-string characters that are V (automatic ball)": 0.0044,
+   "POCS of second per 100 attempts (POCS out)": 4.7
+  },
+  "2019": {
+   "cs2 rows that are pickoff-caught-stealing (POCS)": 0.192,
+   "cs2 rows that are on a plate appearance (mostly K+CS)": 0.187,
+   "sb2 rows on a plate appearance": 0.093,
+   "cs2 rows with an error (runner may be safe)": 0.006,
+   "all-rows SB value, CS value": [
+    0.125,
+    -0.466
+   ],
+   "share of pitch-string characters that are V (automatic ball)": 0.0035,
+   "POCS of second per 100 attempts (POCS out)": 5.59
+  },
+  "2021": {
+   "cs2 rows that are pickoff-caught-stealing (POCS)": 0.174,
+   "cs2 rows that are on a plate appearance (mostly K+CS)": 0.15,
+   "sb2 rows on a plate appearance": 0.092,
+   "cs2 rows with an error (runner may be safe)": 0.003,
+   "all-rows SB value, CS value": [
+    0.131,
+    -0.446
+   ],
+   "share of pitch-string characters that are V (automatic ball)": 0.0034,
+   "POCS of second per 100 attempts (POCS out)": 4.44
+  },
+  "2022": {
+   "cs2 rows that are pickoff-caught-stealing (POCS)": 0.153,
+   "cs2 rows that are on a plate appearance (mostly K+CS)": 0.148,
+   "sb2 rows on a plate appearance": 0.086,
+   "cs2 rows with an error (runner may be safe)": 0.009,
+   "all-rows SB value, CS value": [
+    0.13,
+    -0.398
+   ],
+   "share of pitch-string characters that are V (automatic ball)": 0.0023,
+   "POCS of second per 100 attempts (POCS out)": 3.91
+  },
+  "2023": {
+   "cs2 rows that are pickoff-caught-stealing (POCS)": 0.18,
+   "cs2 rows that are on a plate appearance (mostly K+CS)": 0.118,
+   "sb2 rows on a plate appearance": 0.089,
+   "cs2 rows with an error (runner may be safe)": 0.007,
+   "all-rows SB value, CS value": [
+    0.121,
+    -0.44
+   ],
+   "share of pitch-string characters that are V (automatic ball)": 0.0033,
+   "POCS of second per 100 attempts (POCS out)": 3.8
+  },
+  "2024": {
+   "cs2 rows that are pickoff-caught-stealing (POCS)": 0.172,
+   "cs2 rows that are on a plate appearance (mostly K+CS)": 0.114,
+   "sb2 rows on a plate appearance": 0.079,
+   "cs2 rows with an error (runner may be safe)": 0.01,
+   "all-rows SB value, CS value": [
+    0.124,
+    -0.413
+   ],
+   "share of pitch-string characters that are V (automatic ball)": 0.0031,
+   "POCS of second per 100 attempts (POCS out)": 3.79
+  },
+  "2025": {
+   "cs2 rows that are pickoff-caught-stealing (POCS)": 0.169,
+   "cs2 rows that are on a plate appearance (mostly K+CS)": 0.129,
+   "sb2 rows on a plate appearance": 0.071,
+   "cs2 rows with an error (runner may be safe)": 0.007,
+   "all-rows SB value, CS value": [
+    0.127,
+    -0.424
+   ],
+   "share of pitch-string characters that are V (automatic ball)": 0.0032,
+   "POCS of second per 100 attempts (POCS out)": 3.99
+  }
+ },
+ "steals": {
+  "S1 2016-2022": {
+   "success if POCS counted as failed attempts": 0.727,
+   "net runs per attempt, POCS counted": 0.004,
+   "attempts of 2nd per 100 windows (runner on 1st, 2B empty)": 5.99,
+   "success (attempts, POCS out)": 0.762,
+   "clean-row run value SB / CS": [
+    0.152,
+    -0.39
+   ],
+   "break-even": 0.72,
+   "net runs per attempt at observed success": 0.0227,
+   "clean rows used": 11168,
+   "net runs per attempt, interval (runner bootstrap; value table fixed)": [
+    0.0179,
+    0.0279
+   ]
+  },
+  "S3 2023-2025": {
+   "success if POCS counted as failed attempts": 0.784,
+   "net runs per attempt, POCS counted": 0.0243,
+   "attempts of 2nd per 100 windows (runner on 1st, 2B empty)": 8.21,
+   "success (attempts, POCS out)": 0.814,
+   "clean-row run value SB / CS": [
+    0.138,
+    -0.389
+   ],
+   "break-even": 0.738,
+   "net runs per attempt at observed success": 0.0402,
+   "clean rows used": 7617,
+   "net runs per attempt, interval (runner bootstrap; value table fixed)": [
+    0.035,
+    0.0452
+   ]
+  }
+ },
+ "pca": {
+  "windows with runner sprint speed (share)": {
+   "S1 2016-2022": 0.984,
+   "S3 2023-2025": 0.998
+  },
+  "S1 2016-2022": {
+   "gifts per 100 windows": 3.343,
+   "gifts per 100 windows per ft/s (season FE, runner cluster)": [
+    0.339,
+    0.275,
+    0.405,
+    257533
+   ],
+   "same, windows with no attempt": [
+    0.26,
+    0.205,
+    0.316,
+    241912
+   ],
+   "attempts per 100 windows per ft/s": [
+    2.658,
+    2.4,
+    2.93,
+    257533
+   ],
+   "runners seen in both eras only: gifts per 100 per ft/s": [
+    0.308,
+    0.212,
+    0.389,
+    156840
+   ]
+  },
+  "S3 2023-2025": {
+   "gifts per 100 windows": 3.057,
+   "gifts per 100 windows per ft/s (season FE, runner cluster)": [
+    0.39,
+    0.317,
+    0.491,
+    129544
+   ],
+   "same, windows with no attempt": [
+    0.285,
+    0.207,
+    0.37,
+    118918
+   ],
+   "attempts per 100 windows per ft/s": [
+    3.879,
+    3.539,
+    4.261,
+    129544
+   ],
+   "runners seen in both eras only: gifts per 100 per ft/s": [
+    0.42,
+    0.338,
+    0.519,
+    103856
+   ]
+  }
+ },
+ "double_plays": {
+  "grounders with batter sprint speed (share)": {
+   "S1 2016-2022": 0.99,
+   "S3 2023-2025": 0.999
+  },
+  "S1 2016-2022": {
+   "DP per 100": 34.39,
+   "DP per 100 per ft/s, season FE, batter cluster": [
+    -4.245,
+    -4.582,
+    -3.879,
+    60481
+   ],
+   "same, season x base-out FE": [
+    -4.267,
+    -4.628,
+    -3.919,
+    60481
+   ],
+   "batter and runner speeds together (per 100 per ft/s): batter, runner, n": [
+    -4.239,
+    -0.384,
+    59509
+   ]
+  },
+  "S3 2023-2025": {
+   "DP per 100": 33.28,
+   "DP per 100 per ft/s, season FE, batter cluster": [
+    -4.705,
+    -5.227,
+    -4.196,
+    29404
+   ],
+   "same, season x base-out FE": [
+    -4.699,
+    -5.196,
+    -4.268,
+    29404
+   ],
+   "batter and runner speeds together (per 100 per ft/s): batter, runner, n": [
+    -4.694,
+    -0.799,
+    29349
+   ]
+  }
+ },
+ "pitch_drain": {
+  "E1 1998-2014": {
+   "starts": 81386,
+   "BF per extra pitch in first nine batters (pitcher-season FE, pitcher cluster)": [
+    -0.12995,
+    -0.13576,
+    -0.12474
+   ]
+  },
+  "E2 2015-2022": {
+   "starts": 32454,
+   "BF per extra pitch in first nine batters (pitcher-season FE, pitcher cluster)": [
+    -0.15875,
+    -0.16465,
+    -0.15203
+   ]
+  },
+  "E3 2023-2025": {
+   "starts": 13998,
+   "BF per extra pitch in first nine batters (pitcher-season FE, pitcher cluster)": [
+    -0.18058,
+    -0.18891,
+    -0.17145
+   ]
+  },
+  "E3 2023-2025 from Savant pitch data": {
+   "starts": 14129,
+   "BF per extra pitch in first nine batters": [
+    -0.18187,
+    -0.19086,
+    -0.17243
+   ]
+  }
+ },
+ "running_game_split": {
+  "S1 2016-2022": {
+   "attempts": 15633,
+   "success per ft/s of runner": 0.0339,
+   "pitcher": {
+    "player-seasons (5+ attempts each half)": 260,
+    "true SD of success rate": 0.0793,
+    "covariance interval": [
+     0.0031,
+     0.00935
+    ],
+    "mean attempts per player-season (10+)": 13.9
+   },
+   "catcher": {
+    "player-seasons (5+ attempts each half)": 425,
+    "true SD of success rate": 0.0714,
+    "covariance interval": [
+     0.00335,
+     0.00706
+    ],
+    "mean attempts per player-season (10+)": 33.2
+   },
+   "catcher share of success variance (pitcher + catcher)": 0.448
+  },
+  "S3 2023-2025": {
+   "attempts": 10637,
+   "success per ft/s of runner": 0.0213,
+   "pitcher": {
+    "player-seasons (5+ attempts each half)": 220,
+    "true SD of success rate": 0.0752,
+    "covariance interval": [
+     0.00217,
+     0.00873
+    ],
+    "mean attempts per player-season (10+)": 14.6
+   },
+   "catcher": {
+    "player-seasons (5+ attempts each half)": 224,
+    "true SD of success rate": 0.0497,
+    "covariance interval": [
+     0.00054,
+     0.00444
+    ],
+    "mean attempts per player-season (10+)": 43.8
+   },
+   "catcher share of success variance (pitcher + catcher)": 0.304
+  }
+ }
+}

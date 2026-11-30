@@ -52,7 +52,7 @@ Living ledger of the discovery program. Lab protocol and the owner's rules: `lab
 | A5 | Ball-in-play share by batted-ball type (M5) | brain-machinery | inconclusive, not adopted | Shares differ by type but misallocation does not improve. | play-validate-bip, follow-value / adv-bip |
 | A6 | Prior location-free fielder rating matches who had the play | prior study | refuted | Same responsible fielder on 55% of balls that fell; 0.28 runs per run of OAA. | play-validate-bip / adv-bip |
 | A7 | Runner's share of advancement beyond the usual = 1.0 (prior) or 0 | prior study | both refuted | Runner credit at 1.0 correlates 0.21 with his hitters' ball quality; at 0 the batter's credit correlates 0.19 with his runners' speed. | play-validate-run, follow-value / adv-run, adv-follow |
-| A8 | Runner's share: 0.45 (physical) vs 0.75 (portability) | lab | reconciled: 0.85, range 0.70 to 0.95; per-play rule where Statcast exists | The 0.45 optimum appears even with zero true credit (it tracks where luck falls). | play-validate-run, follow-value, lineup-card / adv-follow, adv-run, adv-lineup |
+| A8 | Runner's share: 0.45 (physical) vs 0.75 (portability) | lab | reconciled: 0.85, range 0.70 to 0.95; per-play rule where Statcast exists (adopted in v2.1, see A25) | The 0.45 optimum appears even with zero true credit (it tracks where luck falls). | play-validate-run, follow-value, lineup-card / adv-follow, adv-run, adv-lineup |
 | A9 | Double plays avoided belong to the batter, not the runner on first (H10) | brain-hidden | supported | 99.6% of the speed effect is the batter's; credit follows his sprint speed r 0.43 (0.00 on the runner). | play-validate-run, battery-running, war-v2 / adv-run |
 | A10 | Forced errors belong to the batter-runner or runner (owner; H8, H9, I15) | owner | supported, small | Reach on error 2.5% of grounders at 29+ ft/s vs 1.8% below 26; about 0.4 runs a season for the fastest; credit that follows the player travels (ratio 1.04). | owner-xbases, play-validate-run, follow-value / adv-xbases, adv-run |
 | A11 | Steals: pitcher vs catcher 50/50 | prior study | unsettled, range stated | Catcher share 0.35 to 0.40 per play (three agents), up to 0.75 by a player-season criterion. See report. | follow-value, play-validate-run, battery-running / adv-run, adv-battery |
@@ -83,7 +83,7 @@ Living ledger of the discovery program. Lab protocol and the owner's rules: `lab
 | T5 | Ridge "who played" player estimator (M7, M19) | brain-machinery | refuted | Split-half r 0.01 to 0.04 for hitters and fielders. | lineup-card / adv-lineup |
 | T6 | Teammate-invariance slopes (C9) | brain-targets | supported as a diagnostic, not a share estimator | The zero-slope share balances two contaminations. | follow-value / adv-follow |
 | T7 | "FanGraphs-design credit travels better" | roster-change | overturned: it is stability bias | A synthetic league where our split is right by construction gives the same result (+0.68 vs +0.89 real). | roster-change / adv-roster |
-| T8 | Blocked splits, placebo ladder, headroom score (C1, C5, C6, C7, C17) | brain-targets | parked | Stopped when the owner removed half-season tests. | test-blocked (stopped) / none |
+| T8 | Blocked splits, placebo ladder, headroom score (C1, C5, C6, C7, C17) | brain-targets | parked for good | Stopped when the owner removed half-season tests; left unfinished on purpose (REPORT section 18). | test-blocked (stopped) / none |
 | T9 | Shapley split of the batter-pitcher interaction (M8) | brain-machinery | refuted as worth building | Interaction 0.005 to 0.010 ± 0.005 runs per PA. | brain-machinery probe / none |
 | T10 | Synthetic league with planted truth (C14) | brain-targets | supported as a tool | Used to expose T7. | adv-roster / none |
 
@@ -184,7 +184,68 @@ Ranked by how much repeatable residual each moves, held out (fit 1998-2014, scor
 | B3 | Club or coaching effect on breakouts | breakouts | refuted | Split-half r 0.13 to 0.17; next season −0.17, −0.06. | breakouts / adv-manager |
 | B4 | Stance and depth in the box; health | breakouts | untestable with the lab's data | Named for 7 of 20 hitter gains and 6 of 10 declines. | none |
 
-## 8. Proposed and not yet tested
+## 8. Era check: does it hold in today's game?
+
+Eras: 1998-2014, 2015-2022, 2023-2025 (universal DH from 2022; shift limits, pitch clock, bigger bases and pickoff limits from 2023; three-batter minimum and extra-inning runner from 2020). Agent `era-check`; adversarial check: `adv-era` (its corrections are folded in).
+
+| ID | Finding | Era dependence | Current-era number | Verdict |
+| --- | --- | --- | --- | --- |
+| E1 | 8-hole intentional-walk gift (A21's slot effect) | pitchers batting | gone after 2022; was 0.83 runs a season per affected hitter, largest 2.44 | historical only |
+| E2 | Intentional walks cluster ahead of the weakest bat | none in kind | 2022-25: +0.48 per 100 PA per −1 SD of the on-deck hitter (0.34, 0.62); adversary +0.39, and +0.29 (0.17, 0.43) with the batting slot controlled; per-hitter SD 0.04 runs | holds, smaller |
+| E3 | On-deck hitter quality as unearned credit | pitchers batting for the big version | beyond the next hitter's own PA: +0.0007 runs per SD (−0.0014, +0.0028) | not a misbooking in any era |
+| E4 | Intentional-walk volume and gift | automatic walk 2017 | 0.11 per team-game (was 0.25); gift 0.24 runs each; 4.1 runs per team-season (was 8.2) | weaker |
+| E5 | PCA effect (S2) | 2023 rules | +0.39 gifts per 100 per ft/s (0.30, 0.48), was +0.34 | holds |
+| E6 | Steal exposure inside it | 2023 rules | 4.0 attempts per 100 per ft/s, was 2.8 | stronger |
+| E7 | Steal attempt value | 2023 rules | era-check's levels overturned (it folded strikeout double plays and pickoffs into the steal). Clean: break-even 0.72 → 0.74; net +0.023 → +0.040 runs per attempt (+0.004 → +0.024 if a pickoff-caught-stealing counts as a failure) | more profitable, never losing; deterrence still worth little |
+| E8 | Double plays avoided by fast batters (A9) | shift limits | −4.71 per 100 per ft/s (−5.17, −4.30), was −4.25 | holds, slightly stronger |
+| E9 | Forced errors (A10) | shift limits | 0.159 per 100 grounders per ft/s (0.110, 0.204); fewer errors overall | holds; about 0.3 runs at the top |
+| E10 | Second look (W23) | balanced schedule 2023 | repeat starts 37% → 24%; exposure SD 0.28 → 0.16 runs | weaker |
+| E11 | Position players pitching (W24) | 2023 restrictions | 712 batters faced in 2025, 100 hitter runs | holds |
+| E12 | Pitch drain's batters-faced cost (S3) | shorter leashes | −0.181 per extra pitch (−0.191, −0.172), was −0.130; a steady 25-year trend with no 2023 step, so not the pitch clock | stronger; value still immaterial |
+| E13 | One-batter-reliever habit (S13) | three-batter minimum 2020 | share of relief outings under 3 batters 0.07 to 0.08, was 0.13 to 0.17 | historical |
+| E14 | Pickoffs are the pitcher's (A12) | pickoff limits | era-check's flat 0.62 per 100 counted errant throws; clean pickoffs rose 0.27 → 0.39 per 100 chances after 2023 | credit rule holds; the rate rose |
+| E17 | Catcher's share of the steal (A11) | 2023 rules | catcher share of steal-success variance 0.45 → 0.30 (wide interval) | new; leaning "smaller today" |
+| E15 | Runner share (A8), XBC+, fielder credit against difficulty after the shift limits (the most important gap), runner as magnet | 2023 rules | not re-estimated | could not check |
+| E16 | Framing and the umpire zone | ABS challenges 2026 | see section 10 | changes in 2026 |
+
+## 9. Strikeout hitters and contact hitters
+
+Agent `k-contact`; adversarial check `adv-kcontact`.
+
+| ID | Idea | Status | Evidence |
+| --- | --- | --- | --- |
+| KC1 | "A strikeout is just another out" | refuted, by a small amount | A ball in play that is not a hit is worth 0.019 runs more than a strikeout, state-standardised: +0.0194 (0.0190, 0.0198) 1998-2014; +0.0194 2015-2022; +0.0191 (0.0184, 0.0199) 2023-2025. Ledger exact to 2e-9 runs. |
+| KC2 | The gap is productive outs | refuted as the main reason | Advancement +0.021 is cancelled by double plays −0.019; what is left is reaching on an error or fielder's choice, +0.017. Against outs that were outs: 0.002 to 0.005. |
+| KC3 | It reverses in double-play states | supported | Man on first: strikeout better by 0.056 (0 out) and 0.025 (1 out); first and second, 1 out: 0.038 to 0.051. Man on third, 1 out: strikeout worse by 0.36 to 0.48. |
+| KC4 | Extra pitches pay for the strikeout | refuted | 1.4 more pitches; +0.0003 runs (bound −0.003 to +0.004). |
+| KC5 | v2 credits the two styles fairly on average | supported | Strikeout and other out are separate classes; sacrifice flies, errors reached and double plays are the batter's. Extreme quarters differ by about half a run per 600 PA (contact slightly under-credited). |
+| KC6 | Out mix × state is a hitter skill ("makes contact when it matters") | refuted as a skill; real in the games | SD 1.0 runs per 600 PA; odd/even r 0.01; movers 0.00. Team sums match the real-runs residual at slope about 1 (0.3 wins a team). Owner ruling: stays out as sequencing. |
+| KC7 | Ground outs and fly outs share one price for batters (new) | supported as a small mispricing | Ground out 0.008 to 0.009 below the flat price, fly out 0.007 to 0.014 above; 0.4 runs SD per 600 PA; odd/even 0.71; movers 0.76. Fix: price the batter's out by type, as the pitcher's already is; moves 0.15 wins SD between teams. |
+| KC8 | Strikeout hitters lose extra against strikeout pitchers | supported in runs, held out; not confirmed for 2023-25 | −0.0030 runs per PA per SD × SD fit, −0.0024 (−0.0034, −0.0014) held out; mostly how probabilities combine. 0.1 runs SD over a real schedule; 0.4 to 0.5 runs over 60 October PA for an extreme hitter. |
+| KC9 | Lineup mix or spread of styles | refuted | Every interval covers zero; "contact behind on-base" has a steady sign, at most 2 to 4 runs a team-season. |
+| KC10 | K-heavy offences beat their credit | only against the event target, which treats all outs alike | +0.58 / +0.68 wins per SD against BaseRuns+; +0.07 / −0.08 against real runs; +0.13 / 0.00 against actual wins. |
+| KC11 | Strikeout staffs are over-credited | inconclusive | −0.41 (−0.68, −0.15) held out against real runs; −0.27 (−0.63, +0.07) with team quality controlled (post hoc). |
+| KC12 | K or power offences score in lumpier bunches and win fewer games per run | refuted within a season | Signs flip between eras. |
+| KC13 | Fan stats: strikeout tax, productive-out runs, out quality | supported as descriptions | 2025 strikeout tax: Swanson 6.2 runs to Jacob Wilson 0.1. Only the double-play part and the strikeout count are traits. |
+
+## 10. ABS challenges (2026)
+
+Agent `abs-challenge` (inventory: `agents/abs-challenge/INVENTORY.md`); adversarial check `adv-abs`. One season of data; everything here is scoped to 2026 on.
+
+| ID | Idea | Status | Evidence |
+| --- | --- | --- | --- |
+| ABS1 | Public challenge-level data exists | supported | Baseball Savant publishes every 2026 challenge pitch by pitch (30 requests for the season) and a leaderboard with a CSV export; the MLB game feed carries the same per pitch (`reviewDetails`, review type `MJ`). 10,557 challenges, 5,686 overturned (53.9%); all matched to a called pitch. The bulk pitch export has no challenge column. |
+| ABS2 | Size | supported | 4.35 challenges and 2.34 overturns a game; 984 runs moved (422 to batters, 562 to defences), about 33 per team gross. A flip is worth 0.07 runs at 0-0, 0.58 at 3-2, 1.8 at 3-2 with the bases loaded. |
+| ABS3 | A lost challenge costs about 0.2 runs (the published break-even) | refuted | 0.029 runs (0.028, 0.031) from what scarcity actually cost; 0.15 to 0.18 only when the last one is lost in innings 1-3. |
+| ABS4 | Accuracy is the skill | refuted in one season | Overturn rate odd/even r 0.08 (batters), 0.16 (catchers). |
+| ABS5 | Willingness is the trait | supported | Challenge rate odd/even r 0.67 (batters), 0.70 (catchers). Challenge runs above average: r 0.26 / 0.30; season SD 0.6 runs (batters), 1.7 (catchers). |
+| ABS6 | Challenging is the batter's eye or the catcher's framing under another name | refuted / not shown | Against 2025 chase rate r 0.03 (−0.14, 0.19); against framing r 0.08 to 0.17. |
+| ABS7 | Framing is worth less under the challenge system | supported; size uncertain | Catcher spread on the umpire's own calls fell about 27 to 29%; repeatable SD ratio 0.52 (0.27, 0.83); batters' challenges take back another 16% (9, 21). Umpires call fewer strikes just off the zone (22.3% → 16.9% at 1 to 2 inches). Scale framing credit by about 0.6 (0.45 to 0.75) in 2026. |
+| ABS8 | Conserving credit rule | proposed design; conservation holds by construction | Framing booked on the call that stood; a challenge line (final minus original call, at the count price) to the challenger; 0.03 runs charged per lost challenge and refunded to teammates later hurt by calls the team could no longer fix. |
+| ABS9 | Challenge value follows the player | untestable until 2027 | 8 catchers and no batters with two usable stints. |
+| ABS10 | Fan stats: challenge runs, calls fixed above average, wasted above average, left on the table, umpire tax | supported as descriptions | Calls fixed above average odd/even r 0.52 / 0.66. |
+
+## 11. Proposed and not yet tested
 
 H11 situational lift (batter avoids grounders when a double play is on) · H16 catcher pitch-sequence effects on strikeouts and walks (partly touched by A15) · H18 availability and flexibility ledger · M9 inning Shapley · M10 stretch tax · M14 Aumann–Shapley additivity audit · M15 replacement level from actual stand-ins · M17 deployment-neutral baselines · M18 shift-ban experiment · C2 one opponent model · C3 neutral-season simulator · C4 inning-replay expected wins · C12 DH-day fielding test · C15 luck budget · C16 lockbox · P4 command (miss distance from target) · P10 runner-going pitch tax · P13 positioning as its own bucket (alignment flags only; no fielder start positions in public data) · I8 shift-ban tax · I9 pitch-clock footprint (Savant's timestamp field is empty) · I10 run-chain length · I11 comeback excess · I17 player signature · I18 clip explainer · I19 drama index (built, ranking rule unsettled) · N3 information from teammates' plate appearances (probe underpowered) · N8 velocity as a fatigue meter · N11 partnerships · N12 timing disruption · N14 attempt-neutral steal errors · N15 platoon neighbours and the three-batter minimum · N16 portable and situational credit side by side.
 

@@ -1,0 +1,80 @@
+{
+ "fit | N0-N2x on K staff": [
+  0.218,
+  -0.041,
+  0.542
+ ],
+ "fit | N2x-v2 on K staff": [
+  -0.444,
+  -0.634,
+  -0.25
+ ],
+ "fit | N0-v2 on K staff": [
+  -0.226,
+  -0.475,
+  0.011
+ ],
+ "fit | N0-v2 on credited wins": [
+  -0.018,
+  -0.04,
+  0.006
+ ],
+ "fit | N0-N2x on K offence": [
+  -0.512,
+  -0.812,
+  -0.223
+ ],
+ "fit | corr K staff, credited wins": 0.527,
+ "test | N0-N2x on K staff": [
+  0.361,
+  0.098,
+  0.65
+ ],
+ "test | N2x-v2 on K staff": [
+  -0.773,
+  -0.956,
+  -0.601
+ ],
+ "test | N0-v2 on K staff": [
+  -0.411,
+  -0.694,
+  -0.117
+ ],
+ "test | N0-v2 on credited wins": [
+  -0.036,
+  -0.058,
+  -0.012
+ ],
+ "test | N0-N2x on K offence": [
+  -0.764,
+  -1.063,
+  -0.491
+ ],
+ "test | corr K staff, credited wins": 0.731,
+ "2023-25 | N0-N2x on K staff": [
+  0.692,
+  0.241,
+  1.232
+ ],
+ "2023-25 | N2x-v2 on K staff": [
+  -1.294,
+  -1.678,
+  -0.8
+ ],
+ "2023-25 | N0-v2 on K staff": [
+  -0.602,
+  -1.126,
+  0.029
+ ],
+ "2023-25 | N0-v2 on credited wins": [
+  -0.055,
+  -0.093,
+  -0.011
+ ],
+ "2023-25 | N0-N2x on K offence": [
+  -0.784,
+  -1.174,
+  -0.404
+ ],
+ "2023-25 | corr K staff, credited wins": 0.739
+}

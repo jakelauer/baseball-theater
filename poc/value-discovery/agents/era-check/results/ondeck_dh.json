@@ -1,13 +1,13 @@
 {
  "K": 200.0,
  "groups": {
-  "NLP": 2244412,
-  "ALDH": 2041210,
+  "NLP": 2144239,
+  "ALDH": 1953177,
   "NOW": 731531
  },
  "share_od_no_prior": {
-  "ALDH": 0.116,
-  "NLP": 0.136,
+  "ALDH": 0.076,
+  "NLP": 0.095,
   "NOW": 0.097
  },
  "a_state_left": {
@@ -29,15 +29,20 @@
     0.00144,
     0.0064
    ],
+   "later, controlling for the hitter after next: per +1 SD": [
+    0.00065,
+    -0.00137,
+    0.00282
+   ],
    "after, controlling for the hitter after next: per +1 SD": [
     0.0173,
-    0.01418,
-    0.02018
+    0.01436,
+    0.02049
    ],
    "after, same-season leave-game-out quality: per +1 SD": [
     0.02696,
-    0.024,
-    0.03043
+    0.02397,
+    0.03005
    ],
    "deciles (weakest first): mean on-deck quality, mean runs after minus table (state-demeaned)": [
     [
@@ -83,50 +88,55 @@
    ],
    "weakest decile, after, minus all (runs per PA)": [
     -0.02457,
-    -0.03822,
-    -0.01203,
+    -0.03617,
+    -0.01207,
     56119
    ],
    "weakest decile, next_own, minus all (runs per PA)": [
     -0.02253,
-    -0.02752,
-    -0.01729,
+    -0.02786,
+    -0.01739,
     56119
    ],
    "weakest decile, later, minus all (runs per PA)": [
     -0.00204,
-    -0.01149,
-    0.00797,
+    -0.01038,
+    0.00733,
     56119
    ]
   },
   "ALDH": {
-   "pa": 1573317,
+   "pa": 1505131,
    "sd_q_od (runs per PA)": 0.021,
    "after: runs per PA per +1 SD on-deck quality": [
-    NaN,
-    NaN,
-    NaN
+    0.02561,
+    0.02351,
+    0.02791
    ],
    "next_own: runs per PA per +1 SD on-deck quality": [
-    NaN,
-    NaN,
-    NaN
+    0.02046,
+    0.01938,
+    0.02161
    ],
    "later: runs per PA per +1 SD on-deck quality": [
-    NaN,
-    NaN,
-    NaN
+    0.00515,
+    0.00344,
+    0.007
+   ],
+   "later, controlling for the hitter after next: per +1 SD": [
+    0.00058,
+    -0.00116,
+    0.002
    ],
    "after, controlling for the hitter after next: per +1 SD": [
-    NaN,
-    NaN,
-    NaN
+    0.01977,
+    0.01801,
+    0.02144
    ],
    "after, same-season leave-game-out quality: per +1 SD": [
-    0.03125,
-    0.02915,
-    0.03355
+    0.03104,
+    0.02921,
+    0.03312
    ],
    "deciles (weakest first): mean on-deck quality, mean runs after minus table (state-demeaned)": [
     [
@@ -172,50 +182,55 @@
    ],
    "weakest decile, after, minus all (runs per PA)": [
     -0.0308,
-    -0.03774,
-    -0.02347,
+    -0.03758,
+    -0.02429,
     150514
    ],
    "weakest decile, next_own, minus all (runs per PA)": [
     -0.0256,
-    -0.02884,
-    -0.02264,
+    -0.02845,
+    -0.0227,
     150514
    ],
    "weakest decile, later, minus all (runs per PA)": [
     -0.0052,
-    -0.01008,
-    -0.00054,
+    -0.01035,
+    9e-05,
     150514
    ]
   },
   "NLP": {
-   "pa": 1465791,
+   "pa": 1400539,
    "sd_q_od (runs per PA)": 0.0226,
    "after: runs per PA per +1 SD on-deck quality": [
-    NaN,
-    NaN,
-    NaN
+    0.03905,
+    0.03689,
+    0.04111
    ],
    "next_own: runs per PA per +1 SD on-deck quality": [
-    NaN,
-    NaN,
-    NaN
+    0.02265,
+    0.02164,
+    0.02374
    ],
    "later: runs per PA per +1 SD on-deck quality": [
-    NaN,
-    NaN,
-    NaN
+    0.0164,
+    0.01464,
+    0.01829
+   ],
+   "later, controlling for the hitter after next: per +1 SD": [
+    0.00784,
+    0.00604,
+    0.00938
    ],
    "after, controlling for the hitter after next: per +1 SD": [
-    NaN,
-    NaN,
-    NaN
+    0.02883,
+    0.02699,
+    0.03077
    ],
    "after, same-season leave-game-out quality: per +1 SD": [
-    0.04466,
-    0.04296,
-    0.04654
+    0.04402,
+    0.04226,
+    0.04588
    ],
    "deciles (weakest first): mean on-deck quality, mean runs after minus table (state-demeaned)": [
     [
@@ -261,27 +276,27 @@
    ],
    "weakest decile, after, minus all (runs per PA)": [
     -0.04933,
-    -0.05566,
-    -0.04249,
+    -0.05648,
+    -0.04303,
     140054
    ],
    "weakest decile, next_own, minus all (runs per PA)": [
     -0.02445,
-    -0.02755,
-    -0.02113,
+    -0.02751,
+    -0.02102,
     140054
    ],
    "weakest decile, later, minus all (runs per PA)": [
     -0.02488,
-    -0.03021,
-    -0.01964,
+    -0.03045,
+    -0.01941,
     140054
    ]
   },
   "NLP pitcher on deck vs hitter (state-demeaned difference)": {
-   "after": -0.0921,
-   "next_own": -0.1185,
-   "later": 0.0264
+   "after": -0.0922,
+   "next_own": -0.1184,
+   "later": 0.0262
   }
  },
  "b_walks": {
@@ -292,8 +307,8 @@
    "iw rate: mean per 100 PA": 1.967,
    "iw per 100 PA per -1 SD on-deck quality": [
     0.483,
-    0.329,
-    0.617
+    0.343,
+    0.625
    ],
    "iw within-hitter per 100 PA by on-deck decile (weakest first)": [
     0.506,
@@ -311,8 +326,8 @@
    "fp rate: mean per 100 PA": 1.741,
    "fp per 100 PA per -1 SD on-deck quality": [
     -0.071,
-    -0.171,
-    0.025
+    -0.173,
+    0.036
    ],
    "fp within-hitter per 100 PA by on-deck decile (weakest first)": [
     -0.226,
@@ -330,8 +345,8 @@
    "ubb rate: mean per 100 PA": 10.433,
    "ubb per 100 PA per -1 SD on-deck quality": [
     0.206,
-    -0.064,
-    0.478
+    -0.038,
+    0.496
    ],
    "ubb within-hitter per 100 PA by on-deck decile (weakest first)": [
     -0.082,
@@ -348,14 +363,14 @@
    "ubb weakest decile minus deciles 5-6 (per 100 PA)": -0.729
   },
   "ALDH": {
-   "pa (1B open, runner on 2B/3B)": 277348,
-   "batter-seasons": 11310,
+   "pa (1B open, runner on 2B/3B)": 264503,
+   "batter-seasons": 10824,
    "sd_q_od": 0.0212,
-   "iw rate: mean per 100 PA": 3.363,
+   "iw rate: mean per 100 PA": 3.376,
    "iw per 100 PA per -1 SD on-deck quality": [
-    NaN,
-    NaN,
-    NaN
+    0.892,
+    0.794,
+    0.995
    ],
    "iw within-hitter per 100 PA by on-deck decile (weakest first)": [
     0.69,
@@ -370,11 +385,11 @@
     -1.09
    ],
    "iw weakest decile minus deciles 5-6 (per 100 PA)": 0.546,
-   "fp rate: mean per 100 PA": 1.999,
+   "fp rate: mean per 100 PA": 2.001,
    "fp per 100 PA per -1 SD on-deck quality": [
-    NaN,
-    NaN,
-    NaN
+    -0.032,
+    -0.102,
+    0.038
    ],
    "fp within-hitter per 100 PA by on-deck decile (weakest first)": [
     -0.002,
@@ -389,11 +404,11 @@
     0.066
    ],
    "fp weakest decile minus deciles 5-6 (per 100 PA)": 0.013,
-   "ubb rate: mean per 100 PA": 10.298,
+   "ubb rate: mean per 100 PA": 10.254,
    "ubb per 100 PA per -1 SD on-deck quality": [
-    NaN,
-    NaN,
-    NaN
+    -0.197,
+    -0.355,
+    -0.055
    ],
    "ubb within-hitter per 100 PA by on-deck decile (weakest first)": [
     -0.07,
@@ -410,19 +425,19 @@
    "ubb weakest decile minus deciles 5-6 (per 100 PA)": -0.064
   },
   "NLP": {
-   "pa (1B open, runner on 2B/3B)": 293855,
-   "batter-seasons": 11607,
+   "pa (1B open, runner on 2B/3B)": 280323,
+   "batter-seasons": 11118,
    "sd_q_od": 0.0227,
-   "iw rate: mean per 100 PA": 5.361,
+   "iw rate: mean per 100 PA": 5.399,
    "iw per 100 PA per -1 SD on-deck quality": [
-    NaN,
-    NaN,
-    NaN
+    1.062,
+    0.939,
+    1.159
    ],
    "iw per 100 PA, pitcher on deck vs average hitter on deck": [
-    NaN,
-    NaN,
-    NaN
+    12.656,
+    12.2,
+    13.145
    ],
    "iw within-hitter per 100 PA by on-deck decile (weakest first)": [
     -0.077,
@@ -437,16 +452,16 @@
     -2.061
    ],
    "iw weakest decile minus deciles 5-6 (per 100 PA)": 0.493,
-   "fp rate: mean per 100 PA": 2.193,
+   "fp rate: mean per 100 PA": 2.177,
    "fp per 100 PA per -1 SD on-deck quality": [
-    NaN,
-    NaN,
-    NaN
+    -0.012,
+    -0.079,
+    0.055
    ],
    "fp per 100 PA, pitcher on deck vs average hitter on deck": [
-    NaN,
-    NaN,
-    NaN
+    -0.104,
+    -0.313,
+    0.085
    ],
    "fp within-hitter per 100 PA by on-deck decile (weakest first)": [
     0.004,
@@ -461,16 +476,16 @@
     -0.045
    ],
    "fp weakest decile minus deciles 5-6 (per 100 PA)": -0.009,
-   "ubb rate: mean per 100 PA": 10.788,
+   "ubb rate: mean per 100 PA": 10.749,
    "ubb per 100 PA per -1 SD on-deck quality": [
-    NaN,
-    NaN,
-    NaN
+    -0.14,
+    -0.294,
+    0.01
    ],
    "ubb per 100 PA, pitcher on deck vs average hitter on deck": [
-    NaN,
-    NaN,
-    NaN
+    -0.81,
+    -1.302,
+    -0.335
    ],
    "ubb within-hitter per 100 PA by on-deck decile (weakest first)": [
     -0.187,
@@ -493,12 +508,12 @@
    1.06
   ],
   "ALDH pooled slopes (runs per PA per unit quality): later, after": [
-   NaN,
-   NaN
+   0.246,
+   1.222
   ],
   "NLP pooled slopes (runs per PA per unit quality): later, after": [
-   NaN,
-   NaN
+   0.725,
+   1.725
   ],
   "2022-2025": {
    "hitters 300+ PA": 1133,
@@ -521,125 +536,125 @@
    "sd whole state-left channel (next hitter's own PA included; NOT a proposed move)": 5.649
   },
   "1998-2021 mostly AL/DH games": {
-   "hitters 300+ PA": 3114,
-   "sd walk channel (runs/season)": 0.0,
+   "hitters 300+ PA": 2981,
+   "sd walk channel (runs/season)": 0.122,
    "min / max walk channel": [
-    0.0,
-    0.0
+    -0.91,
+    0.51
    ],
-   "sd beyond-next-PA channel": 0.0,
-   "sd whole state-left channel (next hitter's own PA included; NOT a proposed move)": 0.0
+   "sd beyond-next-PA channel": 1.724,
+   "sd whole state-left channel (next hitter's own PA included; NOT a proposed move)": 7.751
   },
   "1998-2021 mostly NL games": {
-   "hitters 300+ PA": 3173,
-   "sd walk channel (runs/season)": 0.0,
+   "hitters 300+ PA": 3034,
+   "sd walk channel (runs/season)": 0.272,
    "min / max walk channel": [
-    0.0,
-    0.0
+    -0.78,
+    2.45
    ],
-   "sd beyond-next-PA channel": 0.0,
-   "sd whole state-left channel (next hitter's own PA included; NOT a proposed move)": 0.0
+   "sd beyond-next-PA channel": 4.02,
+   "sd whole state-left channel (next hitter's own PA included; NOT a proposed move)": 9.781
   },
   "1998-2021 hitters with 150+ PA ahead of the pitcher": {
-   "n": 212,
-   "mean pitcher-on-deck walk gift (runs/season, credit that is not his)": -0.0,
-   "p90": -0.0,
-   "max": -0.0
+   "n": 199,
+   "mean pitcher-on-deck walk gift (runs/season, credit that is not his)": 0.829,
+   "p90": 1.199,
+   "max": 2.442
   },
   "2025 hitters most helped by weak on-deck hitters (walk channel, runs the aware rule takes back)": [
    [
-    "Francisco Lindor",
-    732,
-    2,
-    0.24
-   ],
-   [
-    "Trea Turner",
-    639,
+    "Pedro Pag\u00e9s",
+    389,
     1,
-    0.17
-   ],
-   [
-    "Kyle Schwarber",
-    724,
-    6,
-    0.16
-   ],
-   [
-    "Trent Grisham",
-    581,
-    0,
-    0.16
-   ],
-   [
-    "Ian Happ",
-    663,
-    2,
-    0.15
-   ]
-  ],
-  "2025 hitters most hurt (strong on-deck hitters; the aware rule gives back)": [
-   [
-    "Andrew Benintendi",
-    470,
-    2,
-    -0.06
+    0.08
    ],
    [
     "Lenyn Sosa",
     544,
     0,
-    -0.07
+    0.07
    ],
    [
-    "Pedro Pag\u00e9s",
-    389,
+    "Andrew Benintendi",
+    470,
+    2,
+    0.06
+   ],
+   [
+    "Trey Sweeney",
+    326,
+    0,
+    0.06
+   ],
+   [
+    "TJ Friedl",
+    685,
+    0,
+    0.06
+   ]
+  ],
+  "2025 hitters most hurt (strong on-deck hitters; the aware rule gives back)": [
+   [
+    "Francisco Lindor",
+    732,
+    2,
+    -0.24
+   ],
+   [
+    "Trea Turner",
+    639,
     1,
-    -0.08
+    -0.17
+   ],
+   [
+    "Kyle Schwarber",
+    724,
+    6,
+    -0.16
    ]
   ],
   "largest pitcher-on-deck walk gifts 1998-2021": [
    [
-    1998,
+    1999,
+    "Rey Ord\u00f3\u00f1ez",
+    498,
+    12,
+    2.44
+   ],
+   [
+    2001,
+    "Rey Ord\u00f3\u00f1ez",
+    440,
+    17,
+    1.77
+   ],
+   [
+    2008,
+    "Jason Kendall",
+    362,
+    7,
+    1.57
+   ],
+   [
+    2005,
     "Brad Ausmus",
-    353,
-    11,
-    -0.0
+    349,
+    8,
+    1.39
    ],
    [
-    1998,
-    "Lou Collier",
-    305,
-    6,
-    -0.0
-   ],
-   [
-    1998,
-    "Craig Counsell",
-    182,
+    2014,
+    "DJ LeMahieu",
+    420,
     7,
-    -0.0
+    1.38
    ],
    [
-    1998,
-    "Chris Gomez",
-    427,
-    7,
-    -0.0
-   ],
-   [
-    1998,
-    "Brian Johnson",
-    191,
-    4,
-    -0.0
-   ],
-   [
-    1998,
-    "Charles Johnson",
-    186,
-    1,
-    -0.0
+    2003,
+    "\u00c1lex Gonz\u00e1lez",
+    322,
+    13,
+    1.36
    ]
   ],
   "pitchers 250+ BF 2025": {
@@ -657,11 +672,11 @@
    "max gift part": 1.73
   },
   "pitchers 250+ BF 1998-2021": {
-   "n": 6509,
-   "mean IBB": 2.73,
-   "sd table charge for ordered walks (runs)": 0.408,
-   "sd gift part": 0.435,
-   "max gift part": 3.32
+   "n": 6213,
+   "mean IBB": 2.72,
+   "sd table charge for ordered walks (runs)": 0.406,
+   "sd gift part": 0.433,
+   "max gift part": 3.31
   },
   "2025 pitchers charged most for ordered walks (gift part, runs)": [
    [
@@ -696,10 +711,6 @@
    ]
   ],
   "IBB and four-pitch walks per 100 PA by season": {
-   "1998": {
-    "ibb": 0.567,
-    "fp": 1.632
-   },
    "1999": {
     "ibb": 0.583,
     "fp": 2.025

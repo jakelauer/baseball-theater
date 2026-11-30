@@ -1,0 +1,111 @@
+{
+ "actual next batter": {
+  "sd of quality (runs/PA), hitters with a prior season": 0.0222,
+  "share with no prior season": 0.097,
+  "after per +1 SD": [
+   0.0205,
+   0.016,
+   0.0244
+  ],
+  "next_own per +1 SD": [
+   0.017,
+   0.0147,
+   0.019
+  ],
+  "later per +1 SD": [
+   0.0035,
+   0.0011,
+   0.0059
+  ],
+  "later per +1 SD, hitter after next controlled": [
+   0.0002,
+   -0.002,
+   0.0026
+  ],
+  "later: coefficient on hitter after next, per +1 SD of his quality": 0.0149,
+  "weakest decile, after (state-demeaned)": [
+   -0.0231,
+   -0.0363,
+   -0.0106
+  ],
+  "weakest decile, next_own (state-demeaned)": [
+   -0.0195,
+   -0.0248,
+   -0.0146
+  ],
+  "weakest decile, later (state-demeaned)": [
+   -0.0036,
+   -0.0118,
+   0.0059
+  ]
+ },
+ "lineup-card next hitter (od_id)": {
+  "sd of quality (runs/PA), hitters with a prior season": 0.0223,
+  "share with no prior season": 0.096,
+  "after per +1 SD": [
+   0.0203,
+   0.0164,
+   0.0235
+  ],
+  "next_own per +1 SD": [
+   0.017,
+   0.015,
+   0.0187
+  ],
+  "later per +1 SD": [
+   0.0033,
+   0.0011,
+   0.0057
+  ],
+  "later per +1 SD, hitter after next controlled": [
+   0.0001,
+   -0.0024,
+   0.0022
+  ],
+  "later: coefficient on hitter after next, per +1 SD of his quality": 0.0149,
+  "weakest decile, after (state-demeaned)": [
+   -0.0235,
+   -0.0364,
+   -0.0129
+  ],
+  "weakest decile, next_own (state-demeaned)": [
+   -0.0198,
+   -0.0253,
+   -0.0143
+  ],
+  "weakest decile, later (state-demeaned)": [
+   -0.0037,
+   -0.0114,
+   0.0054
+  ]
+ },
+ "intentional walks 2022-2025": {
+  "PAs": 97016,
+  "batter-seasons": 2579,
+  "IBB per 100": 1.967,
+  "lineup-card next hitter, base controls: IBB per 100 PA per -1 SD": [
+   0.389,
+   0.28,
+   0.502
+  ],
+  "lineup-card next hitter, plus batting-slot dummies: IBB per 100 PA per -1 SD": [
+   0.293,
+   0.172,
+   0.428
+  ],
+  "actual next batter, base controls: IBB per 100 PA per -1 SD": [
+   0.344,
+   0.221,
+   0.476
+  ],
+  "actual next batter, plus batting-slot dummies: IBB per 100 PA per -1 SD": [
+   0.224,
+   0.088,
+   0.36
+  ]
+ },
+ "sizes": {
+  "state-left sample PAs": 560922,
+  "actual next batter differs from lineup-card hitter (share)": 0.022
+ }
+}

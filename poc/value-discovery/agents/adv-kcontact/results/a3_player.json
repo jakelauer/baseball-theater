@@ -1,0 +1,102 @@
+{
+ "A_K_when_it_matters": {
+  "fit 1998-2014": {
+   "hitters": 466,
+   "median_r3_PA_per_hitter": 224.0,
+   "mean_diff_K_r3_minus_other_vs_league": [
+    -0.0009,
+    -0.0035,
+    0.0014
+   ],
+   "odd_even_r_of_difference": [
+    0.158,
+    0.0632,
+    0.2659
+   ],
+   "true_sd_of_difference (sqrt cov odd,even)": [
+    0.0148,
+    0.0093,
+    0.0195
+   ],
+   "control: odd_even_r overall K rate": [
+    0.966,
+    0.9587,
+    0.9718
+   ],
+   "control: true_sd overall K rate": [
+    0.0481,
+    0.0452,
+    0.0512
+   ],
+   "r3_lt2_PA_per_600": 33.4
+  },
+  "test 2015-2025": {
+   "hitters": 219,
+   "median_r3_PA_per_hitter": 178.0,
+   "mean_diff_K_r3_minus_other_vs_league": [
+    0.0009,
+    -0.0035,
+    0.005
+   ],
+   "odd_even_r_of_difference": [
+    0.114,
+    -0.029,
+    0.2376
+   ],
+   "true_sd_of_difference (sqrt cov odd,even)": [
+    0.0149,
+    -0.007,
+    0.0215
+   ],
+   "control: odd_even_r overall K rate": [
+    0.962,
+    0.9487,
+    0.9709
+   ],
+   "control: true_sd overall K rate": [
+    0.0491,
+    0.0439,
+    0.0541
+   ],
+   "r3_lt2_PA_per_600": 30.9
+  }
+ },
+ "B_out_type_gap": {
+  "league_gap_runs_per_out (type minus flat)": {
+   "fit": {
+    "F": 0.0116,
+    "G": -0.0078,
+    "L": -0.0134
+   },
+   "test": {
+    "F": 0.0095,
+    "G": -0.0088,
+    "L": 0.0039
+   }
+  },
+  "fit 1998-2014": {
+   "n": 3624,
+   "sd_per600": 0.41,
+   "odd_even_r": 0.682,
+   "movers_r": [
+    0.728,
+    0.6617,
+    0.7818
+   ],
+   "n_movers": 352,
+   "stayers_r": 0.738
+  },
+  "test 2015-2025": {
+   "n": 2078,
+   "sd_per600": 0.354,
+   "odd_even_r": 0.667,
+   "movers_r": [
+    0.691,
+    0.5726,
+    0.7878
+   ],
+   "n_movers": 129,
+   "stayers_r": 0.721
+  }
+ }
+}

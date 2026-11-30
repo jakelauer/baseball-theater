@@ -1,0 +1,15 @@
+{
+ "max |credit + (bat_exp - lw0) - dre|": 4.440892098500626e-16,
+ "type gap per ground out, by season (mean, min, max)": [
+  -0.0081,
+  -0.0108,
+  -0.0055
+ ],
+ "dpres per ground out, by season (mean, min, max)": [
+  1e-05,
+  -0.00237,
+  0.00281
+ ],
+ "situation term per (season, ev): max |mean|": 1.9953693226193728e-16,
+ "type gap summed over all OUT per season: max |sum| runs": 4.4317882696987e-12
+}

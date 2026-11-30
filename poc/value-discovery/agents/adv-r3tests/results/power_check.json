@@ -1,0 +1,74 @@
+{
+ "A parametric": {
+  "hold->DP (test era)": {
+   "SE": 0.0681,
+   "power at fit-era size -0.141": 0.539,
+   "power at proposer's 4-point quartile gap (-0.39/unit)": 1.0,
+   "effect detectable at 80% power (per unit H)": 0.191,
+   "same, in DP points per SD of H": 0.76
+  },
+  "third-base coach follows-the-coach": {
+   "SE of r": 0.099,
+   "power if the coach carries all of the same-coach repeatability (r 0.16), 124 pairs": 0.435,
+   "r detectable at 80% power": 0.279
+  },
+  "third-base coach: same minus changed coach year-to-year r": {
+   "SE": 0.079,
+   "power at 0.16 (all repeatability is the coach)": 0.528
+  },
+  "K2 Statcast grounders": {
+   "SE (log-odds)": 0.0061,
+   "coefficient giving the protocol's 0.5-run team-season SD": 0.0087,
+   "power at that size": 0.304,
+   "power at 1.0 run SD": 0.813,
+   "team-season SD detectable at 80% power (runs)": 0.98
+  },
+  "K2 Statcast fly balls": {
+   "power at 0.5-run SD": 0.79,
+   "SD detectable at 80% (runs)": 0.5
+  },
+  "K2 Retrosheet grounders runs, fit": {
+   "power at 0.5-run SD": 0.456,
+   "SD detectable at 80% (runs)": 0.76
+  },
+  "K2 Retrosheet grounders runs, held out": {
+   "power at 0.5-run SD": 0.223,
+   "SD detectable at 80% (runs)": 1.18
+  },
+  "K1 on-base x power, fit (their intervals)": {
+   "SE": 0.89,
+   "power at BaseRuns' built-in size": 0.107,
+   "power at 2 runs": 0.608,
+   "detectable at 80% (runs per SD^2)": 2.48
+  },
+  "K1 on-base x power, held out (their intervals)": {
+   "SE": 1.39,
+   "power at BaseRuns' built-in size": 0.063,
+   "power at 2 runs": 0.289,
+   "detectable at 80% (runs per SD^2)": 3.89
+  }
+ },
+ "B K1 planted effect, own build": {
+  "SD of D (runs per 162)": 20.55,
+  "fit 1998-2014": {
+   "team-seasons": 510,
+   "observed coefficient (runs per SD^2)": -0.73,
+   "robust SE": 0.94,
+   "detection rate, planted 0.5 runs per SD^2": 0.098,
+   "detection rate, planted 1.0 runs per SD^2": 0.202,
+   "detection rate, planted 2.0 runs per SD^2": 0.555,
+   "detection rate, planted 3.0 runs per SD^2": 0.899,
+   "detection rate, planted 5.0 runs per SD^2": 0.999
+  },
+  "held out 2015-2025 ex 2020": {
+   "team-seasons": 300,
+   "observed coefficient (runs per SD^2)": 1.48,
+   "robust SE": 1.31,
+   "detection rate, planted 0.5 runs per SD^2": 0.06,
+   "detection rate, planted 1.0 runs per SD^2": 0.126,
+   "detection rate, planted 2.0 runs per SD^2": 0.36,
+   "detection rate, planted 3.0 runs per SD^2": 0.627,
+   "detection rate, planted 5.0 runs per SD^2": 0.982
+  }
+ }
+}

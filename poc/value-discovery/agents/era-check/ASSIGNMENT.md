@@ -1,3 +1,9 @@
+# Era check (resumed): which findings hold in today's game?
+
+A previous agent started this assignment and was stopped by accident. Its code and partial output are in your folder: `ondeck_dh.py`, `era_audit.py`, `results/ondeck_dh.json`, `scratch/ondeck.log`, `scratch/pa.parquet`. **Read them first and reuse everything that is complete** (check the code before trusting a number); finish what is missing; then write RESULT.md. `r3-test-choices`, `r3-test-shape` and `r3-test-fit` now all have a RESULT.md: read their Summaries and Verdict tables (r3-test-choices already ran a 2022 DH difference-in-differences on slot-8 intentional walks: do not redo it, cite it and add the general on-deck dose-response for 2022-2025).
+
+The original assignment follows; it is unchanged and binding.
+
 # Era check: which findings hold in today's game?
 
 Read all owner sections at the end of COMMON.md (the last is this assignment's charter), then `poc/value-discovery/IDEAS.md`, and the Summary + Verdict tables of `r3-social`, `r3-analogies`, and (if they exist; check again before finishing) `r3-test-choices`, `r3-test-shape`, `r3-test-fit`. You may read `poc/war/` code, `$WARDATA`, and other agents' folders (read-only). Memory under 2.5 GB, one core, `nice -n 19`.

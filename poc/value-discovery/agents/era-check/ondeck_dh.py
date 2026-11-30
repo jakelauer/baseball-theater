@@ -105,6 +105,7 @@ def build():
 
 import os
 P = pd.read_parquet(f"{AG}/scratch/pa.parquet") if os.path.exists(f"{AG}/scratch/pa.parquet") else build()
+P = P[P.season >= 1999].reset_index(drop=True)   # 1998 has no prior season (1997 is not in the data): its on-deck quality is undefined, so it is dropped (bug fix on resume)
 rng = np.random.default_rng(SEED)
 out = {"K": K, "groups": P.grp.value_counts().to_dict(), "share_od_no_prior": P.groupby("grp").od_new.mean().round(3).to_dict()}
 
@@ -148,6 +149,7 @@ for grp in ["NOW", "ALDH", "NLP"]:
 	for yv in ["after", "next_own", "later"]:
 		b = slope_boot(dm["q_od"], dm[yv], g.tskey)
 		A[grp][f"{yv}: runs per PA per +1 SD on-deck quality"] = r5([v * sd for v in b])
+	A[grp]["later, controlling for the hitter after next: per +1 SD"] = r5([v * sd for v in slope_boot(dm["q_od"], dm["later"], g.tskey, extra=dm["q_od2"])])
 	b2 = slope_boot(dm["q_od"], dm["after"], g.tskey, extra=dm["q_od2"])
 	A[grp]["after, controlling for the hitter after next: per +1 SD"] = r5([v * sd for v in b2])
 	ok = np.isfinite(dm["q_od_lgo"])
@@ -253,17 +255,19 @@ for nm, m in [("2022-2025", reg.season >= 2022), ("2025", reg.season == 2025), (
 	C[nm] = {"hitters 300+ PA": int(len(g)), "sd walk channel (runs/season)": round(float(g.walk_total.std()), 3), "min / max walk channel": [round(float(g.walk_total.min()), 2), round(float(g.walk_total.max()), 2)],
 		"sd beyond-next-PA channel": round(float(g.od_later.std()), 3), "sd whole state-left channel (next hitter's own PA included; NOT a proposed move)": round(float(g.od_after.std()), 3)}
 nl8 = reg[(reg.season <= 2021) & (reg.pa_pit_next >= 150)]
-C["1998-2021 hitters with 150+ PA ahead of the pitcher"] = {"n": int(len(nl8)), "mean pitcher-on-deck walk gift (runs/season, credit that is not his)": round(float(-nl8.od_walk_pit.mean()), 3),
-	"p90": round(float(-nl8.od_walk_pit.quantile(0.9)), 3), "max": round(float(-nl8.od_walk_pit.min()), 3)}
+# sign fix on resume: od_walk_pit > 0 is walk credit the pitcher on deck handed him (the table pays him; the aware rule takes it back)
+C["1998-2021 hitters with 150+ PA ahead of the pitcher"] = {"n": int(len(nl8)), "mean pitcher-on-deck walk gift (runs/season, credit that is not his)": round(float(nl8.od_walk_pit.mean()), 3),
+	"p90": round(float(nl8.od_walk_pit.quantile(0.9)), 3), "max": round(float(nl8.od_walk_pit.max()), 3)}
 # names
 reg_ = pd.concat([pd.read_csv(f"{REG}/people-{i}.csv", usecols=["key_retro", "name_first", "name_last"], dtype=str) for i in "0123456789abcdef" if __import__("os").path.exists(f"{REG}/people-{i}.csv")])
 nm_ = (reg_.dropna(subset=["key_retro"]).set_index("key_retro").name_first.fillna("") + " " + reg_.dropna(subset=["key_retro"]).set_index("key_retro").name_last.fillna("")).to_dict()
 name = lambda i: nm_.get(i, i)
 h25 = reg[reg.season == 2025].sort_values("walk_total")
-C["2025 hitters most helped by weak on-deck hitters (walk channel, runs the aware rule takes back)"] = [[name(r.batter), int(r.npa), int(r.ibb), round(float(-r.walk_total), 2)] for r in h25.head(5).itertuples()]
-C["2025 hitters most hurt (strong on-deck hitters; the aware rule gives back)"] = [[name(r.batter), int(r.npa), int(r.ibb), round(float(-r.walk_total), 2)] for r in h25.tail(3).itertuples()]
-top = nl8.sort_values("od_walk_pit").head(6)
-C["largest pitcher-on-deck walk gifts 1998-2021"] = [[int(r.season), name(r.batter), int(r.pa_pit_next), int(r.ibb), round(float(-r.od_walk_pit), 2)] for r in top.itertuples()]
+# sign fix on resume: walk_total > 0 = extra walk credit from weak on-deck hitters (aware rule takes it back); < 0 = walks lost to strong on-deck hitters (given back)
+C["2025 hitters most helped by weak on-deck hitters (walk channel, runs the aware rule takes back)"] = [[name(r.batter), int(r.npa), int(r.ibb), round(float(r.walk_total), 2)] for r in h25.tail(5).iloc[::-1].itertuples()]
+C["2025 hitters most hurt (strong on-deck hitters; the aware rule gives back)"] = [[name(r.batter), int(r.npa), int(r.ibb), round(float(r.walk_total), 2)] for r in h25.head(3).itertuples()]
+top = nl8.sort_values("od_walk_pit", ascending=False).head(6)
+C["largest pitcher-on-deck walk gifts 1998-2021"] = [[int(r.season), name(r.batter), int(r.pa_pit_next), int(r.ibb), round(float(r.od_walk_pit), 2)] for r in top.itertuples()]
 # pitchers: the table cost of walks a manager ordered (blind RE24 charges the pitcher the walk; the gift part is the order's cost above pitching to him)
 I = P[P.iw == 1]
 ps = P.groupby(["season", "pitcher"]).size().rename("bf").reset_index().merge(I.groupby(["season", "pitcher"]).agg(ibb=("iw", "sum"), table=("dre", "sum"), gift=("gift", "sum")).reset_index(), on=["season", "pitcher"], how="left").fillna(0)

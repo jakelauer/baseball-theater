@@ -1,0 +1,161 @@
+{
+ "part1 2023": {
+  "K (swinging) run value": [
+   -0.2215,
+   -0.2224,
+   -0.2204
+  ],
+  "two-strike BIP (all) run value": [
+   0.0783,
+   0.0745,
+   0.0831
+  ],
+  "two-strike non-hit BIP run value": [
+   -0.2062,
+   -0.2074,
+   -0.2048
+  ],
+  "BIP all minus K": [
+   0.2997,
+   0.2953,
+   0.3046
+  ],
+  "non-hit BIP minus K": [
+   0.0153,
+   0.0141,
+   0.0167
+  ],
+  "foul share of two-strike contact": [
+   0.5106,
+   0.5075,
+   0.5141
+  ],
+  "convert one whiff into contact (foul or BIP mix) minus K": [
+   0.2595,
+   0.2572,
+   0.2623
+  ]
+ },
+ "part1 2024": {
+  "K (swinging) run value": [
+   -0.2111,
+   -0.2119,
+   -0.2103
+  ],
+  "two-strike BIP (all) run value": [
+   0.0709,
+   0.0665,
+   0.0746
+  ],
+  "two-strike non-hit BIP run value": [
+   -0.1961,
+   -0.1974,
+   -0.1949
+  ],
+  "BIP all minus K": [
+   0.2819,
+   0.2778,
+   0.2858
+  ],
+  "non-hit BIP minus K": [
+   0.015,
+   0.0139,
+   0.016
+  ],
+  "foul share of two-strike contact": [
+   0.513,
+   0.5099,
+   0.5166
+  ],
+  "convert one whiff into contact (foul or BIP mix) minus K": [
+   0.2454,
+   0.2432,
+   0.2474
+  ]
+ },
+ "part1 2025": {
+  "K (swinging) run value": [
+   -0.2149,
+   -0.2158,
+   -0.214
+  ],
+  "two-strike BIP (all) run value": [
+   0.0713,
+   0.0672,
+   0.0754
+  ],
+  "two-strike non-hit BIP run value": [
+   -0.1996,
+   -0.2008,
+   -0.1983
+  ],
+  "BIP all minus K": [
+   0.2862,
+   0.2823,
+   0.2906
+  ],
+  "non-hit BIP minus K": [
+   0.0153,
+   0.0141,
+   0.0167
+  ],
+  "foul share of two-strike contact": [
+   0.5108,
+   0.5073,
+   0.5143
+  ],
+  "convert one whiff into contact (foul or BIP mix) minus K": [
+   0.2495,
+   0.2473,
+   0.2519
+  ]
+ },
+ "part2 contact-protect, fit 2023-2024": {
+  "n_hitter_seasons": 705,
+  "slope runs per 2-strike PA per SD of approach (talent controlled)": [
+   0.0124,
+   0.0105,
+   0.0142
+  ],
+  "sd_of_approach": 0.0404,
+  "corr approach vs xwOBAcon drop at 2 strikes": -0.047,
+  "corr approach vs 2-strike contact rate": 0.386,
+  "mean xwOBAcon drop at 2 strikes": -0.0321
+ },
+ "part2 contact-protect, confirm 2025": {
+  "n_hitter_seasons": 330,
+  "slope runs per 2-strike PA per SD of approach (talent controlled)": [
+   0.0118,
+   0.0088,
+   0.0149
+  ],
+  "sd_of_approach": 0.0396,
+  "corr approach vs xwOBAcon drop at 2 strikes": -0.116,
+  "corr approach vs 2-strike contact rate": 0.427,
+  "mean xwOBAcon drop at 2 strikes": -0.0281
+ },
+ "part2 swing-length-protect, 2024 (fit)": {
+  "n_hitter_seasons": 355,
+  "slope runs per 2-strike PA per SD of approach (talent controlled)": [
+   -0.005,
+   -0.0079,
+   -0.0022
+  ],
+  "sd_of_approach": 0.132,
+  "corr approach vs xwOBAcon drop at 2 strikes": 0.179,
+  "corr approach vs 2-strike contact rate": -0.288,
+  "mean xwOBAcon drop at 2 strikes": -0.0302
+ },
+ "part2 swing-length-protect, 2025 (confirm)": {
+  "n_hitter_seasons": 330,
+  "slope runs per 2-strike PA per SD of approach (talent controlled)": [
+   -0.0035,
+   -0.0067,
+   -0.0003
+  ],
+  "sd_of_approach": 0.1357,
+  "corr approach vs xwOBAcon drop at 2 strikes": 0.173,
+  "corr approach vs 2-strike contact rate": -0.223,
+  "mean xwOBAcon drop at 2 strikes": -0.0281
+ }
+}

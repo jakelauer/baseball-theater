@@ -1,0 +1,391 @@
+{
+ "steals_by_era": {
+  "E1 1998-2014": {
+   "attempts per 100 opportunities": 8.97,
+   "success": 0.711,
+   "run value SB / CS": [
+    0.142,
+    -0.448
+   ],
+   "break-even success": 0.76,
+   "net runs per attempt": -0.0288,
+   "pickoffs at first per 100 opportunities": 0.61
+  },
+  "E2 2015-2022": {
+   "attempts per 100 opportunities": 7.37,
+   "success": 0.728,
+   "run value SB / CS": [
+    0.14,
+    -0.438
+   ],
+   "break-even success": 0.758,
+   "net runs per attempt": -0.0175,
+   "pickoffs at first per 100 opportunities": 0.62
+  },
+  "E3 2023-2025": {
+   "attempts per 100 opportunities": 9.99,
+   "success": 0.79,
+   "run value SB / CS": [
+    0.133,
+    -0.431
+   ],
+   "break-even success": 0.764,
+   "net runs per attempt": 0.015,
+   "pickoffs at first per 100 opportunities": 0.62
+  }
+ },
+ "steals_by_season_2019_2025": {
+  "2019": {
+   "attempts per 100 opportunities": 6.84,
+   "success": 0.733,
+   "run value SB / CS": [
+    0.127,
+    -0.475
+   ],
+   "break-even success": 0.79,
+   "net runs per attempt": -0.034,
+   "pickoffs at first per 100 opportunities": 0.63
+  },
+  "2020": {
+   "attempts per 100 opportunities": 7.14,
+   "success": 0.752,
+   "run value SB / CS": [
+    0.132,
+    -0.452
+   ],
+   "break-even success": 0.775,
+   "net runs per attempt": -0.0129,
+   "pickoffs at first per 100 opportunities": 0.65
+  },
+  "2021": {
+   "attempts per 100 opportunities": 6.53,
+   "success": 0.757,
+   "run value SB / CS": [
+    0.14,
+    -0.452
+   ],
+   "break-even success": 0.764,
+   "net runs per attempt": -0.0038,
+   "pickoffs at first per 100 opportunities": 0.55
+  },
+  "2022": {
+   "attempts per 100 opportunities": 7.39,
+   "success": 0.756,
+   "run value SB / CS": [
+    0.134,
+    -0.405
+   ],
+   "break-even success": 0.751,
+   "net runs per attempt": 0.0027,
+   "pickoffs at first per 100 opportunities": 0.5
+  },
+  "2023": {
+   "attempts per 100 opportunities": 9.55,
+   "success": 0.799,
+   "run value SB / CS": [
+    0.128,
+    -0.447
+   ],
+   "break-even success": 0.777,
+   "net runs per attempt": 0.0127,
+   "pickoffs at first per 100 opportunities": 0.58
+  },
+  "2024": {
+   "attempts per 100 opportunities": 10.37,
+   "success": 0.792,
+   "run value SB / CS": [
+    0.132,
+    -0.418
+   ],
+   "break-even success": 0.76,
+   "net runs per attempt": 0.0177,
+   "pickoffs at first per 100 opportunities": 0.65
+  },
+  "2025": {
+   "attempts per 100 opportunities": 10.07,
+   "success": 0.78,
+   "run value SB / CS": [
+    0.14,
+    -0.43
+   ],
+   "break-even success": 0.754,
+   "net runs per attempt": 0.0146,
+   "pickoffs at first per 100 opportunities": 0.63
+  }
+ },
+ "pca_gifts_per_100_windows_per_ft_s": {
+  "S1 2016-2022": {
+   "mean gifts per 100": 3.437,
+   "all windows": [
+    0.34099999999999997,
+    0.28900000000000003,
+    0.4,
+    254081
+   ],
+   "windows with no steal attempt": [
+    0.263,
+    0.20600000000000002,
+    0.315,
+    237718
+   ],
+   "attempts per 100 windows per ft/s": [
+    2.819,
+    2.665,
+    3.011,
+    254081
+   ]
+  },
+  "S3 2023-2025": {
+   "mean gifts per 100": 3.096,
+   "all windows": [
+    0.393,
+    0.302,
+    0.484,
+    129424
+   ],
+   "windows with no steal attempt": [
+    0.29,
+    0.191,
+    0.369,
+    118390
+   ],
+   "attempts per 100 windows per ft/s": [
+    4.004,
+    3.757,
+    4.3229999999999995,
+    129424
+   ]
+  }
+ },
+ "dp_per_100_dp_grounders_per_ft_s": {
+  "S1 2016-2022": {
+   "mean": 34.41,
+   "slope": [
+    -4.25,
+    -4.588,
+    -3.9440000000000004,
+    60454
+   ]
+  },
+  "S3 2023-2025": {
+   "mean": 33.28,
+   "slope": [
+    -4.705,
+    -5.172000000000001,
+    -4.304,
+    29404
+   ]
+  }
+ },
+ "roe_per_100_grounders_per_ft_s": {
+  "S1 2016-2022": {
+   "mean": 2.335,
+   "slope": [
+    0.16999999999999998,
+    0.132,
+    0.202,
+    316841
+   ],
+   "rate >=29 ft/s vs <26": [
+    2.743,
+    1.958
+   ]
+  },
+  "S3 2023-2025": {
+   "mean": 1.795,
+   "slope": [
+    0.159,
+    0.11,
+    0.20400000000000001,
+    156125
+   ],
+   "rate >=29 ft/s vs <26": [
+    2.103,
+    1.457
+   ]
+  }
+ },
+ "ibb_by_era": {
+  "E1 1998-2014": {
+   "per team-game": 0.252,
+   "table credit per IBB": 0.177,
+   "gift per IBB over a pitched-to PA": 0.201,
+   "gift runs per team-season": 8.21
+  },
+  "E2 2015-2022": {
+   "per team-game": 0.168,
+   "table credit per IBB": 0.184,
+   "gift per IBB over a pitched-to PA": 0.208,
+   "gift runs per team-season": 5.67
+  },
+  "E3 2023-2025": {
+   "per team-game": 0.106,
+   "table credit per IBB": 0.221,
+   "gift per IBB over a pitched-to PA": 0.237,
+   "gift runs per team-season": 4.06
+  }
+ },
+ "position_players_pitching_by_season": {
+  "2015": [
+   117,
+   0.095,
+   11.1
+  ],
+  "2016": [
+   109,
+   0.012,
+   1.3
+  ],
+  "2017": [
+   143,
+   0.108,
+   15.5
+  ],
+  "2018": [
+   313,
+   0.164,
+   51.5
+  ],
+  "2019": [
+   448,
+   0.084,
+   37.7
+  ],
+  "2020": [
+   138,
+   0.115,
+   15.9
+  ],
+  "2021": [
+   370,
+   0.102,
+   37.7
+  ],
+  "2022": [
+   650,
+   0.135,
+   87.8
+  ],
+  "2023": [
+   591,
+   0.147,
+   86.8
+  ],
+  "2024": [
+   407,
+   0.082,
+   33.4
+  ],
+  "2025": [
+   712,
+   0.141,
+   100.4
+  ]
+ },
+ "position_players_pitching_note": "per season: batters faced, hitter gain per PA over league, total hitter runs over league",
+ "second_look_share_of_starts": {
+  "2015": 0.394,
+  "2016": 0.379,
+  "2017": 0.372,
+  "2018": 0.389,
+  "2019": 0.374,
+  "2020": 0.287,
+  "2021": 0.374,
+  "2022": 0.371,
+  "2023": 0.236,
+  "2024": 0.245,
+  "2025": 0.247
+ },
+ "pitch_drain_link": {
+  "E1 1998-2014": {
+   "starts (9+ BF, pitch strings complete)": 81386,
+   "mean BF": 25.55,
+   "mean pitches": 95.6,
+   "pitches per PA": 3.741,
+   "BF per extra pitch in first 9 batters (within pitcher-season)": [
+    -0.13,
+    -0.1357,
+    -0.1259
+   ]
+  },
+  "E2 2015-2022": {
+   "starts (9+ BF, pitch strings complete)": 33282,
+   "mean BF": 23.28,
+   "mean pitches": 89.9,
+   "pitches per PA": 3.861,
+   "BF per extra pitch in first 9 batters (within pitcher-season)": [
+    -0.159,
+    -0.1661,
+    -0.1525
+   ]
+  },
+  "E3 2023-2025": {
+   "starts (9+ BF, pitch strings complete)": 14131,
+   "mean BF": 22.46,
+   "mean pitches": 87.1,
+   "pitches per PA": 3.88,
+   "BF per extra pitch in first 9 batters (within pitcher-season)": [
+    -0.1809,
+    -0.1908,
+    -0.1715
+   ]
+  }
+ },
+ "relief_by_season": {
+  "2015": {
+   "relievers per team-game": 3.11,
+   "share of relief outings under 3 BF": 0.17,
+   "starter BF": 24.55
+  },
+  "2016": {
+   "relievers per team-game": 3.15,
+   "share of relief outings under 3 BF": 0.148,
+   "starter BF": 24.07
+  },
+  "2017": {
+   "relievers per team-game": 3.22,
+   "share of relief outings under 3 BF": 0.141,
+   "starter BF": 23.64
+  },
+  "2018": {
+   "relievers per team-game": 3.36,
+   "share of relief outings under 3 BF": 0.14,
+   "starter BF": 22.73
+  },
+  "2019": {
+   "relievers per team-game": 3.41,
+   "share of relief outings under 3 BF": 0.13,
+   "starter BF": 22.13
+  },
+  "2020": {
+   "relievers per team-game": 3.43,
+   "share of relief outings under 3 BF": 0.083,
+   "starter BF": 20.37
+  },
+  "2021": {
+   "relievers per team-game": 3.43,
+   "share of relief outings under 3 BF": 0.081,
+   "starter BF": 21.32
+  },
+  "2022": {
+   "relievers per team-game": 3.3,
+   "share of relief outings under 3 BF": 0.074,
+   "starter BF": 21.93
+  },
+  "2023": {
+   "relievers per team-game": 3.24,
+   "share of relief outings under 3 BF": 0.071,
+   "starter BF": 21.88
+  },
+  "2024": {
+   "relievers per team-game": 3.26,
+   "share of relief outings under 3 BF": 0.077,
+   "starter BF": 22.02
+  },
+  "2025": {
+   "relievers per team-game": 3.29,
+   "share of relief outings under 3 BF": 0.078,
+   "starter BF": 21.92
+  }
+ }
+}
