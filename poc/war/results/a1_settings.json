@@ -1,0 +1,434 @@
+{
+	"bsr | fWAR design (neutral batting, FIP pitching, full fielding)": {
+		"ballast_pa": 200,
+		"ballast_outs": 200,
+		"const_pos_pit": [
+			59.977,
+			0.889,
+			1.469
+		]
+	},
+	"bsr | ours: carry-over weighted components": {
+		"ballast_pa": 100,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			44.324,
+			1.355,
+			1.49
+		]
+	},
+	"bsr | ours: context (RE24)": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			61.33,
+			0.925,
+			0.802
+		]
+	},
+	"bsr | ours: context + full timing (WPA)": {
+		"ballast_pa": 400,
+		"ballast_outs": 100,
+		"const_pos_pit": [
+			62.963,
+			1.18,
+			0.898
+		]
+	},
+	"bsr | ours: context + half timing": {
+		"ballast_pa": 400,
+		"ballast_outs": 100,
+		"const_pos_pit": [
+			61.535,
+			1.271,
+			0.959
+		]
+	},
+	"bsr | ours: context + reliever leverage": {
+		"ballast_pa": 200,
+		"ballast_outs": 100,
+		"const_pos_pit": [
+			61.341,
+			0.92,
+			0.948
+		]
+	},
+	"bsr | ours: sequencing-neutral": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			60.169,
+			0.972,
+			0.862
+		]
+	},
+	"bsr | rWAR design (neutral batting, runs allowed less team fielding)": {
+		"ballast_pa": 200,
+		"ballast_outs": 100,
+		"const_pos_pit": [
+			61.826,
+			0.913,
+			0.888
+		]
+	},
+	"bsr | alt: context, batter gets the whole play (runners only steals etc.)": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			61.345,
+			0.926,
+			0.801
+		]
+	},
+	"bsr | alt: neutral batting with seq-neutral pitching": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			62.03,
+			0.803,
+			0.853
+		]
+	},
+	"bsr | alt: seq-neutral batting with FIP pitching": {
+		"ballast_pa": 200,
+		"ballast_outs": 200,
+		"const_pos_pit": [
+			58.397,
+			1.05,
+			1.459
+		]
+	},
+	"bsr | alt: seq-neutral, fielders get full plays-made rating": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			59.986,
+			0.965,
+			0.881
+		]
+	},
+	"bsr | alt: seq-neutral, fielders get nothing, pitcher keeps balls in play": {
+		"ballast_pa": 400,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			60.504,
+			1.4,
+			0.816
+		]
+	},
+	"bsr | alt: seq-neutral, fielders' share of the pot = 0.0": {
+		"ballast_pa": 400,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			60.641,
+			1.392,
+			0.808
+		]
+	},
+	"bsr | alt: seq-neutral, fielders' share of the pot = 1.0": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			59.966,
+			0.961,
+			0.886
+		]
+	},
+	"bsr | alt: seq-neutral, nobody credited for baserunning": {
+		"ballast_pa": 200,
+		"ballast_outs": 50,
+		"const_pos_pit": [
+			59.676,
+			1.037,
+			0.85
+		]
+	},
+	"pyth | fWAR design (neutral batting, FIP pitching, full fielding)": {
+		"ballast_pa": 200,
+		"ballast_outs": 200,
+		"const_pos_pit": [
+			58.951,
+			0.977,
+			1.48
+		]
+	},
+	"pyth | ours: carry-over weighted components": {
+		"ballast_pa": 200,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			43.047,
+			1.792,
+			1.547
+		]
+	},
+	"pyth | ours: context (RE24)": {
+		"ballast_pa": 200,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			60.157,
+			0.999,
+			0.766
+		]
+	},
+	"pyth | ours: context + full timing (WPA)": {
+		"ballast_pa": 400,
+		"ballast_outs": 100,
+		"const_pos_pit": [
+			61.647,
+			1.273,
+			0.963
+		]
+	},
+	"pyth | ours: context + half timing": {
+		"ballast_pa": 200,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			60.539,
+			0.982,
+			0.759
+		]
+	},
+	"pyth | ours: context + reliever leverage": {
+		"ballast_pa": 200,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			60.423,
+			0.993,
+			0.752
+		]
+	},
+	"pyth | ours: sequencing-neutral": {
+		"ballast_pa": 200,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			59.042,
+			1.045,
+			0.816
+		]
+	},
+	"pyth | rWAR design (neutral batting, runs allowed less team fielding)": {
+		"ballast_pa": 200,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			60.87,
+			0.991,
+			0.704
+		]
+	},
+	"pyth | alt: context, batter gets the whole play (runners only steals etc.)": {
+		"ballast_pa": 200,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			60.186,
+			0.999,
+			0.765
+		]
+	},
+	"pyth | alt: neutral batting with seq-neutral pitching": {
+		"ballast_pa": 200,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			60.949,
+			0.876,
+			0.803
+		]
+	},
+	"pyth | alt: seq-neutral batting with FIP pitching": {
+		"ballast_pa": 200,
+		"ballast_outs": 200,
+		"const_pos_pit": [
+			57.349,
+			1.139,
+			1.474
+		]
+	},
+	"pyth | alt: seq-neutral, fielders get full plays-made rating": {
+		"ballast_pa": 200,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			58.859,
+			1.053,
+			0.819
+		]
+	},
+	"pyth | alt: seq-neutral, fielders get nothing, pitcher keeps balls in play": {
+		"ballast_pa": 400,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			59.441,
+			1.48,
+			0.784
+		]
+	},
+	"pyth | alt: seq-neutral, fielders' share of the pot = 0.0": {
+		"ballast_pa": 400,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			59.646,
+			1.466,
+			0.775
+		]
+	},
+	"pyth | alt: seq-neutral, fielders' share of the pot = 1.0": {
+		"ballast_pa": 200,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			58.895,
+			1.05,
+			0.818
+		]
+	},
+	"pyth | alt: seq-neutral, nobody credited for baserunning": {
+		"ballast_pa": 200,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			58.726,
+			1.087,
+			0.811
+		]
+	},
+	"real | fWAR design (neutral batting, FIP pitching, full fielding)": {
+		"ballast_pa": 200,
+		"ballast_outs": 200,
+		"const_pos_pit": [
+			58.055,
+			0.983,
+			1.585
+		]
+	},
+	"real | ours: carry-over weighted components": {
+		"ballast_pa": 200,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			41.167,
+			1.792,
+			1.693
+		]
+	},
+	"real | ours: context (RE24)": {
+		"ballast_pa": 200,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			59.279,
+			1.004,
+			0.826
+		]
+	},
+	"real | ours: context + full timing (WPA)": {
+		"ballast_pa": 400,
+		"ballast_outs": 100,
+		"const_pos_pit": [
+			60.841,
+			1.271,
+			1.042
+		]
+	},
+	"real | ours: context + half timing": {
+		"ballast_pa": 200,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			59.698,
+			0.983,
+			0.82
+		]
+	},
+	"real | ours: context + reliever leverage": {
+		"ballast_pa": 200,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			59.528,
+			0.995,
+			0.816
+		]
+	},
+	"real | ours: sequencing-neutral": {
+		"ballast_pa": 200,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			58.006,
+			1.058,
+			0.882
+		]
+	},
+	"real | rWAR design (neutral batting, runs allowed less team fielding)": {
+		"ballast_pa": 200,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			59.972,
+			0.994,
+			0.767
+		]
+	},
+	"real | alt: context, batter gets the whole play (runners only steals etc.)": {
+		"ballast_pa": 200,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			59.317,
+			1.002,
+			0.826
+		]
+	},
+	"real | alt: neutral batting with seq-neutral pitching": {
+		"ballast_pa": 200,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			60.079,
+			0.869,
+			0.874
+		]
+	},
+	"real | alt: seq-neutral batting with FIP pitching": {
+		"ballast_pa": 200,
+		"ballast_outs": 200,
+		"const_pos_pit": [
+			56.289,
+			1.163,
+			1.574
+		]
+	},
+	"real | alt: seq-neutral, fielders get full plays-made rating": {
+		"ballast_pa": 200,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			57.755,
+			1.053,
+			0.902
+		]
+	},
+	"real | alt: seq-neutral, fielders get nothing, pitcher keeps balls in play": {
+		"ballast_pa": 400,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			58.437,
+			1.515,
+			0.837
+		]
+	},
+	"real | alt: seq-neutral, fielders' share of the pot = 0.0": {
+		"ballast_pa": 400,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			58.717,
+			1.497,
+			0.824
+		]
+	},
+	"real | alt: seq-neutral, fielders' share of the pot = 1.0": {
+		"ballast_pa": 200,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			57.845,
+			1.057,
+			0.89
+		]
+	},
+	"real | alt: seq-neutral, nobody credited for baserunning": {
+		"ballast_pa": 200,
+		"ballast_outs": 25,
+		"const_pos_pit": [
+			57.662,
+			1.104,
+			0.876
+		]
+	}
+}

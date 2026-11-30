@@ -148,6 +148,12 @@ class Baselines:
 			m = bat.groupby(["season", "isp"])[col].sum() / bat.groupby(["season", "isp"]).pa.sum()
 			bat["c_" + col] = bat[col] - bat.pa * pd.MultiIndex.from_arrays(key).map(m).to_numpy()
 		park = bat.pa * rpa * (bat.pf - 1)
+		# "Batter gets the whole play" alternative, for the attribution tests: the play's full
+		# RE24 to the batter, and only non-PA events (steals, wild pitches ...) to runners.
+		m = bat.groupby(["season", "isp"]).re_bat.sum() / bat.groupby(["season", "isp"]).pa.sum()
+		bat["re_bat_raa"] = bat.re_bat - bat.pa * pd.MultiIndex.from_arrays(key).map(m).to_numpy() - park
+		m = bat.groupby("season").re_run.sum() / bat.groupby("season").pa.sum()
+		bat["re_run_raa"] = bat.re_run - bat.pa * bat.season.map(m)
 		bat["c_lw_bipx"] -= park
 		bat["bat_ctx_raa"] = bat.bat_exp_raa - park
 		bat["bat_lw_raa"] = bat.bat_lw_raa - park
@@ -228,7 +234,7 @@ def build(b: Baselines, gids: set[str] | None = None, phi: float | None = None, 
 	kappa = load_kappa() if kappa is None else kappa
 	by = by or ["season", "team", "player"]
 	sel = (lambda t: t[t.gid.isin(gids)]) if gids is not None else (lambda t: t)
-	bat = sel(b.bat).groupby(by)[["pa", "pa_np", "pa_dh", "bat_ctx_raa", "bat_lw_raa", "dp_raa", "br_raa", "clutch_bat", "wpa_bat", "li_bat", "c_lw_k", "c_lw_bb", "c_lw_hr", "c_lw_roe", "c_lw_bipx", "c_br_err", "n_roe", "n_gb", "n_gb_nohit"]].sum()
+	bat = sel(b.bat).groupby(by)[["pa", "pa_np", "pa_dh", "bat_ctx_raa", "bat_lw_raa", "dp_raa", "br_raa", "re_bat_raa", "re_run_raa", "clutch_bat", "wpa_bat", "li_bat", "c_lw_k", "c_lw_bb", "c_lw_hr", "c_lw_roe", "c_lw_bipx", "c_br_err", "n_roe", "n_gb", "n_gb_nohit"]].sum()
 	pit = sel(b.pit).groupby(by)[["bf", "bf_vp", "outs", "sp_outs", "rp_outs", "bip", "ctx_base_raa", "pot_raa", "lw_def_raa", "bipres_lw_raa", "c_pk_def", "c_pbb_def", "c_phr_def", "fip_def_raa", "re_def_raa", "type_def_raa", "clutch_raw_raa", "rp_g", "rp_li", "wpa_def", "runs"]].sum()
 	fld = sel(b.fld).groupby(by)[["outs", "tz_adj", "cat_raa", "pos_adj", "bip_on_range"]].sum().rename(columns={"outs": "fld_outs"})
 	# main position by outs (for reporting)
@@ -290,6 +296,8 @@ def build(b: Baselines, gids: set[str] | None = None, phi: float | None = None, 
 	df["war_pit_fip"] = df.pit_fip / rpw + df.rep_pit
 	df["war_pit_re"] = kappa * df.pit_re / rpw + df.rep_pit
 	df["war_ctx"] = df.war_pos_ctx + df.war_pit_ctx
+	# attribution alternatives (see attribution.py)
+	df["war_pos_ball"] = kappa * (df.re_bat_raa + df.re_run_raa + df.fld_ctx + df.posadj) / rpw + df.rep_pos  # batter gets the whole play
 	df["war_lev"] = df.war_pos_ctx + df.war_pit_lev
 	df["war_ra"] = df.war_pos_lw + df.war_pit_ra
 	df["war_fip"] = df.war_pos_lw + df.war_pit_fip
@@ -304,6 +312,10 @@ def build(b: Baselines, gids: set[str] | None = None, phi: float | None = None, 
 	df["war_pos_seq"] = kappa * df.raa_pos_seq / rpw + df.rep_pos
 	df["war_pit_seq"] = kappa * df.pit_seq / rpw + df.rep_pit
 	df["war_seq"] = df.war_pos_seq + df.war_pit_seq
+	df["war_pos_seq_nobr"] = kappa * (df.off_lw - df.br_raa + df.fld_seq + df.posadj) / rpw + df.rep_pos  # nobody gets baserunning
+	df["war_pos_seq_nofld"] = kappa * (df.off_lw + df.cat_raa + df.posadj) / rpw + df.rep_pos  # fielders get nothing for balls in play
+	df["war_pos_seq_fullfld"] = kappa * (df.off_lw + df.fld_full + df.posadj) / rpw + df.rep_pos  # fielders get their full plays-made rating
+	df["war_pit_seq_nodef"] = kappa * df.lw_def_raa / rpw + df.rep_pit  # pitcher keeps every ball in play, sequencing-neutral
 	# the neutral design on the proposal's own runs-to-wins scale, for the team ledger
 	df["war_neutral"] = kappa * (df.off_lw + df.fld_full + df.posadj + df.pit_fip) / rpw + df.rep_pos + df.rep_pit
 	# Timing blends. At lam = 1 a run is converted at the win model's own average rate (wpr)
