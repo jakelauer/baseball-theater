@@ -1,0 +1,82 @@
+{
+ "variants": {
+  "5": {
+   "n_pitchers": 372,
+   "mean_gain_B": 0.05839090074877037,
+   "mean_gain_A": 0.09000530609506849,
+   "r_gainB_halves": 0.7660334507349766,
+   "r_gainA_halves": 0.8788460154740256
+  },
+  "10": {
+   "n_pitchers": 372,
+   "mean_gain_B": 0.08442399125735334,
+   "mean_gain_A": 0.09324531799547955,
+   "r_gainB_halves": 0.8470836656988558,
+   "r_gainA_halves": 0.9119450661102255
+  },
+  "20": {
+   "n_pitchers": 372,
+   "mean_gain_B": 0.0934486867785338,
+   "mean_gain_A": 0.08860465333772996,
+   "r_gainB_halves": 0.8943670670292158,
+   "r_gainA_halves": 0.9288328681405581
+  },
+  "40": {
+   "n_pitchers": 372,
+   "mean_gain_B": 0.088600540201963,
+   "mean_gain_A": 0.07663727711044581,
+   "r_gainB_halves": 0.9135540304547508,
+   "r_gainA_halves": 0.9287298015762087
+  }
+ },
+ "payoff": {
+  "surprisal_full_model": {
+   "coef_runs_per_100_pitches_per_nat": -0.33640162728191675,
+   "lo": -0.41620292577435997,
+   "hi": -0.26165486863570836,
+   "pitches": 674516,
+   "pitchers": 573
+  },
+  "surprisal_vs_basemix_only": {
+   "coef_runs_per_100_pitches_per_nat": -0.3476392835896803,
+   "lo": -0.46861175424594054,
+   "hi": -0.23282288149886357,
+   "pitches": 674516,
+   "pitchers": 573
+  },
+  "context_expectedness_only": {
+   "coef_runs_per_100_pitches_per_nat": -0.31483055914697483,
+   "lo": -0.41291282914460736,
+   "hi": -0.21906063991478855,
+   "pitches": 674516,
+   "pitchers": 573
+  },
+  "surprisal_fold0": {
+   "coef": -0.3303153734813186,
+   "lo": -0.4346765578375246,
+   "hi": -0.22810149887640788,
+   "pitches": 347056
+  },
+  "surprisal_fold1": {
+   "coef": -0.3527261422702466,
+   "lo": -0.46356895685999716,
+   "hi": -0.2379389627585041,
+   "pitches": 328216
+  },
+  "surprisal_whiff_pct_per_nat": {
+   "coef": 0.06145356998623838,
+   "lo": -0.1711279430573779,
+   "hi": 0.32413674765474443,
+   "swings": 288056
+  },
+  "pitcher_level_corr_gain_vs_other_fold_resid": {
+   "r": 0.022284357961597424,
+   "lo": -0.048909048978910054,
+   "hi": 0.09391646276255526,
+   "rows": 744,
+   "pitchers": 372
+  },
+  "resid_split_half_r": 0.20075321207441163,
+  "resid_pitchers": 372
+ }
+}

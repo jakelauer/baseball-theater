@@ -1,0 +1,14 @@
+{
+	"multiplier": {
+		"off": 1.0,
+		"def": 3.0,
+		"bip": 3.0
+	},
+	"oaa_check": {
+		"player_seasons": 1805,
+		"ridge_fielding_vs_OAA_runs": "+0.12 (+0.07, +0.17) n=1805",
+		"plays_made_vs_OAA_runs": "+0.51 (+0.47, +0.54) n=1805",
+		"ridge_vs_plays_made": "+0.19 (+0.14, +0.23) n=1805",
+		"ridge_vs_OAA_after_removing_plays_made": "+0.03 (-0.02, +0.08) n=1805"
+	}
+}

@@ -1,0 +1,20 @@
+[cs] split-half odd/even game r = 0.581 [0.514,0.645] over 2235 ump-seasons; true SD of a season-effect (from half covariance) = 1.126 (called-strike share of taken pitches (pp))
+[k] split-half odd/even game r = 0.167 [0.116,0.229] over 2120 ump-seasons; true SD of a season-effect (from half covariance) = 0.542 (strikeouts per 100 PA)
+[ubb] split-half odd/even game r = 0.212 [0.158,0.264] over 2120 ump-seasons; true SD of a season-effect (from half covariance) = 0.417 (unintentional walks per 100 PA)
+[rpa] split-half odd/even game r = 0.023 [-0.021,0.062] over 2123 ump-seasons; true SD of a season-effect (from half covariance) = 0.203 (runs per 100 PA)
+[cs] year-to-year r = 0.599 [0.498,0.679] (n=1871 ump-season pairs); leave-one-season-out r = 0.667 [0.568,0.733] slope 0.92 [0.88,0.94] (n=2131); train 1998-2014 -> test 2015-25 r = 0.518 [0.333,0.632] slope 0.68 [0.47,0.85] (n=621)
+[k] year-to-year r = 0.253 [0.178,0.313] (n=1679 ump-season pairs); leave-one-season-out r = 0.373 [0.282,0.440] slope 0.75 [0.64,0.81] (n=1924); train 1998-2014 -> test 2015-25 r = 0.273 [0.132,0.395] slope 0.64 [0.39,0.84] (n=481)
+[ubb] year-to-year r = 0.315 [0.211,0.402] (n=1679 ump-season pairs); leave-one-season-out r = 0.462 [0.358,0.540] slope 0.82 [0.72,0.87] (n=1924); train 1998-2014 -> test 2015-25 r = 0.362 [0.206,0.476] slope 0.63 [0.43,0.82] (n=481)
+[rpa] year-to-year r = 0.024 [-0.041,0.076] (n=1682 ump-season pairs); leave-one-season-out r = 0.117 [0.040,0.178] slope 0.35 [0.14,0.48] (n=1926); train 1998-2014 -> test 2015-25 r = 0.084 [-0.030,0.187] slope 0.28 [-0.11,0.65] (n=483)
+--- true SD (noise-corrected) of umpire-season effects by era, cs outcome (pp of taken pitches)
+  1998-2004: true SD 1.41 pp, split-half r 0.69, n=567 ump-seasons
+  2005-2010: true SD 1.13 pp, split-half r 0.59, n=461 ump-seasons
+  2011-2016: true SD 1.02 pp, split-half r 0.48, n=498 ump-seasons
+  2017-2025: true SD 0.89 pp, split-half r 0.44, n=709 ump-seasons
+count values (batter-side run expectancy change, mean over PAs that visit the count): 0-0 -0.004; walk 0.318; strikeout -0.280
+average run value of calling a taken pitch a ball instead of a strike: 0.1437 runs (14.4 runs per 100 swaps)
+taken pitches per PA 2.018, per game 154.3
+league taken-pitch called-strike share by season: 1998:30.3 1999:29.7 2000:29.8 2001:31.5 2002:31.1 2003:31.9 2004:31.7 2005:32.2 2006:31.8 2007:31.9 2008:31.9 2009:32.2 2010:32.8 2011:32.8 2012:33.1 2013:32.9 2014:33.2 2015:32.4 2016:32.1 2017:31.7 2018:31.9 2019:31.3 2020:31.4 2021:31.5 2022:31.6 2023:31.5 2024:31.7 2025:31.3
+route A vs B: slope of runs/PA effect on cs effect = -0.176 [-0.206,-0.144] (route B predicts -0.290); r=-0.240
+  runs per game, route B (cs effect x run value), shrunk: SD of ump-season effects 0.215 (raw SD 0.295); extremes -0.98 to +0.65
+  runs per game, route A (direct game runs), shrunk: SD of ump-season effects 0.033 (raw SD 0.764); extremes -0.10 to +0.13

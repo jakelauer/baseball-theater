@@ -79,9 +79,7 @@ def mover_stayer(rates: pd.DataFrame, nmin: float, nboot: int = 500, seed: int =
 			"slope": wcov(x, y, w) / wcov(x, x, w)}
 	# bootstrap over players (all of a player's pairs move together)
 	r = rng(seed)
-	players = p.player.unique()
-	idx = {pl: i for i, pl in enumerate(players)}
-	pid = p.player.map(idx).to_numpy()
+	pid, players = pd.factorize(p.player.astype(str))
 	ratios, mcorr, scorr = [], [], []
 	for _ in range(nboot):
 		take = np.bincount(r.integers(0, len(players), len(players)), minlength=len(players))[pid].astype(float)
@@ -165,28 +163,56 @@ def share(va: dict, vb: dict) -> dict:
 	return {"share": float(s), "ci90": [float(np.nanpercentile(bs, 5)), float(np.nanpercentile(bs, 95))]}
 
 
+def add_prev(team: pd.DataFrame) -> pd.DataFrame:
+	"""Attach the team's own actual rate of the season before (`prev`); rows without one dropped."""
+	prev = team[["season", "team", "actual"]].assign(season=lambda d: d.season + 1).rename(columns={"actual": "prev"})
+	return team.merge(prev, on=["season", "team"], how="inner")
+
+
+def _partial(a: np.ndarray, p: np.ndarray, z: np.ndarray, w: np.ndarray) -> tuple[float, float]:
+	"""Weighted partial correlation of a and p given z, and the coefficient on p in a ~ p + z."""
+	def res(v):
+		b = wcov(z, v, w) / wcov(z, z, w)
+		return v - b * z
+	ra, rp = res(a), res(p)
+	return wcorr(ra, rp, w), wcov(rp, ra, w) / wcov(rp, rp, w)
+
+
 def roster_projection_score(team: pd.DataFrame, cols: list[str], nboot: int = 1000, seed: int = 3, ref: str | None = None) -> dict:
-	"""T3. team: one row per team-season with `actual` (rate) and one projected rate per
-	allocation (cols). Score = correlation of actual with projected over team-seasons, and the
-	slope of actual on projected; paired bootstrap of each correlation against `ref`."""
+	"""T3. team: one row per team-season with `actual` (rate), `prev` (the team's own actual rate
+	the season before) and one projected rate per allocation (cols): what this season's
+	players, at this season's playing time, were credited per opportunity last season.
+
+	Two scores. `corr`: correlation of actual with projected. It also rewards an allocation
+	that hands credit to players who see every team play (a catcher, an everyday player),
+	because their rate is simply last year's team rate, and teams persist. So the primary score
+	is `partial`: the correlation of actual with projected after removing the team's own
+	last-season rate, i.e. what the roster changes add beyond "the team stays the same". Under
+	it, credit only scores if it moved with the players who moved. Paired bootstrap over
+	team-seasons against `ref`."""
 	out = {}
 	w = team.n.to_numpy(dtype=float)
 	a = team.actual.to_numpy()
+	z = team.prev.to_numpy()
 	r = rng(seed)
 	idx = [r.integers(0, len(team), len(team)) for _ in range(nboot)]
 	refb = None
 	if ref is not None:
 		pr = team[ref].to_numpy()
-		refb = np.array([wcorr(a[i], pr[i], w[i]) for i in idx])
+		refb = np.array([[wcorr(a[i], pr[i], w[i]), _partial(a[i], pr[i], z[i], w[i])[0]] for i in idx])
 	for c in cols:
 		p = team[c].to_numpy()
-		cb = np.array([wcorr(a[i], p[i], w[i]) for i in idx])
-		res = {"corr": wcorr(a, p, w), "corr_ci90": [float(np.percentile(cb, 5)), float(np.percentile(cb, 95))],
+		cb = np.array([[wcorr(a[i], p[i], w[i]), _partial(a[i], p[i], z[i], w[i])[0]] for i in idx])
+		pc, pb = _partial(a, p, z, w)
+		res = {"corr": wcorr(a, p, w), "corr_ci90": [float(np.percentile(cb[:, 0], 5)), float(np.percentile(cb[:, 0], 95))],
+			"partial": pc, "partial_ci90": [float(np.percentile(cb[:, 1], 5)), float(np.percentile(cb[:, 1], 95))], "partial_coef": pb,
 			"slope": wcov(p, a, w) / wcov(p, p, w), "team_seasons": int(len(team))}
 		if refb is not None:
 			dlt = cb - refb
+			res["partial_minus_ref"] = float(pc - _partial(a, team[ref].to_numpy(), z, w)[0])
+			res["partial_diff_ci90"] = [float(np.percentile(dlt[:, 1], 5)), float(np.percentile(dlt[:, 1], 95))]
 			res["corr_minus_ref"] = float(res["corr"] - wcorr(a, team[ref].to_numpy(), w))
-			res["diff_ci90"] = [float(np.percentile(dlt, 5)), float(np.percentile(dlt, 95))]
+			res["corr_diff_ci90"] = [float(np.percentile(dlt[:, 0], 5)), float(np.percentile(dlt[:, 0], 95))]
 		out[c] = res
 	return out
 

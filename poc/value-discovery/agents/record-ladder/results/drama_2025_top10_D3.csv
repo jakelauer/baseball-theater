@@ -1,0 +1,11 @@
+date_s,away_t,home_t,fin_v,fin_h,last_inn,tv,D,D3,lead_changes,winner_min_wp,shape
+20250404,SEA,SFN,9,10,11,8.63,3.31,4.66,3.0,0.24,walk-off
+20250609,TBA,BOS,10,8,11,8.01,2.68,3.88,0.0,0.35,ordinary
+20250604,ANA,BOS,9,11,9,5.48,3.81,3.33,2.0,0.15,walk-off
+20250524,PHI,ATH,9,6,11,7.56,2.26,3.31,2.0,0.06,comeback
+20250627,WAS,ANA,15,9,9,5.23,5.35,3.05,4.0,0.16,rollercoaster
+20250408,ANA,TBA,4,3,9,5.12,2.52,2.94,2.0,0.13,comeback
+20250810,TOR,LAN,5,4,9,5.11,2.5,2.92,2.0,0.19,back and forth
+20250815,TBA,SFN,7,6,9,4.93,2.26,2.73,1.0,0.13,comeback
+20250728,BOS,MIN,4,5,9,4.91,2.23,2.7,2.0,0.14,walk-off
+20250516,WAS,BAL,4,3,9,4.9,2.22,2.69,2.0,0.16,back and forth

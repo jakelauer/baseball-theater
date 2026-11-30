@@ -1,0 +1,846 @@
+{
+	"piece_variance_share": {
+		"T": 0.1841,
+		"CB": 0.1567,
+		"M": 0.1127,
+		"RF": 0.5006,
+		"RO": 0.0241
+	},
+	"n_balls": 118669,
+	"n_team_seasons": 30,
+	"piece_sd": {
+		"per starter-season (SD, runs)": {
+			"T": 4.37,
+			"CB": 3.5,
+			"M": 2.74,
+			"RF": 6.85,
+			"RO": 1.53
+		},
+		"per team-season (SD, runs)": {
+			"T": 14.4,
+			"CB": 11.0,
+			"M": 9.4,
+			"RF": 31.3,
+			"RO": 7.8
+		}
+	},
+	"phi_physical": [
+		{
+			"type": "all",
+			"n": 118669,
+			"fielder plays (RF)": "0.636 / 0.639",
+			"RF + placement": "0.772 / 0.771",
+			"everything but contact (M+RF+RO)": "0.804 / 0.802"
+		},
+		{
+			"type": "G",
+			"n": 51362,
+			"fielder plays (RF)": "0.710 / 0.711",
+			"RF + placement": "0.826 / 0.825",
+			"everything but contact (M+RF+RO)": "0.849 / 0.849"
+		},
+		{
+			"type": "F",
+			"n": 36736,
+			"fielder plays (RF)": "0.592 / 0.592",
+			"RF + placement": "0.681 / 0.674",
+			"everything but contact (M+RF+RO)": "0.714 / 0.706"
+		},
+		{
+			"type": "L",
+			"n": 29323,
+			"fielder plays (RF)": "0.571 / 0.572",
+			"RF + placement": "0.753 / 0.754",
+			"everything but contact (M+RF+RO)": "0.796 / 0.793"
+		},
+		{
+			"type": "B",
+			"n": 1248,
+			"fielder plays (RF)": "0.895 / 0.892",
+			"RF + placement": "0.987 / 0.978",
+			"everything but contact (M+RF+RO)": "0.973 / 0.972"
+		}
+	],
+	"q1_rules": {
+		"prior-as-coded phi=0": {
+			"P~C corr play": 0.591,
+			"P~C corr game": 0.5823,
+			"P~C corr starter-season": 0.6818,
+			"P~C slope starter-season": 1.1753,
+			"F~RF corr team-game": NaN,
+			"F~RF corr team-season": NaN,
+			"F~RF slope team-season": 0.0,
+			"starter: fielder-play runs on him (RMS)": 7.0195,
+			"starter: contact runs taken from him (RMS)": 0.0,
+			"starter: placement on him": 2.7601,
+			"starter: hit detail on him": 1.5349,
+			"starter: total gap to T+CB": 8.199,
+			"team fielders: contact runs on them (RMS)": 0.0,
+			"team fielders: fielder-play runs missing (RMS)": 30.7463,
+			"team fielders: placement on them": 0.0,
+			"team fielders: hit detail on them": 0.0,
+			"team fielders: total gap to RF": 30.7463,
+			"team fielders: credit SD": 0.0,
+			"starter gap to T+CB, even dates only": 5.5154
+		},
+		"per-play phi=0": {
+			"P~C corr play": 0.591,
+			"P~C corr game": 0.5823,
+			"P~C corr starter-season": 0.6818,
+			"P~C slope starter-season": 1.1753,
+			"F~RF corr team-game": NaN,
+			"F~RF corr team-season": NaN,
+			"F~RF slope team-season": 0.0,
+			"starter: fielder-play runs on him (RMS)": 7.0195,
+			"starter: contact runs taken from him (RMS)": 0.0,
+			"starter: placement on him": 2.7601,
+			"starter: hit detail on him": 1.5349,
+			"starter: total gap to T+CB": 8.199,
+			"team fielders: contact runs on them (RMS)": 0.0,
+			"team fielders: fielder-play runs missing (RMS)": 30.7463,
+			"team fielders: placement on them": 0.0,
+			"team fielders: hit detail on them": 0.0,
+			"team fielders: total gap to RF": 30.7463,
+			"team fielders: credit SD": 0.0,
+			"starter gap to T+CB, even dates only": 5.5154
+		},
+		"prior-as-coded phi=0.25": {
+			"P~C corr play": 0.591,
+			"P~C corr game": 0.5824,
+			"P~C corr starter-season": 0.6823,
+			"P~C slope starter-season": 1.1229,
+			"F~RF corr team-game": 0.1292,
+			"F~RF corr team-season": 0.8892,
+			"F~RF slope team-season": 0.2431,
+			"starter: fielder-play runs on him (RMS)": 6.6104,
+			"starter: contact runs taken from him (RMS)": 0.3068,
+			"starter: placement on him": 2.6629,
+			"starter: hit detail on him": 1.421,
+			"starter: total gap to T+CB": 7.8194,
+			"team fielders: contact runs on them (RMS)": 2.7082,
+			"team fielders: fielder-play runs missing (RMS)": 23.0597,
+			"team fielders: placement on them": 2.3022,
+			"team fielders: hit detail on them": 1.9055,
+			"team fielders: total gap to RF": 23.5864,
+			"team fielders: credit SD": 8.5514,
+			"starter gap to T+CB, even dates only": 5.3455
+		},
+		"per-play phi=0.25": {
+			"P~C corr play": 0.6508,
+			"P~C corr game": 0.6414,
+			"P~C corr starter-season": 0.7314,
+			"P~C slope starter-season": 1.0286,
+			"F~RF corr team-game": 0.8342,
+			"F~RF corr team-season": 0.8892,
+			"F~RF slope team-season": 0.2431,
+			"starter: fielder-play runs on him (RMS)": 5.2646,
+			"starter: contact runs taken from him (RMS)": 0.8816,
+			"starter: placement on him": 2.0701,
+			"starter: hit detail on him": 1.1512,
+			"starter: total gap to T+CB": 6.214,
+			"team fielders: contact runs on them (RMS)": 2.7082,
+			"team fielders: fielder-play runs missing (RMS)": 23.0597,
+			"team fielders: placement on them": 2.3022,
+			"team fielders: hit detail on them": 1.9055,
+			"team fielders: total gap to RF": 23.5864,
+			"team fielders: credit SD": 8.5514,
+			"starter gap to T+CB, even dates only": 4.2195
+		},
+		"prior-as-coded phi=0.465": {
+			"P~C corr play": 0.591,
+			"P~C corr game": 0.5823,
+			"P~C corr starter-season": 0.6794,
+			"P~C slope starter-season": 1.0778,
+			"F~RF corr team-game": 0.1292,
+			"F~RF corr team-season": 0.8892,
+			"F~RF slope team-season": 0.4522,
+			"starter: fielder-play runs on him (RMS)": 6.3274,
+			"starter: contact runs taken from him (RMS)": 0.5707,
+			"starter: placement on him": 2.5978,
+			"starter: hit detail on him": 1.3462,
+			"starter: total gap to T+CB": 7.5685,
+			"team fielders: contact runs on them (RMS)": 5.0372,
+			"team fielders: fielder-play runs missing (RMS)": 16.4492,
+			"team fielders: placement on them": 4.2821,
+			"team fielders: hit detail on them": 3.5443,
+			"team fielders: total gap to RF": 18.2987,
+			"team fielders: credit SD": 15.9057,
+			"starter gap to T+CB, even dates only": 5.2276
+		},
+		"per-play phi=0.465": {
+			"P~C corr play": 0.7156,
+			"P~C corr game": 0.7068,
+			"P~C corr starter-season": 0.7846,
+			"P~C slope starter-season": 0.9024,
+			"F~RF corr team-game": 0.8342,
+			"F~RF corr team-season": 0.8892,
+			"F~RF slope team-season": 0.4522,
+			"starter: fielder-play runs on him (RMS)": 3.7554,
+			"starter: contact runs taken from him (RMS)": 1.6398,
+			"starter: placement on him": 1.4767,
+			"starter: hit detail on him": 0.8212,
+			"starter: total gap to T+CB": 4.6862,
+			"team fielders: contact runs on them (RMS)": 5.0372,
+			"team fielders: fielder-play runs missing (RMS)": 16.4492,
+			"team fielders: placement on them": 4.2821,
+			"team fielders: hit detail on them": 3.5443,
+			"team fielders: total gap to RF": 18.2987,
+			"team fielders: credit SD": 15.9057,
+			"starter gap to T+CB, even dates only": 3.2184
+		},
+		"prior-as-coded phi=0.75": {
+			"P~C corr play": 0.5909,
+			"P~C corr game": 0.5821,
+			"P~C corr starter-season": 0.6692,
+			"P~C slope starter-season": 1.018,
+			"F~RF corr team-game": 0.1292,
+			"F~RF corr team-season": 0.8892,
+			"F~RF slope team-season": 0.7294,
+			"starter: fielder-play runs on him (RMS)": 6.0663,
+			"starter: contact runs taken from him (RMS)": 0.9205,
+			"starter: placement on him": 2.5405,
+			"starter: hit detail on him": 1.287,
+			"starter: total gap to T+CB": 7.3561,
+			"team fielders: contact runs on them (RMS)": 8.1245,
+			"team fielders: fielder-play runs missing (RMS)": 7.6866,
+			"team fielders: placement on them": 6.9066,
+			"team fielders: hit detail on them": 5.7165,
+			"team fielders: total gap to RF": 14.2278,
+			"team fielders: credit SD": 25.6543,
+			"starter gap to T+CB, even dates only": 5.1148
+		},
+		"per-play phi=0.75": {
+			"P~C corr play": 0.7912,
+			"P~C corr game": 0.7881,
+			"P~C corr starter-season": 0.855,
+			"P~C slope starter-season": 0.7352,
+			"F~RF corr team-game": 0.8342,
+			"F~RF corr team-season": 0.8892,
+			"F~RF slope team-season": 0.7294,
+			"starter: fielder-play runs on him (RMS)": 1.7549,
+			"starter: contact runs taken from him (RMS)": 2.6448,
+			"starter: placement on him": 0.69,
+			"starter: hit detail on him": 0.3837,
+			"starter: total gap to T+CB": 3.3495,
+			"team fielders: contact runs on them (RMS)": 8.1245,
+			"team fielders: fielder-play runs missing (RMS)": 7.6866,
+			"team fielders: placement on them": 6.9066,
+			"team fielders: hit detail on them": 5.7165,
+			"team fielders: total gap to RF": 14.2278,
+			"team fielders: credit SD": 25.6543,
+			"starter gap to T+CB, even dates only": 2.3106
+		},
+		"prior-as-coded phi=1": {
+			"P~C corr play": 0.5909,
+			"P~C corr game": 0.5816,
+			"P~C corr starter-season": 0.6533,
+			"P~C slope starter-season": 0.9655,
+			"F~RF corr team-game": 0.1292,
+			"F~RF corr team-season": 0.8892,
+			"F~RF slope team-season": 0.9726,
+			"starter: fielder-play runs on him (RMS)": 5.9564,
+			"starter: contact runs taken from him (RMS)": 1.2274,
+			"starter: placement on him": 2.5188,
+			"starter: hit detail on him": 1.2769,
+			"starter: total gap to T+CB": 7.2911,
+			"team fielders: contact runs on them (RMS)": 10.8326,
+			"team fielders: fielder-play runs missing (RMS)": 0.0,
+			"team fielders: placement on them": 9.2088,
+			"team fielders: hit detail on them": 7.6221,
+			"team fielders: total gap to RF": 15.4128,
+			"team fielders: credit SD": 34.2057,
+			"starter gap to T+CB, even dates only": 5.059
+		},
+		"per-play phi=1": {
+			"P~C corr play": 0.7331,
+			"P~C corr game": 0.7362,
+			"P~C corr starter-season": 0.8365,
+			"P~C slope starter-season": 0.5884,
+			"F~RF corr team-game": 0.8342,
+			"F~RF corr team-season": 0.8892,
+			"F~RF slope team-season": 0.9726,
+			"starter: fielder-play runs on him (RMS)": 0.0,
+			"starter: contact runs taken from him (RMS)": 3.5264,
+			"starter: placement on him": 0.0,
+			"starter: hit detail on him": 0.0,
+			"starter: total gap to T+CB": 3.5264,
+			"team fielders: contact runs on them (RMS)": 10.8326,
+			"team fielders: fielder-play runs missing (RMS)": 0.0,
+			"team fielders: placement on them": 9.2088,
+			"team fielders: hit detail on them": 7.6221,
+			"team fielders: total gap to RF": 15.4128,
+			"team fielders: credit SD": 34.2057,
+			"starter gap to T+CB, even dates only": 2.3429
+		},
+		"prior-as-coded phi=0.64 (physical fit)": {
+			"P~C corr play": 0.591,
+			"P~C corr game": 0.5822,
+			"P~C corr starter-season": 0.6742,
+			"P~C slope starter-season": 1.0418,
+			"F~RF corr team-game": 0.1292,
+			"F~RF corr team-season": 0.8892,
+			"F~RF slope team-season": 0.6189,
+			"starter: fielder-play runs on him (RMS)": 6.1537,
+			"starter: contact runs taken from him (RMS)": 0.7811,
+			"starter: placement on him": 2.5593,
+			"starter: hit detail on him": 1.3047,
+			"starter: total gap to T+CB": 7.4236,
+			"team fielders: contact runs on them (RMS)": 6.8939,
+			"team fielders: fielder-play runs missing (RMS)": 11.1793,
+			"team fielders: placement on them": 5.8605,
+			"team fielders: hit detail on them": 4.8507,
+			"team fielders: total gap to RF": 15.2705,
+			"team fielders: credit SD": 21.7686,
+			"starter gap to T+CB, even dates only": 5.1536
+		},
+		"per-play phi=0.64 (physical fit)": {
+			"P~C corr play": 0.7681,
+			"P~C corr game": 0.7618,
+			"P~C corr starter-season": 0.8302,
+			"P~C slope starter-season": 0.8018,
+			"F~RF corr team-game": 0.8342,
+			"F~RF corr team-season": 0.8892,
+			"F~RF slope team-season": 0.6189,
+			"starter: fielder-play runs on him (RMS)": 2.5523,
+			"starter: contact runs taken from him (RMS)": 2.2442,
+			"starter: placement on him": 1.0036,
+			"starter: hit detail on him": 0.5581,
+			"starter: total gap to T+CB": 3.7352,
+			"team fielders: contact runs on them (RMS)": 6.8939,
+			"team fielders: fielder-play runs missing (RMS)": 11.1793,
+			"team fielders: placement on them": 5.8605,
+			"team fielders: hit detail on them": 4.8507,
+			"team fielders: total gap to RF": 15.2705,
+			"team fielders: credit SD": 21.7686,
+			"starter gap to T+CB, even dates only": 2.5839
+		},
+		"physics-1: pitcher = contact (EV+LA) only": {
+			"P~C corr play": 1.0,
+			"P~C corr game": 1.0,
+			"P~C corr starter-season": 1.0,
+			"P~C slope starter-season": 1.0,
+			"F~RF corr team-game": 0.8952,
+			"F~RF corr team-season": 0.9341,
+			"F~RF slope team-season": 0.9738,
+			"starter: fielder-play runs on him (RMS)": 0.0,
+			"starter: contact runs taken from him (RMS)": 0.0,
+			"starter: placement on him": 0.0,
+			"starter: hit detail on him": 0.0,
+			"starter: total gap to T+CB": 0.0,
+			"team fielders: contact runs on them (RMS)": 0.0,
+			"team fielders: fielder-play runs missing (RMS)": 0.0,
+			"team fielders: placement on them": 9.2088,
+			"team fielders: hit detail on them": 7.6221,
+			"team fielders: total gap to RF": 11.4691,
+			"team fielders: credit SD": 32.6003,
+			"starter gap to T+CB, even dates only": 0.0
+		},
+		"physics-2: fielders = fielder plays only": {
+			"P~C corr play": 0.8355,
+			"P~C corr game": 0.831,
+			"P~C corr starter-season": 0.8953,
+			"P~C slope starter-season": 1.0495,
+			"F~RF corr team-game": 1.0,
+			"F~RF corr team-season": 1.0,
+			"F~RF slope team-season": 1.0,
+			"starter: fielder-play runs on him (RMS)": 0.0,
+			"starter: contact runs taken from him (RMS)": 0.0,
+			"starter: placement on him": 2.7601,
+			"starter: hit detail on him": 1.5349,
+			"starter: total gap to T+CB": 3.3024,
+			"team fielders: contact runs on them (RMS)": 0.0,
+			"team fielders: fielder-play runs missing (RMS)": 0.0,
+			"team fielders: placement on them": 0.0,
+			"team fielders: hit detail on them": 0.0,
+			"team fielders: total gap to RF": 0.0,
+			"team fielders: credit SD": 31.2719,
+			"starter gap to T+CB, even dates only": 2.3056
+		},
+		"physics-3: fielders = fielder plays + placement": {
+			"P~C corr play": 0.9663,
+			"P~C corr game": 0.9641,
+			"P~C corr starter-season": 0.9754,
+			"P~C slope starter-season": 1.0579,
+			"F~RF corr team-game": 0.9124,
+			"F~RF corr team-season": 0.9542,
+			"F~RF slope team-season": 0.8991,
+			"starter: fielder-play runs on him (RMS)": 0.0,
+			"starter: contact runs taken from him (RMS)": 0.0,
+			"starter: placement on him": 0.0,
+			"starter: hit detail on him": 1.5349,
+			"starter: total gap to T+CB": 1.5349,
+			"team fielders: contact runs on them (RMS)": 0.0,
+			"team fielders: fielder-play runs missing (RMS)": 0.0,
+			"team fielders: placement on them": 9.2088,
+			"team fielders: hit detail on them": 0.0,
+			"team fielders: total gap to RF": 9.2088,
+			"team fielders: credit SD": 29.4661,
+			"starter gap to T+CB, even dates only": 1.0693
+		},
+		"per-play phi by type {'G': 0.71, 'F': 0.59, 'L': 0.57, 'B': 0.89}": {
+			"P~C corr play": 0.7704,
+			"P~C corr game": 0.763,
+			"P~C corr starter-season": 0.8302,
+			"P~C slope starter-season": 0.8147,
+			"F~RF corr team-game": 0.8377,
+			"F~RF corr team-season": 0.8807,
+			"F~RF slope team-season": 0.6262,
+			"starter: fielder-play runs on him (RMS)": 2.591,
+			"starter: contact runs taken from him (RMS)": 2.206,
+			"starter: placement on him": 1.0284,
+			"starter: hit detail on him": 0.5686,
+			"starter: total gap to T+CB": 3.7585,
+			"team fielders: contact runs on them (RMS)": 6.9428,
+			"team fielders: fielder-play runs missing (RMS)": 11.2292,
+			"team fielders: placement on them": 5.9309,
+			"team fielders: hit detail on them": 4.6669,
+			"team fielders: total gap to RF": 15.4706,
+			"team fielders: credit SD": 22.2344,
+			"starter gap to T+CB, even dates only": 2.5822
+		}
+	},
+	"q1_ci": {
+		"prior-as-coded phi=0.465": {
+			"P~C corr starter-season": [
+				0.544,
+				0.782
+			],
+			"starter: fielder-play runs on him": [
+				5.589,
+				6.975
+			],
+			"starter: contact runs taken": [
+				0.5,
+				0.637
+			],
+			"starter: total gap to T+CB": [
+				6.655,
+				8.455
+			],
+			"F~RF corr team-season": [
+				0.724,
+				0.948
+			],
+			"team fielders: contact runs on them": [
+				3.943,
+				6.027
+			],
+			"team fielders: total gap to RF": [
+				12.91,
+				23.698
+			]
+		},
+		"per-play phi=0.465": {
+			"P~C corr starter-season": [
+				0.679,
+				0.855
+			],
+			"starter: fielder-play runs on him": [
+				3.321,
+				4.184
+			],
+			"starter: contact runs taken": [
+				1.413,
+				1.846
+			],
+			"starter: total gap to T+CB": [
+				4.14,
+				5.252
+			],
+			"F~RF corr team-season": [
+				0.756,
+				0.949
+			],
+			"team fielders: contact runs on them": [
+				3.902,
+				6.087
+			],
+			"team fielders: total gap to RF": [
+				12.985,
+				24.105
+			]
+		},
+		"physics-2: fielders = fielder plays only": {
+			"P~C corr starter-season": [
+				0.846,
+				0.928
+			],
+			"starter: fielder-play runs on him": [
+				0.0,
+				0.0
+			],
+			"starter: contact runs taken": [
+				0.0,
+				0.0
+			],
+			"starter: total gap to T+CB": [
+				2.867,
+				3.76
+			],
+			"F~RF corr team-season": [
+				1.0,
+				1.0
+			],
+			"team fielders: contact runs on them": [
+				0.0,
+				0.0
+			],
+			"team fielders: total gap to RF": [
+				0.0,
+				0.0
+			]
+		}
+	},
+	"own_vs_xwoba_starter": {
+		"n": 96,
+		"corr": 0.9918885746574335,
+		"rms_diff": 1.0881136203534312,
+		"sd_own": 8.338221818504326
+	},
+	"piece_reliability": {
+		"T": {
+			"starter odd/even corr": 0.233,
+			"team odd/even corr": 0.174
+		},
+		"CB": {
+			"starter odd/even corr": 0.066,
+			"team odd/even corr": -0.006
+		},
+		"M": {
+			"starter odd/even corr": -0.041,
+			"team odd/even corr": 0.167
+		},
+		"RF": {
+			"starter odd/even corr": 0.188,
+			"team odd/even corr": 0.433
+		},
+		"RO": {
+			"starter odd/even corr": 0.093,
+			"team odd/even corr": 0.642
+		}
+	},
+	"q2_who": [
+		{
+			"type": "all",
+			"balls that fell": 32412,
+			"mean chance of an out (p)": 0.393,
+			"same most-responsible fielder": 0.548,
+			"overlap of responsibility": 0.575,
+			"overlap, weighted by p": 0.611
+		},
+		{
+			"type": "G",
+			"balls that fell": 12547,
+			"mean chance of an out (p)": 0.526,
+			"same most-responsible fielder": 0.545,
+			"overlap of responsibility": 0.615,
+			"overlap, weighted by p": 0.613
+		},
+		{
+			"type": "F",
+			"balls that fell": 3273,
+			"mean chance of an out (p)": 0.53,
+			"same most-responsible fielder": 0.697,
+			"overlap of responsibility": 0.684,
+			"overlap, weighted by p": 0.68
+		},
+		{
+			"type": "L",
+			"balls that fell": 16254,
+			"mean chance of an out (p)": 0.256,
+			"same most-responsible fielder": 0.519,
+			"overlap of responsibility": 0.523,
+			"overlap, weighted by p": 0.583
+		}
+	],
+	"q2_miss_by_catchability": {
+		"prior_share": {
+			"[0.0, 0.05)": 0.0886,
+			"[0.05, 0.25)": 0.3131,
+			"[0.25, 0.5)": 0.2638,
+			"[0.5, 0.75)": 0.1986,
+			"[0.75, 1.0)": 0.1359
+		},
+		"physics_share": {
+			"[0.0, 0.05)": 0.0052,
+			"[0.05, 0.25)": 0.1192,
+			"[0.25, 0.5)": 0.25,
+			"[0.5, 0.75)": 0.3183,
+			"[0.75, 1.0)": 0.3073
+		}
+	},
+	"q2_play_corr": {
+		"all": 0.5558700323127199,
+		"charged": 0.6697948331054573
+	},
+	"q2_fielder_season": {
+		"corr(prior rating, physics)": 0.456702649795821,
+		"corr(prior rating raw, physics)": 0.5080201714662017,
+		"corr(physics, physics variant B)": 0.7869962857837374,
+		"SD physics variant B (runs)": 7.5125642247108555,
+		"corr(prior rating, variant B)": 0.6274289839838962,
+		"SD prior rating (runs)": 7.675311101952868,
+		"SD physics (runs)": 11.323315015161938,
+		"SD of difference prior rating - physics (runs)": 10.37997304514494,
+		"SD of prior CREDIT (after phi and team slack)": 3.673569964827589,
+		"SD of change in credit if physics replaces the rating, same team pool (runs)": 4.66101215755105,
+		"max abs change (runs)": 14.525772025927383,
+		"SD of change if fielders get physics plays in full (physics-2) vs prior credit (runs)": 10.098745624956914,
+		"variant B: SD of change in credit, same team pool (runs)": 2.8030469815410735,
+		"variant B: max abs change (runs)": 7.161632972546506,
+		"variant B: SD of change if fielders get it in full vs prior credit (runs)": 5.799397111642369,
+		"share of regulars whose credit moves 3+ runs (variant B, same pool)": 0.2864864864864865,
+		"share of regulars whose credit moves 5+ runs if fielders get variant B in full": 0.3567567567567568,
+		"odd/even corr physics": 0.4747574936277516,
+		"odd/even corr prior raw": 0.2538570903263435,
+		"ci corr(prior rating, physics)": [
+			0.343,
+			0.556
+		],
+		"ci SD of swap change": [
+			4.188,
+			5.138
+		]
+	},
+	"q2_by_pos": {
+		"n": {
+			"3": 25.0,
+			"4": 27.0,
+			"5": 23.0,
+			"6": 35.0,
+			"7": 25.0,
+			"8": 28.0,
+			"9": 22.0
+		},
+		"corr prior~physics": {
+			"3": 0.68,
+			"4": 0.324,
+			"5": 0.336,
+			"6": 0.401,
+			"7": 0.441,
+			"8": 0.563,
+			"9": 0.587
+		},
+		"corr prior~B": {
+			"3": 0.764,
+			"4": 0.594,
+			"5": 0.533,
+			"6": 0.578,
+			"7": 0.556,
+			"8": 0.717,
+			"9": 0.791
+		},
+		"SD prior rating": {
+			"3": 4.446,
+			"4": 8.308,
+			"5": 5.066,
+			"6": 8.26,
+			"7": 7.853,
+			"8": 8.378,
+			"9": 10.198
+		},
+		"SD prior credit": {
+			"3": 2.238,
+			"4": 4.078,
+			"5": 2.506,
+			"6": 3.752,
+			"7": 3.969,
+			"8": 3.904,
+			"9": 4.853
+		},
+		"SD physics": {
+			"3": 10.841,
+			"4": 12.429,
+			"5": 9.47,
+			"6": 11.001,
+			"7": 9.162,
+			"8": 12.548,
+			"9": 12.66
+		},
+		"SD B": {
+			"3": 5.527,
+			"4": 7.835,
+			"5": 6.853,
+			"6": 7.41,
+			"7": 7.64,
+			"8": 9.084,
+			"9": 7.98
+		},
+		"SD swap change in credit": {
+			"3": 3.853,
+			"4": 5.467,
+			"5": 3.793,
+			"6": 4.8,
+			"7": 4.09,
+			"8": 4.773,
+			"9": 5.04
+		},
+		"SD swap change (B)": {
+			"3": 1.644,
+			"4": 3.141,
+			"5": 2.491,
+			"6": 2.98,
+			"7": 3.048,
+			"8": 2.877,
+			"9": 2.757
+		},
+		"SD full B - prior credit": {
+			"3": 4.169,
+			"4": 6.089,
+			"5": 5.954,
+			"6": 6.059,
+			"7": 6.034,
+			"8": 6.503,
+			"9": 4.986
+		}
+	},
+	"q2_oaa": {
+		"all regulars": {
+			"n": 192,
+			"corr(prior rating, OAA runs)": 0.512,
+			"ci1": [
+				0.408,
+				0.609
+			],
+			"corr(physics, OAA runs)": 0.517,
+			"ci2": [
+				0.425,
+				0.611
+			],
+			"corr(physics variant B, OAA runs)": 0.614,
+			"SD(variant B - OAA runs)": 6.12,
+			"corr(physics outs above expected, OAA outs)": 0.508,
+			"corr difference (variant B - prior) ci": [
+				-0.014,
+				0.205
+			],
+			"slope variant B on OAA runs": 0.757,
+			"corr difference (physics - prior) ci": [
+				-0.129,
+				0.14
+			],
+			"SD OAA runs": 6.11,
+			"SD(prior rating - OAA runs)": 6.95,
+			"SD(physics - OAA runs)": 9.73,
+			"SD(prior CREDIT - OAA runs)": 5.3,
+			"slope prior credit on OAA runs": 0.303,
+			"slope physics on OAA runs": 0.963,
+			"slope prior rating on OAA runs": 0.643
+		},
+		"infield": {
+			"n": 115,
+			"corr(prior rating, OAA runs)": 0.543,
+			"ci1": [
+				0.414,
+				0.652
+			],
+			"corr(physics, OAA runs)": 0.429,
+			"ci2": [
+				0.279,
+				0.565
+			],
+			"corr(physics variant B, OAA runs)": 0.591,
+			"SD(variant B - OAA runs)": 5.97,
+			"corr(physics outs above expected, OAA outs)": 0.436,
+			"corr difference (variant B - prior) ci": [
+				-0.092,
+				0.181
+			],
+			"slope variant B on OAA runs": 0.732,
+			"corr difference (physics - prior) ci": [
+				-0.256,
+				0.03
+			],
+			"SD OAA runs": 5.77,
+			"SD(prior rating - OAA runs)": 6.2,
+			"SD(physics - OAA runs)": 10.38,
+			"SD(prior CREDIT - OAA runs)": 4.9,
+			"slope prior credit on OAA runs": 0.304,
+			"slope physics on OAA runs": 0.851,
+			"slope prior rating on OAA runs": 0.66
+		},
+		"outfield": {
+			"n": 77,
+			"corr(prior rating, OAA runs)": 0.479,
+			"ci1": [
+				0.315,
+				0.637
+			],
+			"corr(physics, OAA runs)": 0.642,
+			"ci2": [
+				0.497,
+				0.751
+			],
+			"corr(physics variant B, OAA runs)": 0.651,
+			"SD(variant B - OAA runs)": 6.18,
+			"corr(physics outs above expected, OAA outs)": 0.643,
+			"corr difference (variant B - prior) ci": [
+				-0.021,
+				0.338
+			],
+			"slope variant B on OAA runs": 0.783,
+			"corr difference (physics - prior) ci": [
+				-0.055,
+				0.364
+			],
+			"SD OAA runs": 6.58,
+			"SD(prior rating - OAA runs)": 7.92,
+			"SD(physics - OAA runs)": 8.57,
+			"SD(prior CREDIT - OAA runs)": 5.83,
+			"slope prior credit on OAA runs": 0.303,
+			"slope physics on OAA runs": 1.088,
+			"slope prior rating on OAA runs": 0.624
+		}
+	},
+	"q2_team": {
+		"n": 30,
+		"corr(team fielder-play runs RF, team OAA runs)": 0.6249665240413709,
+		"slope RF on OAA": 1.0622332862836528,
+		"corr(prior fielders' credit, team OAA runs)": 0.618330624323608,
+		"slope prior credit on OAA": 0.5290990080840929,
+		"corr(prior fielders' credit, RF)": 0.8696994582340979,
+		"slope prior credit on RF": 0.4378468596714401,
+		"corr(team contact beyond type CB, team OAA)": 0.14727264365664844,
+		"SD team OAA runs": 18.39884878551989,
+		"SD RF": 31.271866343972427,
+		"SD prior credit": 15.743701281101359,
+		"ci corr(RF, OAA)": [
+			0.368,
+			0.791
+		],
+		"ci slope prior credit on OAA": [
+			0.27,
+			0.857
+		],
+		"ci slope prior credit on RF": [
+			0.372,
+			0.505
+		]
+	},
+	"q2_game": {
+		"RF": 0.809,
+		"CB": 0.437,
+		"M": 0.294,
+		"RO": 0.108
+	},
+	"q2_shortstop": {
+		"n": 35,
+		"sd_prior_credit": 3.751651695864657,
+		"sd_physics": 11.001467863530982,
+		"sd_rating_minus_physics": 10.790632966023836,
+		"sd_swap_change": 4.800003700496879
+	},
+	"q3": {
+		"team_RF_half_corr": 0.46596411257005776,
+		"team_RF_stable_share": 0.6357101221982193,
+		"team_RF_sd": 31.271866343972427,
+		"fielder_half_corr": 0.4747574936277516,
+		"fielder_stable_share": 0.6438448296470723,
+		"fielder_sd": 11.323315015161938,
+		"team_M_sd": 9.366184215311565,
+		"team_RO_sd": 7.752359254089085,
+		"fence_sd_starter": 3.5266176778715583,
+		"fence_sd_team": 20.183792757386108,
+		"fence_team_half_corr": 0.676084004519018
+	}
+}

@@ -1,0 +1,225 @@
+"""Per-pitch run ledger and decision/execution split for one Savant season.
+
+Run from the worktree root:  python3 poc/value-discovery/agents/swing-decisions/build.py 2025
+
+Writes scratch/ledger_<season>.parquet: one row per pitch with
+  v_re   : RE24 ledger value (runs + V(next state) - V(this state), base-out-count states)
+  v      : context-neutral linear-weight ledger value (count-only states; PA telescopes to LW(event) - V00)
+  ex, dec, xs, call, bip, unm : the split of v (see RESULT.md)
+  stuff  : pitcher 'stuff' slice carved out of xs (variant S)
+Cross-fitting: every expectation applied to a pitch is fitted on the OTHER fold.
+Fold = parity of the game date's day number (days since 1970-01-01), pre-declared.
+"""
+import sys
+import os
+import numpy as np
+import pandas as pd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCR = os.path.join(HERE, "scratch")
+DATA = os.path.join(HERE, "..", "..", "data", "savant_pitch")
+K = 30.0  # shrinkage pseudo-count toward the parent cell (fixed a priori, not tuned)
+
+COLS = ["game_pk", "game_date", "at_bat_number", "pitch_number", "inning", "inning_topbot", "home_team", "away_team",
+	"batter", "pitcher", "fielder_2", "stand", "p_throws", "balls", "strikes", "outs_when_up", "on_1b", "on_2b", "on_3b",
+	"bat_score", "post_bat_score", "description", "events", "des", "pitch_type", "plate_x", "plate_z", "sz_top", "sz_bot",
+	"release_speed", "pfx_x", "pfx_z", "release_extension", "release_spin_rate", "launch_speed", "launch_angle", "hc_x", "hc_y",
+	"delta_run_exp", "bat_speed", "swing_length", "estimated_woba_using_speedangle"]
+
+SWING = {"foul", "hit_into_play", "swinging_strike", "foul_tip", "swinging_strike_blocked", "foul_bunt", "missed_bunt", "bunt_foul_tip"}
+TAKE = {"ball", "called_strike", "blocked_ball", "hit_by_pitch"}
+GROUP = {"FF": "hard", "SI": "hard", "FA": "hard", "FC": "cut", "SL": "brk", "ST": "brk", "CU": "brk", "KC": "brk", "SV": "brk",
+	"CS": "brk", "SC": "brk", "CH": "off", "FS": "off", "FO": "off", "EP": "off", "KN": "off"}
+
+
+def load(season):
+	d = pd.read_parquet(os.path.join(DATA, f"{season}.parquet"), columns=COLS)
+	d = d[d.game_type.eq("R")] if "game_type" in d else d
+	d = d.sort_values(["game_pk", "at_bat_number", "pitch_number"], kind="stable").reset_index(drop=True)
+	d["half"] = d.game_pk.astype(np.int64) * 100 + d.inning.astype(np.int64) * 2 + d.inning_topbot.eq("Bot").astype(np.int64)
+	d["pa"] = d.game_pk.astype(np.int64) * 1000 + d.at_bat_number.astype(np.int64)
+	day = (pd.to_datetime(d.game_date) - pd.Timestamp("1970-01-01")).dt.days
+	d["fold"] = (day % 2).astype(np.int8)
+	d["bases"] = d.on_1b.notna().astype(int) + 2 * d.on_2b.notna().astype(int) + 4 * d.on_3b.notna().astype(int)
+	d["bo"] = d.bases * 3 + d.outs_when_up.astype(int)
+	d["cnt"] = d.balls.clip(0, 3).astype(int) * 3 + d.strikes.clip(0, 2).astype(int)
+	d["runs"] = (d.post_bat_score - d.bat_score).astype(float)
+	d["bat_team"] = np.where(d.inning_topbot.eq("Top"), d.away_team, d.home_team)
+	d["fld_team"] = np.where(d.inning_topbot.eq("Top"), d.home_team, d.away_team)
+	return d
+
+
+def re_tables(d):
+	"""Run expectancy by base-out state and by base-out-count state, from this season's complete half-innings.
+
+	A half-inning is 'complete' unless it is the game's last half-inning and in the 9th or later (walk-offs/rain stop
+	it short of three outs); such halves are left out of the fit, as is standard."""
+	g = d.groupby("half")
+	end_score = g.post_bat_score.transform("last")
+	d["to_end"] = end_score - d.bat_score
+	last_half = d.groupby("game_pk").half.transform("max")
+	ok = ~((d.half == last_half) & (d.inning >= 9))
+	first = d.pa.ne(d.pa.shift())
+	re_bo = d[ok & first].groupby("bo").to_end.mean()
+	re_boc = d[ok].groupby(["bo", "cnt"]).to_end.mean()
+	return re_bo, re_boc
+
+
+def ledgers(d):
+	re_bo, re_boc = re_tables(d)
+	n = len(d)
+	nxt_same_half = d.half.shift(-1).eq(d.half).to_numpy()
+	nxt_same_pa = d.pa.shift(-1).eq(d.pa).to_numpy()
+	V = re_boc.reindex(pd.MultiIndex.from_arrays([d.bo, d.cnt])).to_numpy()
+	Vn = np.where(nxt_same_half, np.roll(V, -1), 0.0)
+	d["v_re"] = d.runs.to_numpy() + Vn - V  # exact telescoping over the half-inning
+	# RE24 of each PA (runs in PA + RE(next PA start) - RE(this PA start)); used only to price events.
+	first = d.pa.ne(d.pa.shift())
+	pa = d.groupby("pa", sort=False).agg(half=("half", "first"), bo=("bo", "first"), runs=("runs", "sum"), ev=("events", "last"))
+	pa["re0"] = re_bo.reindex(pa.bo).to_numpy()
+	pa["re1"] = np.where(pa.half.shift(-1).eq(pa.half), pa.re0.shift(-1), 0.0)
+	pa["re24"] = pa.runs + pa.re1 - pa.re0
+	lw = pa[pa.ev.notna() & pa.ev.ne("truncated_pa")].groupby("ev").re24.mean()
+	pa["lw"] = pa.ev.map(lw)
+	d["lw_pa"] = d.pa.map(pa.lw)
+	d["ev_pa"] = d.pa.map(pa.ev)
+	keep = d.ev_pa.notna() & d.ev_pa.ne("truncated_pa")
+	# count value V(b,s): mean LW of every PA that reached that count (count-only, context-neutral)
+	reach = d[keep].drop_duplicates(["pa", "cnt"])
+	vc = reach.groupby("cnt").lw_pa.mean()
+	Vc = d.cnt.map(vc).to_numpy()
+	Vc_next = np.where(nxt_same_pa, np.roll(Vc, -1), np.nan)
+	term = ~nxt_same_pa
+	v = np.where(term, d.lw_pa.to_numpy() - Vc, Vc_next - Vc)
+	d["v"] = np.where(keep, v, np.nan)
+	d["term"] = term
+	return d, re_bo, re_boc, lw, vc
+
+
+def features(d):
+	away = pd.Series(np.where(d.stand.eq("L"), -d.plate_x, d.plate_x), index=d.index)
+	h = (d.sz_top - d.sz_bot).where(lambda s: s > 0.5)
+	zn = (d.plate_z - d.sz_bot) / h
+	d["xb"] = np.clip(np.floor((away + 1.8) / 0.2), -1, 18).astype("Int64")
+	d["zb"] = np.clip(np.floor((zn + 0.7) / 0.1), -1, 24).astype("Int64")
+	d["xb2"] = d.xb // 2
+	d["zb2"] = d.zb // 2
+	d["grp"] = d.pitch_type.map(GROUP)
+	d["plat"] = (d.stand == d.p_throws).astype(int)
+	d["sk"] = d.strikes.clip(0, 2).astype(int)
+	d["is_swing"] = d.description.isin(SWING)
+	d["is_take"] = d.description.isin(TAKE)
+	d["model_ok"] = d.v.notna() & (d.is_swing | d.is_take) & d.xb.notna() & d.zb.notna() & d.grp.notna()
+	# contact features
+	sa = np.degrees(np.arctan2(d.hc_x - 125.42, 198.27 - d.hc_y))
+	sa = np.where(d.stand.eq("L"), -sa, sa)  # positive = opposite field for both hands
+	d["spr"] = pd.cut(sa, [-90, -15, 15, 90], labels=False)
+	d["evb"] = np.clip(np.floor((d.launch_speed - 40) / 3), -1, 28)
+	d["lab"] = np.clip(np.floor((d.launch_angle + 60) / 5), -1, 27)
+	return d
+
+
+def hier_mean(fit, app, y, levels, k=K):
+	"""Empirical-Bayes cell mean: each level's cell mean shrunk toward the coarser level's, k pseudo-counts.
+
+	fit/app are DataFrames (fit rows train, app rows receive); levels = list of key lists, coarse to fine."""
+	est = np.full(len(app), fit[y].mean())
+	prior_fit = np.full(len(fit), fit[y].mean())
+	for keys in levels:
+		g = fit.assign(_p=prior_fit).groupby(keys, observed=True).agg(s=(y, "sum"), n=(y, "size"), p=("_p", "mean"))
+		g["m"] = (g.s + k * g.p) / (g.n + k)
+		idx_fit = pd.MultiIndex.from_frame(fit[keys]) if len(keys) > 1 else pd.Index(fit[keys[0]])
+		idx_app = pd.MultiIndex.from_frame(app[keys]) if len(keys) > 1 else pd.Index(app[keys[0]])
+		mf = g.m.reindex(idx_fit).to_numpy()
+		ma = g.m.reindex(idx_app).to_numpy()
+		prior_fit = np.where(np.isnan(mf), prior_fit, mf)
+		est = np.where(np.isnan(ma), est, ma)
+	return est
+
+
+LOC_LEVELS = [["sk"], ["xb2", "zb2", "sk"], ["xb", "zb", "sk"], ["xb", "zb", "cnt"], ["xb", "zb", "cnt", "grp"], ["xb", "zb", "cnt", "grp", "plat"]]
+BIP_LEVELS = [["lab"], ["evb", "lab"], ["evb", "lab", "spr"]]
+
+
+def stuff_fit(fit, app):
+	"""Variant S: linear 'stuff' adjustment to the swing outcome, fitted per pitch group by least squares on the
+	swing-execution residual (v - Es) with velocity, movement (mirrored to arm side), extension, spin."""
+	out = np.zeros(len(app))
+	def X(df):
+		arm = np.where(df.p_throws.eq("L"), -df.pfx_x, df.pfx_x)
+		cols = [df.release_speed, arm, df.pfx_z, df.release_extension, df.release_spin_rate / 1000.0]
+		Z = np.column_stack([c.to_numpy(dtype=float) if hasattr(c, "to_numpy") else c for c in cols])
+		return Z
+	for gname in ["hard", "cut", "brk", "off"]:
+		f = fit[(fit.grp == gname)]
+		Zf = X(f)
+		okf = np.isfinite(Zf).all(1)
+		mu = Zf[okf].mean(0)
+		sd = Zf[okf].std(0)
+		Zs = (Zf[okf] - mu) / sd
+		A = np.column_stack([np.ones(okf.sum()), Zs, Zs ** 2])
+		coef, *_ = np.linalg.lstsq(A, (f.v - f.es).to_numpy()[okf], rcond=None)
+		m = (app.grp == gname).to_numpy()
+		Za = (X(app[m]) - mu) / sd
+		Aa = np.column_stack([np.ones(len(Za)), Za, Za ** 2])
+		pred = Aa @ coef
+		pred = np.where(np.isfinite(pred), pred - coef[0], 0.0)  # centre: league-average stuff = 0 within group
+		out[m] = pred
+	return out
+
+
+def split(d):
+	"""Cross-fitted decomposition v = ex + dec + xs + call + bip (+ unm for unmodelled pitches)."""
+	for c in ["ps", "es", "et", "vq", "stuff"]:
+		d[c] = np.nan
+	for f in (0, 1):
+		fit = d[d.model_ok & (d.fold != f)]
+		app_m = d.model_ok & (d.fold == f)
+		app = d[app_m]
+		d.loc[app_m, "ps"] = hier_mean(fit.assign(sw=fit.is_swing.astype(float)), app, "sw", LOC_LEVELS)
+		d.loc[app_m, "es"] = hier_mean(fit[fit.is_swing], app, "v", LOC_LEVELS)
+		d.loc[app_m, "et"] = hier_mean(fit[fit.is_take], app, "v", LOC_LEVELS)
+		bipf = fit[fit.description.eq("hit_into_play") & fit.evb.notna() & fit.lab.notna()]
+		bm = app_m & d.description.eq("hit_into_play") & d.evb.notna() & d.lab.notna()
+		bfit = bipf.assign(spr=bipf.spr.fillna(1))
+		d.loc[bm, "vq"] = hier_mean(bfit, d[bm].assign(spr=d.loc[bm, "spr"].fillna(1)), "v", BIP_LEVELS)
+	for f in (0, 1):
+		fit = d[d.model_ok & d.is_swing & (d.fold != f)]
+		app_m = d.model_ok & d.is_swing & (d.fold == f)
+		d.loc[app_m, "stuff"] = stuff_fit(fit, d[app_m])
+	m = d.model_ok
+	sw = d.is_swing
+	ex = d.ps * d.es + (1 - d.ps) * d.et
+	d["ex"] = np.where(m, ex, 0.0)
+	d["dec"] = np.where(m, np.where(sw, (1 - d.ps) * (d.es - d.et), -d.ps * (d.es - d.et)), 0.0)
+	# swing execution, split at contact quality: batter gets up to the contact's expected value, the rest is the
+	# ball-in-play residual (fielders, park-free luck, batter's foot speed on grounders)
+	vq = np.where(d.vq.notna(), d.vq, d.v)
+	d["xs"] = np.where(m & sw, vq - d.es, 0.0)
+	d["bip"] = np.where(m & sw, d.v - vq, 0.0)
+	d["call"] = np.where(m & ~sw, d.v - d.et, 0.0)
+	d["stuff"] = np.where(m & sw, d.stuff.fillna(0.0), 0.0)
+	d["unm"] = np.where(m, 0.0, d.v.fillna(0.0))
+	return d
+
+
+def main():
+	season = int(sys.argv[1]) if len(sys.argv) > 1 else 2025
+	os.makedirs(SCR, exist_ok=True)
+	d = load(season)
+	d, re_bo, re_boc, lw, vc = ledgers(d)
+	d = features(d)
+	d = split(d)
+	out = d[["game_pk", "game_date", "fold", "pa", "half", "at_bat_number", "pitch_number", "batter", "pitcher", "fielder_2",
+		"bat_team", "fld_team", "stand", "p_throws", "balls", "strikes", "cnt", "description", "events", "ev_pa", "term",
+		"pitch_type", "grp", "release_speed", "launch_speed", "launch_angle", "bat_speed", "swing_length", "plate_x", "plate_z",
+		"sz_top", "sz_bot", "estimated_woba_using_speedangle", "delta_run_exp", "v_re", "v", "lw_pa", "ps", "es", "et", "vq",
+		"ex", "dec", "xs", "call", "bip", "stuff", "unm", "is_swing", "model_ok", "des"]]
+	out.to_parquet(os.path.join(SCR, f"ledger_{season}.parquet"), index=False)
+	pd.DataFrame({"lw": lw}).to_csv(os.path.join(SCR, f"lw_{season}.csv"))
+	pd.DataFrame({"V": vc}).to_csv(os.path.join(SCR, f"count_value_{season}.csv"))
+	print("rows", len(out), "with v", out.v.notna().sum(), "modelled", out.model_ok.sum())
+
+
+if __name__ == "__main__":
+	main()

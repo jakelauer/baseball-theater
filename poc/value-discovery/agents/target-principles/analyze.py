@@ -89,15 +89,21 @@ def main() -> None:
 
 	# ---------- 1. sizes of the layers ----------
 	say("\n== 1a. Layer sizes, full seasons (SD across team-seasons, wins per 162) ==")
-	say(full.loc[keep, ["real", "P0", "P2", "P4", "N2", "N4"] + L.LAYERS].std().round(2).to_string())
+	say(full.loc[keep, ["real", "P0", "P2x", "P2", "P4", "N2x", "N2", "N4"] + L.LAYERS + ["L2o_basic", "L2d_basic"]].std().round(2).to_string())
+	k = full[keep]
+	rm = lambda a, b: round(float(np.sqrt(((a - b) ** 2).mean())), 1)
+	say("runs RMSE per team-season vs real runs: basic BaseRuns scored/allowed", rm(k.bsr_rs, k.rs), rm(k.bsr_ra, k.ra), "; BaseRuns+", rm(k.plus_rs, k.rs), rm(k.plus_ra, k.ra))
+	say("identity checks: corr(team RE24 sum, runs scored) =", round(np.corrcoef(k.o_re24, k.rs)[0, 1], 3),
+		"(RE24 = runs minus the run expectancy of each inning's start, so an RE24 target is real runs less an innings count);",
+		"max |(W - G/2) - team WPA| =", round(float(((k.real * k.g / 162 - k.g / 2) - (k.o_wpa - k.d_wpa)).abs().max()), 2), "wins")
 
 	# ---------- 1b. split-half reliability ----------
-	controls = {"L1": ["rd_abs", "env"], "L2o": ["o_obp", "o_slg"], "L2d": ["d_obp", "d_slg"]}
-	extra = ["pen_saved", "o_babip", "d_babip", "o_hrair", "d_hrair", "o_k"]
+	controls = {"L1": ["rd_abs", "env"], "L2o": ["o_obp", "o_slg"], "L2d": ["d_obp", "d_slg"], "L2o_basic": ["o_obp", "o_slg"], "L2d_basic": ["d_obp", "d_slg"]}
+	extra = ["L2o_basic", "L2d_basic", "pen_saved", "o_babip", "d_babip", "o_hrair", "d_hrair", "o_k", "o_run", "d_run", "o_roe", "d_roe"]
 	rel = pd.concat([
 		split_reliability(halves, L.LAYERS + extra, "all games"),
-		split_reliability(road, L.LAYERS[:-1], "road games only"),
-		split_reliability(halves, ["L1", "L2o", "L2d"], "formula inputs partialled out", controls),
+		split_reliability(road, L.STRIP + ["L2o_basic", "L2d_basic"], "road games only"),
+		split_reliability(halves, ["L1", "L2o", "L2d", "L2o_basic", "L2d_basic"], "formula inputs partialled out", controls),
 	])
 	say("\n== 1b. Odd/even split-half reliability (r of halves; rel_full = Spearman-Brown full-season signal share; bootstrap 95% CI over team-seasons) ==")
 	say(rel.to_string(index=False))
@@ -117,7 +123,7 @@ def main() -> None:
 	say("roster continuity (share of t+1 PA+BF by players with the franchise in t): median", round(pair.cont.median(), 3))
 	hi = pair.cont >= pair.cont.median()
 	rows = []
-	for c in L.LAYERS + ["pen_saved", "o_babip", "d_babip", "o_hrair", "d_hrair"]:
+	for c in L.LAYERS + ["L2o_basic", "L2d_basic", "pen_saved", "o_babip", "d_babip", "o_hrair", "d_hrair"]:
 		for lab, msk in (("all", np.ones(len(pair), bool)), ("high continuity", hi.to_numpy())):
 			x = pair[c].to_numpy()[msk]; y = pair[c + "_n"].to_numpy()[msk]
 			lo, up = boot_ci(len(x), lambda i: np.corrcoef(x[i], y[i])[0, 1])
@@ -132,7 +138,9 @@ def main() -> None:
 	for (lab, yname, xname) in (("L1 (one half) vs bullpen runs saved (other half)", "L1", "pen_saved"),
 								("L1 (one half) vs bullpen K rate (other half)", "L1", "pen_k"),
 								("L2o offence sequencing (one half) vs team K rate (other half)", "L2o", "o_k"),
-								("L2o (one half) vs share of PA with RISP (other half)", "L2o", "risp_share")):
+								("L2o (one half) vs share of PA with RISP (other half)", "L2o", "risp_share"),
+								("L2o_basic (one half) vs team steal/CS/GDP rate (other half)", "L2o_basic", "o_run"),
+								("L3o (one half) vs team steal/CS/GDP rate (other half)", "L3o", "o_run")):
 		x = np.concatenate([o[xname], e[xname]]); y = np.concatenate([e[yname], o[yname]])
 		n = len(x) // 2
 		def st(i, x=x, y=y, n=n):
@@ -146,20 +154,24 @@ def main() -> None:
 
 	# ---------- 4 (built here, used in 2). blended target ----------
 	r_tr = rel[(rel.set == "all games") & (rel.period == "train 98-14")].set_index("layer").rel_full.clip(0, 1)
-	w = {c: float(r_tr[c]) for c in L.LAYERS[:-1]}
+	w = {c: float(r_tr[c]) for c in L.STRIP}
 	say("\n== 4. Blended target weights (train 1998-2014 full-season split-half reliability, clipped to [0,1]) ==")
 	say(w)
+	r_rd = rel[(rel.set == "road games only") & (rel.period == "train 98-14")].set_index("layer").rel_full.clip(0, 1)
+	wr = {c: float(r_rd[c]) for c in L.STRIP}
+	say("road-only weights (sensitivity: home-park effects removed from the repeatable share):", wr)
 	for d in (full, halves):
+		d["BLENDR"] = d.P4 + sum(wr[c] * d[c] for c in wr)
 		d["BLEND"] = d.P4 + sum(w[c] * d[c] for c in w)
 		d["NBLEND"] = d.N4 + sum(w[c] * d[c] for c in w)
 		# a version that keeps BIP and HR layers in full but regresses conversion/sequencing only
-		d["P2SEQ"] = d.P2 + w["L1"] * d.L1 + w["L2o"] * d.L2o + w["L2d"] * d.L2d
-		d["N2SEQ"] = d.N2 + w["L1"] * d.L1 + w["L2o"] * d.L2o + w["L2d"] * d.L2d
-	say("BLEND  = P4 + sum_i w_i * L_i  (i = L1, L2o, L2d, L4ob, L4oh, L4db, L4dh); NBLEND = same on N4 (park+schedule removed)")
-	say("P2SEQ  = P2 + w_L1*L1 + w_L2o*L2o + w_L2d*L2d (BaseRuns, with the conversion/sequencing layers kept by their signal share)")
+		d["P2SEQ"] = d.P2x + w["L1"] * d.L1 + w["L2o"] * d.L2o + w["L2d"] * d.L2d
+		d["N2SEQ"] = d.N2x + w["L1"] * d.L1 + w["L2o"] * d.L2o + w["L2d"] * d.L2d
+	say("BLEND  = P4 + sum_i w_i * L_i  (i = every luck-candidate layer L1..L4dh); NBLEND = same on N4 (park+schedule removed)")
+	say("P2SEQ  = P2x + w_L1*L1 + w_L2o*L2o + w_L2d*L2d (BaseRuns+, with the conversion/order layers kept by their signal share); N2SEQ same on N2x")
 
 	# ---------- 2. formula-neutral checks on targets ----------
-	T = ["P0", "P2", "P2SEQ", "P4", "BLEND", "N2", "N2SEQ", "N4", "NBLEND"]
+	T = ["P0", "P2x", "P2", "P2SEQ", "P4", "BLEND", "BLENDR", "N0", "N2x", "N2", "N2SEQ", "N4", "NBLEND"]
 	say("\n== 2a. Same-season match to real wins (wins/162), and pooled calibration slope of real on target (OLS) ==")
 	rows = []
 	for per, msk in (("all", keep), ("test 15-25", keep & (full.index.get_level_values("season") >= 2015))):
@@ -194,7 +206,7 @@ def main() -> None:
 
 	rows = []
 	byfr = {f_: g for f_, g in fr.groupby("fr")}
-	for t in ["P0", "P2", "P2SEQ", "P4", "BLEND"]:
+	for t in ["P0", "P2x", "P2", "P2SEQ", "P4", "BLEND", "BLENDR"]:
 		out, a, b = window_stats(fr, t)
 		boots = []
 		for _ in range(300):
@@ -224,7 +236,7 @@ def main() -> None:
 			rows.append({"period": per, "target": t, "r_other_half_real": round(r, 3), "_x": x, "_y": yreal, "_n": n})
 		# paired bootstrap of r(T) - r(P2)
 		for row in rows:
-			if row["period"] != per:
+			if row["period"] != per or "diff_vs_P2_ci" in row:
 				continue
 			x, y, n = row["_x"], row["_y"], row["_n"]
 			xb = [r_["_x"] for r_ in rows if r_["period"] == per and r_["target"] == "P2"][0]
@@ -238,7 +250,7 @@ def main() -> None:
 	rows = []
 	for lab, msk in (("all", np.ones(len(pair), bool)), ("high continuity", hi.to_numpy())):
 		pp = pair[msk]
-		for t in ["real", "P0", "P2", "P4"]:
+		for t in ["real", "P0", "P2x", "P2", "P4"]:
 			rows.append({"set": lab, "target_t": t, "n": len(pp), "r_with_real_t+1": round(np.corrcoef(pp[t], pp["real_n"])[0, 1], 3)})
 	say(pd.DataFrame(rows).to_string(index=False))
 	(HERE / "results.out").write_text("\n".join(OUT_LINES) + "\n")

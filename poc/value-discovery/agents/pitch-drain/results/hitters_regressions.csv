@@ -1,0 +1,71 @@
+era,model,term,coef,lo,hi,n
+fit,E1 batters the starter still faces ~ one more pitch in this PA (same result),npx,-0.125296,-0.128617,-0.122437,2101446
+fit,E1 batters 1-9,npx,-0.128529,-0.134131,-0.123204,741743
+fit,E1 10-18,npx,-0.129568,-0.134336,-0.124344,724348
+fit,E1 19-27,npx,-0.117709,-0.121878,-0.113545,558131
+fit,E1 28+,npx,-0.072463,-0.080667,-0.065393,77224
+fit,E2 batters the starter still faces ~ hitter's patience trait (per pitch/PA) and quality,bp,-0.328154,-0.362935,-0.29612,2101446
+fit,E2 batters the starter still faces ~ hitter's patience trait (per pitch/PA) and quality,bq,-1.703627,-2.209337,-1.179186,2101446
+fit,E3 later lineup PAs against the bullpen ~ one more pitch,npx,0.116634,0.111583,0.121608,2101446
+fit,S1 all later teammates' batter-adjusted runs ~ one more pitch (same result) [OLS],npx,-0.00027,-0.001983,0.001281,2101446
+fit,S1 ...the part against the starter ~ one more pitch (same result) [OLS],npx,0.001206,0.000131,0.002289,2101446
+fit,S1 ...the part against the bullpen ~ one more pitch (same result) [OLS],npx,-0.001476,-0.002816,-0.000334,2101446
+fit,"S1 later teammates, pitch seen at batters 1-9",npx,-0.000394,-0.004088,0.002635,741743
+fit,"S1 later teammates, pitch seen at 10-18",npx,-0.002061,-0.004873,0.000903,724348
+fit,"S1 later teammates, pitch seen at 19-27",npx,-0.001439,-0.003812,0.000622,558131
+fit,"S2 all later teammates' batter-adjusted runs ~ hitter's patience trait (per pitch/PA), controlling his quality and later hitters' traits [trait]",bp,0.030771,0.022124,0.038962,2101446
+fit,"S2 all later teammates' batter-adjusted runs ~ hitter's patience trait (per pitch/PA), controlling his quality and later hitters' traits [trait]",bq,-1.34159,-1.483677,-1.232248,2101446
+fit,"S2 ...against the starter ~ hitter's patience trait (per pitch/PA), controlling his quality and later hitters' traits [trait]",bp,0.019642,0.013251,0.026059,2101446
+fit,"S2 ...against the starter ~ hitter's patience trait (per pitch/PA), controlling his quality and later hitters' traits [trait]",bq,-0.625402,-0.731677,-0.538431,2101446
+fit,"S2 ...against the bullpen ~ hitter's patience trait (per pitch/PA), controlling his quality and later hitters' traits [trait]",bp,0.011128,0.005661,0.017581,2101446
+fit,"S2 ...against the bullpen ~ hitter's patience trait (per pitch/PA), controlling his quality and later hitters' traits [trait]",bq,-0.716188,-0.803316,-0.637348,2101446
+fit,F1 this PA's batter-adjusted runs ~ starter's extra pitches so far (same results so far) [OLS],cumx,3e-05,-9e-05,0.000157,1853758
+fit,"F2 same ~ starter's pitches so far, instrumented by the patience of the earlier hitters [IV]",cumnp,-0.000447,-0.000897,0.000121,1853758
+fit,F2 first stage: pitches so far per unit of earlier hitters' summed patience,cumz,0.843976,0.809645,0.873894,1853758
+fit,"F2 IV, 10-18",cumnp,0.000137,-0.000938,0.001152,724348
+fit,"F2 IV, 19-27",cumnp,-2.4e-05,-0.000746,0.000802,558131
+test,E1 batters the starter still faces ~ one more pitch in this PA (same result),npx,-0.152509,-0.156229,-0.14901,1098566
+test,E1 batters 1-9,npx,-0.159905,-0.166679,-0.153866,433110
+test,E1 10-18,npx,-0.157801,-0.162476,-0.152156,412148
+test,E1 19-27,npx,-0.129197,-0.135328,-0.123995,243234
+test,E1 28+,npx,-0.066955,-0.078669,-0.052901,10074
+test,E2 batters the starter still faces ~ hitter's patience trait (per pitch/PA) and quality,bp,-0.318197,-0.367403,-0.27958,1098566
+test,E2 batters the starter still faces ~ hitter's patience trait (per pitch/PA) and quality,bq,-1.957825,-2.526564,-1.28439,1098566
+test,E3 later lineup PAs against the bullpen ~ one more pitch,npx,0.148207,0.142841,0.154556,1098566
+test,S1 all later teammates' batter-adjusted runs ~ one more pitch (same result) [OLS],npx,0.001696,-0.00043,0.004081,1098566
+test,S1 ...the part against the starter ~ one more pitch (same result) [OLS],npx,0.001498,3e-06,0.002909,1098566
+test,S1 ...the part against the bullpen ~ one more pitch (same result) [OLS],npx,0.000198,-0.001315,0.002006,1098566
+test,"S1 later teammates, pitch seen at batters 1-9",npx,0.0036,0.000175,0.008507,433110
+test,"S1 later teammates, pitch seen at 10-18",npx,-0.001345,-0.00563,0.002502,412148
+test,"S1 later teammates, pitch seen at 19-27",npx,-0.000421,-0.004475,0.003979,243234
+test,"S2 all later teammates' batter-adjusted runs ~ hitter's patience trait (per pitch/PA), controlling his quality and later hitters' traits [trait]",bp,0.017514,0.004513,0.028872,1098566
+test,"S2 all later teammates' batter-adjusted runs ~ hitter's patience trait (per pitch/PA), controlling his quality and later hitters' traits [trait]",bq,-1.15733,-1.353021,-0.939904,1098566
+test,"S2 ...against the starter ~ hitter's patience trait (per pitch/PA), controlling his quality and later hitters' traits [trait]",bp,0.016128,0.008288,0.024082,1098566
+test,"S2 ...against the starter ~ hitter's patience trait (per pitch/PA), controlling his quality and later hitters' traits [trait]",bq,-0.391844,-0.515248,-0.259592,1098566
+test,"S2 ...against the bullpen ~ hitter's patience trait (per pitch/PA), controlling his quality and later hitters' traits [trait]",bp,0.001386,-0.007601,0.010454,1098566
+test,"S2 ...against the bullpen ~ hitter's patience trait (per pitch/PA), controlling his quality and later hitters' traits [trait]",bq,-0.765486,-0.900218,-0.608142,1098566
+test,F1 this PA's batter-adjusted runs ~ starter's extra pitches so far (same results so far) [OLS],cumx,0.00014,-6e-06,0.000272,952896
+test,"F2 same ~ starter's pitches so far, instrumented by the patience of the earlier hitters [IV]",cumnp,0.000189,-0.000868,0.001141,952896
+test,F2 first stage: pitches so far per unit of earlier hitters' summed patience,cumz,0.778999,0.729769,0.826168,952896
+test,"F2 IV, 10-18",cumnp,-0.000128,-0.001946,0.001371,412148
+test,"F2 IV, 19-27",cumnp,0.000149,-0.001568,0.001895,243234
+fit,T0 this PA's run value ~ batter's own out-of-sample quality (1 = adjustment is right),bq,0.895058,0.866318,0.929612,2101446
+fit,"T1 later teammates ~ patience trait, fixed effect batting team-season [trait]",bp,0.038517,0.02537,0.052819,2101446
+fit,"T1 later teammates ~ patience trait, fixed effect batting team-season [trait]",bq,-2.075619,-2.246813,-1.900253,2101446
+fit,"T1 later teammates ~ patience trait, fixed effect batting team-season [trait]",later_q,0.0894,-0.160894,0.340523,2101446
+fit,"T1 later teammates ~ patience trait, fixed effect batting team-season [trait]",later_z,0.006102,-0.014742,0.023945,2101446
+fit,"T2 later teammates ~ patience trait, fixed effect starter-season x batting team [trait]",bp,0.023801,0.014599,0.03309,2101446
+fit,"T2 later teammates ~ patience trait, fixed effect starter-season x batting team [trait]",bq,-0.769199,-0.88449,-0.637795,2101446
+fit,"T2 later teammates ~ patience trait, fixed effect starter-season x batting team [trait]",later_q,-0.073965,-0.209418,0.054839,2101446
+fit,"T2 later teammates ~ patience trait, fixed effect starter-season x batting team [trait]",later_z,0.012939,0.00112,0.023617,2101446
+fit,"T3 later teammates ~ one more pitch (same result), fixed effect starter-season x batting team [OLS]",npx,0.002715,0.001662,0.004128,2101446
+test,T0 this PA's run value ~ batter's own out-of-sample quality (1 = adjustment is right),bq,0.818529,0.773261,0.873239,1098566
+test,"T1 later teammates ~ patience trait, fixed effect batting team-season [trait]",bp,0.035573,0.018383,0.053679,1098566
+test,"T1 later teammates ~ patience trait, fixed effect batting team-season [trait]",bq,-1.976042,-2.253645,-1.622075,1098566
+test,"T1 later teammates ~ patience trait, fixed effect batting team-season [trait]",later_q,-0.216809,-0.526791,0.133783,1098566
+test,"T1 later teammates ~ patience trait, fixed effect batting team-season [trait]",later_z,0.018382,-0.011532,0.047923,1098566
+test,"T2 later teammates ~ patience trait, fixed effect starter-season x batting team [trait]",bp,0.018449,0.003875,0.032586,1098566
+test,"T2 later teammates ~ patience trait, fixed effect starter-season x batting team [trait]",bq,-0.700243,-0.898986,-0.522115,1098566
+test,"T2 later teammates ~ patience trait, fixed effect starter-season x batting team [trait]",later_q,-0.138541,-0.349147,0.092166,1098566
+test,"T2 later teammates ~ patience trait, fixed effect starter-season x batting team [trait]",later_z,0.023189,0.006704,0.042391,1098566
+test,"T3 later teammates ~ one more pitch (same result), fixed effect starter-season x batting team [OLS]",npx,0.003452,0.001969,0.005089,1098566

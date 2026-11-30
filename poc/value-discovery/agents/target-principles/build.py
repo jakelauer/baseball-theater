@@ -21,7 +21,8 @@ OUT.mkdir(exist_ok=True)
 YEARS = range(1998, 2026)
 
 COLS = ["season", "gid", "batteam", "pitteam", "batter", "pitcher", "pa", "bip", "bbt", "ev0",
-		"single", "double", "triple", "hr", "walk", "hbp", "k", "runs", "outs_pre", "br1_pre", "br2_pre", "br3_pre"]
+		"single", "double", "triple", "hr", "walk", "hbp", "k", "runs", "outs_pre", "br1_pre", "br2_pre", "br3_pre",
+		"gdp", "roe", "wp", "pb", "bk", "sb2", "sb3", "sbh", "cs2", "cs3", "csh", "dre", "dwe"]
 
 
 def games() -> pd.DataFrame:
@@ -88,7 +89,15 @@ def main() -> None:
 		pen.index.names = ["gid", "team"]
 		pen_runs = d[d.rel == 1].groupby(["gid", "pitteam"]).runs.sum().rename("p_runs")
 		pen_runs.index.names = ["gid", "team"]
-		x = off.join(dfn, how="outer").join(pen, how="left").join(pen_runs, how="left").fillna(0).reset_index()
+		# events BaseRuns' basic form ignores (baserunning, reached on error, double plays, wild
+		# pitches) and the RE24 / WPA sums, over ALL rows (steals and wild pitches are not PAs)
+		d = d.assign(sb=d.sb2 + d.sb3 + d.sbh, cs=d.cs2 + d.cs3 + d.csh, wpx=d.wp + d.pb + d.bk)
+		ext = ["sb", "cs", "gdp", "roe", "wpx", "dre", "dwe"]
+		eo = d.groupby(["gid", "batteam"])[ext].sum()
+		eo.index.names = ["gid", "team"]
+		ed = d.groupby(["gid", "pitteam"])[ext].sum().add_prefix("a_")
+		ed.index.names = ["gid", "team"]
+		x = off.join(dfn, how="outer").join(eo, how="left").join(ed, how="left").join(pen, how="left").join(pen_runs, how="left").fillna(0).reset_index()
 		x["season"] = y
 		parts.append(x)
 		pa = d[d.pa == 1]

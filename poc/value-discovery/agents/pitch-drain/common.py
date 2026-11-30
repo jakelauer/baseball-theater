@@ -96,7 +96,7 @@ def fe_fit(df: pd.DataFrame, y: str, xcols: list[str], cl: str, zcols: list[str]
 	Returns coef, lo, hi (arrays in xcols order)."""
 	zcols = zcols or xcols
 	cols = list(dict.fromkeys([y] + xcols + zcols))
-	a = df[cols].to_numpy(float)
+	a = np.array(df[cols].to_numpy(float), copy=True)
 	wt = df[w].to_numpy(float) if w else np.ones(len(df))
 	cid = pd.factorize(df[cl])[0]
 	nc = cid.max() + 1

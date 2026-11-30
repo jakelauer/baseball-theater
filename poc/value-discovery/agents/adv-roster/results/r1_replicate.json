@@ -70,6 +70,14 @@
 		2.718
 	],
 	"test:sd_fgd_minus_ours_arr": 0.943,
+	"test:encompass_fgd_arr_cluster_ci": [
+		0.863,
+		2.678
+	],
+	"test:smear_minus_ours_pr2_cluster_ci": [
+		-0.1236,
+		-0.0132
+	],
 	"all:ours": {
 		"stay": [
 			0.903,
@@ -131,5 +139,13 @@
 		0.341,
 		1.391
 	],
-	"all:sd_fgd_minus_ours_arr": 0.968
+	"all:sd_fgd_minus_ours_arr": 0.968,
+	"all:encompass_fgd_arr_cluster_ci": [
+		0.434,
+		1.389
+	],
+	"all:smear_minus_ours_pr2_cluster_ci": [
+		-0.0998,
+		-0.0375
+	]
 }

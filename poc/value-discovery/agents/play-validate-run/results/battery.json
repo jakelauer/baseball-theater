@@ -1,0 +1,137 @@
+{
+ "steals": {
+  "n_attempts_all": 23526,
+  "n_attempts_with_all_measures": 20791,
+  "sb_rate": 0.7956808234332163,
+  "coef": {
+   "pop2_per_s": 0.3910654537868888,
+   "arm_per_mph": -0.001397179705257551,
+   "exch_per_s": 0.1780374919453864,
+   "lead1_per_ft": 0.026050982957163803,
+   "lead2_per_ft": 0.013045611578066245,
+   "lhp": -0.004208098559365923,
+   "runner_per_ftps": 0.01641388524845331
+  },
+  "shares_test": {
+   "catcher": 0.30335365650251994,
+   "pitcher": 0.5546955193291832,
+   "runner": 0.14205726376382632,
+   "catcher_share_of_battery": 0.3535387773183054
+  },
+  "shares_all": {
+   "catcher": 0.28361577557523526,
+   "pitcher": 0.6005560014787348,
+   "runner": 0.11587632299413021,
+   "catcher_share_of_battery": 0.3207699939487248
+  },
+  "ci_catcher_share": [
+   0.24871646348491272,
+   0.46944009740575166
+  ],
+  "ci_coef": {
+   "pop2_per_s": [
+    0.16194956852734435,
+    0.617394165341482
+   ],
+   "arm_per_mph": [
+    -0.004960258317989897,
+    0.0022200942162931
+   ],
+   "exch_per_s": [
+    -0.04170505381640373,
+    0.4180283022248564
+   ],
+   "lead1_per_ft": [
+    0.014030561636292392,
+    0.039237747630594164
+   ],
+   "lead2_per_ft": [
+    0.011191218103025825,
+    0.015009920433789384
+   ],
+   "lhp": [
+    -0.015566419330870633,
+    0.006208689083673453
+   ],
+   "runner_per_ftps": [
+    0.012839230076682988,
+    0.020293123197889347
+   ]
+  },
+  "n_catcher_seasons": 454,
+  "n_pitcher_seasons": 535,
+  "corr_catcherV_vs_own_pop": 0.4702112728227081,
+  "corr_catcherV_vs_his_pitchers_lead": 0.13345571283836985,
+  "corr_pitcherV_vs_own_lead": 0.30377535523379523,
+  "corr_pitcherV_vs_his_catchers_pop": 0.2025261036357299,
+  "rms_misattributed_runs_per_player_season_by_catcher_share": {
+   "0.0": 0.3668803629268913,
+   "0.25": 0.2948758765831936,
+   "0.5": 0.24546637483050876,
+   "0.75": 0.2334675061899247,
+   "1.0": 0.26402990060415304
+  },
+  "sd_catcher_steal_runs_season_at_c05": 1.0520118248441157,
+  "sd_runs_moved_c05_to_c1_catchers": 1.0520118248441157
+ },
+ "wp_pb": {
+  "n_catcher_seasons": 389,
+  "value_pb": 0.2750633425104337,
+  "value_wp": 0.2594550836600226,
+  "retro_pbwp_vs_savant_n_corr": 0.9963986556204677,
+  "rule_PB_plus_s_WP": {
+   "0.0": {
+    "corr_with_catcher_part": 0.52486817083556,
+    "corr_with_pitch_difficulty": 0.15309970090589395,
+    "slope_on_catcher_part": 0.22436507006648188,
+    "slope_on_pitch_difficulty": 0.14434071331909626
+   },
+   "0.25": {
+    "corr_with_catcher_part": 0.7329306538299575,
+    "corr_with_pitch_difficulty": 0.3441265987875401,
+    "slope_on_catcher_part": 0.4277570356038091,
+    "slope_on_pitch_difficulty": 0.36755663354264073
+   },
+   "0.5": {
+    "corr_with_catcher_part": 0.7800763019041277,
+    "corr_with_pitch_difficulty": 0.4176388623058178,
+    "slope_on_catcher_part": 0.631149001141135,
+    "slope_on_pitch_difficulty": 0.5907725537661749
+   },
+   "0.75": {
+    "corr_with_catcher_part": 0.7849042475930372,
+    "corr_with_pitch_difficulty": 0.44716260784508366,
+    "slope_on_catcher_part": 0.8345409666784587,
+    "slope_on_pitch_difficulty": 0.8139884739896847
+   },
+   "1.0": {
+    "corr_with_catcher_part": 0.7802622132931253,
+    "corr_with_pitch_difficulty": 0.46095085899700994,
+    "slope_on_catcher_part": 1.0379329322157862,
+    "slope_on_pitch_difficulty": 1.0372043942132312
+   }
+  },
+  "ci_corr_catcher_part_s0.0": [
+   0.41190793244354623,
+   0.6284266982296441
+  ],
+  "ci_corr_difficulty_s0.0": [
+   0.0636729135197767,
+   0.24849255949165086
+  ],
+  "ci_corr_catcher_part_s1.0": [
+   0.7104162866650591,
+   0.8243597510221726
+  ],
+  "ci_corr_difficulty_s1.0": [
+   0.3727749122067541,
+   0.5428176092494754
+  ],
+  "sd_catcher_runs_scorer_rule": 0.8505624689189941,
+  "sd_catcher_runs_savant_split": 2.0871894839833742,
+  "sd_runs_moved_scorer_to_savant_split": 1.8780184029168527,
+  "mean_pb_per_season": 4.182519280205655,
+  "mean_wp_per_season": 24.65038560411311,
+  "corr_scorer_pb_vs_savant_baa": 0.5245726424601912
+ }
+}

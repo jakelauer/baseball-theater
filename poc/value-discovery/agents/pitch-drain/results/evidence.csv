@@ -1,0 +1,25 @@
+test,group,what,n,est,lo,hi
+portability,stayed,direct,3627,0.7813,0.76787,0.79336
+portability,stayed,on-base channel,3627,0.56609,0.54152,0.58891
+portability,changed clubs,direct,725,0.77089,0.74115,0.79937
+portability,changed clubs,on-base channel,725,0.43437,0.37331,0.49466
+with/without fit,in-out,lineup's pitches drained in the game (actual),78619,1.08381,0.77912,1.36016
+with/without fit,in-out,pitches the opponent threw,78619,4.1441,3.54333,4.64681
+with/without fit,in-out,opposing starter's batters faced,78619,-0.19909,-0.3068,-0.09281
+with/without fit,in-out,opposing bullpen pitches,78619,4.22721,3.52106,4.88545
+with/without fit,in-out,opponent's runs allowed next day,69058,0.06811,-0.00176,0.13182
+with/without fit,in-out,"opponent's runs allowed next day, against a different club",16713,0.05773,-0.08054,0.20045
+with/without fit,ratio,bullpen pitches per extra pitch the opponent threw (direct + on-base channels together),78619,1.02005,0.91535,1.11628
+with/without fit,ratio,starter batters faced per extra pitch the opponent threw,78619,-0.04804,-0.07174,-0.0236
+with/without fit,ratio,opponent's next-day runs allowed (different club) per extra pitch thrown,16713,0.01368,-0.01735,0.05228
+with/without test,in-out,lineup's pitches drained in the game (actual),45977,0.6773,0.33519,1.03902
+with/without test,in-out,pitches the opponent threw,45977,3.32882,2.65186,3.99685
+with/without test,in-out,opposing starter's batters faced,45977,-0.00402,-0.13671,0.12776
+with/without test,in-out,opposing bullpen pitches,45977,2.77185,1.92661,3.58983
+with/without test,in-out,opponent's runs allowed next day,39642,0.04186,-0.05094,0.12026
+with/without test,in-out,"opponent's runs allowed next day, against a different club",9015,-0.04602,-0.23018,0.13507
+with/without test,ratio,bullpen pitches per extra pitch the opponent threw (direct + on-base channels together),45977,0.83268,0.67863,0.98903
+with/without test,ratio,starter batters faced per extra pitch the opponent threw,45977,-0.00121,-0.04373,0.0406
+with/without test,ratio,opponent's next-day runs allowed (different club) per extra pitch thrown,9015,-0.01905,-0.11328,0.06879
+mirror direct fit,,next-day runs allowed per starter out,72469,-0.00312,-0.0081,0.00273
+mirror direct test,,next-day runs allowed per starter out,41841,-0.00145,-0.00831,0.00525

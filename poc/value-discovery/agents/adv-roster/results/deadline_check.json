@@ -1,0 +1,159 @@
+{
+	"events_used": 412,
+	"primary": 324,
+	"primary_test": 143,
+	"rtm_b": 0.7717,
+	"sd_pred": 3.022,
+	"corr(pred, Tpre-81)": 0.333,
+	"corr(pred, pre_trend)": -0.063,
+	"all: their spec beta": [
+		1.007,
+		0.66,
+		1.325
+	],
+	"all: smear beta": [
+		-0.256,
+		-1.027,
+		0.594
+	],
+	"all: raw obs, no RTM correction": [
+		0.724,
+		0.362,
+		1.06
+	],
+	"all: obs ~ pred + Tpre (free)": [
+		1.042,
+		0.661,
+		1.414
+	],
+	"all: obs ~ pred + Tpre + pre_trend": [
+		1.056,
+		0.667,
+		1.431
+	],
+	"all: obs ~ pred + Tpre + prev_w + q_pre": [
+		0.98,
+		0.588,
+		1.361
+	],
+	"all: league-average control beta (their spec)": [
+		1.194,
+		0.352,
+		1.975
+	],
+	"all: movers-only part (pred - pred_lg), with pred_lg + Tpre + prev_w + q_pre": [
+		0.916,
+		0.468,
+		1.337
+	],
+	"all: smear movers part, same controls": [
+		-0.196,
+		-1.171,
+		0.838
+	],
+	"all: corr(pred, pred_lg)": 0.482,
+	"test: their spec beta": [
+		1.092,
+		0.629,
+		1.526
+	],
+	"test: smear beta": [
+		-0.379,
+		-1.267,
+		0.685
+	],
+	"test: raw obs, no RTM correction": [
+		0.786,
+		0.288,
+		1.248
+	],
+	"test: obs ~ pred + Tpre (free)": [
+		1.085,
+		0.581,
+		1.58
+	],
+	"test: obs ~ pred + Tpre + pre_trend": [
+		1.083,
+		0.586,
+		1.576
+	],
+	"test: obs ~ pred + Tpre + prev_w + q_pre": [
+		1.089,
+		0.595,
+		1.574
+	],
+	"test: league-average control beta (their spec)": [
+		1.471,
+		0.331,
+		2.501
+	],
+	"test: movers-only part (pred - pred_lg), with pred_lg + Tpre + prev_w + q_pre": [
+		0.979,
+		0.353,
+		1.562
+	],
+	"test: smear movers part, same controls": [
+		-0.329,
+		-1.622,
+		0.929
+	],
+	"test: corr(pred, pred_lg)": 0.59,
+	"placebo all: fixed-b beta mean (sd) over 20 seeds": [
+		0.129,
+		0.104
+	],
+	"placebo all: free-ta beta": [
+		0.547,
+		0.094
+	],
+	"placebo all: no RTM correction": [
+		-0.133,
+		0.116
+	],
+	"placebo all: n": 271.0,
+	"placebo pre-segment only: fixed-b beta mean (sd) over 20 seeds": [
+		0.071,
+		0.097
+	],
+	"placebo pre-segment only: free-ta beta": [
+		0.491,
+		0.089
+	],
+	"placebo pre-segment only: no RTM correction": [
+		-0.2,
+		0.107
+	],
+	"placebo pre-segment only: n": 256.8,
+	"placebo post-segment only: fixed-b beta mean (sd) over 20 seeds": [
+		2.743,
+		1.541
+	],
+	"placebo post-segment only: free-ta beta": [
+		2.066,
+		1.581
+	],
+	"placebo post-segment only: no RTM correction": [
+		2.979,
+		1.595
+	],
+	"placebo post-segment only: n": 14.2,
+	"placebo all-candidates all: fixed-b beta": 0.142,
+	"placebo all-candidates all: free-ta beta": 0.556,
+	"placebo all-candidates all: mean games per side": [
+		46.2,
+		54.6
+	],
+	"placebo all-candidates pre: fixed-b beta": 0.09,
+	"placebo all-candidates pre: free-ta beta": 0.501,
+	"placebo all-candidates pre: mean games per side": [
+		46.7,
+		55.4
+	],
+	"placebo all-candidates post: fixed-b beta": 2.145,
+	"placebo all-candidates post: free-ta beta": 1.532,
+	"placebo all-candidates post: mean games per side": [
+		25.2,
+		23.0
+	],
+	"RTM slope implied for placebo blocks (<=2014)": 0.404
+}

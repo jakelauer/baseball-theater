@@ -116,7 +116,7 @@ def wp_pb(d: pd.DataFrame, rep: dict) -> None:
 	val_pb = float(ev[ev.pb == 1].dre.mean())
 	val_wp = float(ev[ev.wp == 1].dre.mean())
 	c = ev.groupby(["f2", "season"]).agg(pb=("pb", "sum"), wp=("wp", "sum"))
-	c = c.join(blk[["pitches", "n", "x", "baa", "runs"]], how="inner")
+	c = c.join(blk[["pitches", "n", "x", "baa", "runs"]].rename_axis(["f2", "season"]), how="inner")
 	c["cpart"] = (c.n - c.x) / c.pitches * 1000  # catcher's own fault per 1,000 pitches (Savant)
 	c["ppart"] = c.x / c.pitches * 1000  # difficulty of the pitches he caught (the pitchers')
 	out = {"n_catcher_seasons": int(len(c)), "value_pb": val_pb, "value_wp": val_wp,

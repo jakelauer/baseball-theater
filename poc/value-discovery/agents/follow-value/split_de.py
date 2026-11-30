@@ -129,8 +129,8 @@ def projection(x: pd.DataFrame, allocs: list[str], joint_s: float) -> pd.DataFra
 			q = pt.merge(rate, on=["season", "player"], how="left").fillna({"r": 0.0})
 			proj = proj + (q.r * q.n).groupby([q.season, q.team]).sum()
 		team[a] = proj.reindex(team.index).fillna(0.0) / team.n
-	team = team.reset_index()
-	return team[(team.season > 1998) & (team.season != 2020)]
+	team = lib.add_prev(team.reset_index())
+	return team[team.season != 2020]
 
 
 def invariance(x: pd.DataFrame, allocs: list[str], joint_s: float) -> dict:
@@ -138,8 +138,13 @@ def invariance(x: pd.DataFrame, allocs: list[str], joint_s: float) -> dict:
 	(all their pitchers); catcher's credited rate on his pitchers' quality in other seasons."""
 	out = {}
 	qual = {}
-	for who in ("pitcher", "catcher"):
-		g = x.groupby(["season", who]).agg(v=("v", "sum"), n=("n", "sum"))
+	# pitcher quality: his raw rate in other seasons (raw pitcher rates travel: T1). Catcher
+	# quality: his with-or-without-you deviation in other seasons, because a catcher's raw rate is
+	# mostly his staff's (T1: it does not travel for kbb and wpb).
+	wv = wowy(x).rename("v").reset_index()
+	wv["n"] = x.groupby(["season", "team", "pitcher", "catcher"]).n.sum().to_numpy()
+	for who, src in (("pitcher", x), ("catcher", wv)):
+		g = src.groupby(["season", who]).agg(v=("v", "sum"), n=("n", "sum"))
 		tot = g.groupby(level=who).transform("sum")
 		on = tot.n - g.n
 		qual[who] = ((tot.v - g.v) / on.where(on >= 200)).rename("q")
@@ -196,8 +201,9 @@ def main() -> None:
 		tr = team[team.season <= lib.TRAIN[1]]
 		te = team[team.season >= lib.TEST[0]]
 		res["T3_train"] = lib.roster_projection_score(tr, allocs, ref="s=0.5")
-		best = max(allocs, key=lambda a: res["T3_train"][a]["corr"])
+		best = max(allocs, key=lambda a: res["T3_train"][a]["partial"])
 		res["T3_train_best"] = best
+		res["T3_train_best_partial"] = max(allocs, key=lambda a: res["T3_train"][a]["partial"])
 		res["T3_test"] = lib.roster_projection_score(te, allocs, ref="s=0.5")
 		res["T2_invariance"] = invariance(x, ["s=0.0", "s=0.5", "s=1.0", "wowy_1", "joint"] + (["label"] if name == "wpb" else []), s_star)
 		results[name] = res

@@ -73,8 +73,14 @@
 			"prior_pit_per_800bf": -10.769554888146073,
 			"prior_fld_per_4000outs": -1.0485701032772456
 		},
+		"def_type": {
+			"k_bf": 400,
+			"k_outs": 4000,
+			"prior_pit_per_800bf": -6.276106570834488,
+			"prior_fld_per_4000outs": -1.8719639360887879
+		},
 		"comp_pit_nonbip": 400,
-		"comp_pit_bipres": 800,
+		"comp_pit_bipres": 6400,
 		"comp_fld_tz": 4000,
 		"comp_fld_cat": 4000
 	},

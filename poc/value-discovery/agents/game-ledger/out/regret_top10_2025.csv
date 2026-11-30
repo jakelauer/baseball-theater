@@ -1,0 +1,11 @@
+gid,inning,batter,pitcher,ev,runs,margin,regret
+SFN202506070,9,M. Chapman,P. Johnson,HR,2,1,0.901
+WAS202506190,11,J. Wood,S. Halvorsen,HR,2,1,0.844
+MIA202505190,9,J. Sanchez,D. Palencia,3B,2,1,0.821
+MIA202507180,10,K. Stowers,C. Estevez,HR,2,1,0.791
+BOS202507110,9,C. Rafaela,P. Fairbanks,HR,2,1,0.791
+COL202508010,9,B. Doyle,D. Santana,HR,2,1,0.791
+SFN202507080,9,P. Bailey,J. Romano,HR,3,1,0.773
+TOR202505030,9,D. Schneemann,Y. Garcia,HR,4,2,0.768
+SFN202504040,11,W. Adames,C. Vargas,1B9,2,1,0.765
+TEX202508130,9,K. Marte,P. Maton,HR,3,2,0.763

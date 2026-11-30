@@ -1,0 +1,9 @@
+fit 2016-19 n 319218 R2 of leftover value explained by leftover bases/outs: 0.898 leftover SD 0.2178 unassigned SD 0.0694
+HELD-OUT 2021-25 n 396396 R2 of leftover value explained by leftover bases/outs: 0.87 leftover SD 0.2091 unassigned SD 0.0753
+team-season SUM of what rule leaves with nobody (runs), held-out: mean 6.14 SD 11.64 n 150 | team-season sum of actual leftover SD 18.5
+mean unassigned per PA held out 0.002321649622339695
+identity check: leftover sums to ~0 by cell in fit seasons: 2.9964919434632975e-13
+identity check: leftover sums to ~0 by cell in fit seasons: 2.9964919434632975e-13
+IN-SAMPLE (fit seasons) team-season sum of unassigned remainder: mean -0.0 SD 18.95 n 120
+held-out, mean removed: SD 11.64
+regression weights (runs per leftover base/out): {'g1o0': np.float64(0.268), 'o1o0': np.float64(-0.507), 'g1o1': np.float64(0.254), 'o1o1': np.float64(-0.276), 'g1o2': np.float64(0.268), 'o1o2': np.float64(-0.107), 'g2o0': np.float64(0.26), 'o2o0': np.float64(-0.75), 'g2o1': np.float64(0.22), 'o2o1': np.float64(-0.484), 'g2o2': np.float64(0.531), 'o2o2': np.float64(-0.09), 'g3o0': np.float64(0.325), 'o3o0': np.float64(-1.113), 'g3o1': np.float64(0.732), 'o3o1': np.float64(-0.565), 'g3o2': np.float64(0.93), 'o3o2': np.float64(-0.165), 'gbo0': np.float64(0.22), 'obo0': np.float64(-0.388), 'gbo1': np.float64(0.221), 'obo1': np.float64(-0.207), 'gbo2': np.float64(0.144), 'obo2': np.float64(0.037)}

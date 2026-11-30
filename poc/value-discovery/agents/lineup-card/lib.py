@@ -97,9 +97,8 @@ class Data:
 
 def oof(a: np.ndarray) -> np.ndarray:
 	"""Out-of-fold sums along the last axis: entry k holds the total of folds != k."""
-	out = a.sum(axis=-1, keepdims=True) - a
-	# circularity check (P2 step 9): entry k must not move when fold k's own data changes
-	return out
+	# circularity (P2 step 9) is verified by check_leak.py: entry k does not move when fold k's own games change
+	return a.sum(axis=-1, keepdims=True) - a
 
 
 def rows_by(df: pd.DataFrame, keys: list[str], cols: list[str], split: str = "fold", nsplit: int = NFOLD) -> tuple[pd.DataFrame, dict[str, np.ndarray]]:

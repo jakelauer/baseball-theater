@@ -3,44 +3,104 @@
 		"opportunity": "opp_st",
 		"league_sd_note": "rates are runs per opportunity",
 		"joint_train": {
-			"pitcher": {
-				"var": 5.8217e-06,
-				"sd": 0.0024128,
-				"players": 1176,
-				"split_half_corr": 0.30512
+			"context": {
+				"pitcher": {
+					"var": 5.6213e-06,
+					"sd": 0.0023709,
+					"players": 1176,
+					"split_half_corr": 0.27755
+				},
+				"catcher": {
+					"var": 3.6814e-06,
+					"sd": 0.0019187,
+					"players": 219,
+					"split_half_corr": 0.36819
+				},
+				"catcher_share": {
+					"share": 0.39573,
+					"ci90": [
+						0.27608,
+						0.5091
+					]
+				}
 			},
-			"catcher": {
-				"var": 3.0056e-06,
-				"sd": 0.0017337,
-				"players": 219,
-				"split_half_corr": 0.52225
+			"no_context": {
+				"pitcher": {
+					"var": 5.8217e-06,
+					"sd": 0.0024128,
+					"players": 1176,
+					"split_half_corr": 0.30512
+				},
+				"catcher": {
+					"var": 3.0056e-06,
+					"sd": 0.0017337,
+					"players": 219,
+					"split_half_corr": 0.52225
+				},
+				"catcher_share": {
+					"share": 0.34049,
+					"ci90": [
+						0.26835,
+						0.41616
+					]
+				}
 			},
 			"catcher_share": {
-				"share": 0.34049,
+				"share": 0.39573,
 				"ci90": [
-					0.26835,
-					0.41616
+					0.27608,
+					0.5091
 				]
 			}
 		},
 		"joint_test": {
-			"pitcher": {
-				"var": 5.8014e-06,
-				"sd": 0.0024086,
-				"players": 887,
-				"split_half_corr": 0.28536
+			"context": {
+				"pitcher": {
+					"var": 5.9902e-06,
+					"sd": 0.0024475,
+					"players": 887,
+					"split_half_corr": 0.27457
+				},
+				"catcher": {
+					"var": 3.322e-06,
+					"sd": 0.0018226,
+					"players": 171,
+					"split_half_corr": 0.2878
+				},
+				"catcher_share": {
+					"share": 0.35674,
+					"ci90": [
+						0.23319,
+						0.48034
+					]
+				}
 			},
-			"catcher": {
-				"var": 2.1641e-06,
-				"sd": 0.0014711,
-				"players": 171,
-				"split_half_corr": 0.40112
+			"no_context": {
+				"pitcher": {
+					"var": 5.8014e-06,
+					"sd": 0.0024086,
+					"players": 887,
+					"split_half_corr": 0.28536
+				},
+				"catcher": {
+					"var": 2.1641e-06,
+					"sd": 0.0014711,
+					"players": 171,
+					"split_half_corr": 0.40112
+				},
+				"catcher_share": {
+					"share": 0.27168,
+					"ci90": [
+						0.19018,
+						0.36908
+					]
+				}
 			},
 			"catcher_share": {
-				"share": 0.27168,
+				"share": 0.35674,
 				"ci90": [
-					0.19018,
-					0.36908
+					0.23319,
+					0.48034
 				]
 			}
 		},
@@ -315,17 +375,17 @@
 				]
 			},
 			"joint": {
-				"corr": 0.22275,
+				"corr": 0.23213,
 				"corr_ci90": [
-					0.14414,
-					0.30522
+					0.15162,
+					0.31254
 				],
-				"slope": 0.22046,
+				"slope": 0.23068,
 				"team_seasons": 480,
-				"corr_minus_ref": -0.023189,
+				"corr_minus_ref": -0.013812,
 				"diff_ci90": [
-					-0.042784,
-					-0.0027111
+					-0.02705,
+					-0.00044703
 				]
 			}
 		},
@@ -514,17 +574,17 @@
 				]
 			},
 			"joint": {
-				"corr": 0.1363,
+				"corr": 0.13583,
 				"corr_ci90": [
-					0.033225,
-					0.23939
+					0.032596,
+					0.23717
 				],
-				"slope": 0.13225,
+				"slope": 0.13167,
 				"team_seasons": 300,
-				"corr_minus_ref": 0.0042166,
+				"corr_minus_ref": 0.0037461,
 				"diff_ci90": [
-					-0.018961,
-					0.028194
+					-0.011758,
+					0.019662
 				]
 			}
 		},
@@ -563,10 +623,10 @@
 					"n": 6772
 				},
 				"joint": {
-					"slope": 0.31085,
+					"slope": 0.28482,
 					"ci90": [
-						0.25353,
-						0.38063
+						0.2323,
+						0.34875
 					],
 					"n": 6772
 				}
@@ -605,10 +665,10 @@
 					"n": 2362
 				},
 				"joint": {
-					"slope": 0.16108,
+					"slope": 0.18721,
 					"ci90": [
-						0.12219,
-						0.19756
+						0.14201,
+						0.22961
 					],
 					"n": 2362
 				}
@@ -619,44 +679,104 @@
 		"opportunity": "opp_st",
 		"league_sd_note": "rates are runs per opportunity",
 		"joint_train": {
-			"pitcher": {
-				"var": 1.0427e-06,
-				"sd": 0.0010211,
-				"players": 1176,
-				"split_half_corr": 0.32457
+			"context": {
+				"pitcher": {
+					"var": 1.1205e-06,
+					"sd": 0.0010585,
+					"players": 1176,
+					"split_half_corr": 0.32769
+				},
+				"catcher": {
+					"var": 1.3618e-07,
+					"sd": 0.00036903,
+					"players": 219,
+					"split_half_corr": 0.13136
+				},
+				"catcher_share": {
+					"share": 0.10837,
+					"ci90": [
+						0.01856,
+						0.20823
+					]
+				}
 			},
-			"catcher": {
-				"var": 7.0092e-08,
-				"sd": 0.00026475,
-				"players": 219,
-				"split_half_corr": 0.051089
+			"no_context": {
+				"pitcher": {
+					"var": 1.0427e-06,
+					"sd": 0.0010211,
+					"players": 1176,
+					"split_half_corr": 0.32457
+				},
+				"catcher": {
+					"var": 7.0092e-08,
+					"sd": 0.00026475,
+					"players": 219,
+					"split_half_corr": 0.051089
+				},
+				"catcher_share": {
+					"share": 0.062988,
+					"ci90": [
+						0.0052459,
+						0.12476
+					]
+				}
 			},
 			"catcher_share": {
-				"share": 0.062988,
+				"share": 0.10837,
 				"ci90": [
-					0.0052459,
-					0.12476
+					0.01856,
+					0.20823
 				]
 			}
 		},
 		"joint_test": {
-			"pitcher": {
-				"var": 7.0923e-07,
-				"sd": 0.00084216,
-				"players": 887,
-				"split_half_corr": 0.13876
+			"context": {
+				"pitcher": {
+					"var": 6.8514e-07,
+					"sd": 0.00082773,
+					"players": 887,
+					"split_half_corr": 0.11968
+				},
+				"catcher": {
+					"var": 9.4045e-08,
+					"sd": 0.00030667,
+					"players": 171,
+					"split_half_corr": 0.052657
+				},
+				"catcher_share": {
+					"share": 0.1207,
+					"ci90": [
+						0.0,
+						0.43749
+					]
+				}
 			},
-			"catcher": {
-				"var": 2.6575e-07,
-				"sd": 0.00051551,
-				"players": 171,
-				"split_half_corr": 0.22452
+			"no_context": {
+				"pitcher": {
+					"var": 7.0923e-07,
+					"sd": 0.00084216,
+					"players": 887,
+					"split_half_corr": 0.13876
+				},
+				"catcher": {
+					"var": 2.6575e-07,
+					"sd": 0.00051551,
+					"players": 171,
+					"split_half_corr": 0.22452
+				},
+				"catcher_share": {
+					"share": 0.27257,
+					"ci90": [
+						0.12378,
+						0.51354
+					]
+				}
 			},
 			"catcher_share": {
-				"share": 0.27257,
+				"share": 0.1207,
 				"ci90": [
-					0.12378,
-					0.51354
+					0.0,
+					0.43749
 				]
 			}
 		},
@@ -931,17 +1051,17 @@
 				]
 			},
 			"joint": {
-				"corr": 0.1654,
+				"corr": 0.16967,
 				"corr_ci90": [
-					0.082528,
-					0.23587
+					0.087271,
+					0.23926
 				],
-				"slope": 0.14246,
+				"slope": 0.14958,
 				"team_seasons": 480,
-				"corr_minus_ref": -0.017287,
+				"corr_minus_ref": -0.013018,
 				"diff_ci90": [
-					-0.053708,
-					0.020535
+					-0.0463,
+					0.021248
 				]
 			}
 		},
@@ -1130,17 +1250,17 @@
 				]
 			},
 			"joint": {
-				"corr": 0.2588,
+				"corr": 0.25834,
 				"corr_ci90": [
-					0.15256,
-					0.35714
+					0.15001,
+					0.3584
 				],
-				"slope": 0.2744,
+				"slope": 0.27686,
 				"team_seasons": 300,
-				"corr_minus_ref": 0.075523,
+				"corr_minus_ref": 0.075063,
 				"diff_ci90": [
-					-0.032819,
-					0.16364
+					-0.025209,
+					0.15361
 				]
 			}
 		},
@@ -1179,10 +1299,10 @@
 					"n": 6772
 				},
 				"joint": {
-					"slope": 0.25187,
+					"slope": 0.23967,
 					"ci90": [
-						0.13302,
-						0.36413
+						0.12658,
+						0.34649
 					],
 					"n": 6772
 				}
@@ -1221,10 +1341,10 @@
 					"n": 2362
 				},
 				"joint": {
-					"slope": 0.020991,
+					"slope": 0.036114,
 					"ci90": [
-						0.014132,
-						0.026821
+						0.024314,
+						0.046143
 					],
 					"n": 2362
 				}
@@ -1235,44 +1355,104 @@
 		"opportunity": "opp_st",
 		"league_sd_note": "rates are runs per opportunity",
 		"joint_train": {
-			"pitcher": {
-				"var": 8.6506e-06,
-				"sd": 0.0029412,
-				"players": 1176,
-				"split_half_corr": 0.36034
+			"context": {
+				"pitcher": {
+					"var": 8.595e-06,
+					"sd": 0.0029317,
+					"players": 1176,
+					"split_half_corr": 0.33469
+				},
+				"catcher": {
+					"var": 4.0443e-06,
+					"sd": 0.0020111,
+					"players": 219,
+					"split_half_corr": 0.34473
+				},
+				"catcher_share": {
+					"share": 0.31998,
+					"ci90": [
+						0.20352,
+						0.42701
+					]
+				}
 			},
-			"catcher": {
-				"var": 3.6341e-06,
-				"sd": 0.0019063,
-				"players": 219,
-				"split_half_corr": 0.50238
+			"no_context": {
+				"pitcher": {
+					"var": 8.6506e-06,
+					"sd": 0.0029412,
+					"players": 1176,
+					"split_half_corr": 0.36034
+				},
+				"catcher": {
+					"var": 3.6341e-06,
+					"sd": 0.0019063,
+					"players": 219,
+					"split_half_corr": 0.50238
+				},
+				"catcher_share": {
+					"share": 0.29582,
+					"ci90": [
+						0.23425,
+						0.36263
+					]
+				}
 			},
 			"catcher_share": {
-				"share": 0.29582,
+				"share": 0.31998,
 				"ci90": [
-					0.23425,
-					0.36263
+					0.20352,
+					0.42701
 				]
 			}
 		},
 		"joint_test": {
-			"pitcher": {
-				"var": 7.5482e-06,
-				"sd": 0.0027474,
-				"players": 887,
-				"split_half_corr": 0.29203
+			"context": {
+				"pitcher": {
+					"var": 7.6027e-06,
+					"sd": 0.0027573,
+					"players": 887,
+					"split_half_corr": 0.27207
+				},
+				"catcher": {
+					"var": 2.7554e-06,
+					"sd": 0.0016599,
+					"players": 171,
+					"split_half_corr": 0.20269
+				},
+				"catcher_share": {
+					"share": 0.26601,
+					"ci90": [
+						0.12138,
+						0.39204
+					]
+				}
 			},
-			"catcher": {
-				"var": 2.4542e-06,
-				"sd": 0.0015666,
-				"players": 171,
-				"split_half_corr": 0.39236
+			"no_context": {
+				"pitcher": {
+					"var": 7.5482e-06,
+					"sd": 0.0027474,
+					"players": 887,
+					"split_half_corr": 0.29203
+				},
+				"catcher": {
+					"var": 2.4542e-06,
+					"sd": 0.0015666,
+					"players": 171,
+					"split_half_corr": 0.39236
+				},
+				"catcher_share": {
+					"share": 0.24536,
+					"ci90": [
+						0.16692,
+						0.32912
+					]
+				}
 			},
 			"catcher_share": {
-				"share": 0.24536,
+				"share": 0.26601,
 				"ci90": [
-					0.16692,
-					0.32912
+					0.12138,
+					0.39204
 				]
 			}
 		},
@@ -1547,17 +1727,17 @@
 				]
 			},
 			"joint": {
-				"corr": 0.23227,
+				"corr": 0.2376,
 				"corr_ci90": [
-					0.14995,
-					0.31031
+					0.15625,
+					0.31628
 				],
-				"slope": 0.23194,
+				"slope": 0.23789,
 				"team_seasons": 480,
-				"corr_minus_ref": -0.035416,
+				"corr_minus_ref": -0.030088,
 				"diff_ci90": [
-					-0.063296,
-					-0.0094437
+					-0.055011,
+					-0.0072431
 				]
 			}
 		},
@@ -1746,17 +1926,17 @@
 				]
 			},
 			"joint": {
-				"corr": 0.16669,
+				"corr": 0.16538,
 				"corr_ci90": [
-					0.068905,
-					0.25589
+					0.066881,
+					0.25525
 				],
-				"slope": 0.15936,
+				"slope": 0.15748,
 				"team_seasons": 300,
-				"corr_minus_ref": 0.019122,
+				"corr_minus_ref": 0.017816,
 				"diff_ci90": [
-					-0.020255,
-					0.05697
+					-0.016874,
+					0.050712
 				]
 			}
 		},
@@ -1795,10 +1975,10 @@
 					"n": 6772
 				},
 				"joint": {
-					"slope": 0.37092,
+					"slope": 0.35819,
 					"ci90": [
-						0.30824,
-						0.43524
+						0.29766,
+						0.42031
 					],
 					"n": 6772
 				}
@@ -1837,10 +2017,10 @@
 					"n": 2362
 				},
 				"joint": {
-					"slope": 0.1396,
+					"slope": 0.151,
 					"ci90": [
-						0.11155,
-						0.16461
+						0.12066,
+						0.17805
 					],
 					"n": 2362
 				}
@@ -1851,44 +2031,104 @@
 		"opportunity": "opp_on",
 		"league_sd_note": "rates are runs per opportunity",
 		"joint_train": {
-			"pitcher": {
-				"var": 6.1816e-06,
-				"sd": 0.0024863,
-				"players": 1073,
-				"split_half_corr": 0.50082
+			"context": {
+				"pitcher": {
+					"var": 6.6033e-06,
+					"sd": 0.0025697,
+					"players": 1073,
+					"split_half_corr": 0.49417
+				},
+				"catcher": {
+					"var": 1.1533e-06,
+					"sd": 0.0010739,
+					"players": 212,
+					"split_half_corr": 0.40556
+				},
+				"catcher_share": {
+					"share": 0.14868,
+					"ci90": [
+						0.090404,
+						0.20205
+					]
+				}
 			},
-			"catcher": {
-				"var": 1.737e-06,
-				"sd": 0.001318,
-				"players": 212,
-				"split_half_corr": 0.46828
+			"no_context": {
+				"pitcher": {
+					"var": 6.1816e-06,
+					"sd": 0.0024863,
+					"players": 1073,
+					"split_half_corr": 0.50082
+				},
+				"catcher": {
+					"var": 1.737e-06,
+					"sd": 0.001318,
+					"players": 212,
+					"split_half_corr": 0.46828
+				},
+				"catcher_share": {
+					"share": 0.21936,
+					"ci90": [
+						0.17428,
+						0.26671
+					]
+				}
 			},
 			"catcher_share": {
-				"share": 0.21936,
+				"share": 0.14868,
 				"ci90": [
-					0.17428,
-					0.26671
+					0.090404,
+					0.20205
 				]
 			}
 		},
 		"joint_test": {
-			"pitcher": {
-				"var": 6.7805e-06,
-				"sd": 0.0026039,
-				"players": 774,
-				"split_half_corr": 0.43476
+			"context": {
+				"pitcher": {
+					"var": 6.7446e-06,
+					"sd": 0.002597,
+					"players": 774,
+					"split_half_corr": 0.40694
+				},
+				"catcher": {
+					"var": 1.3974e-06,
+					"sd": 0.0011821,
+					"players": 162,
+					"split_half_corr": 0.32684
+				},
+				"catcher_share": {
+					"share": 0.17163,
+					"ci90": [
+						0.089206,
+						0.24987
+					]
+				}
 			},
-			"catcher": {
-				"var": 1.5435e-06,
-				"sd": 0.0012424,
-				"players": 162,
-				"split_half_corr": 0.47931
+			"no_context": {
+				"pitcher": {
+					"var": 6.7805e-06,
+					"sd": 0.0026039,
+					"players": 774,
+					"split_half_corr": 0.43476
+				},
+				"catcher": {
+					"var": 1.5435e-06,
+					"sd": 0.0012424,
+					"players": 162,
+					"split_half_corr": 0.47931
+				},
+				"catcher_share": {
+					"share": 0.18543,
+					"ci90": [
+						0.13634,
+						0.23997
+					]
+				}
 			},
 			"catcher_share": {
-				"share": 0.18543,
+				"share": 0.17163,
 				"ci90": [
-					0.13634,
-					0.23997
+					0.089206,
+					0.24987
 				]
 			}
 		},
@@ -2163,17 +2403,17 @@
 				]
 			},
 			"joint": {
-				"corr": 0.34447,
+				"corr": 0.33026,
 				"corr_ci90": [
-					0.27815,
-					0.40622
+					0.26249,
+					0.39236
 				],
-				"slope": 0.34491,
+				"slope": 0.31994,
 				"team_seasons": 480,
-				"corr_minus_ref": -0.025312,
+				"corr_minus_ref": -0.039523,
 				"diff_ci90": [
-					-0.057959,
-					0.0058875
+					-0.081176,
+					-0.0017097
 				]
 			},
 			"label": {
@@ -2376,17 +2616,17 @@
 				]
 			},
 			"joint": {
-				"corr": 0.25929,
+				"corr": 0.25851,
 				"corr_ci90": [
-					0.17065,
-					0.35039
+					0.16847,
+					0.34948
 				],
-				"slope": 0.2299,
+				"slope": 0.22313,
 				"team_seasons": 300,
-				"corr_minus_ref": 0.024566,
+				"corr_minus_ref": 0.023781,
 				"diff_ci90": [
-					-0.033832,
-					0.07466
+					-0.045645,
+					0.086921
 				]
 			},
 			"label": {
@@ -2439,10 +2679,10 @@
 					"n": 5004
 				},
 				"joint": {
-					"slope": 0.52994,
+					"slope": 0.57792,
 					"ci90": [
-						0.45096,
-						0.61089
+						0.49179,
+						0.6662
 					],
 					"n": 5004
 				},
@@ -2489,10 +2729,10 @@
 					"n": 2289
 				},
 				"joint": {
-					"slope": 0.13373,
+					"slope": 0.090645,
 					"ci90": [
-						0.11523,
-						0.15305
+						0.078103,
+						0.10373
 					],
 					"n": 2289
 				},
@@ -2511,44 +2751,104 @@
 		"opportunity": "pa_kbb",
 		"league_sd_note": "rates are runs per opportunity",
 		"joint_train": {
-			"pitcher": {
-				"var": 0.00020567,
-				"sd": 0.014341,
-				"players": 1169,
-				"split_half_corr": 0.8671
+			"context": {
+				"pitcher": {
+					"var": 0.00021243,
+					"sd": 0.014575,
+					"players": 1169,
+					"split_half_corr": 0.86391
+				},
+				"catcher": {
+					"var": 3.5401e-05,
+					"sd": 0.0059498,
+					"players": 225,
+					"split_half_corr": 0.52492
+				},
+				"catcher_share": {
+					"share": 0.14284,
+					"ci90": [
+						0.11857,
+						0.17181
+					]
+				}
 			},
-			"catcher": {
-				"var": 6.1569e-05,
-				"sd": 0.0078466,
-				"players": 225,
-				"split_half_corr": 0.67092
+			"no_context": {
+				"pitcher": {
+					"var": 0.00020567,
+					"sd": 0.014341,
+					"players": 1169,
+					"split_half_corr": 0.8671
+				},
+				"catcher": {
+					"var": 6.1569e-05,
+					"sd": 0.0078466,
+					"players": 225,
+					"split_half_corr": 0.67092
+				},
+				"catcher_share": {
+					"share": 0.23039,
+					"ci90": [
+						0.2047,
+						0.26205
+					]
+				}
 			},
 			"catcher_share": {
-				"share": 0.23039,
+				"share": 0.14284,
 				"ci90": [
-					0.2047,
-					0.26205
+					0.11857,
+					0.17181
 				]
 			}
 		},
 		"joint_test": {
-			"pitcher": {
-				"var": 0.00028491,
-				"sd": 0.016879,
-				"players": 920,
-				"split_half_corr": 0.80015
+			"context": {
+				"pitcher": {
+					"var": 0.00028853,
+					"sd": 0.016986,
+					"players": 920,
+					"split_half_corr": 0.78294
+				},
+				"catcher": {
+					"var": 3.3885e-05,
+					"sd": 0.0058211,
+					"players": 175,
+					"split_half_corr": 0.29649
+				},
+				"catcher_share": {
+					"share": 0.1051,
+					"ci90": [
+						0.085616,
+						0.12323
+					]
+				}
 			},
-			"catcher": {
-				"var": 0.0001204,
-				"sd": 0.010973,
-				"players": 175,
-				"split_half_corr": 0.64471
+			"no_context": {
+				"pitcher": {
+					"var": 0.00028491,
+					"sd": 0.016879,
+					"players": 920,
+					"split_half_corr": 0.80015
+				},
+				"catcher": {
+					"var": 0.0001204,
+					"sd": 0.010973,
+					"players": 175,
+					"split_half_corr": 0.64471
+				},
+				"catcher_share": {
+					"share": 0.29706,
+					"ci90": [
+						0.26643,
+						0.32715
+					]
+				}
 			},
 			"catcher_share": {
-				"share": 0.29706,
+				"share": 0.1051,
 				"ci90": [
-					0.26643,
-					0.32715
+					0.085616,
+					0.12323
 				]
 			}
 		},
@@ -2823,21 +3123,21 @@
 				]
 			},
 			"joint": {
-				"corr": 0.70859,
+				"corr": 0.70482,
 				"corr_ci90": [
-					0.6681,
-					0.74215
+					0.66329,
+					0.73897
 				],
-				"slope": 0.7681,
+				"slope": 0.743,
 				"team_seasons": 480,
-				"corr_minus_ref": 0.022133,
+				"corr_minus_ref": 0.018366,
 				"diff_ci90": [
-					0.0052616,
-					0.037879
+					-0.002611,
+					0.038547
 				]
 			}
 		},
-		"T3_train_best": "joint",
+		"T3_train_best": "s=0.3",
 		"T3_test": {
 			"s=0.0": {
 				"corr": 0.73648,
@@ -3022,17 +3322,17 @@
 				]
 			},
 			"joint": {
-				"corr": 0.7425,
+				"corr": 0.74443,
 				"corr_ci90": [
-					0.70239,
-					0.78033
+					0.70439,
+					0.78257
 				],
-				"slope": 0.85534,
+				"slope": 0.8347,
 				"team_seasons": 300,
-				"corr_minus_ref": 0.047115,
+				"corr_minus_ref": 0.049052,
 				"diff_ci90": [
-					0.019751,
-					0.077546
+					0.015786,
+					0.086859
 				]
 			}
 		},
@@ -3071,10 +3371,10 @@
 					"n": 7152
 				},
 				"joint": {
-					"slope": 0.81084,
+					"slope": 0.90307,
 					"ci90": [
-						0.74791,
-						0.86553
+						0.83298,
+						0.96398
 					],
 					"n": 7152
 				}
@@ -3113,10 +3413,10 @@
 					"n": 2384
 				},
 				"joint": {
-					"slope": 0.2329,
+					"slope": 0.1444,
 					"ci90": [
-						0.2228,
-						0.24367
+						0.13814,
+						0.15108
 					],
 					"n": 2384
 				}

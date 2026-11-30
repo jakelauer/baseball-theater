@@ -129,8 +129,8 @@ def project(team: pd.DataFrame, credit_fn, allocs: list[str]) -> pd.DataFrame:
 		r["season"] += 1
 		q = pt.merge(r, on=["season", "player"], how="left").fillna({"r": 0.0})
 		t[al] = (q.r * q.o).groupby([q.season, q.team]).sum().reindex(t.index).fillna(0.0) / t.n
-	t = t.reset_index()
-	return t[(t.season > 1998) & (t.season != 2020)]
+	t = lib.add_prev(t.reset_index())
+	return t[t.season != 2020]
 
 
 def run_a() -> dict:
@@ -164,9 +164,9 @@ def run_a() -> dict:
 		return cr, cr[["season", "team", "player", "o"]]
 	t = project(team, credit_fn, allocs)
 	res["T3_train"] = lib.roster_projection_score(t[t.season <= lib.TRAIN[1]], allocs, ref="s=0.5")
-	res["T3_train_best"] = max(allocs, key=lambda x: res["T3_train"][x]["corr"])
+	res["T3_train_best"] = max(allocs, key=lambda x: res["T3_train"][x]["partial"])
 	res["T3_test"] = lib.roster_projection_score(t[t.season >= lib.TEST[0]], allocs, ref="s=0.5")
-	print("A T3 best train", res["T3_train_best"], {x: round(res["T3_test"][x]["corr"], 3) for x in allocs}, flush=True)
+	print("A T3 best train", res["T3_train_best"], {x: round(res["T3_test"][x]["partial"], 3) for x in allocs}, flush=True)
 	return res
 
 
@@ -220,8 +220,8 @@ def run_b() -> dict:
 	tt = project(t, lambda al: (credit(al), credit(al)[["season", "team", "player", "o"]]), list(allocs))
 	res["T3_train"] = lib.roster_projection_score(tt[tt.season <= lib.TRAIN[1]], list(allocs), ref="own_0_0")
 	res["T3_test"] = lib.roster_projection_score(tt[tt.season >= lib.TEST[0]], list(allocs), ref="own_0_0")
-	res["T3_train_best"] = max(allocs, key=lambda x: res["T3_train"][x]["corr"])
-	print("B T3 best train", res["T3_train_best"], {x: round(res["T3_test"][x]["corr"], 3) for x in allocs}, flush=True)
+	res["T3_train_best"] = max(allocs, key=lambda x: res["T3_train"][x]["partial"])
+	print("B T3 best train", res["T3_train_best"], {x: round(res["T3_test"][x]["partial"], 3) for x in allocs}, flush=True)
 	return res
 
 

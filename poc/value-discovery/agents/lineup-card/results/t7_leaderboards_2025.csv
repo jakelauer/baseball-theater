@@ -1,0 +1,51 @@
+board,side,player,team,pos,starts,lineup_card_runs,event_credit_runs_same_scale
+batting: runs per 150 starts vs the teammates who filled in,top,Corey Seager,TEX,0,102,13.9,31.3
+batting: runs per 150 starts vs the teammates who filled in,top,Lars Nootbaar,SLN,0,130,11.1,0.3
+batting: runs per 150 starts vs the teammates who filled in,top,Brandon Lowe,TBA,0,128,10.3,9.3
+batting: runs per 150 starts vs the teammates who filled in,top,Carlos Narváez,BOS,0,108,9.7,-1.3
+batting: runs per 150 starts vs the teammates who filled in,top,Andrew Benintendi,CHA,0,111,9.6,6.9
+batting: runs per 150 starts vs the teammates who filled in,top,J. T. Realmuto,PHI,0,133,9.4,-9.4
+batting: runs per 150 starts vs the teammates who filled in,top,Cedric Mullins,BAL/NYN,0,122,9.4,-1.6
+batting: runs per 150 starts vs the teammates who filled in,top,Josh Lowe,TBA,0,101,8.2,-13.6
+batting: runs per 150 starts vs the teammates who filled in,top,Kyle Stowers,MIA,0,104,7.0,38.6
+batting: runs per 150 starts vs the teammates who filled in,top,Adam Frazier,KCA/PIT,0,111,7.0,-15.2
+batting: runs per 150 starts vs the teammates who filled in,bottom,Austin Wells,NYA,0,112,-4.4,-7.3
+batting: runs per 150 starts vs the teammates who filled in,bottom,Junior Caminero,TBA,0,152,-4.9,20.6
+batting: runs per 150 starts vs the teammates who filled in,bottom,Kyle Isbel,KCA,0,118,-5.7,-19.4
+batting: runs per 150 starts vs the teammates who filled in,bottom,Ke'Bryan Hayes,CIN/PIT,0,144,-6.3,-29.6
+batting: runs per 150 starts vs the teammates who filled in,bottom,Austin Riley,ATL,0,102,-6.9,-5.4
+batting: runs per 150 starts vs the teammates who filled in,bottom,Carlos Correa,HOU/MIN,0,142,-7.1,-3.7
+batting: runs per 150 starts vs the teammates who filled in,bottom,Wilmer Flores,SFN,0,106,-7.8,-11.4
+batting: runs per 150 starts vs the teammates who filled in,bottom,Nick Castellanos,PHI,0,142,-9.8,-10.1
+batting: runs per 150 starts vs the teammates who filled in,bottom,Willi Castro,CHN/MIN,0,110,-9.9,-14.2
+batting: runs per 150 starts vs the teammates who filled in,bottom,Jackson Chourio,MIL,0,131,-11.4,13.9
+fielding 3-9 (bip model): runs per 150 starts,top,Nick Kurtz,ATH,3,111,1.1,-1.0
+fielding 3-9 (bip model): runs per 150 starts,top,Tyler Soderstrom,ATH,7,100,0.9,18.4
+fielding 3-9 (bip model): runs per 150 starts,top,Ketel Marte,ARI,4,100,0.7,6.0
+fielding 3-9 (bip model): runs per 150 starts,top,Ty France,MIN/TOR,3,108,0.7,10.6
+fielding 3-9 (bip model): runs per 150 starts,top,Corbin Carroll,ARI,9,132,0.7,14.5
+fielding 3-9 (bip model): runs per 150 starts,top,Andy Pages,LAN,8,117,0.6,6.2
+fielding 3-9 (bip model): runs per 150 starts,top,Bryan Reynolds,PIT,9,117,0.6,17.1
+fielding 3-9 (bip model): runs per 150 starts,top,Josh Naylor,ARI/SEA,3,124,0.5,7.4
+fielding 3-9 (bip model): runs per 150 starts,top,Maikel García,KCA,5,130,0.5,9.5
+fielding 3-9 (bip model): runs per 150 starts,top,Jeremy Peña,HOU,6,120,0.5,7.4
+fielding 3-9 (bip model): runs per 150 starts,bottom,Lourdes Gurriel,ARI,7,114,-0.5,0.3
+fielding 3-9 (bip model): runs per 150 starts,bottom,Cedric Mullins,BAL/NYN,8,120,-0.5,-1.9
+fielding 3-9 (bip model): runs per 150 starts,bottom,Junior Caminero,TBA,5,146,-0.5,-3.5
+fielding 3-9 (bip model): runs per 150 starts,bottom,Jacob Young,WAS,8,105,-0.5,11.4
+fielding 3-9 (bip model): runs per 150 starts,bottom,Jordan Walker,SLN,9,101,-0.5,-16.3
+fielding 3-9 (bip model): runs per 150 starts,bottom,Brenton Doyle,COL,8,125,-0.5,-6.0
+fielding 3-9 (bip model): runs per 150 starts,bottom,Cam Smith,HOU,9,122,-0.5,4.4
+fielding 3-9 (bip model): runs per 150 starts,bottom,Gleyber Torres,DET,4,134,-0.6,-4.5
+fielding 3-9 (bip model): runs per 150 starts,bottom,Kyle Tucker,CHN,9,115,-0.8,7.8
+fielding 3-9 (bip model): runs per 150 starts,bottom,Jarren Duran,BOS,7,129,-0.9,2.6
+catcher run prevention (def model): runs per 120 starts,top,Henry Davis,PIT,2,74,2.0,0.5
+catcher run prevention (def model): runs per 120 starts,top,Yainer Diaz,HOU,2,111,1.4,-0.8
+catcher run prevention (def model): runs per 120 starts,top,Freddy Fermin,KCA/SDN,2,89,1.3,2.0
+catcher run prevention (def model): runs per 120 starts,top,Danny Jansen,MIL/TBA,2,82,1.0,-0.1
+catcher run prevention (def model): runs per 120 starts,top,Riley Adams,WAS,2,73,0.8,2.5
+catcher run prevention (def model): runs per 120 starts,bottom,Hunter Goodman,COL,2,97,-0.9,-2.9
+catcher run prevention (def model): runs per 120 starts,bottom,Shea Langeliers,ATH,2,104,-1.0,-2.5
+catcher run prevention (def model): runs per 120 starts,bottom,Will Smith,LAN,2,97,-1.0,1.3
+catcher run prevention (def model): runs per 120 starts,bottom,Salvador Pérez,KCA,2,89,-1.3,2.2
+catcher run prevention (def model): runs per 120 starts,bottom,Joey Bart,PIT,2,76,-2.4,-0.2

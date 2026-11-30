@@ -1,0 +1,38 @@
+{
+	"real": {
+		"D same team": {
+			"n": 5526,
+			"yty_r": 0.108,
+			"ci": [
+				0.081,
+				0.136
+			],
+			"cov_x1e6": 0.844
+		},
+		"D changed team": {
+			"n": 1360,
+			"yty_r": 0.127,
+			"ci": [
+				0.068,
+				0.186
+			],
+			"cov_x1e6": 1.055
+		}
+	},
+	"A": {
+		"same team r mean": 0.094,
+		"changed team r mean": 0.094,
+		"changed range": [
+			0.036,
+			0.126
+		]
+	},
+	"B": {
+		"same team r mean": 0.001,
+		"changed team r mean": 0.006,
+		"changed range": [
+			-0.051,
+			0.042
+		]
+	}
+}

@@ -21,3 +21,87 @@ test run values by outs: {'sb': {0: 0.266, 1: 0.178, 2: 0.099}, 'cs': {0: -0.625
   catcher  tau=0.00092  raw split-half r=0.178  levels=200  lambda=6017
   batter   tau=0.00062  raw split-half r=0.026  levels=976  lambda=13470
   bteam    tau=0.00065  raw split-half r=0.047  levels=510  lambda=12024
+
+[train running-game runs per opportunity (offense +)] mean -0.0010  n=748244
+  runner   tau=0.00368  raw split-half r=0.419  levels=1215  lambda=467
+  pitcher  tau=0.00343  raw split-half r=0.409  levels=1052  lambda=538
+  catcher  tau=0.00283  raw split-half r=0.685  levels=200  lambda=792
+  batter   tau=0.00154  raw split-half r=0.116  levels=976  lambda=2658
+  bteam    tau=0.00089  raw split-half r=0.068  levels=510  lambda=8006
+  train attempt: pitcher share 0.85 [0.80, 0.91]  (tau_p=0.02518, tau_c=0.01048)
+  train success: pitcher share 0.51 [0.42, 0.63]  (tau_p=0.04647, tau_c=0.04515)
+  train pickoff: pitcher share 0.95 [0.91, 0.99]  (tau_p=0.00417, tau_c=0.00092)
+  train runs: pitcher share 0.60 [0.51, 0.68]  (tau_p=0.00343, tau_c=0.00283)
+  train SD of true catcher running-game effect: 2.55 runs/season at 900 opportunities
+  train SD of true pitcher running-game effect: 0.58 runs/season at 169 opportunities
+  train SD of true runner running-game effect: 0.55 runs/season at 149 opportunities
+
+[test attempt per opportunity] mean 0.0699  n=430289
+  runner   tau=0.05740  raw split-half r=0.938  levels=952  lambda=20
+  pitcher  tau=0.02751  raw split-half r=0.767  levels=761  lambda=86
+  catcher  tau=0.00900  raw split-half r=0.626  levels=150  lambda=804
+  batter   tau=0.00999  raw split-half r=0.322  levels=713  lambda=652
+  bteam    tau=0.01292  raw split-half r=0.588  levels=300  lambda=390
+
+[test success per attempt] mean 0.7434  n=30098
+  runner   tau=0.03265  raw split-half r=0.404  levels=449  lambda=179
+  pitcher  tau=0.03342  raw split-half r=0.351  levels=397  lambda=171
+  catcher  tau=0.03580  raw split-half r=0.462  levels=134  lambda=149
+  batter   tau=0.01804  raw split-half r=0.171  levels=458  lambda=586
+  bteam    tau=0.00349  raw split-half r=0.007  levels=262  lambda=15658
+
+[test pickoff out per opportunity] mean 0.0054  n=430289
+  runner   tau=0.00392  raw split-half r=0.412  levels=952  lambda=348
+  pitcher  tau=0.00464  raw split-half r=0.550  levels=761  lambda=248
+  catcher  tau=0.00087  raw split-half r=0.129  levels=150  lambda=7098
+  batter   tau=0.00058  raw split-half r=0.017  levels=713  lambda=16086
+  bteam    tau=0.00070  raw split-half r=0.045  levels=300  lambda=11027
+
+[test running-game runs per opportunity (offense +)] mean 0.0005  n=430289
+  runner   tau=0.00334  raw split-half r=0.358  levels=952  lambda=453
+  pitcher  tau=0.00290  raw split-half r=0.296  levels=761  lambda=600
+  catcher  tau=0.00228  raw split-half r=0.482  levels=150  lambda=971
+  batter   tau=0.00140  raw split-half r=0.108  levels=713  lambda=2579
+  bteam    tau=0.00000  raw split-half r=-0.048  levels=300  lambda=10000000
+  test attempt: pitcher share 0.90 [0.87, 0.94]  (tau_p=0.02751, tau_c=0.00900)
+  test success: pitcher share 0.47 [0.32, 0.64]  (tau_p=0.03342, tau_c=0.03580)
+  test pickoff: pitcher share 0.97 [0.92, 1.00]  (tau_p=0.00464, tau_c=0.00087)
+  test runs: pitcher share 0.62 [0.49, 0.75]  (tau_p=0.00290, tau_c=0.00228)
+  test SD of true catcher running-game effect: 1.86 runs/season at 818 opportunities
+  test SD of true pitcher running-game effect: 0.41 runs/season at 142 opportunities
+  test SD of true runner running-game effect: 0.47 runs/season at 141 opportunities
+
+[rule2023 attempt per opportunity] mean 0.0840  n=129658
+  runner   tau=0.06249  raw split-half r=0.905  levels=457  lambda=20
+  pitcher  tau=0.02792  raw split-half r=0.703  levels=227  lambda=99
+  catcher  tau=0.00807  raw split-half r=0.358  levels=67  lambda=1182
+  batter   tau=0.01160  raw split-half r=0.274  levels=317  lambda=572
+  bteam    tau=0.01616  raw split-half r=0.709  levels=90  lambda=295
+
+[rule2023 success per attempt] mean 0.7832  n=10897
+  runner   tau=0.01887  raw split-half r=0.195  levels=186  lambda=477
+  pitcher  tau=0.01830  raw split-half r=0.140  levels=123  lambda=507
+  catcher  tau=0.03108  raw split-half r=0.427  levels=60  lambda=176
+  batter   tau=0.01377  raw split-half r=0.111  levels=166  lambda=895
+  bteam    tau=0.00547  raw split-half r=0.020  levels=88  lambda=5677
+
+[rule2023 pickoff out per opportunity] mean 0.0052  n=129658
+  runner   tau=0.00356  raw split-half r=0.287  levels=457  lambda=411
+  pitcher  tau=0.00541  raw split-half r=0.526  levels=227  lambda=178
+  catcher  tau=0.00118  raw split-half r=0.157  levels=67  lambda=3763
+  batter   tau=0.00000  raw split-half r=-0.097  levels=317  lambda=10000000
+  bteam    tau=0.00121  raw split-half r=0.117  levels=90  lambda=3574
+
+[rule2023 running-game runs per opportunity (offense +)] mean 0.0028  n=129658
+  runner   tau=0.00426  raw split-half r=0.379  levels=457  lambda=295
+  pitcher  tau=0.00322  raw split-half r=0.264  levels=227  lambda=517
+  catcher  tau=0.00242  raw split-half r=0.419  levels=67  lambda=920
+  batter   tau=0.00154  raw split-half r=0.082  levels=317  lambda=2267
+  bteam    tau=0.00101  raw split-half r=0.087  levels=90  lambda=5270
+  rule2023 attempt: pitcher share 0.92 [0.86, 0.98]  (tau_p=0.02792, tau_c=0.00807)
+  rule2023 success: pitcher share 0.26 [0.00, 0.55]  (tau_p=0.01830, tau_c=0.03108)
+  rule2023 pickoff: pitcher share 0.95 [0.88, 1.00]  (tau_p=0.00541, tau_c=0.00118)
+  rule2023 runs: pitcher share 0.64 [0.45, 0.85]  (tau_p=0.00322, tau_c=0.00242)
+  rule2023 SD of true catcher running-game effect: 1.97 runs/season at 816 opportunities
+  rule2023 SD of true pitcher running-game effect: 0.45 runs/season at 140 opportunities
+  rule2023 SD of true runner running-game effect: 0.60 runs/season at 141 opportunities

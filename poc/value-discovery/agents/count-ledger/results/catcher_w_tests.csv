@@ -1,0 +1,83 @@
+outcome,era,test,value,r,lo,hi,n
+calledc,fit,split-half,eff,0.381,0.278,0.486,392
+calledc,fit,split-half,raw,0.74,0.676,0.792,392
+calledc,fit,year-to-year all,eff,0.43,0.277,0.544,339
+calledc,fit,year-to-year all,raw,0.623,0.531,0.692,339
+calledc,fit,year-to-year movers,eff,0.216,-0.095,0.497,46
+calledc,fit,year-to-year movers,raw,0.438,0.198,0.643,46
+calledc,fit,year-to-year stayers,eff,0.452,0.307,0.568,258
+calledc,fit,year-to-year stayers,raw,0.666,0.581,0.738,258
+calledc,fit,corr with staff's results without him,eff,-0.385,-0.463,-0.304,543
+calledc,fit,corr with staff's results without him,raw,0.38,0.289,0.455,543
+calledc,test,split-half,eff,0.274,0.109,0.408,195
+calledc,test,split-half,raw,0.715,0.636,0.768,195
+calledc,test,year-to-year all,eff,0.35,0.203,0.474,187
+calledc,test,year-to-year all,raw,0.599,0.486,0.689,187
+calledc,test,year-to-year movers,eff,0.391,-0.006,0.674,34
+calledc,test,year-to-year movers,raw,0.189,-0.124,0.46,34
+calledc,test,year-to-year stayers,eff,0.347,0.193,0.473,136
+calledc,test,year-to-year stayers,raw,0.702,0.574,0.795,136
+calledc,test,corr with staff's results without him,eff,-0.376,-0.449,-0.275,313
+calledc,test,corr with staff's results without him,raw,0.463,0.375,0.549,313
+called,fit,split-half,eff,0.395,0.301,0.489,392
+called,fit,split-half,raw,0.754,0.695,0.797,392
+called,fit,year-to-year all,eff,0.453,0.315,0.563,339
+called,fit,year-to-year all,raw,0.609,0.526,0.68,339
+called,fit,year-to-year movers,eff,0.095,-0.138,0.282,46
+called,fit,year-to-year movers,raw,0.213,-0.03,0.48,46
+called,fit,year-to-year stayers,eff,0.462,0.326,0.567,258
+called,fit,year-to-year stayers,raw,0.674,0.585,0.738,258
+called,fit,corr with staff's results without him,eff,-0.426,-0.498,-0.355,543
+called,fit,corr with staff's results without him,raw,0.365,0.276,0.453,543
+called,test,split-half,eff,0.371,0.239,0.5,195
+called,test,split-half,raw,0.748,0.685,0.806,195
+called,test,year-to-year all,eff,0.326,0.201,0.422,187
+called,test,year-to-year all,raw,0.562,0.438,0.656,187
+called,test,year-to-year movers,eff,0.408,0.058,0.697,34
+called,test,year-to-year movers,raw,0.141,-0.162,0.448,34
+called,test,year-to-year stayers,eff,0.304,0.188,0.398,136
+called,test,year-to-year stayers,raw,0.681,0.551,0.771,136
+called,test,corr with staff's results without him,eff,-0.345,-0.43,-0.245,313
+called,test,corr with staff's results without him,raw,0.482,0.383,0.576,313
+battle,fit,split-half,eff,0.418,0.33,0.486,392
+battle,fit,split-half,raw,0.789,0.746,0.822,392
+battle,fit,year-to-year all,eff,0.465,0.326,0.541,339
+battle,fit,year-to-year all,raw,0.668,0.593,0.725,339
+battle,fit,year-to-year movers,eff,0.372,0.073,0.556,46
+battle,fit,year-to-year movers,raw,0.31,0.114,0.525,46
+battle,fit,year-to-year stayers,eff,0.451,0.321,0.555,258
+battle,fit,year-to-year stayers,raw,0.723,0.624,0.79,258
+battle,fit,corr with staff's results without him,eff,-0.381,-0.462,-0.3,543
+battle,fit,corr with staff's results without him,raw,0.494,0.426,0.56,543
+battle,test,split-half,eff,0.379,0.254,0.512,195
+battle,test,split-half,raw,0.806,0.733,0.855,195
+battle,test,year-to-year all,eff,0.424,0.279,0.538,187
+battle,test,year-to-year all,raw,0.622,0.516,0.704,187
+battle,test,year-to-year movers,eff,0.538,0.272,0.742,34
+battle,test,year-to-year movers,raw,0.258,-0.053,0.513,34
+battle,test,year-to-year stayers,eff,0.413,0.255,0.529,136
+battle,test,year-to-year stayers,raw,0.717,0.592,0.794,136
+battle,test,corr with staff's results without him,eff,-0.237,-0.334,-0.127,313
+battle,test,corr with staff's results without him,raw,0.598,0.517,0.68,313
+total,fit,split-half,eff,0.05,-0.048,0.15,392
+total,fit,split-half,raw,0.56,0.481,0.625,392
+total,fit,year-to-year all,eff,0.068,-0.041,0.158,339
+total,fit,year-to-year all,raw,0.512,0.425,0.584,339
+total,fit,year-to-year movers,eff,-0.109,-0.4,0.192,46
+total,fit,year-to-year movers,raw,0.062,-0.289,0.358,46
+total,fit,year-to-year stayers,eff,0.068,-0.043,0.186,258
+total,fit,year-to-year stayers,raw,0.567,0.467,0.66,258
+total,fit,corr with staff's results without him,eff,-0.369,-0.451,-0.289,543
+total,fit,corr with staff's results without him,raw,0.499,0.432,0.564,543
+total,test,split-half,eff,0.082,-0.055,0.216,195
+total,test,split-half,raw,0.643,0.537,0.724,195
+total,test,year-to-year all,eff,0.049,-0.106,0.191,187
+total,test,year-to-year all,raw,0.394,0.25,0.517,187
+total,test,year-to-year movers,eff,0.133,-0.198,0.44,34
+total,test,year-to-year movers,raw,0.005,-0.345,0.369,34
+total,test,year-to-year stayers,eff,0.055,-0.09,0.175,136
+total,test,year-to-year stayers,raw,0.503,0.362,0.616,136
+total,test,corr with staff's results without him,eff,-0.36,-0.45,-0.26,313
+total,test,corr with staff's results without him,raw,0.554,0.476,0.625,313
+battle,fit,"year-to-year all, catcher penalty 150",eff,0.378,0.253,0.465,339
+battle,fit,"year-to-year all, catcher penalty 2400",eff,0.498,0.382,0.598,339

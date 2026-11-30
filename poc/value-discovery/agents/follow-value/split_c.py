@@ -94,7 +94,9 @@ def fielders() -> pd.DataFrame:
 
 def pitcher_bbt(c: pd.DataFrame) -> pd.DataFrame:
 	c = c.assign(b=np.where(c.bbt.astype(str) == "B", "G", c.bbt.astype(str)))
-	return c.groupby(["season", "pitteam", "pitcher", "b"], observed=True).agg(pot=("pot", "sum"), n=("pot", "size")).reset_index().rename(columns={"pitteam": "team", "pitcher": "player"})
+	g = c.groupby(["season", "pitteam", "pitcher", "b"], observed=True).agg(pot=("pot", "sum"), n=("pot", "size")).reset_index().rename(columns={"pitteam": "team", "pitcher": "player"})
+	g["team"], g["player"] = g.team.astype(str), g.player.astype(str)
+	return g
 
 
 def credits(pb: pd.DataFrame, fl: pd.DataFrame, phi: dict[str, float]) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -143,8 +145,8 @@ def projection(c: pd.DataFrame, pb: pd.DataFrame, fl: pd.DataFrame, allocs: dict
 		# fielders' bip_on also counts balls put in play by pitchers batting; rescale to the pot's count
 		on = pt_f.groupby(["season", "team"]).bip_on.sum() / 7.0
 		team[name] = (proj.reindex(team.index).fillna(0.0) + (projf.reindex(team.index).fillna(0.0) * team.n / on.reindex(team.index))) / team.n
-	team = team.reset_index()
-	return team[(team.season > 1998) & (team.season != 2020)]
+	team = lib.add_prev(team.reset_index())
+	return team[team.season != 2020]
 
 
 def invariance(pb: pd.DataFrame, fl: pd.DataFrame, allocs: dict[str, dict]) -> dict:
@@ -202,30 +204,36 @@ def invariance(pb: pd.DataFrame, fl: pd.DataFrame, allocs: dict[str, dict]) -> d
 
 def main() -> None:
 	c = load()
-	res = {}
-	jt = joint(c, lib.TRAIN)
-	print("joint train phi*", jt["phi_star"], "staff-level", jt["phi_star_staff_level"], flush=True)
-	res["joint_train"] = jt
-	res["joint_test"] = joint(c, lib.TEST)
-	print("joint test phi*", res["joint_test"]["phi_star"], flush=True)
-	phib = {}
-	for b, types in (("G", ["G", "B"]), ("F", ["F"]), ("L", ["L"])):
-		j = joint(c, lib.TRAIN, types)
-		res[f"joint_train_{b}"] = j
-		phib[b] = float(np.clip(j["phi_star"]["share"], 0, 1))
-		print("bbt", b, j["phi_star"], flush=True)
+	cache = lib.SCR / "c_joint.pkl"
+	if cache.exists():
+		res = pd.read_pickle(cache)
+	else:
+		res = {"joint_train": joint(c, lib.TRAIN), "joint_test": joint(c, lib.TEST)}
+		for b, types in (("G", ["G", "B"]), ("F", ["F"]), ("L", ["L"])):
+			res[f"joint_train_{b}"] = joint(c, lib.TRAIN, types)
+			res[f"joint_test_{b}"] = joint(c, lib.TEST, types)
+		pd.to_pickle(res, cache)
+	jt = res["joint_train"]
+	for k in [k for k in res if k.startswith("joint")]:
+		print(k, "phi* (vs pitcher)", res[k]["phi_star"], "| phi* (vs staff mean)", res[k]["phi_star_staff_level"], flush=True)
+	# The allocation keeps each pitcher's difference from his staff in full and splits only the
+	# team's level between staff and fielders, so the share that matches it is the staff-level one.
+	key = "phi_star_staff_level"
+	phib = {b: float(np.clip(res[f"joint_train_{b}"][key]["share"], 0, 1)) for b in ("G", "F", "L")}
 	pb = pitcher_bbt(c)
 	fl = fielders()
 	del c
 	allocs = {f"phi={p}": {"G": p, "F": p, "L": p} for p in GRID}
 	allocs["prior_0.465"] = {"G": PRIOR_PHI, "F": PRIOR_PHI, "L": PRIOR_PHI}
-	pj = float(np.clip(jt["phi_star"]["share"], 0, 1))
+	pj = float(np.clip(jt[key]["share"], 0, 1))
 	allocs["joint"] = {"G": pj, "F": pj, "L": pj}
+	pp = float(np.clip(jt["phi_star"]["share"], 0, 1))
+	allocs["joint_vs_pitcher"] = {"G": pp, "F": pp, "L": pp}
 	allocs["joint_by_type"] = phib
 	res["phi_by_type_used"] = phib
 	# T1 pitchers: credited rate per BIP, movers vs stayers
 	res["T1_pitcher"] = {}
-	for name in ["phi=0.0", "phi=0.5", "phi=1.0", "prior_0.465", "joint", "joint_by_type"]:
+	for name in ["phi=0.0", "phi=0.2", "phi=0.4", "phi=0.6", "phi=0.8", "phi=1.0", "prior_0.465", "joint", "joint_by_type"]:
 		pit, _ = credits(pb, fl, allocs[name])
 		r = pit.groupby(["season", "player"])[["c", "n"]].sum().reset_index()
 		r["team"] = pd.MultiIndex.from_arrays([r.season, r.player]).map(lib.main_team(pit, "player", "n"))
@@ -235,7 +243,7 @@ def main() -> None:
 	cc = load()
 	road = cc[~cc.home].groupby(["season", "pitteam", "pitcher"], observed=True).agg(v=("pot", "sum"), n=("pot", "size")).reset_index().rename(columns={"pitteam": "team", "pitcher": "player"})
 	del cc
-	road["team"] = road.team.astype(str)
+	road["team"], road["player"] = road.team.astype(str), road.player.astype(str)
 	rr = road.groupby(["season", "player"])[["v", "n"]].sum().reset_index()
 	rr["team"] = pd.MultiIndex.from_arrays([rr.season, rr.player]).map(lib.main_team(road, "player", "n"))
 	rr["x"] = rr.v / rr.n
@@ -257,9 +265,9 @@ def main() -> None:
 	tr = team[team.season <= lib.TRAIN[1]]
 	te = team[team.season >= lib.TEST[0]]
 	res["T3_train"] = lib.roster_projection_score(tr, list(allocs), ref="prior_0.465")
-	res["T3_train_best"] = max(allocs, key=lambda a: res["T3_train"][a]["corr"])
+	res["T3_train_best"] = max(allocs, key=lambda a: res["T3_train"][a]["partial"])
 	res["T3_test"] = lib.roster_projection_score(te, list(allocs), ref="prior_0.465")
-	print("T3 best train", res["T3_train_best"], {a: round(res["T3_test"][a]["corr"], 3) for a in allocs}, flush=True)
+	print("T3 best train", res["T3_train_best"], {a: round(res["T3_test"][a]["partial"], 3) for a in allocs}, flush=True)
 	res["T2_slopes"] = invariance(pb, fl, {k: allocs[k] for k in ["phi=0.0", "phi=0.2", "phi=0.4", "phi=0.6", "phi=0.8", "phi=1.0", "prior_0.465", "joint", "joint_by_type"]})
 	lib.save("c_pitcher_fielders", res)
 

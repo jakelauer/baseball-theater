@@ -128,6 +128,18 @@ def main() -> None:
 		bzs = np.array([fit(Z[i], Ys[i])[0][j + 1] for i in bidx])
 		out[f"{lab}:encompass_fgd_arr"] = [round(bz[j + 1], 3)] + list(np.percentile(bzs, [2.5, 97.5]).round(3))
 		out[f"{lab}:sd_fgd_minus_ours_arr"] = round(float(diff_a.std()), 3)
+		# franchise-clustered bootstrap (a club's seasons share players and front offices)
+		frs = idx.get_level_values(1).to_numpy()[sel]
+		uf = np.unique(frs)
+		members = [np.flatnonzero(frs == f) for f in uf]
+		cr = np.random.default_rng(8)
+		ce, cs = [], []
+		for _ in range(NB):
+			i = np.concatenate([members[k] for k in cr.integers(0, len(uf), len(uf))])
+			ce.append(fit(Z[i], Ys[i])[0][j + 1])
+			cs.append(pr2(Xs["smear"][i], Ys[i], 1)[1] - pr2(Xs["ours"][i], Ys[i], 1)[1])
+		out[f"{lab}:encompass_fgd_arr_cluster_ci"] = list(np.percentile(ce, [2.5, 97.5]).round(3))
+		out[f"{lab}:smear_minus_ours_pr2_cluster_ci"] = list(np.percentile(cs, [2.5, 97.5]).round(4))
 	(HERE / "results/r1_replicate.json").write_text(json.dumps(out, indent="\t", default=float) + "\n")
 	print(json.dumps(out, indent=1, default=float))
 

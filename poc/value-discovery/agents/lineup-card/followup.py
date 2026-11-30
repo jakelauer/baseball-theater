@@ -92,8 +92,8 @@ def main() -> None:
 			return X
 		return b
 
-	def sp_builder(design):
-		V, BF, _, _ = ca.pit(design, PHI)
+	def sp_builder(design, phi=PHI):
+		V, BF, _, _ = ca.pit(design, phi)
 		V, BF = V[:, :, 0], BF[:, :, 0]
 		m = prior_mean(V[:, :, None], BF[:, :, None], d, 200)
 		cls = classes(d.SP)
@@ -125,6 +125,8 @@ def main() -> None:
 	run("baserunning, credited to the runner", Ybr, bat_builder("br_raa"), KB, "target = team baserunning residual")
 	run("baserunning residual, credited to the batter", Ybr, bat_builder("bq_raa"), KB, "target = team baserunning residual")
 	run("starter, ours sequencing-neutral (phi 0.465)", Y_def, sp_builder("seq"), KP)
+	run("starter, ours with phi = 0 (keeps all of his team's ball-in-play results)", Y_def, sp_builder("seq", 0.0), KP)
+	run("starter, ours with phi = 1 (his team's ball-in-play rate fully removed)", Y_def, sp_builder("seq", 1.0), KP)
 	run("starter, FanGraphs-design (K/BB/HR only)", Y_def, sp_builder("fip"), KP)
 	run("starter, Baseball-Reference-design (runs less team fielding)", Y_def, sp_builder("ra"), KP)
 	run("starter, K/BB/HR + batted-ball type", Ynon, sp_builder("nonbip"), KP, "target = non-residual part of defence")

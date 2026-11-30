@@ -1,0 +1,37 @@
+Savant taken pitches joined to an umpire: 457,151 ({2025: 359963, 2024: 97188}); games 3009; umpires 96; Savant taken pitches before the join (no doubleheader drop): 472,256
+league edge slopes (feet or zone-height units): {'h': np.float64(0.07), 't': np.float64(0.06), 'b': np.float64(0.05)}
+mean batter zone height 1.825 ft
+league-wide fitted edges: {np.int64(2025): {'halfw_in': np.float64(10.38), 'top_in': np.float64(0.76), 'bot_in': np.float64(-1.06)}, np.int64(2024): {'halfw_in': np.float64(10.85), 'top_in': np.float64(0.75), 'bot_in': np.float64(-1.34)}}
+halfw_in: split-half r 0.63 [0.48,0.75] (full-season Spearman-Brown 0.78), n=84; 2024(partial)->2025 r 0.39 n=46
+wL_in: split-half r 0.74 [0.61,0.84] (full-season Spearman-Brown 0.85), n=84; 2024(partial)->2025 r 0.41 n=46
+wR_in: split-half r 0.65 [0.52,0.76] (full-season Spearman-Brown 0.79), n=84; 2024(partial)->2025 r 0.45 n=46
+top_in: split-half r 0.48 [0.31,0.64] (full-season Spearman-Brown 0.65), n=84; 2024(partial)->2025 r 0.21 n=46
+bot_in: split-half r 0.42 [0.18,0.59] (full-season Spearman-Brown 0.59), n=84; 2024(partial)->2025 r 0.35 n=46
+csae_pp: split-half r 0.59 [0.43,0.72] (full-season Spearman-Brown 0.74), n=84; 2024(partial)->2025 r 0.50 n=46
+2024: corr(Retrosheet adjusted call-rate effect, Savant location-based zone effect) = 0.69 (n=49; Savant 2024 partial season)
+2025: corr(Retrosheet adjusted call-rate effect, Savant location-based zone effect) = 0.80 (n=84; Savant 2024 partial season)
+top/bottom 10 umpires 2025 by shrunk call-rate effect (pp of taken pitches called strikes, vs league):
+          games_2025  cs_pp_shrunk  k_per100_shrunk  ubb_per100_shrunk  runs_per_game_zone  halfw_in  top_in  bot_in  csae_pp
+ump                                                                                                                          
+barrs901          28         -1.97            -0.71               0.56                0.44     10.46    0.90   -0.14    -2.15
+jeanj901          23         -1.73            -0.34               0.02                0.38     10.08   -0.01   -0.70    -3.18
+lentn901          31         -1.55            -0.29               0.61                0.34     10.11    0.29   -1.03    -2.84
+metzj901          19         -1.53            -0.30               0.40                0.34     10.34    0.81   -0.57    -1.14
+trayw901          15         -1.51             0.06              -0.03                0.34      9.40    0.79   -0.95    -4.03
+barkl901          32         -1.43             0.19               0.60                0.32     10.15    0.22   -0.55    -3.04
+wegnm901          29         -1.34            -0.13               0.25                0.30     10.04    0.74   -1.08    -2.06
+marqa901          31         -1.31            -0.03              -0.01                0.29     10.44    0.11   -0.86    -2.69
+valej901          22         -1.21             0.44               0.15                0.27      9.87   -0.00   -1.66    -2.48
+wolcq901          32         -1.13            -0.30              -0.11                0.25     10.26    0.44   -1.07    -0.81
+          games_2025  cs_pp_shrunk  k_per100_shrunk  ubb_per100_shrunk  runs_per_game_zone  halfw_in  top_in  bot_in  csae_pp
+ump                                                                                                                          
+sches901          30          0.82             0.03               0.16               -0.18     10.27    1.26   -1.41     1.28
+reybd901          30          0.87             0.01              -0.01               -0.19     10.48    1.15   -1.00     0.71
+may-b901          30          0.90            -0.41              -0.40               -0.20     10.45    0.90   -1.59     1.40
+diazl901          31          1.05             0.01               0.05               -0.23     10.88    0.39   -1.08     0.92
+cejan901          29          1.05             0.30              -0.16               -0.23     10.39    1.26   -1.40     0.73
+muchm901          30          1.19            -0.15              -0.11               -0.26     10.93    1.02   -0.77     2.38
+kulpr901          24          1.20             0.57              -0.24               -0.27     10.92    0.81   -1.90     3.80
+cuzzp901          31          1.24             0.35              -0.32               -0.28     10.41    0.67   -1.27     0.84
+rippm901          32          1.60            -0.13              -0.10               -0.35     10.50    1.15   -1.22     1.37
+segac901          28          1.62             0.22              -0.21               -0.36     10.54    0.34   -1.14     0.11

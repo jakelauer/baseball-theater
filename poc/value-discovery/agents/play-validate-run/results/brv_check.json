@@ -1,0 +1,8 @@
+{
+ "n": 1938,
+ "corr_L_season_vs_savant_xb": 0.581498342880871,
+ "corr_L_per_opp_vs_savant_xb_per_opp": 0.5784792378900722,
+ "n_presence": 1938,
+ "corr_presence_vs_savant_xb": 0.4963861811223975,
+ "corr_savant_xb_per_opp_vs_speed": 0.6596479970926957
+}

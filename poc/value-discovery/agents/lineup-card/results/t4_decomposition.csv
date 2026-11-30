@@ -2,8 +2,8 @@ regression,predictor,coef,sd_x
 defence target ~ pitcher (all balls in play kept) + fielders' full plays-made rating + catcher running game,"starter+bullpen, phi=0 value","+1.07 (+0.92, +1.21)",0.198
 defence target ~ pitcher (all balls in play kept) + fielders' full plays-made rating + catcher running game,fielders 3-9 plays-made (full),"+0.99 (+0.18, +1.77)",0.035
 defence target ~ pitcher (all balls in play kept) + fielders' full plays-made rating + catcher running game,catcher steals/passed balls,"+4.94 (-2.15, +11.73)",0.004
-ball-in-play residual target ~ starter's own BIP residual + fielders' plays-made,starter BIP residual vs his team,"+0.06 (-0.12, +0.24)",0.104
-ball-in-play residual target ~ starter's own BIP residual + fielders' plays-made,fielders 3-9 plays-made (full),"+0.91 (+0.42, +1.41)",0.035
+ball-in-play residual target ~ starter's own BIP residual + fielders' plays-made,starter BIP residual vs his team,"+0.51 (-0.40, +1.37)",0.021
+ball-in-play residual target ~ starter's own BIP residual + fielders' plays-made,fielders 3-9 plays-made (full),"+0.91 (+0.42, +1.40)",0.035
 non-BIP + type target ~ starter's K/BB/HR/type value,starter non-residual value,"+0.97 (+0.88, +1.06)",0.235
 catcher running-game target ~ catcher's steals/passed-ball value,catcher steals/passed balls,"+1.08 (+0.71, +1.41)",0.004
 ball-in-play residual target ~ position 3 starter's plays-made (alone),pos 3,"+0.71 (-1.67, +2.93)",0.008
@@ -13,11 +13,48 @@ ball-in-play residual target ~ position 6 starter's plays-made (alone),pos 6,"+2
 ball-in-play residual target ~ position 7 starter's plays-made (alone),pos 7,"+0.60 (-0.54, +1.68)",0.014
 ball-in-play residual target ~ position 8 starter's plays-made (alone),pos 8,"+0.50 (-0.62, +1.58)",0.016
 ball-in-play residual target ~ position 9 starter's plays-made (alone),pos 9,"+0.69 (-0.56, +1.84)",0.014
-offence target ~ batting (no baserunning) + runner-credited baserunning,batting events,"+1.33 (+1.10, +1.56)",0.113
-offence target ~ batting (no baserunning) + runner-credited baserunning,baserunning (runner credit),"+3.64 (+1.59, +5.69)",0.013
-baserunning target ~ runner-credited rate,baserunning to the runner,"+1.28 (+0.65, +1.89)",0.013
-baserunning target ~ batter-credited rate,baserunning residual to the batter,"+0.72 (+0.25, +1.18)",0.015
-baserunning target ~ both,to the runner,"+1.12 (+0.50, +1.73)",0.013
-baserunning target ~ both,to the batter,"+0.42 (-0.05, +0.90)",0.015
-"offence, games with a regular absent (36257 team-games)",ours offence,"+1.35 (+1.09, +1.62)",0.116
-"offence, games with all regulars present (12329 team-games)",ours offence,"+0.68 (-0.13, +1.48)",0.071
+offence target ~ batting (no baserunning) + runner-credited baserunning,batting events,"+1.34 (+1.12, +1.57)",0.113
+offence target ~ batting (no baserunning) + runner-credited baserunning,baserunning (runner credit),"+3.80 (+1.76, +5.84)",0.013
+baserunning target ~ runner-credited rate,baserunning to the runner,"+1.25 (+0.62, +1.85)",0.013
+baserunning target ~ batter-credited rate,baserunning residual to the batter,"+0.72 (+0.24, +1.18)",0.015
+baserunning target ~ both,to the runner,"+1.10 (+0.47, +1.69)",0.013
+baserunning target ~ both,to the batter,"+0.42 (-0.05, +0.89)",0.015
+"offence, games with a regular absent (36257 team-games)",ours offence,"+1.36 (+1.11, +1.64)",0.117
+"offence, games with all regulars present (12329 team-games)",ours offence,"+0.79 (-0.01, +1.59)",0.072
+offence target ~ regulars' carried-over rates + non-regular starters' rates,regulars (started >60% of team games),"+0.49 (+0.08, +0.91)",0.075
+offence target ~ regulars' carried-over rates + non-regular starters' rates,other starters,"+1.54 (+1.32, +1.77)",0.123
+"offence slope by ballast: k = 50 PA, low-playing-time prior",ours offence,"+0.64 (+0.53, +0.76); R2 at slope 1 = 0.173%",0.233
+"offence slope by ballast: k = 50 PA, prior = league average",ours offence,"+0.59 (+0.47, +0.71); R2 at slope 1 = 0.092%",0.219
+"offence slope by ballast: k = 100 PA, low-playing-time prior",ours offence,"+0.77 (+0.64, +0.91); R2 at slope 1 = 0.240%",0.199
+"offence slope by ballast: k = 100 PA, prior = league average",ours offence,"+0.68 (+0.53, +0.82); R2 at slope 1 = 0.131%",0.181
+"offence slope by ballast: k = 200 PA, low-playing-time prior",ours offence,"+0.99 (+0.83, +1.16); R2 at slope 1 = 0.276%",0.158
+"offence slope by ballast: k = 200 PA, prior = league average",ours offence,"+0.85 (+0.66, +1.03); R2 at slope 1 = 0.150%",0.14
+"offence slope by ballast: k = 400 PA, low-playing-time prior",ours offence,"+1.39 (+1.16, +1.62); R2 at slope 1 = 0.265%",0.116
+"offence slope by ballast: k = 400 PA, prior = league average",ours offence,"+1.16 (+0.89, +1.43); R2 at slope 1 = 0.142%",0.099
+"offence slope by ballast: k = 800 PA, low-playing-time prior",ours offence,"+2.11 (+1.78, +2.47); R2 at slope 1 = 0.213%",0.077
+"offence slope by ballast: k = 800 PA, prior = league average",ours offence,"+1.76 (+1.35, +2.19); R2 at slope 1 = 0.112%",0.063
+"offence slope by ballast: k = 1600 PA, low-playing-time prior",ours offence,"+3.38 (+2.84, +3.94); R2 at slope 1 = 0.146%",0.048
+"offence slope by ballast: k = 1600 PA, prior = league average",ours offence,"+2.96 (+2.25, +3.70); R2 at slope 1 = 0.075%",0.037
+starter component slope by ballast: k = 50 BF,nonbip,"+0.52 (+0.47, +0.57); R2 at slope 1 = 0.200%",0.432
+starter component slope by ballast: k = 50 BF,bipres,"-0.01 (-0.07, +0.06); R2 at slope 1 = -2.652%",0.287
+starter component slope by ballast: k = 100 BF,nonbip,"+0.60 (+0.54, +0.66); R2 at slope 1 = 0.658%",0.379
+starter component slope by ballast: k = 100 BF,bipres,"-0.00 (-0.08, +0.07); R2 at slope 1 = -1.986%",0.249
+starter component slope by ballast: k = 200 BF,nonbip,"+0.73 (+0.66, +0.80); R2 at slope 1 = 1.024%",0.312
+starter component slope by ballast: k = 200 BF,bipres,"+0.01 (-0.09, +0.10); R2 at slope 1 = -1.299%",0.203
+starter component slope by ballast: k = 400 BF,nonbip,"+0.97 (+0.88, +1.06); R2 at slope 1 = 1.172%",0.235
+starter component slope by ballast: k = 400 BF,bipres,"+0.03 (-0.10, +0.15); R2 at slope 1 = -0.703%",0.153
+starter component slope by ballast: k = 800 BF,nonbip,"+1.41 (+1.28, +1.54); R2 at slope 1 = 1.050%",0.16
+starter component slope by ballast: k = 800 BF,bipres,"+0.06 (-0.11, +0.25); R2 at slope 1 = -0.299%",0.104
+starter component slope by ballast: k = 1600 BF,nonbip,"+2.24 (+2.02, +2.45); R2 at slope 1 = 0.749%",0.098
+starter component slope by ballast: k = 1600 BF,bipres,"+0.14 (-0.16, +0.42); R2 at slope 1 = -0.095%",0.064
+starter component slope by ballast: k = 3200 BF,nonbip,"+3.61 (+3.21, +4.00); R2 at slope 1 = 0.431%",0.056
+starter component slope by ballast: k = 3200 BF,bipres,"+0.28 (-0.24, +0.76); R2 at slope 1 = -0.019%",0.037
+starter component slope by ballast: k = 6400 BF,nonbip,"+4.63 (+3.86, +5.43); R2 at slope 1 = 0.194%",0.032
+starter component slope by ballast: k = 6400 BF,bipres,"+0.54 (-0.38, +1.40); R2 at slope 1 = 0.001%",0.021
+fielders 3-9 plays-made slope by ballast: k = 500 outs,tz,"+0.22 (+0.07, +0.38); R2 at slope 1 = -0.213%",0.11
+fielders 3-9 plays-made slope by ballast: k = 1000 outs,tz,"+0.34 (+0.13, +0.56); R2 at slope 1 = -0.065%",0.081
+fielders 3-9 plays-made slope by ballast: k = 2000 outs,tz,"+0.55 (+0.24, +0.86); R2 at slope 1 = 0.009%",0.055
+fielders 3-9 plays-made slope by ballast: k = 4000 outs,tz,"+0.91 (+0.43, +1.41); R2 at slope 1 = 0.032%",0.035
+fielders 3-9 plays-made slope by ballast: k = 8000 outs,tz,"+1.61 (+0.77, +2.44); R2 at slope 1 = 0.029%",0.02
+fielders 3-9 plays-made slope by ballast: k = 16000 outs,tz,"+2.96 (+1.44, +4.46); R2 at slope 1 = 0.020%",0.011
+fielders 3-9 plays-made slope by ballast: k = 32000 outs,tz,"+5.66 (+2.77, +8.50); R2 at slope 1 = 0.012%",0.006

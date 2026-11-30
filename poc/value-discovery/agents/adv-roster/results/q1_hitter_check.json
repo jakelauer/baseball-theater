@@ -1,0 +1,28 @@
+{
+	"n_movers": 285,
+	"ours full (war_pos_seq)": [
+		0.23,
+		0.118,
+		0.335
+	],
+	"ours batting+running only": [
+		0.273,
+		0.161,
+		0.377
+	],
+	"ours batting+running only minus ours full": [
+		-0.009,
+		0.042,
+		0.092
+	],
+	"ours minus batting (fielding, position, replacement)": [
+		-0.118,
+		-0.234,
+		0.0
+	],
+	"ours minus batting (fielding, position, replacement) minus ours full": [
+		-0.497,
+		-0.349,
+		-0.197
+	]
+}

@@ -66,12 +66,9 @@ def main() -> None:
 	o["bs_miss"] = o.bs.isna().astype(float)
 	o["rs"] = o.rs.fillna(o.season.map(mean_sp)) - o.season.map(mean_sp)
 	o["bs"] = o.bs.fillna(o.season.map(mean_sp)) - o.season.map(mean_sp)
-	oth = []
-	for rr, s in zip(o.others, o.season):
-		v = [sp.get((r, s), np.nan) for r in rr]
-		v = [x - mean_sp[s] for x in v if np.isfinite(x)]
-		oth.append(sum(v))
-	o["os"] = oth
+	ex = o[["others", "season"]].explode("others").dropna(subset=["others"])
+	ex["v"] = sp.reindex(pd.MultiIndex.from_arrays([ex.others, ex.season])).to_numpy() - ex.season.map(mean_sp).to_numpy()
+	o["os"] = ex.v.groupby(level=0).sum().reindex(o.index).fillna(0).to_numpy()
 	o["nothers"] = o.others.map(len).astype(float)
 	# outfield arm (Savant arm strength, mph), for the fielder who first touched the ball if an outfielder
 	arm = lib.savant_board("arm")
@@ -86,14 +83,19 @@ def main() -> None:
 	report = {"n_opps": o.opp.value_counts().to_dict(), "arm_years": [int(y) for y in arm_years]}
 
 	res = {}
-	for k in ["1B_r1", "1B_r2", "2B_r1", "tag_r3", "tag_r2", "ALL"]:
+	cached = OUT / "advance_decomp.json"
+	if cached.exists():
+		report = json.loads(cached.read_text())
+	for k in [] if cached.exists() else ["1B_r1", "1B_r2", "2B_r1", "tag_r3", "tag_r2", "ALL"]:
 		x = o if k == "ALL" else o[o.opp == k]
 		x = x.reset_index(drop=True)
 		for arm_on in (False, True):
 			xx = x[x.season.isin(arm_years)].reset_index(drop=True) if arm_on else x
 			res[(k, arm_on)] = decompose(xx, arm_on, by_opp=(k == "ALL"))
 			print(k, arm_on, json.dumps(res[(k, arm_on)]["shares"]), flush=True)
-	report["decomp"] = {f"{k}|arm={a}": v for (k, a), v in res.items()}
+	if not cached.exists():
+		report["decomp"] = {f"{k}|arm={a}": v for (k, a), v in res.items()}
+		(OUT / "advance_decomp.json").write_text(json.dumps(report, indent=1, default=float))
 	report["player"] = player_checks(o)
 	(OUT / "advance.json").write_text(json.dumps(report, indent=1, default=float))
 	print(json.dumps(report["player"], indent=1, default=float))
@@ -103,6 +105,8 @@ def design(x: pd.DataFrame, arm_on: bool, by_opp: bool):
 	"""Columns grouped by whose part they are."""
 	ctx = ["opp"] if by_opp else []
 	ball = lib.dummies(x, ["loc", "hittype"] + (["opp"] if by_opp else []), 30)  # batted ball (batter); opp mix is context
+	if arm_on:  # "no measured arm" mostly means an infielder fielded it: that is where the ball went, so it is the ball's
+		ball = np.c_[ball, x.arm_miss]
 	parts = {
 		"runner": np.c_[x.rs, x.rs_miss] if not by_opp else np.c_[x.rs, x.rs_miss, lib.dummies(x, ["opp"], 1) * x.rs.to_numpy()[:, None]],
 		"batter_speed": np.c_[x.bs, x.bs_miss],
@@ -111,11 +115,11 @@ def design(x: pd.DataFrame, arm_on: bool, by_opp: bool):
 		"outs": lib.dummies(x, ["outs_pre"], 1),
 	}
 	if arm_on:
-		parts["arm"] = np.c_[x.arm, x.arm_miss]
+		parts["arm"] = x[["arm"]].to_numpy()
 	return parts
 
 
-def decompose(x: pd.DataFrame, arm_on: bool, by_opp: bool, B: int = 60) -> dict:
+def decompose(x: pd.DataFrame, arm_on: bool, by_opp: bool, B: int = 200) -> dict:
 	parts = design(x, arm_on, by_opp)
 	names = list(parts)
 	X = np.hstack([np.ones((len(x), 1))] + [parts[n] for n in names]).astype(np.float64)
@@ -141,15 +145,24 @@ def decompose(x: pd.DataFrame, arm_on: bool, by_opp: bool, B: int = 60) -> dict:
 	coef = {"runner_per_ftps": float(b[idx[names.index("runner")]]), "batter_speed_per_ftps": float(b[idx[names.index("batter_speed")]])}
 	if arm_on:
 		coef["arm_per_mph"] = float(b[idx[names.index("arm")]])
-	# bootstrap over games: refit on resampled fit games, evaluate on resampled test games
+	# bootstrap over games, by blocks: games are dealt into 400 random blocks; each block's X'X and X'y are
+	# precomputed, and a replicate resamples blocks (fit side) and refits; shares are measured on the test games
+	# of the drawn blocks
 	rng = np.random.default_rng(1)
-	g = pd.factorize(x.gid)[0]
-	ng = g.max() + 1
+	gcode = pd.factorize(x.gid)[0]
+	blk = rng.integers(0, 400, gcode.max() + 1)[gcode]
+	K = X.shape[1]
+	XtX = np.zeros((400, K, K))
+	Xty = np.zeros((400, K))
+	for k in range(400):
+		m = fit & (blk == k)
+		XtX[k] = X[m].T @ X[m]
+		Xty[k] = X[m].T @ y[m]
 	bs = []
 	for _ in range(B):
-		w = rng.poisson(1.0, ng)[g].astype(float)
-		bb_ = lib.ols(X[fit], y[fit], w[fit])
-		sh_b, _ = shares(bb_, ev & (w > 0))  # approximation: unweighted shares on the test games drawn at least once
+		w = np.bincount(rng.integers(0, 400, 400), minlength=400).astype(float)
+		bb_ = np.linalg.solve(np.tensordot(w, XtX, 1) + 1e-8 * np.eye(K), w @ Xty)
+		sh_b, _ = shares(bb_, ev & (w[blk] > 0))
 		bs.append([sh_b["s_star_runner_vs_batter"], sh_b["runner"], sh_b["ball"] + sh_b["batter_speed"], sh_b.get("arm", np.nan), bb_[idx[names.index("runner")]]])
 	bs = np.array(bs)
 	ci = {k: [float(np.nanpercentile(bs[:, i], 2.5)), float(np.nanpercentile(bs[:, i], 97.5))] for i, k in enumerate(["s_star", "runner", "batter", "arm", "runner_coef"])}
@@ -166,7 +179,8 @@ def player_checks(o: pd.DataFrame) -> dict:
 	names = list(parts)
 	X = np.hstack([np.ones((len(o), 1))] + [parts[n] for n in names])
 	idx = np.cumsum([1] + [parts[n].shape[1] for n in names])
-	b = lib.ols(X[o.season.isin([2017, 2019, 2021, 2023, 2025]).to_numpy()], o.L.to_numpy())
+	fm = o.season.isin([2017, 2019, 2021, 2023, 2025]).to_numpy()
+	b = lib.ols(X[fm], o.L.to_numpy()[fm])
 	part = {n: X[:, idx[i]:idx[i + 1]] @ b[idx[i]:idx[i + 1]] for i, n in enumerate(names)}
 	o["a_hat"] = part["runner"]
 	o["b_hat"] = part["ball"] + part["batter_speed"]
@@ -207,6 +221,19 @@ def player_checks(o: pd.DataFrame) -> dict:
 		cred = s * reg.sys_r + (1 - s) * reg.sys_b
 		mis[str(s)] = float(np.sqrt(np.mean((cred - reg.true) ** 2)))
 	out["rms_misattributed_runs_per_player_season_by_runner_share"] = mis
+	grid = np.round(np.arange(0, 1.0001, 0.05), 2)
+	M = np.stack([(s * reg.sys_r + (1 - s) * reg.sys_b - reg.true).to_numpy() ** 2 for s in grid], 1)
+	out["best_runner_share_player_level"] = float(grid[M.mean(0).argmin()])
+	pid = reg.index.get_level_values(0).to_numpy()
+	rng = np.random.default_rng(9)
+	u, inv = np.unique(pid, return_inverse=True)
+	S = np.zeros((len(u), len(grid)))
+	np.add.at(S, inv, M)
+	best = [grid[(np.bincount(rng.integers(0, len(u), len(u)), minlength=len(u)) @ S).argmin()] for _ in range(1000)]
+	out["ci_best_runner_share_player_level"] = [float(np.percentile(best, 2.5)), float(np.percentile(best, 97.5))]
+	for lab, yrs in (("odd", [2017, 2019, 2021, 2023, 2025]), ("even", [2016, 2018, 2022, 2024])):
+		mm = reg.index.get_level_values(1).isin(yrs)
+		out[f"best_runner_share_player_level_{lab}"] = float(grid[M[mm].mean(0).argmin()])
 	out["n_players_misattr"] = int(len(reg))
 	# how many runs move between players when the rule changes from s=1 to s=0.5 (actual L, not just systematic)
 	mv = 0.5 * (reg.rL - reg.bL)

@@ -1,0 +1,30 @@
+PAs 384036 with sprint 0.9889
+rates per100: gift 4.722473934735285 nonsteal 4.1743482381860035 steal-throw err 0.5892676728223396 attempt 6.9024778926975605
+gift: batter-season + pitcher-season FE (target's spec)        slope/100PA=0.417 [0.359,0.475] n=379788
+gift_nonsteal: batter-season + pitcher-season FE (target's spec) slope/100PA=0.161 [0.112,0.209] n=379788
+steal_throw_err: batter-season + pitcher-season FE (target's spec) slope/100PA=0.260 [0.233,0.287] n=379788
+gift: + catcher-season, park-season FE, outs, 3b, score, inning, hands, slot slope/100PA=0.422 [0.364,0.480] n=379788
+gift_nonsteal: + catcher-season, park-season FE, outs, 3b, score, inning, hands, slot slope/100PA=0.166 [0.117,0.216] n=379788
+gift fit 2016-21                                               slope/100PA=0.406 [0.326,0.486] n=209304
+gift confirm 2022-25                                           slope/100PA=0.432 [0.349,0.516] n=170484
+gift + batting-team-season FE                                  slope/100PA=0.418 [0.361,0.476] n=379788
+gift among PAs with NO steal/pickoff attempt                   slope/100PA=0.217 [0.165,0.269] n=353367
+gift_nonsteal among PAs with NO attempt                        slope/100PA=0.215 [0.163,0.267] n=353367
+attempt (steal/CS/pickoff) rate                                slope/100PA=3.210 [2.986,3.434] n=379788
+steal-throw error | attempt occurred                           slope/100PA=-0.009 [-0.327,0.309] n=26421
+WP/PB/BK in PA                                                 slope/100PA=0.102 [0.064,0.141] n=379788
+WP/PB/BK in PA, no attempt                                     slope/100PA=0.146 [0.105,0.187] n=353367
+---- coverage / selection ----
+{2016: 0.9809, 2017: 0.9811, 2018: 0.9824, 2019: 0.9821, 2021: 0.982, 2022: 0.9973, 2023: 0.9987, 2024: 0.9982, 2025: 0.9977}
+missing PAs 4248 distinct runners 653 PAs per missing runner-season {'mean': 4.0, '50%': 3.0, 'max': 20.0}
+competitive_runs quantiles among joined PAs {0.05: 39.0, 0.25: 110.0, 0.5: 167.0, 0.75: 218.0}
+gift, runner sprint with >=50 competitive runs                 slope/100PA=0.411 [0.350,0.472] n=352438
+gift, runner sprint with <25 competitive runs                  slope/100PA=0.336 [-0.208,0.880] n=8783
+              gift  gift_nonsteal  att_any
+bin                                       
+(0.0, 25.5]   3.91           3.77     1.57
+(25.5, 27.0]  4.30           4.04     3.30
+(27.0, 28.5]  5.00           4.34     8.04
+(28.5, 40.0]  5.54           4.39    15.10 {Interval(0.0, 25.5, closed='right'): 44909, Interval(25.5, 27.0, closed='right'): 118519, Interval(27.0, 28.5, closed='right'): 153884, Interval(28.5, 40.0, closed='right'): 62476}
+error on the batter's own play                                 slope/100PA=0.062 [0.032,0.091] n=379788
+sd sprint among PAs 1.391293544266392

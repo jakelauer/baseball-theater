@@ -55,7 +55,7 @@ def corr_boot(x,y,cl,w=None,B=1000,seed=1):
         cxy=np.average((xx-mx)*(yy-my),weights=ww);vx=np.average((xx-mx)**2,weights=ww);vy=np.average((yy-my)**2,weights=ww)
         return cxy/np.sqrt(vx*vy), cxy/vx
     est=st(np.arange(len(x)))
-    ucl=pd.factorize(cl)[0]; groups=[np.where(ucl==g)[0] for g in range(ucl.max()+1)]
+    ucl=pd.factorize(np.asarray(cl))[0]; groups=[np.where(ucl==g)[0] for g in range(ucl.max()+1)]
     bs=[]
     for b in range(B):
         pick=r.integers(0,len(groups),len(groups)); ix=np.concatenate([groups[g] for g in pick]); bs.append(st(ix))

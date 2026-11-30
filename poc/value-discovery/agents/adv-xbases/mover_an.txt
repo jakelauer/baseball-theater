@@ -1,0 +1,8 @@
+pairs 1528 movers 333 stayers 1195
+stayers own-old slope 0.154 [0.083 0.215]
+movers own-old 0.135 [0.033 0.241] new mates 0.447 [0.145 0.748]
+movers own-old only 0.153 [0.047 0.261]
+player-seasons with n>=150 and sprint 2726 of 2726
+rate ~ sprint slope per ft/s (per opp, all bases) 0.002000165807537987 mean rate 0.045056664062662864 sd sprint 1.3869304872289954
+avg binomial noise var 0.00016411665808194336 obs var 0.00020073330896819787 var explained by speed (if all true) 7.69558053222402e-06
+SIMULATED mover slope if effect were ALL the runner's speed effect (carried identically): mean 0.042 sd 0.054

@@ -33,8 +33,16 @@ SCR, RES = HERE / "scratch", HERE / "results"
 RNG = np.random.default_rng(20261130)
 NBOOT = 400
 LAM = {"pitcher": 150.0, "batter": 150.0, "ump": 600.0, "f2": 600.0}
-OUT = ["called", "battle", "total"]
-COLS = ["season", "gid", "date", "pitteam", "batter", "pitcher", "f2", "ump", "top_bot", "ok", "called", "battle", "total"]
+import sys
+
+# variant "within": pitcher effects almost unshrunk (penalty 1 PA), so a catcher is judged only by how the
+# same pitcher did with him versus with his team's other catchers that season
+WITHIN = len(sys.argv) > 1 and sys.argv[1] == "within"
+if WITHIN:
+	LAM["pitcher"] = 1.0
+TAG = "w_" if WITHIN else ""
+OUT = ["calledc", "called", "battle", "total"]
+COLS = ["season", "gid", "date", "pitteam", "batter", "pitcher", "f2", "ump", "top_bot", "ok", "calledc", "called", "battle", "total"]
 
 
 def fit(d: pd.DataFrame, lam_c: float):
@@ -97,10 +105,8 @@ def season(year: int):
 				p = p.join(x.groupby("pitcher")[OUT].mean().add_prefix("raw_").add_suffix("_" + tag))
 				if tag == "full":
 					# the mean catcher effect each pitcher threw to (what the split takes from / gives to him)
-					ce = x.f2.map(r["f2"].called)
-					p["catcher_help_called"] = ce.groupby(x.pitcher).mean()
-					ce = x.f2.map(r["f2"].battle)
-					p["catcher_help_battle"] = ce.groupby(x.pitcher).mean()
+					for o in OUT:
+						p[f"catcher_help_{o}"] = x.f2.map(r["f2"][o]).groupby(x.pitcher).mean()
 				pit.append(p)
 			cat.append(c)
 	cat = pd.concat(cat, axis=1)
@@ -139,7 +145,7 @@ def main():
 	for y in years:
 		if pd.read_parquet(SCR / f"pa_{y}.parquet", columns=["ok"]).ok.sum() == 0:
 			continue
-		fc, fp = SCR / f"cat_{y}.parquet", SCR / f"pit_{y}.parquet"
+		fc, fp = SCR / f"cat_{TAG}{y}.parquet", SCR / f"pit_{TAG}{y}.parquet"
 		if fc.exists() and fp.exists():  # per-season cache so an interrupted run resumes
 			c, p = pd.read_parquet(fc), pd.read_parquet(fp)
 		else:
@@ -150,8 +156,6 @@ def main():
 		pits.append(p)
 		print(y, "catchers", len(c), "pitchers", len(p), flush=True)
 	cat, pit = pd.concat(cats, ignore_index=True), pd.concat(pits, ignore_index=True)
-	cat.to_parquet(SCR / "catcher_effects.parquet", index=False)
-	pit.to_parquet(SCR / "pitcher_effects.parquet", index=False)
 	cat["era"] = np.where(cat.season <= 2014, "fit", "test")
 	rows = []
 	cp = pairs(cat)
@@ -176,10 +180,10 @@ def main():
 	# sensitivity to the catcher penalty, fit era only, year-to-year on 'called'
 	for lam in (150, 2400):
 		q = cp[(cp.era == "fit") & (cp.n_full >= 2500) & (cp.n_full_n >= 2500)]
-		r, lo, hi, n = boot_r(q[f"eff_called_full_lam{lam}"], q[f"eff_called_full_lam{lam}_n"], q.player)
-		rows.append(dict(outcome="called", era="fit", test=f"year-to-year all, catcher penalty {lam}", value="eff", r=r, lo=lo, hi=hi, n=n))
+		r, lo, hi, n = boot_r(q[f"eff_battle_full_lam{lam}"], q[f"eff_battle_full_lam{lam}_n"], q.player)
+		rows.append(dict(outcome="battle", era="fit", test=f"year-to-year all, catcher penalty {lam}", value="eff", r=r, lo=lo, hi=hi, n=n))
 	res = pd.DataFrame(rows).round(3)
-	res.to_csv(RES / "catcher_tests.csv", index=False)
+	res.to_csv(RES / f"catcher_{TAG}tests.csv", index=False)
 	pd.set_option("display.width", 250, "display.max_rows", 500)
 	print(res.to_string())
 
@@ -194,12 +198,12 @@ def main():
 	print((f.groupby("season").eff_called_full.std() * 4500).round(1).to_dict())
 
 	# pitcher side: does taking the catcher out make a pitcher's count value more portable?
-	pit["adj_called"] = pit.raw_called_full - pit.catcher_help_called
-	pit["adj_battle"] = pit.raw_battle_full - pit.catcher_help_battle
+	for o in OUT:
+		pit[f"adj_{o}"] = pit[f"raw_{o}_full"] - pit[f"catcher_help_{o}"]
 	pp = pairs(pit)
 	pp["era"] = np.where(pp.season + 1 <= 2014, "fit", "test")
 	prow = []
-	for o in ("called", "battle"):
+	for o in ("calledc", "battle"):
 		for era in ("fit", "test"):
 			q = pp[(pp.era == era) & (pp.n_full >= 300) & (pp.n_full_n >= 300)]
 			for grp, qq in (("movers", q[q.mover]), ("stayers", q[q.stayer])):
@@ -219,17 +223,18 @@ def main():
 				ds.append(np.corrcoef(x2[ix], y2[ix])[0, 1] - np.corrcoef(x1[ix], yy[ix])[0, 1])
 			print(f"pitcher movers {o} {era}: r(catcher-removed, next catcher-removed) - r(raw, next raw) = {np.corrcoef(x2, y2)[0, 1] - np.corrcoef(x1, yy)[0, 1]:+.3f} ({np.percentile(ds, 2.5):+.3f}, {np.percentile(ds, 97.5):+.3f}) n={len(qq)}")
 	prow = pd.DataFrame(prow).round(3)
-	prow.to_csv(RES / "catcher_pitcher_portability.csv", index=False)
+	prow.to_csv(RES / f"catcher_{TAG}pitcher_portability.csv", index=False)
 	print(prow.to_string())
-	print("mean abs catcher help per pitcher-season (>=300 BF), runs per 700 BF: called %.2f, battle %.2f" % (
-		700 * pit[pit.n_full >= 300].catcher_help_called.abs().mean(), 700 * pit[pit.n_full >= 300].catcher_help_battle.abs().mean()))
+	big = pit[pit.n_full >= 300]
+	print("catcher help per pitcher-season (>=300 BF), runs per 700 BF, mean abs / p95 abs:", {o: (round(700 * big[f"catcher_help_{o}"].abs().mean(), 2), round(700 * big[f"catcher_help_{o}"].abs().quantile(.95), 2)) for o in OUT})
 
 	# leaderboard 2025, our stat
 	f = cat[(cat.season == 2025) & (cat.n_full >= 1500)].copy()
+	f["strike_call_runs"] = f.eff_calledc_full * f.n_full
 	f["called_runs"] = f.eff_called_full * f.n_full
 	f["battle_runs"] = f.eff_battle_full * f.n_full
-	b = pd.concat([f.nlargest(10, "called_runs"), f.nsmallest(10, "called_runs").iloc[::-1]])[["player", "team", "n_full", "called_runs", "battle_runs"]].round(1)
-	b.to_csv(RES / "leaders_2025_catcher_called.csv", index=False)
+	b = pd.concat([f.nlargest(10, "battle_runs"), f.nsmallest(10, "battle_runs").iloc[::-1]])[["player", "team", "n_full", "strike_call_runs", "called_runs", "battle_runs"]].round(1)
+	b.to_csv(RES / f"leaders_2025_catcher_{TAG}battle.csv", index=False)
 	print(b.to_string(index=False))
 
 

@@ -1,0 +1,735 @@
+{
+	"factor spread (opp version)": {
+		"1B L: true sd of log factor (3-yr), training": 0.0172,
+		"1B R: true sd of log factor (3-yr), training": 0.0359,
+		"2B L: true sd of log factor (3-yr), training": 0.0859,
+		"2B R: true sd of log factor (3-yr), training": 0.0724,
+		"3B L: true sd of log factor (3-yr), training": 0.2688,
+		"3B R: true sd of log factor (3-yr), training": 0.2236,
+		"HR L: true sd of log factor (3-yr), training": 0.1509,
+		"HR R: true sd of log factor (3-yr), training": 0.1469,
+		"BB L: true sd of log factor (3-yr), training": 0.0436,
+		"BB R: true sd of log factor (3-yr), training": 0.036,
+		"K L: true sd of log factor (3-yr), training": 0.0521,
+		"K R: true sd of log factor (3-yr), training": 0.0571,
+		"ROE L: true sd of log factor (3-yr), training": 0.001,
+		"ROE R: true sd of log factor (3-yr), training": 0.0518,
+		"v1: true sd of park run value per PA (3-yr), training": 0.01025,
+		"v1h: true sd of park run value per PA (3-yr), training": 0.01014,
+		"direction L pull: true sd of park value per batted ball, training": 0.0172,
+		"direction L centre: true sd of park value per batted ball, training": 0.0286,
+		"direction L opposite: true sd of park value per batted ball, training": 0.0139,
+		"direction R pull: true sd of park value per batted ball, training": 0.0136,
+		"direction R centre: true sd of park value per batted ball, training": 0.0269,
+		"direction R opposite: true sd of park value per batted ball, training": 0.0155
+	},
+	"hitters home/road test 2015-2025 (opp factors, other-season mixes)": {
+		"player-stint-seasons": 2538,
+		"slope of raw gap on each term (1 = term fully explains the gap)": {
+			"v2L": [
+				1.483,
+				1.154,
+				1.754
+			],
+			"v2": [
+				1.351,
+				1.072,
+				1.63
+			],
+			"v3": [
+				1.833,
+				1.448,
+				2.198
+			],
+			"v1": [
+				1.289,
+				1.094,
+				1.492
+			],
+			"v1h": [
+				1.307,
+				1.062,
+				1.527
+			],
+			"prior": [
+				1.141,
+				1.003,
+				1.281
+			]
+		},
+		"after adjusting with v1: slope of what is left on each term": {
+			"v2L": [
+				0.294,
+				-0.023,
+				0.565
+			],
+			"v2": [
+				0.325,
+				0.054,
+				0.59
+			],
+			"v3": [
+				0.285,
+				-0.094,
+				0.635
+			],
+			"v1": [
+				0.289,
+				0.094,
+				0.492
+			],
+			"v1h": [
+				0.233,
+				-0.008,
+				0.454
+			],
+			"prior": [
+				0.486,
+				0.355,
+				0.626
+			]
+		},
+		"after adjusting with v2: slope of what is left on each term": {
+			"v2L": [
+				0.452,
+				0.137,
+				0.728
+			],
+			"v2": [
+				0.351,
+				0.072,
+				0.63
+			],
+			"v3": [
+				0.718,
+				0.333,
+				1.088
+			],
+			"v1": [
+				0.743,
+				0.549,
+				0.95
+			],
+			"v1h": [
+				0.611,
+				0.365,
+				0.821
+			],
+			"prior": [
+				0.792,
+				0.651,
+				0.928
+			]
+		},
+		"after adjusting with v3: slope of what is left on each term": {
+			"v2L": [
+				0.783,
+				0.464,
+				1.052
+			],
+			"v2": [
+				0.755,
+				0.483,
+				1.03
+			],
+			"v3": [
+				0.833,
+				0.448,
+				1.198
+			],
+			"v1": [
+				0.849,
+				0.649,
+				1.048
+			],
+			"v1h": [
+				0.736,
+				0.491,
+				0.953
+			],
+			"prior": [
+				0.862,
+				0.727,
+				1.004
+			]
+		},
+		"after adjusting with prior: slope of what is left on each term": {
+			"v2L": [
+				0.146,
+				-0.147,
+				0.427
+			],
+			"v2": [
+				0.183,
+				-0.078,
+				0.461
+			],
+			"v3": [
+				0.087,
+				-0.276,
+				0.444
+			],
+			"v1": [
+				0.123,
+				-0.061,
+				0.322
+			],
+			"v1h": [
+				0.056,
+				-0.179,
+				0.262
+			],
+			"prior": [
+				0.141,
+				0.003,
+				0.281
+			]
+		},
+		"gap variance removed, per mille of the raw gap variance": {
+			"v2L": [
+				37.602,
+				24.948,
+				47.592
+			],
+			"v2": [
+				39.259,
+				26.822,
+				51.441
+			],
+			"v3": [
+				32.874,
+				23.672,
+				41.33
+			],
+			"v1": [
+				68.453,
+				51.737,
+				85.189
+			],
+			"v1h": [
+				50.417,
+				34.835,
+				63.964
+			],
+			"prior": [
+				98.968,
+				76.972,
+				120.51
+			]
+		},
+		"gap variance removed minus v1's, per mille of raw": {
+			"v2L": [
+				-30.85,
+				-41.959,
+				-21.152
+			],
+			"v2": [
+				-29.193,
+				-41.774,
+				-18.381
+			],
+			"v3": [
+				-35.578,
+				-45.867,
+				-25.598
+			],
+			"v1h": [
+				-18.035,
+				-25.087,
+				-11.303
+			],
+			"prior": [
+				30.516,
+				20.577,
+				39.993
+			]
+		},
+		"side L: n": 1159,
+		"side L: residual slope on the v1h-minus-v1 term gap after v1 (handedness left over)": -1.009,
+		"side L: residual slope on the prior term after v1 / after v2 / after v3": [
+			0.446,
+			0.828,
+			0.859
+		],
+		"side L: gap variance removed per mille, v1 / v1h / v2 / v3": [
+			63.32,
+			37.51,
+			21.86,
+			21.08
+		],
+		"side R: n": 1379,
+		"side R: residual slope on the v1h-minus-v1 term gap after v1 (handedness left over)": -0.337,
+		"side R: residual slope on the prior term after v1 / after v2 / after v3": [
+			0.518,
+			0.761,
+			0.864
+		],
+		"side R: gap variance removed per mille, v1 / v1h / v2 / v3": [
+			73.15,
+			62.13,
+			55.09,
+			43.59
+		]
+	},
+	"hitters home/road test 2015-2025 excluding 2020": {
+		"player-stint-seasons": 2538,
+		"gap variance removed, per mille of the raw gap variance": {
+			"v2L": [
+				37.602,
+				26.712,
+				47.956
+			],
+			"v2": [
+				39.259,
+				26.741,
+				51.892
+			],
+			"v3": [
+				32.874,
+				23.116,
+				41.459
+			],
+			"v1": [
+				68.453,
+				53.016,
+				85.674
+			],
+			"v1h": [
+				50.417,
+				37.196,
+				65.076
+			],
+			"prior": [
+				98.968,
+				75.959,
+				118.902
+			]
+		},
+		"gap variance removed minus v1's, per mille of raw": {
+			"v2L": [
+				-30.85,
+				-40.849,
+				-20.917
+			],
+			"v2": [
+				-29.193,
+				-40.58,
+				-18.27
+			],
+			"v3": [
+				-35.578,
+				-45.914,
+				-25.79
+			],
+			"v1h": [
+				-18.035,
+				-24.429,
+				-11.598
+			],
+			"prior": [
+				30.516,
+				19.929,
+				40.186
+			]
+		}
+	},
+	"hitters home/road, training seasons 1998-2014 (for reference)": {
+		"player-stint-seasons": 4281,
+		"slope of raw gap on each term (1 = term fully explains the gap)": {
+			"v2L": [
+				1.529,
+				1.346,
+				1.751
+			],
+			"v2": [
+				1.321,
+				1.154,
+				1.499
+			],
+			"v3": [
+				1.668,
+				1.447,
+				1.895
+			],
+			"v1": [
+				1.174,
+				1.051,
+				1.315
+			],
+			"v1h": [
+				1.297,
+				1.146,
+				1.459
+			],
+			"prior": [
+				1.091,
+				0.997,
+				1.187
+			]
+		},
+		"gap variance removed, per mille of the raw gap variance": {
+			"v2L": [
+				49.415,
+				40.608,
+				59.736
+			],
+			"v2": [
+				49.167,
+				39.23,
+				60.521
+			],
+			"v3": [
+				44.026,
+				36.307,
+				52.458
+			],
+			"v1": [
+				68.376,
+				55.764,
+				82.362
+			],
+			"v1h": [
+				57.206,
+				46.201,
+				70.072
+			],
+			"prior": [
+				109.134,
+				92.742,
+				127.072
+			]
+		},
+		"gap variance removed minus v1's, per mille of raw": {
+			"v2L": [
+				-18.961,
+				-26.557,
+				-11.38
+			],
+			"v2": [
+				-19.209,
+				-28.107,
+				-10.226
+			],
+			"v3": [
+				-24.35,
+				-32.186,
+				-16.818
+			],
+			"v1h": [
+				-11.17,
+				-16.774,
+				-5.623
+			],
+			"prior": [
+				40.758,
+				31.675,
+				48.953
+			]
+		}
+	},
+	"pitchers home/road test 2015-2025 (value allowed)": {
+		"player-stint-seasons": 1645,
+		"slope of raw gap on each term (1 = term fully explains the gap)": {
+			"v2L": [
+				2.025,
+				1.632,
+				2.358
+			],
+			"v2": [
+				1.88,
+				1.512,
+				2.19
+			],
+			"v3": [
+				2.547,
+				2.118,
+				2.969
+			],
+			"v1": [
+				1.321,
+				1.1,
+				1.525
+			],
+			"v1h": [
+				1.695,
+				1.405,
+				1.953
+			],
+			"prior": [
+				0.859,
+				0.693,
+				1.033
+			]
+		},
+		"after adjusting with v1: slope of what is left on each term": {
+			"v2L": [
+				0.589,
+				0.206,
+				0.934
+			],
+			"v2": [
+				0.544,
+				0.179,
+				0.864
+			],
+			"v3": [
+				0.665,
+				0.232,
+				1.076
+			],
+			"v1": [
+				0.321,
+				0.1,
+				0.525
+			],
+			"v1h": [
+				0.422,
+				0.134,
+				0.672
+			],
+			"prior": [
+				0.201,
+				0.032,
+				0.368
+			]
+		},
+		"after adjusting with v2: slope of what is left on each term": {
+			"v2L": [
+				0.979,
+				0.584,
+				1.313
+			],
+			"v2": [
+				0.88,
+				0.512,
+				1.19
+			],
+			"v3": [
+				1.362,
+				0.934,
+				1.777
+			],
+			"v1": [
+				0.771,
+				0.545,
+				0.981
+			],
+			"v1h": [
+				0.98,
+				0.695,
+				1.245
+			],
+			"prior": [
+				0.504,
+				0.338,
+				0.673
+			]
+		},
+		"after adjusting with v3: slope of what is left on each term": {
+			"v2L": [
+				1.297,
+				0.911,
+				1.631
+			],
+			"v2": [
+				1.204,
+				0.84,
+				1.523
+			],
+			"v3": [
+				1.547,
+				1.118,
+				1.969
+			],
+			"v1": [
+				0.879,
+				0.66,
+				1.08
+			],
+			"v1h": [
+				1.121,
+				0.833,
+				1.383
+			],
+			"prior": [
+				0.575,
+				0.409,
+				0.748
+			]
+		},
+		"after adjusting with prior: slope of what is left on each term": {
+			"v2L": [
+				0.41,
+				0.017,
+				0.764
+			],
+			"v2": [
+				0.355,
+				-0.012,
+				0.672
+			],
+			"v3": [
+				0.4,
+				-0.04,
+				0.811
+			],
+			"v1": [
+				0.154,
+				-0.055,
+				0.362
+			],
+			"v1h": [
+				0.207,
+				-0.073,
+				0.471
+			],
+			"prior": [
+				-0.141,
+				-0.307,
+				0.033
+			]
+		},
+		"gap variance removed, per mille of the raw gap variance": {
+			"v2L": [
+				57.111,
+				43.351,
+				69.382
+			],
+			"v2": [
+				58.683,
+				44.086,
+				72.113
+			],
+			"v3": [
+				49.608,
+				39.095,
+				59.439
+			],
+			"v1": [
+				84.731,
+				64.503,
+				104.854
+			],
+			"v1h": [
+				74.614,
+				57.291,
+				90.456
+			],
+			"prior": [
+				65.668,
+				37.103,
+				94.841
+			]
+		},
+		"gap variance removed minus v1's, per mille of raw": {
+			"v2L": [
+				-27.619,
+				-40.149,
+				-15.775
+			],
+			"v2": [
+				-26.048,
+				-38.227,
+				-15.56
+			],
+			"v3": [
+				-35.123,
+				-46.515,
+				-21.896
+			],
+			"v1h": [
+				-10.117,
+				-15.29,
+				-4.735
+			],
+			"prior": [
+				-19.063,
+				-34.883,
+				-4.931
+			]
+		}
+	},
+	"movers (follows-the-player), test-version terms": {
+		"hitter moves (season pairs 2014-15 .. 2024-25)": 416,
+		"v2L": {
+			"slope of value change on park-term change": 0.746,
+			"variance of value change removed, per mille": 7.06
+		},
+		"v2": {
+			"slope of value change on park-term change": 0.529,
+			"variance of value change removed, per mille": 1.07
+		},
+		"v3": {
+			"slope of value change on park-term change": 1.031,
+			"variance of value change removed, per mille": 9.29
+		},
+		"v1": {
+			"slope of value change on park-term change": 0.611,
+			"variance of value change removed, per mille": 6.55
+		},
+		"v1h": {
+			"slope of value change on park-term change": 0.597,
+			"variance of value change removed, per mille": 4.34
+		},
+		"prior": {
+			"slope of value change on park-term change": 0.541,
+			"variance of value change removed, per mille": 3.76
+		}
+	},
+	"factor spread (all version)": {
+		"1B L: true sd of log factor (3-yr), training": 0.0321,
+		"1B R: true sd of log factor (3-yr), training": 0.038,
+		"2B L: true sd of log factor (3-yr), training": 0.093,
+		"2B R: true sd of log factor (3-yr), training": 0.0891,
+		"3B L: true sd of log factor (3-yr), training": 0.2633,
+		"3B R: true sd of log factor (3-yr), training": 0.2764,
+		"HR L: true sd of log factor (3-yr), training": 0.1483,
+		"HR R: true sd of log factor (3-yr), training": 0.147,
+		"BB L: true sd of log factor (3-yr), training": 0.0374,
+		"BB R: true sd of log factor (3-yr), training": 0.0362,
+		"K L: true sd of log factor (3-yr), training": 0.0575,
+		"K R: true sd of log factor (3-yr), training": 0.0613,
+		"ROE L: true sd of log factor (3-yr), training": 0.001,
+		"ROE R: true sd of log factor (3-yr), training": 0.0576,
+		"v1: true sd of park run value per PA (3-yr), training": 0.01105,
+		"v1h: true sd of park run value per PA (3-yr), training": 0.01104,
+		"direction L pull: true sd of park value per batted ball, training": 0.0162,
+		"direction L centre: true sd of park value per batted ball, training": 0.0276,
+		"direction L opposite: true sd of park value per batted ball, training": 0.0177,
+		"direction R pull: true sd of park value per batted ball, training": 0.0152,
+		"direction R centre: true sd of park value per batted ball, training": 0.0277,
+		"direction R opposite: true sd of park value per batted ball, training": 0.0175
+	},
+	"sizes (production version)": {
+		"hitters 400+ PA": {
+			"sd of season park term, runs": {
+				"park_v2L": 2.0199999809265137,
+				"park_v2": 2.319999933242798,
+				"park_v3": 1.7599999904632568,
+				"park_v1": 2.5799999237060547,
+				"park_v1h": 2.369999885559082,
+				"park_prior": 2.869999885559082
+			},
+			"sd of v2 minus v1": 1.28,
+			"sd of v3 minus v1": 1.33,
+			"sd of v2 minus prior": 1.56,
+			"odd/even-game correlation of (v2 - v1)": 0.948,
+			"year-to-year correlation of (v2 - v1)": 0.583
+		},
+		"pitchers 400+ BF": {
+			"sd of season park term, runs": {
+				"park_v2L": 2.4100000858306885,
+				"park_v2": 2.5899999141693115,
+				"park_v3": 2.140000104904175,
+				"park_v1": 3.299999952316284,
+				"park_v1h": 2.9100000858306885,
+				"park_prior": 3.690000057220459
+			},
+			"sd of v2 minus v1": 1.17,
+			"sd of v3 minus v1": 1.48,
+			"sd of v2 minus prior": 1.66,
+			"odd/even-game correlation of (v2 - v1)": 0.721,
+			"year-to-year correlation of (v2 - v1)": 0.561
+		}
+	}
+}

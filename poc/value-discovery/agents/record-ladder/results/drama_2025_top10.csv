@@ -1,0 +1,11 @@
+date_s,away_t,home_t,fin_v,fin_h,last_inn,tv,D,lead_changes,winner_min_wp,shape
+20250627,WAS,ANA,15,9,9,5.23,5.35,4.0,0.16,rollercoaster
+20250826,ATL,MIA,11,2,9,3.75,3.93,0.0,0.35,wire-to-wire
+20250402,ANA,SLN,5,12,9,4.04,3.81,3.0,0.18,rollercoaster
+20250604,ANA,BOS,9,11,9,5.48,3.81,2.0,0.15,walk-off
+20250613,COL,ATL,4,12,9,3.56,3.61,1.0,0.12,comeback
+20250422,SLN,ATL,10,4,9,4.09,3.56,2.0,0.19,back and forth
+20250413,WAS,MIA,4,11,9,3.87,3.54,1.0,0.26,back and forth
+20250810,CIN,PIT,14,8,9,4.04,3.47,0.0,0.35,wire-to-wire
+20250404,SEA,SFN,9,10,11,8.63,3.31,3.0,0.24,walk-off
+20250915,CIN,SLN,11,6,9,4.12,3.22,2.0,0.27,back and forth

@@ -1,0 +1,179 @@
+era,model,term,coef,lo,hi,n
+fit,availability,P(top reliever pitches | rested / pitched yesterday / two days running),0.46204,0.297089,0.217334,72117
+test,availability,P(top reliever pitches | rested / pitched yesterday / two days running),0.458566,0.263867,0.113942,41520
+fit,A1 game runs allowed ~ pen pitches yesterday (per 10),x1,0.004646,-0.004382,0.014007,72117
+fit,"A2 game runs allowed ~ yesterday, days 2-3, days 4-7 (per 10 each)",x1,0.004831,-0.004071,0.014063,72117
+fit,"A2 game runs allowed ~ yesterday, days 2-3, days 4-7 (per 10 each)",x23,0.002087,-0.002833,0.006807,72117
+fit,"A2 game runs allowed ~ yesterday, days 2-3, days 4-7 (per 10 each)",x47,0.000656,-0.002706,0.003953,72117
+fit,A3 game linear-weight runs allowed ~ same,x1,0.004795,-0.002991,0.012719,72117
+fit,A3 game linear-weight runs allowed ~ same,x23,0.002774,-0.001682,0.006744,72117
+fit,A3 game linear-weight runs allowed ~ same,x47,0.001081,-0.002207,0.004153,72117
+fit,A4 game RE24 runs allowed ~ same,x1,0.005681,-0.003481,0.015738,72117
+fit,A4 game RE24 runs allowed ~ same,x23,0.002661,-0.002309,0.007647,72117
+fit,A4 game RE24 runs allowed ~ same,x47,0.001334,-0.002169,0.00475,72117
+fit,A5 win ~ same,x1,-0.000409,-0.001956,0.00104,72117
+fit,A5 win ~ same,x23,-1.2e-05,-0.000783,0.000803,72117
+fit,A5 win ~ same,x47,-0.000484,-0.001013,5.3e-05,72117
+fit,B1 bullpen lin-wt runs per batter ~ same (+starter outs today),x1,0.000532,0.000171,0.000935,69484
+fit,B1 bullpen lin-wt runs per batter ~ same (+starter outs today),x23,0.000203,1e-06,0.000412,69484
+fit,B1 bullpen lin-wt runs per batter ~ same (+starter outs today),x47,-3.7e-05,-0.000166,8.9e-05,69484
+fit,B1 bullpen lin-wt runs per batter ~ same (+starter outs today),st_outs,-0.001348,-0.001521,-0.001145,69484
+fit,B2 bullpen RE24 runs per batter ~ same (+starter outs today),x1,0.000686,0.000236,0.001133,69484
+fit,B2 bullpen RE24 runs per batter ~ same (+starter outs today),x23,0.00023,-2.3e-05,0.000474,69484
+fit,B2 bullpen RE24 runs per batter ~ same (+starter outs today),x47,-4.4e-05,-0.000206,8.6e-05,69484
+fit,B2 bullpen RE24 runs per batter ~ same (+starter outs today),st_outs,-0.001282,-0.001513,-0.001032,69484
+fit,"B3 leverage-weighted quality of relievers used (runs/batter, their other games) ~ same",x1,0.000128,8.3e-05,0.000181,69476
+fit,"B3 leverage-weighted quality of relievers used (runs/batter, their other games) ~ same",x23,-4e-06,-3e-05,2.1e-05,69476
+fit,"B3 leverage-weighted quality of relievers used (runs/batter, their other games) ~ same",x47,-5.6e-05,-7.6e-05,-3.4e-05,69476
+fit,"B3 leverage-weighted quality of relievers used (runs/batter, their other games) ~ same",st_outs,-0.000679,-0.000727,-0.000626,69476
+fit,C1 starter outs today ~ same,x1,0.087623,0.073904,0.100417,72117
+fit,C1 starter outs today ~ same,x23,0.029449,0.022098,0.036882,72117
+fit,C1 starter outs today ~ same,x47,-0.005237,-0.010428,-0.00015,72117
+fit,C2 starter pitches today ~ same,x1,0.429239,0.384626,0.479674,72117
+fit,C2 starter pitches today ~ same,x23,0.149024,0.121823,0.177517,72117
+fit,C2 starter pitches today ~ same,x47,-0.00022,-0.01954,0.017766,72117
+fit,C3 bullpen pitches today ~ same,x1,-0.46749,-0.561062,-0.380948,72117
+fit,C3 bullpen pitches today ~ same,x23,-0.162894,-0.212806,-0.115064,72117
+fit,C3 bullpen pitches today ~ same,x47,0.013169,-0.019611,0.042912,72117
+fit,"D1 game runs allowed ~ top-3 relievers who pitched yesterday (U1), two days running (U2), pen pitches yesterday",U1,0.038861,0.011091,0.067911,72117
+fit,"D1 game runs allowed ~ top-3 relievers who pitched yesterday (U1), two days running (U2), pen pitches yesterday",U2,0.035418,-0.004199,0.0769,72117
+fit,"D1 game runs allowed ~ top-3 relievers who pitched yesterday (U1), two days running (U2), pen pitches yesterday",x1,-7.2e-05,-0.010121,0.009316,72117
+fit,"D1 game runs allowed ~ top-3 relievers who pitched yesterday (U1), two days running (U2), pen pitches yesterday",x23,0.001816,-0.00291,0.006652,72117
+fit,"D2 win ~ U1, U2, pen pitches",U1,-0.002998,-0.008043,0.002123,72117
+fit,"D2 win ~ U1, U2, pen pitches",U2,-0.002782,-0.009197,0.003942,72117
+fit,"D2 win ~ U1, U2, pen pitches",x1,-2.7e-05,-0.001596,0.001456,72117
+fit,"D2 win ~ U1, U2, pen pitches",x23,2.6e-05,-0.000771,0.00083,72117
+fit,"D3 bullpen lin-wt runs per batter ~ U1, U2, pen pitches",U1,0.001842,0.000684,0.003024,69484
+fit,"D3 bullpen lin-wt runs per batter ~ U1, U2, pen pitches",U2,0.002053,0.000426,0.003584,69484
+fit,"D3 bullpen lin-wt runs per batter ~ U1, U2, pen pitches",x1,0.000289,-8.3e-05,0.00068,69484
+fit,"D3 bullpen lin-wt runs per batter ~ U1, U2, pen pitches",x23,0.00019,-1.8e-05,0.000402,69484
+fit,"D3 bullpen lin-wt runs per batter ~ U1, U2, pen pitches",st_outs,-0.001348,-0.00152,-0.001146,69484
+fit,"D4 quality of relievers used ~ U1, U2, pen pitches",U1,0.00061,0.000469,0.000802,69476
+fit,"D4 quality of relievers used ~ U1, U2, pen pitches",U2,0.001195,0.000961,0.00145,69476
+fit,"D4 quality of relievers used ~ U1, U2, pen pitches",x1,3.6e-05,-1.1e-05,8.4e-05,69476
+fit,"D4 quality of relievers used ~ U1, U2, pen pitches",x23,-1.4e-05,-4.1e-05,1.2e-05,69476
+fit,"D4 quality of relievers used ~ U1, U2, pen pitches",st_outs,-0.000679,-0.000728,-0.000625,69476
+fit,D5 game runs allowed ~ pitches by top-3 in last 3 days (per 10),T3,0.010944,0.000424,0.021374,72117
+fit,D5 game runs allowed ~ pitches by top-3 in last 3 days (per 10),x1,0.00193,-0.007347,0.011051,72117
+fit,D5 game runs allowed ~ pitches by top-3 in last 3 days (per 10),x23,-0.000844,-0.005846,0.005367,72117
+fit,dose ra,b0_19,0.011969,-0.063344,0.09394,72117
+fit,dose ra,b20_39,0.00615,-0.053891,0.063421,72117
+fit,dose ra,b60_79,0.067719,0.006099,0.13524,72117
+fit,dose ra,b80_99,0.046142,-0.055491,0.1317,72117
+fit,dose ra,b100p,0.038453,-0.080262,0.154252,72117
+fit,dose pen_rate,b0_19,-0.002403,-0.004981,0.000363,69484
+fit,dose pen_rate,b20_39,0.001059,-0.001386,0.003285,69484
+fit,dose pen_rate,b60_79,0.003144,0.000355,0.005832,69484
+fit,dose pen_rate,b80_99,0.004612,0.00111,0.008103,69484
+fit,dose pen_rate,b100p,0.003216,-0.00094,0.007455,69484
+fit,dose win,b0_19,-0.00229,-0.016017,0.010885,72117
+fit,dose win,b20_39,0.001215,-0.008819,0.01035,72117
+fit,dose win,b60_79,-0.009716,-0.021717,8.5e-05,72117
+fit,dose win,b80_99,0.004977,-0.010658,0.020959,72117
+fit,dose win,b100p,-0.007595,-0.023434,0.010916,72117
+fit,chain L1 yesterday's pitches per batter,y_off_z,0.806281,0.771166,0.845442,72117
+fit,chain L2 yesterday's total pitches thrown,y_off_z,41.110434,37.923387,44.271745,72117
+fit,chain L3 yesterday's starter batters faced,y_off_z,-2.772931,-3.247843,-2.194983,72117
+fit,chain L4 yesterday's bullpen pitches,y_off_z,29.569919,26.108313,32.977242,72117
+fit,chain L5 today's runs allowed (reduced form),y_off_z,0.11709,-0.241508,0.471987,72117
+fit,chain L6 today's win (reduced form),y_off_z,-0.063714,-0.121484,-0.008648,72117
+fit,"chain L5d today's runs allowed, new opponent today only",y_off_z,0.439613,-0.125675,0.934373,17582
+fit,IV ra,x1,0.039598,-0.082193,0.165254,72117
+fit,"R1 reliever lin-wt runs per batter ~ own pitches yesterday, days 2-3 (per 10)",x1,0.002479,0.001199,0.00374,229418
+fit,"R1 reliever lin-wt runs per batter ~ own pitches yesterday, days 2-3 (per 10)",x23,0.001146,0.000493,0.001725,229418
+fit,R2 reliever RE24 runs per batter ~ same,x1,0.001846,0.000322,0.003554,229418
+fit,R2 reliever RE24 runs per batter ~ same,x23,0.001326,0.000586,0.002056,229418
+fit,"R3 reliever lin-wt runs per batter ~ pitched yesterday, pitched 2 days running",b2b,0.004183,0.002163,0.00639,229418
+fit,"R3 reliever lin-wt runs per batter ~ pitched yesterday, pitched 2 days running",b3,0.001829,-0.003475,0.006844,229418
+fit,"R4 batters faced ~ pitched yesterday, 2 days running",b2b,-0.343042,-0.369057,-0.319966,229418
+fit,"R4 batters faced ~ pitched yesterday, 2 days running",b3,-0.178096,-0.221922,-0.131307,229418
+fit,"R5 leverage when brought in ~ pitched yesterday, 2 days running",b2b,0.250166,0.237916,0.260622,229418
+fit,"R5 leverage when brought in ~ pitched yesterday, 2 days running",b3,0.157404,0.132052,0.184012,229418
+test,A1 game runs allowed ~ pen pitches yesterday (per 10),x1,0.000474,-0.010952,0.012134,41520
+test,"A2 game runs allowed ~ yesterday, days 2-3, days 4-7 (per 10 each)",x1,0.000784,-0.010686,0.012407,41520
+test,"A2 game runs allowed ~ yesterday, days 2-3, days 4-7 (per 10 each)",x23,0.005136,-0.001801,0.0126,41520
+test,"A2 game runs allowed ~ yesterday, days 2-3, days 4-7 (per 10 each)",x47,0.001266,-0.002585,0.005342,41520
+test,A3 game linear-weight runs allowed ~ same,x1,0.001357,-0.009899,0.011705,41520
+test,A3 game linear-weight runs allowed ~ same,x23,0.004252,-0.002527,0.009901,41520
+test,A3 game linear-weight runs allowed ~ same,x47,0.002141,-0.001595,0.006105,41520
+test,A4 game RE24 runs allowed ~ same,x1,0.001212,-0.010183,0.012789,41520
+test,A4 game RE24 runs allowed ~ same,x23,0.005551,-0.001635,0.013223,41520
+test,A4 game RE24 runs allowed ~ same,x47,0.001702,-0.002302,0.005809,41520
+test,A5 win ~ same,x1,0.000616,-0.001123,0.002446,41520
+test,A5 win ~ same,x23,-9.8e-05,-0.001079,0.000796,41520
+test,A5 win ~ same,x47,5.1e-05,-0.000646,0.000687,41520
+test,B1 bullpen lin-wt runs per batter ~ same (+starter outs today),x1,0.000383,-2.1e-05,0.000806,41073
+test,B1 bullpen lin-wt runs per batter ~ same (+starter outs today),x23,0.000119,-9.9e-05,0.000344,41073
+test,B1 bullpen lin-wt runs per batter ~ same (+starter outs today),x47,5.5e-05,-9e-05,0.000205,41073
+test,B1 bullpen lin-wt runs per batter ~ same (+starter outs today),st_outs,-0.001358,-0.001603,-0.001131,41073
+test,B2 bullpen RE24 runs per batter ~ same (+starter outs today),x1,0.000551,6e-06,0.00107,41073
+test,B2 bullpen RE24 runs per batter ~ same (+starter outs today),x23,9.5e-05,-0.000175,0.000377,41073
+test,B2 bullpen RE24 runs per batter ~ same (+starter outs today),x47,9.6e-05,-6.2e-05,0.000272,41073
+test,B2 bullpen RE24 runs per batter ~ same (+starter outs today),st_outs,-0.001447,-0.001737,-0.001167,41073
+test,"B3 leverage-weighted quality of relievers used (runs/batter, their other games) ~ same",x1,0.000132,8.4e-05,0.000187,41071
+test,"B3 leverage-weighted quality of relievers used (runs/batter, their other games) ~ same",x23,1.2e-05,-2.1e-05,4.1e-05,41071
+test,"B3 leverage-weighted quality of relievers used (runs/batter, their other games) ~ same",x47,-5e-05,-7.2e-05,-2.6e-05,41071
+test,"B3 leverage-weighted quality of relievers used (runs/batter, their other games) ~ same",st_outs,-0.000527,-0.000579,-0.000481,41071
+test,C1 starter outs today ~ same,x1,0.077745,0.060063,0.096642,41520
+test,C1 starter outs today ~ same,x23,0.011844,0.002903,0.022087,41520
+test,C1 starter outs today ~ same,x47,-0.015873,-0.023272,-0.00849,41520
+test,C2 starter pitches today ~ same,x1,0.431945,0.359126,0.516482,41520
+test,C2 starter pitches today ~ same,x23,0.07773,0.038667,0.115162,41520
+test,C2 starter pitches today ~ same,x47,-0.079116,-0.110546,-0.050648,41520
+test,C3 bullpen pitches today ~ same,x1,-0.438641,-0.54898,-0.33347,41520
+test,C3 bullpen pitches today ~ same,x23,-0.059734,-0.126298,0.008873,41520
+test,C3 bullpen pitches today ~ same,x47,0.08441,0.037713,0.123562,41520
+test,"D1 game runs allowed ~ top-3 relievers who pitched yesterday (U1), two days running (U2), pen pitches yesterday",U1,0.021025,-0.011823,0.059488,41520
+test,"D1 game runs allowed ~ top-3 relievers who pitched yesterday (U1), two days running (U2), pen pitches yesterday",U2,-0.004822,-0.065414,0.053135,41520
+test,"D1 game runs allowed ~ top-3 relievers who pitched yesterday (U1), two days running (U2), pen pitches yesterday",x1,-0.00057,-0.013272,0.011748,41520
+test,"D1 game runs allowed ~ top-3 relievers who pitched yesterday (U1), two days running (U2), pen pitches yesterday",x23,0.005302,-0.001819,0.012473,41520
+test,"D2 win ~ U1, U2, pen pitches",U1,-0.001159,-0.007239,0.003604,41520
+test,"D2 win ~ U1, U2, pen pitches",U2,8.1e-05,-0.009399,0.008896,41520
+test,"D2 win ~ U1, U2, pen pitches",x1,0.000702,-0.001072,0.002766,41520
+test,"D2 win ~ U1, U2, pen pitches",x23,-0.000108,-0.001126,0.000841,41520
+test,"D3 bullpen lin-wt runs per batter ~ U1, U2, pen pitches",U1,0.00123,8.6e-05,0.002604,41073
+test,"D3 bullpen lin-wt runs per batter ~ U1, U2, pen pitches",U2,0.0023,4.6e-05,0.004565,41073
+test,"D3 bullpen lin-wt runs per batter ~ U1, U2, pen pitches",x1,0.000261,-0.000149,0.00072,41073
+test,"D3 bullpen lin-wt runs per batter ~ U1, U2, pen pitches",x23,0.000103,-0.000131,0.000331,41073
+test,"D3 bullpen lin-wt runs per batter ~ U1, U2, pen pitches",st_outs,-0.001369,-0.001615,-0.001144,41073
+test,"D4 quality of relievers used ~ U1, U2, pen pitches",U1,0.000626,0.000438,0.00082,41071
+test,"D4 quality of relievers used ~ U1, U2, pen pitches",U2,0.001926,0.001648,0.002257,41071
+test,"D4 quality of relievers used ~ U1, U2, pen pitches",x1,4.9e-05,-2e-06,0.000105,41071
+test,"D4 quality of relievers used ~ U1, U2, pen pitches",x23,-1e-06,-3.4e-05,2.6e-05,41071
+test,"D4 quality of relievers used ~ U1, U2, pen pitches",st_outs,-0.000532,-0.000585,-0.000483,41071
+test,D5 game runs allowed ~ pitches by top-3 in last 3 days (per 10),T3,0.00624,-0.006769,0.020672,41520
+test,D5 game runs allowed ~ pitches by top-3 in last 3 days (per 10),x1,-0.000221,-0.012586,0.011524,41520
+test,D5 game runs allowed ~ pitches by top-3 in last 3 days (per 10),x23,0.003881,-0.003554,0.011839,41520
+test,dose ra,b0_19,-0.100426,-0.261339,0.042364,41520
+test,dose ra,b20_39,-0.012839,-0.098618,0.069027,41520
+test,dose ra,b60_79,-0.011033,-0.104128,0.086282,41520
+test,dose ra,b80_99,0.045052,-0.061828,0.157448,41520
+test,dose ra,b100p,-0.057159,-0.156535,0.05876,41520
+test,dose pen_rate,b0_19,-0.000944,-0.006556,0.004079,41073
+test,dose pen_rate,b20_39,0.000649,-0.002399,0.003805,41073
+test,dose pen_rate,b60_79,0.001904,-0.001321,0.005061,41073
+test,dose pen_rate,b80_99,0.003074,-0.000316,0.006603,41073
+test,dose pen_rate,b100p,0.002689,-0.001442,0.006562,41073
+test,dose win,b0_19,0.00827,-0.016377,0.035352,41520
+test,dose win,b20_39,-0.008663,-0.021834,0.004104,41520
+test,dose win,b60_79,-0.001918,-0.016298,0.010411,41520
+test,dose win,b80_99,-0.002063,-0.01939,0.013354,41520
+test,dose win,b100p,0.00673,-0.01197,0.025768,41520
+test,chain L1 yesterday's pitches per batter,y_off_z,0.720677,0.668425,0.773302,41520
+test,chain L2 yesterday's total pitches thrown,y_off_z,34.674102,30.146782,39.517042,41520
+test,chain L3 yesterday's starter batters faced,y_off_z,-2.685605,-3.504759,-1.926685,41520
+test,chain L4 yesterday's bullpen pitches,y_off_z,26.800246,21.853053,31.694872,41520
+test,chain L5 today's runs allowed (reduced form),y_off_z,-0.271455,-0.789395,0.25179,41520
+test,chain L6 today's win (reduced form),y_off_z,-0.065263,-0.150794,0.015812,41520
+test,"chain L5d today's runs allowed, new opponent today only",y_off_z,0.035999,-0.729718,0.863869,9526
+test,IV ra,x1,-0.101288,-0.312763,0.087125,41520
+test,"R1 reliever lin-wt runs per batter ~ own pitches yesterday, days 2-3 (per 10)",x1,0.002796,0.000915,0.004357,159207
+test,"R1 reliever lin-wt runs per batter ~ own pitches yesterday, days 2-3 (per 10)",x23,0.001292,0.000565,0.002238,159207
+test,R2 reliever RE24 runs per batter ~ same,x1,0.002314,0.000269,0.004395,159207
+test,R2 reliever RE24 runs per batter ~ same,x23,0.001094,4e-05,0.002254,159207
+test,"R3 reliever lin-wt runs per batter ~ pitched yesterday, pitched 2 days running",b2b,0.004785,0.001897,0.00756,159207
+test,"R3 reliever lin-wt runs per batter ~ pitched yesterday, pitched 2 days running",b3,0.003872,-0.005714,0.013611,159207
+test,"R4 batters faced ~ pitched yesterday, 2 days running",b2b,-0.417648,-0.441389,-0.392547,159207
+test,"R4 batters faced ~ pitched yesterday, 2 days running",b3,-0.198522,-0.271609,-0.12895,159207
+test,"R5 leverage when brought in ~ pitched yesterday, 2 days running",b2b,0.247892,0.233947,0.261451,159207
+test,"R5 leverage when brought in ~ pitched yesterday, 2 days running",b3,0.252231,0.208491,0.305508,159207

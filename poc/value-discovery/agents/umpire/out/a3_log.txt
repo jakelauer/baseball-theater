@@ -1,0 +1,25 @@
+run value of one ball-instead-of-strike 0.1437; taken pitches per PA 2.018; direct-vs-modelled calibration 0.61
+--- (3) schedule exposure: the run-size of the "umpire schedule" term, SD across player/team seasons (runs per season; route B uses call-rate x count value; "calibrated" scales it by the direct-game check)
+regular hitter (>=500 PA): n=4033; SD 0.126 runs/season (calibrated 0.077; 2015-25 only 0.117); 5th-95th pct -0.22 to +0.20; max |.| 0.48
+starter (>=500 BF, >=22 BF per game): n=2751; SD 0.393 runs/season (calibrated 0.238; 2015-25 only 0.319); 5th-95th pct -0.59 to +0.68; max |.| 1.48
+team, runs scored (own hitters): n=810; SD 1.173 runs/season (calibrated 0.711; 2015-25 only 1.083); 5th-95th pct -1.98 to +1.82; max |.| 3.72
+team, runs allowed (value sign): n=810; SD 1.172 runs/season (calibrated 0.710; 2015-25 only 1.078); 5th-95th pct -1.82 to +2.00; max |.| 3.92
+team run differential: n=810; SD 0.186 runs/season (calibrated 0.113; 2015-25 only 0.171); 5th-95th pct -0.30 to +0.30; max |.| 0.71
+variant route A (direct game runs, heavily shrunk) hitter: SD 0.030 runs/season
+--- who gains what: spread of the neutral adjustment among teammates in one team-season (hitters >=300 PA; routes B)
+  hitters: SD of exposure around team-season mean = 0.061 runs (n=7174); share of between-hitter SD that is within-team = 0.28
+  starters: SD of value-exposure around team-season mean = 0.331 runs (n=2965)
+--- (4) held-out test: reference effects from 1998-2014 only. Test PAs 2015-2025 (no 2020): 1,838,371; share worked by an umpire with a reference: 0.719
+  hit called-strike share of taken pitches      : slope of player value on held-out umpire exposure (player fixed effects) before adjustment 0.48 [-0.91,1.80]; after the full adjustment -0.52 [-1.91,0.80]; within-player SD of exposure 0.0006; 2569 player-seasons, 606 players
+  hit (K - unintentional BB) per PA             : slope of player value on held-out umpire exposure (player fixed effects) before adjustment 0.67 [-2.10,3.58]; after the full adjustment -0.33 [-3.10,2.58]; within-player SD of exposure 0.0004; 2569 player-seasons, 606 players
+  hit run value per PA (batting-side dre)       : slope of player value on held-out umpire exposure (player fixed effects) before adjustment 5.29 [-0.63,11.49]; after the full adjustment 4.29 [-1.63,10.49]; within-player SD of exposure 0.0002; 2569 player-seasons, 606 players
+  pit called-strike share of taken pitches      : slope of player value on held-out umpire exposure (player fixed effects) before adjustment 0.23 [-0.39,0.83]; after the full adjustment -0.77 [-1.39,-0.17]; within-player SD of exposure 0.0013; 1642 player-seasons, 408 players
+  pit (K - unintentional BB) per PA             : slope of player value on held-out umpire exposure (player fixed effects) before adjustment 0.81 [-1.03,2.35]; after the full adjustment -0.19 [-2.03,1.35]; within-player SD of exposure 0.0010; 1642 player-seasons, 408 players
+  pit run value per PA (batting-side dre)       : slope of player value on held-out umpire exposure (player fixed effects) before adjustment 1.55 [-1.27,4.22]; after the full adjustment 0.55 [-2.27,3.22]; within-player SD of exposure 0.0004; 1642 player-seasons, 408 players
+--- calibrated adjustment: lambda fitted on 2015-2019, residual slope on 2021-2025
+  hit called-strike share   : lambda(2015-19)=1.36 [-0.39,3.16]; 2021-25 slope before -0.31 [-2.08,1.66], after calibrated adj -1.68 [-3.44,0.30], after full (lambda=1) adj -1.31 [-3.08,0.66]
+  hit K-BB per PA           : lambda(2015-19)=1.76 [-2.59,5.57]; 2021-25 slope before 2.63 [-2.91,7.88], after calibrated adj 0.86 [-4.67,6.11], after full (lambda=1) adj 1.63 [-3.91,6.88]
+  hit run value per PA      : lambda(2015-19)=3.70 [-5.31,10.70]; 2021-25 slope before 5.50 [-3.13,14.49], after calibrated adj 1.80 [-6.83,10.79], after full (lambda=1) adj 4.50 [-4.13,13.49]
+  pit called-strike share   : lambda(2015-19)=0.20 [-0.58,1.07]; 2021-25 slope before 0.33 [-0.67,1.37], after calibrated adj 0.13 [-0.87,1.17], after full (lambda=1) adj -0.67 [-1.67,0.37]
+  pit K-BB per PA           : lambda(2015-19)=0.22 [-2.13,2.47]; 2021-25 slope before 1.41 [-1.07,3.92], after calibrated adj 1.19 [-1.30,3.70], after full (lambda=1) adj 0.41 [-2.07,2.92]
+  pit run value per PA      : lambda(2015-19)=2.22 [-1.28,6.44]; 2021-25 slope before 0.63 [-4.11,4.80], after calibrated adj -1.59 [-6.33,2.58], after full (lambda=1) adj -0.37 [-5.11,3.80]

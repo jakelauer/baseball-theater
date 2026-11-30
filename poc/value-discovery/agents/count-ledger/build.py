@@ -149,6 +149,11 @@ def build_year(year: int):
 	p["called"] = ch.isin(list(CALLED))
 	p["swung"] = ch.isin(list(SWING))
 	p["two"] = p.k == 2
+	# taken pitches relative to the average taken pitch at that count: "was it called a strike more often
+	# than usual", in runs, without rewarding or punishing how often pitches are taken
+	p["swc"] = 0.0
+	cm = p.called.to_numpy()
+	p.loc[cm, "swc"] = p.sw[cm] - p[cm].groupby("c").sw.transform("mean")
 
 	g = p.groupby("row")
 	agg = pd.DataFrame({
@@ -157,6 +162,7 @@ def build_year(year: int):
 		"last": p[p.term].set_index("row").sw,
 		"first": p[p.pno == 0].set_index("row").sw,
 		"called": p[p.called].groupby("row").sw.sum(),
+		"calledc": p[p.called].groupby("row").swc.sum(),
 		"called_battle": p[p.called & ~p.term].groupby("row").sw.sum(),
 		"swung": p[p.swung].groupby("row").sw.sum(),
 		"two": p[p.two].groupby("row").sw.sum(),  # everything from the first two-strike pitch on
@@ -173,7 +179,7 @@ def build_year(year: int):
 		"fp_end": p[p.pno == 0].set_index("row").term,
 	})
 	pa = pa.merge(agg, left_on="row", right_index=True, how="left")
-	for c in ["called", "called_battle", "swung", "two", "n_called", "n_cstrike", "n2", "n2f", "n2sw"]:
+	for c in ["called", "calledc", "called_battle", "swung", "two", "n_called", "n_cstrike", "n2", "n2f", "n2sw"]:
 		pa.loc[pa.ok, c] = pa.loc[pa.ok, c].fillna(0)
 	pa["battle"] = pa.total - pa["last"]
 	# pitch count for workload even when the string is unusable: count pitch characters
