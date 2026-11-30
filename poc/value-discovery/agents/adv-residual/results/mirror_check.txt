@@ -1,0 +1,13 @@
+match rows 840 of 840
+  corr mine d_dp vs theirs a_dp: 0.998; SD 6.02 vs 6.00
+  corr mine d_adv vs theirs a_adv: 0.991; SD 8.88 vs 8.94
+  corr mine d_alone vs theirs a_alone: 0.958; SD 1.62 vs 1.69
+rows with v2: 840
+corr mirror with v2 fielding 0.12, pitching 0.01, pit+fld 0.04, offence -0.02
+identity check max |(d_dre-d_lw)-(d_seq+d_left)| = 2.84e-14
+var share of (real RA - lw RA) from opp leftover: 0.27, from state-sequencing: 0.69, cov term 0.03
+mirror SD in wins: 1.17
+  fit 1998-2014 r_real: slope 0.93 (0.74, 1.14); RMS (centred) 2.92 -> 2.69 with mirror at coefficient 1
+  fit 1998-2014 r_act: slope 0.61 (0.33, 0.89); RMS (centred) 4.46 -> 4.42 with mirror at coefficient 1
+  confirm 2015-2025 r_real: slope 0.80 (0.53, 1.07); RMS (centred) 2.85 -> 2.72 with mirror at coefficient 1
+  confirm 2015-2025 r_act: slope 0.84 (0.34, 1.30); RMS (centred) 4.90 -> 4.81 with mirror at coefficient 1

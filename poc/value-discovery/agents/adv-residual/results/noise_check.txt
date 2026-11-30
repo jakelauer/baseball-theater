@@ -1,0 +1,8 @@
+all (season-centred=False): SD 4.63, boot noise SD 4.33, noise share 0.88; odd/even r 0.079 -> full-season signal share 0.15 (noise 0.85)
+fit (season-centred=False): SD 4.46, boot noise SD 4.33, noise share 0.94; odd/even r 0.051 -> full-season signal share 0.10 (noise 0.90)
+confirm (season-centred=False): SD 4.90, boot noise SD 4.35, noise share 0.79; odd/even r 0.124 -> full-season signal share 0.22 (noise 0.78)
+all (season-centred=True): SD 4.63, boot noise SD 4.33, noise share 0.88; odd/even r 0.079 -> full-season signal share 0.15 (noise 0.85)
+fit (season-centred=True): SD 4.46, boot noise SD 4.33, noise share 0.94; odd/even r 0.051 -> full-season signal share 0.10 (noise 0.90)
+confirm (season-centred=True): SD 4.90, boot noise SD 4.35, noise share 0.79; odd/even r 0.124 -> full-season signal share 0.22 (noise 0.78)
+year-to-year r of R2: 0.177 (0.107, 0.249), n 750
+split-half signal share pooled: 95% (0.02, 0.26)

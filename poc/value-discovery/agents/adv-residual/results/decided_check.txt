@@ -1,0 +1,10 @@
+corr of my decided RD with by-quality's: 1.000; mean decided runs scored per team-season mine 128 theirs 128
+v2 refitted                            k 0.991 | held-out slope -0.080 | top tenth -3.16 (-5.03, -1.37) | bottom +1.07
+v2 minus decided runs                  k 1.221 | held-out slope -0.040 | top tenth -1.90 (-3.40, -0.37) | bottom +0.02
+P0 refitted                            k 1.001 | held-out slope -0.074 | top tenth -2.58 (-4.34, -1.15) | bottom +0.49
+P0 on runs outside decided states      k 1.122 | held-out slope -0.065 | top tenth -2.28 (-3.60, -0.97) | bottom +0.31
+P0 minus decided runs (linear price)   k 1.289 | held-out slope -0.051 | top tenth -1.87 (-3.20, -0.70) | bottom -0.24
+(bootstrap draws are paired across variants; held-out n = 300)
+slope change v2 refitted -> v2 minus decided runs: +0.040 (+0.020, +0.060) = 50% of the refitted slope
+slope change P0 refitted -> P0 on runs outside decided states: +0.008 (-0.012, +0.030) = 12% of the refitted slope
+slope change P0 refitted -> P0 minus decided runs (linear price): +0.022 (+0.002, +0.044) = 30% of the refitted slope

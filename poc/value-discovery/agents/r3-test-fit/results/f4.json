@@ -1,0 +1,342 @@
+{
+ "n team-seasons": 810,
+ "SD": {
+  "U": 0.998,
+  "gapE": 2.065,
+  "gapE_N0": 2.893,
+  "gapA": 4.627,
+  "H": 2.184,
+  "R": 2.067,
+  "HF": 3.02
+ },
+ "corr check: H+R (linear real-runs residual) vs gapE_N0": 0.859,
+ "franchise share (within-season label shuffle)": {
+  "U": {
+   "share": 0.111,
+   "chance_mean": 0.037,
+   "chance_95": 0.0525,
+   "excess": 0.0741
+  },
+  "gapE": {
+   "share": 0.1243,
+   "chance_mean": 0.0372,
+   "chance_95": 0.0543,
+   "excess": 0.0871
+  },
+  "gapE_N0": {
+   "share": 0.0803,
+   "chance_mean": 0.0366,
+   "chance_95": 0.0533,
+   "excess": 0.0436
+  },
+  "gapA": {
+   "share": 0.0827,
+   "chance_mean": 0.0367,
+   "chance_95": 0.0555,
+   "excess": 0.0459
+  },
+  "H": {
+   "share": 0.1393,
+   "chance_mean": 0.0359,
+   "chance_95": 0.053,
+   "excess": 0.1034
+  },
+  "R": {
+   "share": 0.0923,
+   "chance_mean": 0.0359,
+   "chance_95": 0.0528,
+   "excess": 0.0564
+  },
+  "HF": {
+   "share": 0.1272,
+   "chance_mean": 0.0358,
+   "chance_95": 0.0527,
+   "excess": 0.0914
+  }
+ },
+ "franchise excess share, bootstrap over franchises (closed-form chance)": {
+  "U": [
+   0.0359,
+   0.1056
+  ],
+  "H": [
+   0.0518,
+   0.1491
+  ],
+  "R": [
+   0.0237,
+   0.0838
+  ]
+ },
+ "year-to-year r": {
+  "U": [
+   0.221,
+   0.1544,
+   0.2851
+  ],
+  "H": [
+   0.133,
+   0.0699,
+   0.1949
+  ],
+  "R": [
+   0.119,
+   0.0486,
+   0.1956
+  ],
+  "HF": [
+   0.112,
+   0.0396,
+   0.1871
+  ]
+ },
+ "corr of U with home part H, road part R, fingerprint HF": {
+  "H": 0.215,
+  "R": 0.163,
+  "HF": 0.044
+ },
+ "franchise-mean corr: U vs H, U vs R": [
+  0.169,
+  0.315
+ ],
+ "franchise-mean corr intervals (bootstrap franchises)": {
+  "U~H": [
+   -0.2142,
+   0.5217
+  ],
+  "U~R": [
+   -0.1083,
+   0.7009
+  ]
+ },
+ "park moves: lag-matched mean product of standardised U (moved franchises)": {
+  "franchises": [
+   "ATH",
+   "ATL",
+   "CIN",
+   "DET",
+   "HOU",
+   "MIA",
+   "MIL",
+   "MIN",
+   "NYA",
+   "NYN",
+   "PHI",
+   "PIT",
+   "SDN",
+   "SEA",
+   "SFN",
+   "SLN",
+   "TBA",
+   "TEX",
+   "WAS"
+  ],
+  "same park": 0.035,
+  "different park": 0.084,
+  "difference": -0.049,
+  "diff ci": [
+   -0.2324,
+   0.0958
+  ],
+  "same ci": [
+   -0.0322,
+   0.1109
+  ],
+  "different ci": [
+   -0.0232,
+   0.2372
+  ],
+  "weighting pairs": 907
+ },
+ "variance components of U (method of moments, wins^2)": {
+  "total var": 0.997,
+  "tau2 franchise": 0.08,
+  "tau2 franchise x park": 0.089,
+  "tau2 park (site)": 0.089,
+  "reading": "tau2(franchise x park) - tau2(franchise) is the variance a park change adds within a franchise",
+  "ci franchise": [
+   0.0326,
+   0.1289
+  ],
+  "ci franchise x park": [
+   0.0258,
+   0.1621
+  ],
+  "ci park share of franchise-park": [
+   -0.3877,
+   0.3598
+  ]
+ },
+ "visitors at the park": {
+  "corr(home team's H, visitors' residual in that park)": -0.388,
+  "corr(home team's U, visitors' residual in that park)": -0.062,
+  "SD per park-season of both-teams credit leak (wins per 81 games)": 4.259,
+  "corr(home U, park leak)": -0.042,
+  "park share of visitors' residual": {
+   "share": 0.1872,
+   "chance_mean": 0.0619,
+   "chance_95": 0.0827,
+   "excess": 0.1253
+  },
+  "reading": "if the franchise residual were a park bookkeeping error it would show for the visitors in that park too; a home-team trait shows as the mirror (negative)"
+ },
+ "weather model (within park-season, fit 1998-2014)": {
+  "coef runs/game": {
+   "temp": 0.0301,
+   "wout": 0.027,
+   "win_": 0.0134,
+   "night": -0.0896
+  },
+  "held-out R2 of within-park-season total runs": 0.0073,
+  "games": 56012
+ },
+ "weather exposure per team-season (total runs in its games, both sides)": {
+  "SD relative to park-season": 3.02,
+  "SD absolute (park climate incl.)": 10.31,
+  "corr with U": [
+   0.042,
+   0.026
+  ],
+  "corr with gapE_N0": [
+   -0.016,
+   0.015
+  ]
+ },
+ "organisation (coaches)": {
+  "Pitching coach -> E_def_rest": {
+   "n team-seasons with coach seen at >=2 other-franchise seasons": 384,
+   "coef on coach's mean elsewhere": 0.043,
+   "ci": [
+    -0.1248,
+    0.1908
+   ],
+   "placebo 95% band": [
+    -0.2557,
+    0.1864
+   ],
+   "coef on franchise LOO mean": 0.969
+  },
+  "Pitching coach -> U": {
+   "n team-seasons with coach seen at >=2 other-franchise seasons": 384,
+   "coef on coach's mean elsewhere": -0.021,
+   "ci": [
+    -0.1808,
+    0.1411
+   ],
+   "placebo 95% band": [
+    -0.2857,
+    0.2511
+   ],
+   "coef on franchise LOO mean": 0.689
+  },
+  "Hitting coach -> E_off_rest": {
+   "n team-seasons with coach seen at >=2 other-franchise seasons": 380,
+   "coef on coach's mean elsewhere": -0.142,
+   "ci": [
+    -0.2733,
+    -0.0123
+   ],
+   "placebo 95% band": [
+    -0.2483,
+    0.1885
+   ],
+   "coef on franchise LOO mean": 0.831
+  },
+  "Hitting coach -> U": {
+   "n team-seasons with coach seen at >=2 other-franchise seasons": 380,
+   "coef on coach's mean elsewhere": -0.019,
+   "ci": [
+    -0.2053,
+    0.1518
+   ],
+   "placebo 95% band": [
+    -0.2114,
+    0.1894
+   ],
+   "coef on franchise LOO mean": 0.674
+  },
+  "Bench coach -> U": {
+   "n team-seasons with coach seen at >=2 other-franchise seasons": 318,
+   "coef on coach's mean elsewhere": 0.129,
+   "ci": [
+    -0.0347,
+    0.29
+   ],
+   "placebo 95% band": [
+    -0.2347,
+    0.1578
+   ],
+   "coef on franchise LOO mean": 0.787
+  },
+  "3B coach -> U": {
+   "n team-seasons with coach seen at >=2 other-franchise seasons": 337,
+   "coef on coach's mean elsewhere": 0.004,
+   "ci": [
+    -0.1735,
+    0.1918
+   ],
+   "placebo 95% band": [
+    -0.2739,
+    0.1931
+   ],
+   "coef on franchise LOO mean": 0.695
+  },
+  "yoy r of U, same vs changed pc": {
+   "same": 0.226,
+   "n same": 509,
+   "changed": 0.21,
+   "n changed": 238,
+   "diff ci": [
+    -0.1169,
+    0.1548
+   ]
+  },
+  "yoy r of U, same vs changed hc": {
+   "same": 0.205,
+   "n same": 382,
+   "changed": 0.239,
+   "n changed": 345,
+   "diff ci": [
+    -0.1535,
+    0.0988
+   ]
+  }
+ },
+ "general managers / managers": "no team-linked manager or GM table on disk (managers0 and the register carry tenure only); event study = would need",
+ "share of the franchise residual removed by each candidate": {
+  "home fingerprint HF": {
+   "franchise excess share before": 0.0741,
+   "after": 0.0765,
+   "held-out R2 on U": -0.0087,
+   "coef": [
+    0.026
+   ]
+  },
+  "home part H": {
+   "franchise excess share before": 0.0741,
+   "after": 0.0776,
+   "held-out R2 on U": 0.0307,
+   "coef": [
+    0.106
+   ]
+  },
+  "weather": {
+   "franchise excess share before": 0.0741,
+   "after": 0.0762,
+   "held-out R2 on U": -0.0038,
+   "coef": [
+    0.019,
+    0.003
+   ]
+  },
+  "park factor used + W_park": {
+   "franchise excess share before": 0.0741,
+   "after": 0.0755,
+   "held-out R2 on U": 0.0004,
+   "coef": [
+    -0.547,
+    0.028
+   ]
+  }
+ }
+}

@@ -1,0 +1,1382 @@
+{
+ "A_blindness": {
+  "fit 1998-2014 | next up is a pitcher": {
+   "n_pa": 127267,
+   "runs_after_minus_table": [
+    -0.10149,
+    -0.10589,
+    -0.09706
+   ],
+   "booked_on_next_hitters_own_pa": [
+    -0.11245,
+    -0.11485,
+    -0.10992
+   ],
+   "booked_later_in_inning": [
+    0.01096,
+    0.00726,
+    0.01474
+   ]
+  },
+  "fit 1998-2014 | next up is a hitter": {
+   "n_pa": 2323699,
+   "runs_after_minus_table": [
+    0.00746,
+    0.00484,
+    0.01011
+   ],
+   "booked_on_next_hitters_own_pa": [
+    0.00724,
+    0.00648,
+    0.00801
+   ],
+   "booked_later_in_inning": [
+    0.00022,
+    -0.00187,
+    0.00219
+   ]
+  },
+  "test 2015-2021 | next up is a pitcher": {
+   "n_pa": 41998,
+   "runs_after_minus_table": [
+    -0.08051,
+    -0.08979,
+    -0.07244
+   ],
+   "booked_on_next_hitters_own_pa": [
+    -0.1063,
+    -0.11071,
+    -0.10179
+   ],
+   "booked_later_in_inning": [
+    0.02579,
+    0.01802,
+    0.03376
+   ]
+  },
+  "test 2015-2021 | next up is a hitter": {
+   "n_pa": 808291,
+   "runs_after_minus_table": [
+    0.00653,
+    0.00253,
+    0.01049
+   ],
+   "booked_on_next_hitters_own_pa": [
+    0.00635,
+    0.00512,
+    0.00742
+   ],
+   "booked_later_in_inning": [
+    0.00017,
+    -0.00286,
+    0.00312
+   ]
+  },
+  "2022-2025 | next up is a pitcher": {
+   "n_pa": 186,
+   "runs_after_minus_table": [
+    -0.05264,
+    -0.17148,
+    0.08712
+   ],
+   "booked_on_next_hitters_own_pa": [
+    -0.0633,
+    -0.13361,
+    0.01274
+   ],
+   "booked_later_in_inning": [
+    0.01066,
+    -0.10496,
+    0.11545
+   ]
+  },
+  "2022-2025 | next up is a hitter": {
+   "n_pa": 561004,
+   "runs_after_minus_table": [
+    0.00296,
+    -0.00152,
+    0.0083
+   ],
+   "booked_on_next_hitters_own_pa": [
+    0.00046,
+    -0.00073,
+    0.00205
+   ],
+   "booked_later_in_inning": [
+    0.0025,
+    -0.0009,
+    0.00639
+   ]
+  }
+ },
+ "B_coef_by_state": {
+  "0": [
+   0.287,
+   0.681,
+   0.935
+  ],
+  "1": [
+   0.863,
+   1.099,
+   1.139
+  ],
+  "2": [
+   0.783,
+   1.122,
+   1.303
+  ],
+  "3": [
+   1.04,
+   1.3,
+   1.442
+  ],
+  "4": [
+   0.226,
+   1.204,
+   1.381
+  ],
+  "5": [
+   1.318,
+   1.314,
+   1.816
+  ],
+  "6": [
+   0.59,
+   0.989,
+   1.483
+  ],
+  "7": [
+   1.583,
+   1.395,
+   2.009
+  ],
+  "8": [
+   0.475,
+   0.593,
+   0.553
+  ],
+  "9": [
+   0.978,
+   1.002,
+   0.758
+  ],
+  "10": [
+   0.885,
+   0.964,
+   0.852
+  ],
+  "11": [
+   1.526,
+   1.359,
+   0.865
+  ],
+  "12": [
+   1.087,
+   0.803,
+   0.676
+  ],
+  "13": [
+   1.526,
+   1.237,
+   0.894
+  ],
+  "14": [
+   1.683,
+   1.232,
+   0.989
+  ],
+  "15": [
+   2.091,
+   1.723,
+   0.906
+  ],
+  "16": [
+   0.414,
+   0.27,
+   0.118
+  ],
+  "17": [
+   0.858,
+   0.383,
+   0.187
+  ],
+  "18": [
+   0.877,
+   0.539,
+   0.179
+  ],
+  "19": [
+   1.423,
+   0.494,
+   0.202
+  ],
+  "20": [
+   0.91,
+   0.327,
+   0.149
+  ],
+  "21": [
+   1.376,
+   0.437,
+   0.182
+  ],
+  "22": [
+   1.829,
+   0.796,
+   0.358
+  ],
+  "23": [
+   2.172,
+   0.651,
+   0.199
+  ]
+ },
+ "B_calibration_slope_test": {
+  "all terms": [
+   0.95569,
+   0.90826,
+   1.00868
+  ],
+  "hitter term": [
+   1.20585,
+   1.1414,
+   1.27244
+  ],
+  "next-hitter term": [
+   1.25147,
+   1.18221,
+   1.32606
+  ],
+  "next-hitter term, pitcher slot next only (2015-2021)": [
+   0.80428,
+   0.71569,
+   0.89788
+  ],
+  "fit seasons all terms": [
+   0.99653,
+   0.96449,
+   1.02931
+  ]
+ },
+ "C_ibb": {
+  "fit 1998-2014": {
+   "n": 20849,
+   "per_season": 1226.4,
+   "share_next_is_pitcher": 0.174,
+   "credit": [
+    0.17142,
+    0.17048,
+    0.1724,
+    20849
+   ],
+   "keep": [
+    0.02146,
+    0.02065,
+    0.0222,
+    20849
+   ],
+   "gift": [
+    0.14997,
+    0.14884,
+    0.15117,
+    20849
+   ],
+   "decision": [
+    -0.12061,
+    -0.12183,
+    -0.11912,
+    20849
+   ],
+   "decision_act": [
+    -0.12342,
+    -0.12467,
+    -0.12202,
+    20849
+   ],
+   "realized": [
+    0.08813,
+    0.07109,
+    0.1054,
+    20849
+   ],
+   "next is pitcher": {
+    "credit": [
+     0.14943,
+     0.14764,
+     0.15147,
+     3623
+    ],
+    "gift": [
+     0.17863,
+     0.17621,
+     0.18087,
+     3623
+    ],
+    "decision": [
+     -0.02393,
+     -0.02624,
+     -0.02156,
+     3623
+    ],
+    "realized": [
+     -0.10475,
+     -0.13423,
+     -0.07443,
+     3623
+    ]
+   },
+   "next is hitter": {
+    "credit": [
+     0.17605,
+     0.17496,
+     0.17727,
+     17226
+    ],
+    "gift": [
+     0.14394,
+     0.14254,
+     0.14518,
+     17226
+    ],
+    "decision": [
+     -0.14094,
+     -0.14229,
+     -0.13945,
+     17226
+    ],
+    "realized": [
+     0.12869,
+     0.10919,
+     0.14896,
+     17226
+    ]
+   },
+   "slope of realized runs on the model's value of the walked state": [
+    0.5353,
+    0.42496,
+    0.63712
+   ]
+  },
+  "test 2015-2025 ex 2020": {
+   "n": 7251,
+   "per_season": 725.1,
+   "share_next_is_pitcher": 0.164,
+   "credit": [
+    0.18647,
+    0.18454,
+    0.18853,
+    7251
+   ],
+   "keep": [
+    0.01896,
+    0.01777,
+    0.02018,
+    7251
+   ],
+   "gift": [
+    0.1675,
+    0.1652,
+    0.16977,
+    7251
+   ],
+   "decision": [
+    -0.14215,
+    -0.14472,
+    -0.13974,
+    7251
+   ],
+   "decision_act": [
+    -0.14374,
+    -0.14638,
+    -0.14133,
+    7251
+   ],
+   "realized": [
+    0.07595,
+    0.04797,
+    0.10193,
+    7251
+   ],
+   "next is pitcher": {
+    "credit": [
+     0.15869,
+     0.15478,
+     0.16268,
+     1186
+    ],
+    "gift": [
+     0.18141,
+     0.17647,
+     0.18649,
+     1186
+    ],
+    "decision": [
+     -0.02709,
+     -0.0323,
+     -0.02203,
+     1186
+    ],
+    "realized": [
+     -0.08319,
+     -0.13772,
+     -0.03202,
+     1186
+    ]
+   },
+   "next is hitter": {
+    "credit": [
+     0.1919,
+     0.18967,
+     0.19384,
+     6065
+    ],
+    "gift": [
+     0.16478,
+     0.16248,
+     0.16686,
+     6065
+    ],
+    "decision": [
+     -0.16465,
+     -0.16691,
+     -0.16234,
+     6065
+    ],
+    "realized": [
+     0.10707,
+     0.07395,
+     0.13977,
+     6065
+    ]
+   },
+   "slope of realized runs on the model's value of the walked state": [
+    0.4591,
+    0.27391,
+    0.64463
+   ]
+  }
+ },
+ "C_sizes": {
+  "fit 1998-2014": {
+   "hitters (300+ PA)": 4651,
+   "sd_gift": 0.56,
+   "sd_credit": 0.92,
+   "sd_keep": 0.56,
+   "p99_gift": 2.46,
+   "max_gift": 4.83,
+   "mean_gift": 0.54,
+   "pitchers (250+ BF)": 4836,
+   "sd_pitcher_relief": 0.4,
+   "max_pitcher_relief": 2.74,
+   "team sd: gifts received / table cost of walks ordered / player-total change / true decision value": [
+    2.1,
+    2.57,
+    2.52,
+    1.95
+   ],
+   "team mean: ordered / table cost / true decision value / realized runs above table": [
+    40.88,
+    6.13,
+    -4.93,
+    3.6
+   ]
+  },
+  "test 2015-2025 ex 2020": {
+   "hitters (300+ PA)": 2769,
+   "sd_gift": 0.48,
+   "sd_credit": 0.63,
+   "sd_keep": 0.24,
+   "p99_gift": 2.04,
+   "max_gift": 4.57,
+   "mean_gift": 0.37,
+   "pitchers (250+ BF)": 2794,
+   "sd_pitcher_relief": 0.29,
+   "max_pitcher_relief": 2.22,
+   "team sd: gifts received / table cost of walks ordered / player-total change / true decision value": [
+    1.85,
+    2.05,
+    1.89,
+    1.53
+   ],
+   "team mean: ordered / table cost / true decision value / realized runs above table": [
+    24.17,
+    4.05,
+    -3.44,
+    1.84
+   ]
+  },
+  "2022-2025": {
+   "hitters (300+ PA)": 1133,
+   "sd_gift": 0.46,
+   "sd_credit": 0.63,
+   "sd_keep": 0.22,
+   "p99_gift": 1.92,
+   "max_gift": 4.57,
+   "mean_gift": 0.29,
+   "pitchers (250+ BF)": 1121,
+   "sd_pitcher_relief": 0.24,
+   "max_pitcher_relief": 1.95,
+   "team sd: gifts received / table cost of walks ordered / player-total change / true decision value": [
+    1.28,
+    1.53,
+    1.9,
+    1.57
+   ],
+   "team mean: ordered / table cost / true decision value / realized runs above table": [
+    16.78,
+    3.05,
+    -3.07,
+    1.2
+   ]
+  },
+  "year-to-year r, hitter gift per PA (300+ PA both years)": [
+   0.418,
+   5111
+  ],
+  "year-to-year r, hitter kept part per PA": [
+   0.705,
+   5111
+  ],
+  "year-to-year r, team walks ordered": [
+   0.698,
+   747
+  ],
+  "year-to-year r, team true decision value": [
+   0.431,
+   747
+  ],
+  "year-to-year r, team decision value per walk ordered": [
+   0.598,
+   747
+  ]
+ },
+ "C_2025_hitters_most_gift": [
+  {
+   "batter": "judga001",
+   "npa": 679,
+   "ibb": 36.0,
+   "credit": 8.32,
+   "keep": 3.75,
+   "gift": 4.57
+  },
+  {
+   "batter": "ramij003",
+   "npa": 673,
+   "ibb": 22.0,
+   "credit": 5.29,
+   "keep": 1.13,
+   "gift": 4.16
+  },
+  {
+   "batter": "ohtas001",
+   "npa": 727,
+   "ibb": 20.0,
+   "credit": 5.21,
+   "keep": 1.32,
+   "gift": 3.89
+  },
+  {
+   "batter": "ralec001",
+   "npa": 705,
+   "ibb": 17.0,
+   "credit": 4.37,
+   "keep": 1.2,
+   "gift": 3.17
+  },
+  {
+   "batter": "seagc001",
+   "npa": 445,
+   "ibb": 10.0,
+   "credit": 2.59,
+   "keep": 0.34,
+   "gift": 2.25
+  }
+ ],
+ "C_2025_hitters_least_gift": [
+  {
+   "batter": "ballm001",
+   "npa": 66,
+   "ibb": 1.0,
+   "credit": 0.14,
+   "keep": 0.07,
+   "gift": 0.07
+  },
+  {
+   "batter": "smitw003",
+   "npa": 436,
+   "ibb": 1.0,
+   "credit": 0.18,
+   "keep": 0.11,
+   "gift": 0.07
+  },
+  {
+   "batter": "jonej007",
+   "npa": 150,
+   "ibb": 1.0,
+   "credit": 0.18,
+   "keep": 0.16,
+   "gift": 0.02
+  }
+ ],
+ "C_2025_pitchers_most_relief": [
+  {
+   "pitcher": "estec001",
+   "bf": 269,
+   "ibb": 6.0,
+   "relief": 1.95,
+   "decision": -2.01
+  },
+  {
+   "pitcher": "fluhm001",
+   "bf": 215,
+   "ibb": 4.0,
+   "relief": 1.4,
+   "decision": -1.46
+  },
+  {
+   "pitcher": "alext001",
+   "bf": 423,
+   "ibb": 5.0,
+   "relief": 1.39,
+   "decision": -1.54
+  },
+  {
+   "pitcher": "kinlt001",
+   "bf": 308,
+   "ibb": 4.0,
+   "relief": 1.34,
+   "decision": -1.33
+  },
+  {
+   "pitcher": "dreyj001",
+   "bf": 307,
+   "ibb": 5.0,
+   "relief": 1.34,
+   "decision": -1.39
+  }
+ ],
+ "C_2025_teams_decision_value": {
+  "worst": [
+   {
+    "team": "ANA",
+    "ordered": 44.0,
+    "table_cost": 7.68,
+    "decision": -8.04
+   },
+   {
+    "team": "LAN",
+    "ordered": 33.0,
+    "table_cost": 6.78,
+    "decision": -6.95
+   },
+   {
+    "team": "TOR",
+    "ordered": 25.0,
+    "table_cost": 5.81,
+    "decision": -6.65
+   }
+  ],
+  "best": [
+   {
+    "team": "NYN",
+    "ordered": 6.0,
+    "table_cost": 1.46,
+    "decision": -1.62
+   },
+   {
+    "team": "HOU",
+    "ordered": 7.0,
+    "table_cost": 1.38,
+    "decision": -1.35
+   },
+   {
+    "team": "WAS",
+    "ordered": 6.0,
+    "table_cost": 1.05,
+    "decision": -1.01
+   }
+  ]
+ },
+ "C_alltime_hitters_most_gift": [
+  {
+   "season": 2002,
+   "batter": "suzui001",
+   "npa": 728,
+   "ibb": 27.0,
+   "ibb_pit_next": 0.0,
+   "credit": 4.97,
+   "keep": 0.15,
+   "gift": 4.83
+  },
+  {
+   "season": 1998,
+   "batter": "bondb001",
+   "npa": 692,
+   "ibb": 29.0,
+   "ibb_pit_next": 0.0,
+   "credit": 7.61,
+   "keep": 2.9,
+   "gift": 4.71
+  },
+  {
+   "season": 2025,
+   "batter": "judga001",
+   "npa": 679,
+   "ibb": 36.0,
+   "ibb_pit_next": 0.0,
+   "credit": 8.32,
+   "keep": 3.75,
+   "gift": 4.57
+  },
+  {
+   "season": 2007,
+   "batter": "bondb001",
+   "npa": 477,
+   "ibb": 43.0,
+   "ibb_pit_next": 1.0,
+   "credit": 7.6,
+   "keep": 3.09,
+   "gift": 4.52
+  },
+  {
+   "season": 2006,
+   "batter": "howar001",
+   "npa": 704,
+   "ibb": 37.0,
+   "ibb_pit_next": 3.0,
+   "credit": 8.21,
+   "keep": 3.74,
+   "gift": 4.48
+  },
+  {
+   "season": 2023,
+   "batter": "ramij003",
+   "npa": 691,
+   "ibb": 22.0,
+   "ibb_pit_next": 0.0,
+   "credit": 4.5,
+   "keep": 0.15,
+   "gift": 4.35
+  },
+  {
+   "season": 2006,
+   "batter": "bondb001",
+   "npa": 493,
+   "ibb": 38.0,
+   "ibb_pit_next": 1.0,
+   "credit": 7.73,
+   "keep": 3.46,
+   "gift": 4.27
+  },
+  {
+   "season": 2009,
+   "batter": "pujoa001",
+   "npa": 700,
+   "ibb": 44.0,
+   "ibb_pit_next": 0.0,
+   "credit": 8.68,
+   "keep": 4.44,
+   "gift": 4.24
+  }
+ ],
+ "D_interaction": {
+  "sd_runs_per_season (300+ PA) fit": 0.482,
+  "test": 0.381,
+  "max_abs": 4.31,
+  "sd among hitters with 150+ PA ahead of a pitcher": 0.976,
+  "n with 150+ PA ahead of a pitcher": 293,
+  "year-to-year r": [
+   0.135,
+   5111
+  ]
+ },
+ "E_within_hitter_pitcher_next_minus_hitter_next": {
+  "fit 1998-2014": {
+   "batter_seasons": 601,
+   "intentional walks per PA": [
+    0.0189,
+    0.01766,
+    0.02016,
+    601
+   ],
+   "other walks per PA": [
+    -0.00199,
+    -0.00464,
+    0.00041,
+    601
+   ],
+   "strikeouts per PA": [
+    -0.01394,
+    -0.01792,
+    -0.01013,
+    601
+   ],
+   "home runs per PA": [
+    -0.00023,
+    -0.00156,
+    0.00099,
+    601
+   ],
+   "RE24 per PA when pitched to": [
+    0.00756,
+    0.00246,
+    0.01267,
+    601
+   ],
+   "RE24 per PA, all": [
+    0.01057,
+    0.00549,
+    0.01564,
+    601
+   ]
+  },
+  "test 2015-2021": {
+   "batter_seasons": 219,
+   "intentional walks per PA": [
+    0.02023,
+    0.01805,
+    0.02254,
+    219
+   ],
+   "other walks per PA": [
+    0.00167,
+    -0.00335,
+    0.00681,
+    219
+   ],
+   "strikeouts per PA": [
+    -0.01448,
+    -0.02147,
+    -0.00709,
+    219
+   ],
+   "home runs per PA": [
+    0.00333,
+    0.00099,
+    0.00586,
+    219
+   ],
+   "RE24 per PA when pitched to": [
+    0.02117,
+    0.01324,
+    0.02887,
+    219
+   ],
+   "RE24 per PA, all": [
+    0.02426,
+    0.01661,
+    0.03174,
+    219
+   ]
+  },
+  "starters, slot 8 against slots 6-7, all innings, 1998-2021": {
+   "batter_seasons": 457,
+   "intentional walks per PA": [
+    0.01989,
+    0.01827,
+    0.02144,
+    457
+   ],
+   "other walks per PA": [
+    -0.00097,
+    -0.00441,
+    0.00248,
+    457
+   ],
+   "strikeouts per PA": [
+    -0.01051,
+    -0.01511,
+    -0.00562,
+    457
+   ],
+   "singles per PA": [
+    0.00398,
+    -0.0006,
+    0.00845,
+    457
+   ],
+   "extra-base hits per PA": [
+    0.00338,
+    0.00021,
+    0.00669,
+    457
+   ],
+   "RE24 per PA when pitched to": [
+    0.01243,
+    0.00669,
+    0.01847,
+    457
+   ]
+  },
+  "same, innings 1-5": {
+   "batter_seasons": 345,
+   "intentional walks per PA": [
+    0.02731,
+    0.02481,
+    0.02984,
+    345
+   ],
+   "other walks per PA": [
+    -0.00079,
+    -0.00569,
+    0.00363,
+    345
+   ],
+   "strikeouts per PA": [
+    -0.00963,
+    -0.01685,
+    -0.00276,
+    345
+   ],
+   "singles per PA": [
+    -0.00091,
+    -0.00727,
+    0.00507,
+    345
+   ],
+   "extra-base hits per PA": [
+    0.00659,
+    0.00182,
+    0.01093,
+    345
+   ],
+   "RE24 per PA when pitched to": [
+    0.01503,
+    0.00539,
+    0.02306,
+    345
+   ]
+  },
+  "same, bases empty only": {
+   "batter_seasons": 327,
+   "intentional walks per PA": [
+    0.0,
+    0.0,
+    0.0,
+    327
+   ],
+   "other walks per PA": [
+    -0.00125,
+    -0.00628,
+    0.0033,
+    327
+   ],
+   "strikeouts per PA": [
+    -0.0075,
+    -0.01506,
+    0.00055,
+    327
+   ],
+   "singles per PA": [
+    0.0078,
+    0.00082,
+    0.01435,
+    327
+   ],
+   "extra-base hits per PA": [
+    0.00598,
+    0.00113,
+    0.01137,
+    327
+   ],
+   "RE24 per PA when pitched to": [
+    0.00842,
+    0.00288,
+    0.01345,
+    327
+   ]
+  }
+ },
+ "F_did_universal_dh": {
+  "2021 vs 2022 | slot 8 | intentional walks": {
+   "AL pre": 0.00237,
+   "AL post": 0.00183,
+   "NL pre": 0.01513,
+   "NL post": 0.00129,
+   "did (per PA)": [
+    -0.0133,
+    -0.01686,
+    -0.01039
+   ],
+   "pa": [
+    9289,
+    9298,
+    9254,
+    9332
+   ]
+  },
+  "2021 vs 2022 | slot 8 | other walks": {
+   "AL pre": 0.0745,
+   "AL post": 0.07023,
+   "NL pre": 0.07748,
+   "NL post": 0.0719,
+   "did (per PA)": [
+    -0.00131,
+    -0.01365,
+    0.01186
+   ],
+   "pa": [
+    9289,
+    9298,
+    9254,
+    9332
+   ]
+  },
+  "2021 vs 2022 | slot 8 | table credit from intentional walks": {
+   "AL pre": 0.00057,
+   "AL post": 0.00034,
+   "NL pre": 0.00274,
+   "NL post": 0.00018,
+   "did (per PA)": [
+    -0.00233,
+    -0.00304,
+    -0.00176
+   ],
+   "pa": [
+    9289,
+    9298,
+    9254,
+    9332
+   ]
+  },
+  "2021 vs 2022 | slot 8 | gift": {
+   "AL pre": 0.00065,
+   "AL post": 0.00032,
+   "NL pre": 0.00331,
+   "NL post": 0.00019,
+   "did (per PA)": [
+    -0.00279,
+    -0.00362,
+    -0.00212
+   ],
+   "pa": [
+    9289,
+    9298,
+    9254,
+    9332
+   ]
+  },
+  "2021 vs 2022 | slot 8 | RE24 all": {
+   "AL pre": -0.02184,
+   "AL post": -0.02109,
+   "NL pre": -0.02938,
+   "NL post": -0.01581,
+   "did (per PA)": [
+    0.01282,
+    -0.00771,
+    0.03564
+   ],
+   "pa": [
+    9289,
+    9298,
+    9254,
+    9332
+   ]
+  },
+  "2021 vs 2022 | slot 6 | intentional walks": {
+   "AL pre": 0.00233,
+   "AL post": 0.00304,
+   "NL pre": 0.00436,
+   "NL post": 0.00202,
+   "did (per PA)": [
+    -0.00306,
+    -0.00542,
+    -0.00116
+   ],
+   "pa": [
+    9862,
+    9871,
+    9852,
+    9923
+   ]
+  },
+  "2021 vs 2022 | slot 6 | other walks": {
+   "AL pre": 0.08112,
+   "AL post": 0.07385,
+   "NL pre": 0.08354,
+   "NL post": 0.08102,
+   "did (per PA)": [
+    0.00475,
+    -0.00832,
+    0.01785
+   ],
+   "pa": [
+    9862,
+    9871,
+    9852,
+    9923
+   ]
+  },
+  "2021 vs 2022 | slot 6 | table credit from intentional walks": {
+   "AL pre": 0.00047,
+   "AL post": 0.00058,
+   "NL pre": 0.00092,
+   "NL post": 0.00034,
+   "did (per PA)": [
+    -0.00069,
+    -0.0012,
+    -0.00025
+   ],
+   "pa": [
+    9862,
+    9871,
+    9852,
+    9923
+   ]
+  },
+  "2021 vs 2022 | slot 6 | gift": {
+   "AL pre": 0.00044,
+   "AL post": 0.00056,
+   "NL pre": 0.00093,
+   "NL post": 0.00033,
+   "did (per PA)": [
+    -0.00071,
+    -0.00118,
+    -0.0003
+   ],
+   "pa": [
+    9862,
+    9871,
+    9852,
+    9923
+   ]
+  },
+  "2021 vs 2022 | slot 6 | RE24 all": {
+   "AL pre": -0.00827,
+   "AL post": -0.01353,
+   "NL pre": -0.00512,
+   "NL post": -0.01315,
+   "did (per PA)": [
+    -0.00277,
+    -0.02314,
+    0.01759
+   ],
+   "pa": [
+    9862,
+    9871,
+    9852,
+    9923
+   ]
+  },
+  "2018-19+2021 vs 2022-23 | slot 8 | intentional walks": {
+   "AL pre": 0.0024,
+   "AL post": 0.00171,
+   "NL pre": 0.01679,
+   "NL post": 0.00107,
+   "did (per PA)": [
+    -0.01503,
+    -0.01738,
+    -0.01286
+   ],
+   "pa": [
+    28296,
+    18714,
+    27402,
+    18774
+   ]
+  },
+  "2018-19+2021 vs 2022-23 | slot 8 | other walks": {
+   "AL pre": 0.07347,
+   "AL post": 0.07363,
+   "NL pre": 0.07587,
+   "NL post": 0.07537,
+   "did (per PA)": [
+    -0.00066,
+    -0.01027,
+    0.00828
+   ],
+   "pa": [
+    28296,
+    18714,
+    27402,
+    18774
+   ]
+  },
+  "2018-19+2021 vs 2022-23 | slot 8 | table credit from intentional walks": {
+   "AL pre": 0.00044,
+   "AL post": 0.00035,
+   "NL pre": 0.0027,
+   "NL post": 0.00018,
+   "did (per PA)": [
+    -0.00243,
+    -0.00283,
+    -0.00205
+   ],
+   "pa": [
+    28296,
+    18714,
+    27402,
+    18774
+   ]
+  },
+  "2018-19+2021 vs 2022-23 | slot 8 | gift": {
+   "AL pre": 0.00049,
+   "AL post": 0.00035,
+   "NL pre": 0.00318,
+   "NL post": 0.00018,
+   "did (per PA)": [
+    -0.00285,
+    -0.00329,
+    -0.00241
+   ],
+   "pa": [
+    28296,
+    18714,
+    27402,
+    18774
+   ]
+  },
+  "2018-19+2021 vs 2022-23 | slot 8 | RE24 all": {
+   "AL pre": -0.01789,
+   "AL post": -0.01994,
+   "NL pre": -0.02335,
+   "NL post": -0.02195,
+   "did (per PA)": [
+    0.00346,
+    -0.00839,
+    0.01543
+   ],
+   "pa": [
+    28296,
+    18714,
+    27402,
+    18774
+   ]
+  },
+  "2018-19+2021 vs 2022-23 | slot 6 | intentional walks": {
+   "AL pre": 0.0029,
+   "AL post": 0.00247,
+   "NL pre": 0.00476,
+   "NL post": 0.00226,
+   "did (per PA)": [
+    -0.00207,
+    -0.0039,
+    -0.00046
+   ],
+   "pa": [
+    29982,
+    19843,
+    30033,
+    19940
+   ]
+  },
+  "2018-19+2021 vs 2022-23 | slot 6 | other walks": {
+   "AL pre": 0.08092,
+   "AL post": 0.07474,
+   "NL pre": 0.07722,
+   "NL post": 0.07939,
+   "did (per PA)": [
+    0.00835,
+    -0.00015,
+    0.01686
+   ],
+   "pa": [
+    29982,
+    19843,
+    30033,
+    19940
+   ]
+  },
+  "2018-19+2021 vs 2022-23 | slot 6 | table credit from intentional walks": {
+   "AL pre": 0.00057,
+   "AL post": 0.00049,
+   "NL pre": 0.00089,
+   "NL post": 0.00042,
+   "did (per PA)": [
+    -0.0004,
+    -0.00078,
+    -6e-05
+   ],
+   "pa": [
+    29982,
+    19843,
+    30033,
+    19940
+   ]
+  },
+  "2018-19+2021 vs 2022-23 | slot 6 | gift": {
+   "AL pre": 0.00056,
+   "AL post": 0.00047,
+   "NL pre": 0.00087,
+   "NL post": 0.00041,
+   "did (per PA)": [
+    -0.00037,
+    -0.00074,
+    -4e-05
+   ],
+   "pa": [
+    29982,
+    19843,
+    30033,
+    19940
+   ]
+  },
+  "2018-19+2021 vs 2022-23 | slot 6 | RE24 all": {
+   "AL pre": -0.00427,
+   "AL post": -0.01176,
+   "NL pre": -0.00449,
+   "NL post": -0.00998,
+   "did (per PA)": [
+    0.00201,
+    -0.01149,
+    0.01419
+   ],
+   "pa": [
+    29982,
+    19843,
+    30033,
+    19940
+   ]
+  }
+ },
+ "G_portability": {
+  "ahead of the pitcher 100+ PA": {
+   "hitters": 30,
+   "old rule: table credit for intentional walks, per 600 PA pre": 0.812,
+   "old rule: table credit for intentional walks, per 600 PA change": [
+    -0.75769,
+    -0.93751,
+    -0.59018,
+    30
+   ],
+   "new rule: kept part, per 600 PA pre": -0.134,
+   "new rule: kept part, per 600 PA change": [
+    0.13509,
+    0.06552,
+    0.21201,
+    30
+   ],
+   "gift per 600 PA pre": 0.946,
+   "gift per 600 PA change": [
+    -0.89278,
+    -1.10773,
+    -0.68281,
+    30
+   ]
+  },
+  "comparison: under 10 PA ahead of a pitcher": {
+   "hitters": 176,
+   "old rule: table credit for intentional walks, per 600 PA pre": 0.465,
+   "old rule: table credit for intentional walks, per 600 PA change": [
+    -0.07309,
+    -0.16014,
+    0.01398,
+    176
+   ],
+   "new rule: kept part, per 600 PA pre": 0.097,
+   "new rule: kept part, per 600 PA change": [
+    -0.03852,
+    -0.06977,
+    -0.00849,
+    176
+   ],
+   "gift per 600 PA pre": 0.369,
+   "gift per 600 PA change": [
+    -0.03458,
+    -0.10886,
+    0.03364,
+    176
+   ]
+  }
+ }
+}

@@ -1,0 +1,18 @@
+
+== pitchers last: n stay 2301 move 494
+raw r stay 0.395 move 0.202 gap 0.194; after 4 context steps stay 0.313 move 0.226 gap 0.087; share 0.55
+  closure from stayers falling: 0.43, from movers rising: 0.12
+  movers: slope of value change on change in role term = 0.96 (95% 0.32, 1.54); expected 1 if real context; SD of change 0.0043
+  movers: slope of value change on change in defence term = 0.78 (95% 0.45, 1.08); expected 1 if real context; SD of change 0.0076
+  movers joint slopes (park, role, defence): [0.97 0.94 0.77]
+  corr of context changes (park, role, defence): [ 0.05 -0.04  0.01]
+  stayers: year-to-year r of the defence term 0.48; of role 0.82
+
+== pitchers last_nb: n stay 2301 move 494
+raw r stay 0.530 move 0.332 gap 0.198; after 4 context steps stay 0.496 move 0.334 gap 0.162; share 0.18
+  closure from stayers falling: 0.17, from movers rising: 0.01
+  movers: slope of value change on change in role term = 0.92 (95% 0.09, 1.65); expected 1 if real context; SD of change 0.0029
+  movers: slope of value change on change in defence term = 0.58 (95% 0.20, 0.93); expected 1 if real context; SD of change 0.0049
+  movers joint slopes (park, role, defence): [1.12 0.88 0.56]
+  corr of context changes (park, role, defence): [ 0.   -0.    0.04]
+  stayers: year-to-year r of the defence term 0.50; of role 0.82

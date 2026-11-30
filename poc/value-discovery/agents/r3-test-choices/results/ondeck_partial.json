@@ -1,0 +1,502 @@
+{
+ "A_blindness": {
+  "fit 1998-2014 | next up is a pitcher": {
+   "n_pa": 25153,
+   "runs_after_minus_table": [
+    -0.12882,
+    -0.14033,
+    -0.11714
+   ],
+   "booked_on_next_hitters_own_pa": [
+    -0.15893,
+    -0.16417,
+    -0.15372
+   ],
+   "booked_later_in_inning": [
+    0.03011,
+    0.02038,
+    0.04014
+   ]
+  },
+  "fit 1998-2014 | next up is a hitter": {
+   "n_pa": 703164,
+   "runs_after_minus_table": [
+    0.00645,
+    0.00182,
+    0.01136
+   ],
+   "booked_on_next_hitters_own_pa": [
+    0.00718,
+    0.00588,
+    0.00869
+   ],
+   "booked_later_in_inning": [
+    -0.00073,
+    -0.00433,
+    0.00308
+   ]
+  }
+ },
+ "B_coef_by_state": {
+  "0": [
+   0.205,
+   0.707,
+   1.061
+  ],
+  "1": [
+   0.738,
+   1.204,
+   1.464
+  ],
+  "2": [
+   0.804,
+   1.139,
+   1.481
+  ],
+  "3": [
+   0.98,
+   1.933,
+   1.853
+  ],
+  "4": [
+   0.754,
+   1.136,
+   1.131
+  ],
+  "5": [
+   1.26,
+   1.301,
+   2.033
+  ],
+  "6": [
+   0.517,
+   1.111,
+   1.712
+  ],
+  "7": [
+   2.83,
+   2.14,
+   1.51
+  ],
+  "8": [
+   0.47,
+   0.667,
+   0.692
+  ],
+  "9": [
+   0.819,
+   1.119,
+   0.96
+  ],
+  "10": [
+   1.087,
+   1.296,
+   0.965
+  ],
+  "11": [
+   1.643,
+   1.783,
+   1.187
+  ],
+  "12": [
+   1.019,
+   1.063,
+   0.708
+  ],
+  "13": [
+   1.386,
+   1.329,
+   1.037
+  ],
+  "14": [
+   1.836,
+   1.454,
+   0.992
+  ],
+  "15": [
+   2.986,
+   1.809,
+   0.856
+  ],
+  "16": [
+   0.405,
+   0.323,
+   0.156
+  ],
+  "17": [
+   0.877,
+   0.464,
+   0.251
+  ],
+  "18": [
+   0.868,
+   0.654,
+   0.282
+  ],
+  "19": [
+   1.321,
+   0.665,
+   0.24
+  ],
+  "20": [
+   0.773,
+   0.089,
+   0.18
+  ],
+  "21": [
+   1.21,
+   0.505,
+   0.543
+  ],
+  "22": [
+   1.867,
+   0.949,
+   0.346
+  ],
+  "23": [
+   2.049,
+   0.94,
+   0.152
+  ]
+ },
+ "B_calibration_slope_test": {
+  "all terms": [
+   NaN,
+   NaN,
+   NaN
+  ],
+  "hitter term": [
+   NaN,
+   NaN,
+   NaN
+  ],
+  "next-hitter term": [
+   NaN,
+   NaN,
+   NaN
+  ],
+  "next-hitter term, pitcher next up only (2015-2021)": [
+   NaN,
+   NaN,
+   NaN
+  ],
+  "fit seasons all terms": [
+   0.98909,
+   0.94192,
+   1.03798
+  ]
+ },
+ "C_ibb": {
+  "fit 1998-2014": {
+   "n": 6219,
+   "per_season": 1243.8,
+   "share_next_is_pitcher": 0.138,
+   "credit": [
+    0.18094,
+    0.17906,
+    0.18273,
+    6219
+   ],
+   "keep": [
+    0.02764,
+    0.02603,
+    0.02923,
+    6219
+   ],
+   "gift": [
+    0.1533,
+    0.15119,
+    0.15562,
+    6219
+   ],
+   "decision": [
+    -0.13004,
+    -0.13258,
+    -0.12739,
+    6219
+   ],
+   "realized": [
+    0.08102,
+    0.05048,
+    0.10842,
+    6219
+   ],
+   "next is pitcher": {
+    "credit": [
+     0.15093,
+     0.14789,
+     0.15396,
+     858
+    ],
+    "gift": [
+     0.18689,
+     0.18209,
+     0.1917,
+     858
+    ],
+    "decision": [
+     -0.03312,
+     -0.03769,
+     -0.0291,
+     858
+    ],
+    "realized": [
+     -0.11516,
+     -0.1775,
+     -0.06397,
+     858
+    ]
+   },
+   "next is hitter": {
+    "credit": [
+     0.18575,
+     0.18386,
+     0.18764,
+     5361
+    ],
+    "gift": [
+     0.14792,
+     0.1455,
+     0.15036,
+     5361
+    ],
+    "decision": [
+     -0.14555,
+     -0.14805,
+     -0.14276,
+     5361
+    ],
+    "realized": [
+     0.11241,
+     0.08119,
+     0.14419,
+     5361
+    ]
+   },
+   "realized_on_minus_predicted_slope": [
+    0.32795,
+    0.12941,
+    0.54188
+   ]
+  }
+ },
+ "C_sizes": {
+  "fit 1998-2014": {
+   "hitters (300+ PA)": 1365,
+   "sd_gift": 0.58,
+   "sd_credit": 0.94,
+   "sd_keep": 0.58,
+   "p99_gift": 2.44,
+   "max_gift": 4.82,
+   "mean_gift": 0.57,
+   "pitchers (250+ BF)": 1490,
+   "sd_pitcher_relief": 0.43,
+   "max_pitcher_relief": 2.73,
+   "team sd: gifts received / table cost of walks ordered / player-total change / true decision value": [
+    2.26,
+    2.87,
+    2.74,
+    2.23
+   ],
+   "team mean: ordered / table cost / true decision value / realized runs above table": [
+    41.46,
+    6.36,
+    -5.39,
+    3.36
+   ]
+  },
+  "year-to-year r, hitter gift per PA (300+ PA both years)": [
+   0.383,
+   827
+  ],
+  "year-to-year r, hitter kept part per PA": [
+   0.707,
+   827
+  ],
+  "year-to-year r, team walks ordered": [
+   0.627,
+   120
+  ],
+  "year-to-year r, team true decision value": [
+   0.317,
+   120
+  ],
+  "year-to-year r, team decision value per walk ordered": [
+   0.421,
+   120
+  ]
+ },
+ "C_alltime_hitters_most_gift": [
+  {
+   "season": 2002,
+   "batter": "suzui001",
+   "npa": 728,
+   "ibb": 27.0,
+   "ibb_pit_next": 0.0,
+   "credit": 4.97,
+   "keep": 0.15,
+   "gift": 4.82
+  },
+  {
+   "season": 1998,
+   "batter": "bondb001",
+   "npa": 692,
+   "ibb": 29.0,
+   "ibb_pit_next": 0.0,
+   "credit": 7.61,
+   "keep": 3.05,
+   "gift": 4.57
+  },
+  {
+   "season": 2002,
+   "batter": "guerv001",
+   "npa": 709,
+   "ibb": 32.0,
+   "ibb_pit_next": 0.0,
+   "credit": 6.45,
+   "keep": 2.36,
+   "gift": 4.09
+  },
+  {
+   "season": 2001,
+   "batter": "ordor001",
+   "npa": 505,
+   "ibb": 17.0,
+   "ibb_pit_next": 17.0,
+   "credit": 2.05,
+   "keep": -1.19,
+   "gift": 3.23
+  },
+  {
+   "season": 2002,
+   "batter": "andem003",
+   "npa": 592,
+   "ibb": 14.0,
+   "ibb_pit_next": 12.0,
+   "credit": 2.39,
+   "keep": -0.79,
+   "gift": 3.17
+  },
+  {
+   "season": 2002,
+   "batter": "floyc001",
+   "npa": 609,
+   "ibb": 19.0,
+   "ibb_pit_next": 0.0,
+   "credit": 3.76,
+   "keep": 0.62,
+   "gift": 3.14
+  },
+  {
+   "season": 2000,
+   "batter": "ventr001",
+   "npa": 551,
+   "ibb": 12.0,
+   "ibb_pit_next": 0.0,
+   "credit": 3.08,
+   "keep": 0.02,
+   "gift": 3.06
+  },
+  {
+   "season": 2001,
+   "batter": "guerv001",
+   "npa": 671,
+   "ibb": 24.0,
+   "ibb_pit_next": 0.0,
+   "credit": 4.21,
+   "keep": 1.31,
+   "gift": 2.91
+  }
+ ],
+ "D_interaction": {
+  "sd_runs_per_season (300+ PA) fit": 1.944,
+  "test": NaN,
+  "max_abs": 26.05,
+  "sd among hitters with 150+ PA ahead of a pitcher": 1.847,
+  "n with 150+ PA ahead of a pitcher": 38,
+  "year-to-year r": [
+   0.107,
+   827
+  ]
+ },
+ "E_within_hitter_pitcher_next_minus_hitter_next": {
+  "fit 1998-2014": {
+   "batter_seasons": 161,
+   "intentional walks per PA": [
+    0.02191,
+    0.01904,
+    0.025,
+    161
+   ],
+   "other walks per PA": [
+    0.002,
+    -0.00334,
+    0.00712,
+    161
+   ],
+   "strikeouts per PA": [
+    -0.02462,
+    -0.0327,
+    -0.01662,
+    161
+   ],
+   "home runs per PA": [
+    0.00027,
+    -0.00246,
+    0.00281,
+    161
+   ],
+   "RE24 per PA when pitched to": [
+    0.02559,
+    0.01534,
+    0.0356,
+    161
+   ],
+   "RE24 per PA, all": [
+    0.02876,
+    0.01888,
+    0.03882,
+    161
+   ]
+  },
+  "test 2015-2021": {
+   "batter_seasons": 0,
+   "intentional walks per PA": [
+    NaN,
+    NaN,
+    NaN,
+    0
+   ],
+   "other walks per PA": [
+    NaN,
+    NaN,
+    NaN,
+    0
+   ],
+   "strikeouts per PA": [
+    NaN,
+    NaN,
+    NaN,
+    0
+   ],
+   "home runs per PA": [
+    NaN,
+    NaN,
+    NaN,
+    0
+   ],
+   "RE24 per PA when pitched to": [
+    NaN,
+    NaN,
+    NaN,
+    0
+   ],
+   "RE24 per PA, all": [
+    NaN,
+    NaN,
+    NaN,
+    0
+   ]
+  }
+ }
+}
