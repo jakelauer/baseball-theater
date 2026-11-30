@@ -38,7 +38,10 @@ def position_players():
 
 def main():
     ev = pd.read_parquet(ADV / "ev.parquet", columns=["season", "gid", "day", "gnum", "inning", "batteam", "pitteam", "batter",
-                                                      "pitcher", "lp", "pa", "np", "runs", "lw", "is_st", "ord"])
+                                                      "pitcher", "lp", "pa", "np", "runs", "lw", "is_st", "ord", "res"])
+    ev["res"] = ev.res.astype(str)
+    ev["bb"] = ev.res.isin(["BB", "HBP"]).astype(float)
+    ev["so"] = (ev.res == "K").astype(float)
     for c in ["gid", "batteam", "pitteam", "batter", "pitcher"]:
         ev[c] = ev[c].astype(str)
     ev["np"] = ev.np.fillna(0)
@@ -48,17 +51,19 @@ def main():
 
     # ---- lineup traits, measured in the hitter's OTHER games that season (leave the game out) ----
     pa = ev[ev.pa == 1]
-    bg = pa.groupby(["season", "batter", "gid"], sort=False).agg(n=("pa", "size"), np=("np", "sum"), lw=("lw", "sum")).reset_index()
-    tot = bg.groupby(["season", "batter"])[["n", "np", "lw"]].transform("sum")
-    lg = pa.groupby("season").agg(lg_np=("np", "mean"), lg_lw=("lw", "mean"))
+    bg = pa.groupby(["season", "batter", "gid"], sort=False).agg(n=("pa", "size"), np=("np", "sum"), lw=("lw", "sum"), bb=("bb", "sum"), so=("so", "sum")).reset_index()
+    tot = bg.groupby(["season", "batter"])[["n", "np", "lw", "bb", "so"]].transform("sum")
+    lg = pa.groupby("season").agg(lg_np=("np", "mean"), lg_lw=("lw", "mean"), lg_bb=("bb", "mean"), lg_so=("so", "mean"))
     bg = bg.join(lg, on="season")
     K = 100.0  # shrink toward the league mean with 100 PA of prior weight
     on, onp, olw = tot.n - bg.n, tot.np - bg.np, tot.lw - bg.lw
     bg["pat_oos"] = (onp + K * bg.lg_np) / (on + K) - bg.lg_np
     bg["q_oos"] = (olw + K * bg.lg_lw) / (on + K) - bg.lg_lw
+    bg["bb_oos"] = (tot.bb - bg.bb + K * bg.lg_bb) / (on + K) - bg.lg_bb   # walk + hit-by-pitch rate in his other games
+    bg["so_oos"] = (tot.so - bg.so + K * bg.lg_so) / (on + K) - bg.lg_so   # strikeout rate in his other games
     first = pa[pa.lp.between(1, 9)].drop_duplicates(["gid", "batteam", "lp"])[["season", "gid", "batteam", "batter"]]
-    first = first.merge(bg[["season", "batter", "gid", "pat_oos", "q_oos"]], on=["season", "batter", "gid"])
-    lineup = first.groupby(["gid", "batteam"]).agg(lu_pat=("pat_oos", "mean"), lu_q=("q_oos", "mean"), lu_n=("batter", "size")).reset_index()
+    first = first.merge(bg[["season", "batter", "gid", "pat_oos", "q_oos", "bb_oos", "so_oos"]], on=["season", "batter", "gid"])
+    lineup = first.groupby(["gid", "batteam"]).agg(lu_pat=("pat_oos", "mean"), lu_q=("q_oos", "mean"), lu_bb=("bb_oos", "mean"), lu_so=("so_oos", "mean"), lu_n=("batter", "size")).reset_index()
 
     # ---- starter quality in his other games that season (linear-weight runs per batter, shrunk) ----
     sg = pa[pa.is_st].groupby(["season", "pitcher", "gid"], sort=False).agg(n=("pa", "size"), lw=("lw", "sum")).reset_index()

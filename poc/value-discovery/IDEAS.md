@@ -246,7 +246,23 @@ Agent `abs-challenge` (inventory: `agents/abs-challenge/INVENTORY.md`); adversar
 | ABS9 | Challenge value follows the player | untestable until 2027 | 8 catchers and no batters with two usable stints. |
 | ABS10 | Fan stats: challenge runs, calls fixed above average, wasted above average, left on the table, umpire tax | supported as descriptions | Calls fixed above average odd/even r 0.52 / 0.66. |
 
-## 11. Proposed and not yet tested
+## 11. Pitchers faced per series and winning (owner's question)
+
+Agent `series-pitchers`; adversarial check `adv-series` (rebuilt from raw data with its own code: raw correlations match to three decimals; cross-game null confirmed and shown not to be an over-control artefact: −0.02 points (−0.18, +0.15), and +0.05 (−0.08, +0.19) with no fixed effects; cleaner variation from early non-blowout starter exits and extra innings agrees; the late-inning lead survives, +0.013 (0.003, 0.023), innings 1-6 placebo −0.003). Retrosheet 1998-2025 without 2020; 131,158 team-games.
+
+| ID | Idea | Status | Evidence |
+| --- | --- | --- | --- |
+| SP1 | Pitchers faced per series correlates with winning | supported as a raw fact | Per series: r +0.14 (distinct opposing pitchers per game), +0.05 (appearances), +0.16 (pitches seen per game), −0.03 (pitches per PA). Team-season: +0.20 (pitchers faced), +0.42 (pitches per game), +0.20 (pitches per PA); stronger since 2015. |
+| SP2 | Facing more pitchers causes the winning | refuted: reverse causation | Holding the game's own runs fixed, the slope goes from +0.022 to −0.079 wins per pitcher faced (r −0.19). |
+| SP3 | Draining the opponent's bullpen in games 1..k−1 raises win probability and runs in game k | refuted, bounded near zero | Per 10 opposing bullpen pitches yesterday: win −0.07 points (−0.24, +0.10); runs −0.006 (−0.014, +0.003). Per extra reliever: win −0.2 points (−0.6, +0.1). Games 3+: the same. The design could detect 0.2 points per 10 pitches. |
+| SP4 | The next opponent of a drained bullpen wins more | refuted | Per 10 pitches of three-day load: win +0.01 points (−0.12, +0.13); most against least drained fifth −1.0 points (−3.3, +1.6). |
+| SP5 | Managers offset the drain | supported | The next starter faces 0.12 more batters per 10 bullpen pitches yesterday; the bullpen throws 5 fewer. Runs off the starter +0.009, off the bullpen −0.012: a wash. |
+| SP6 | Late innings (7+) after heavy relief use | inconclusive lead | +0.011 runs in innings 7+ per earlier relief appearance (0.003, 0.020); total runs and wins do not move. |
+| SP7 | Patient lineups score more | supported as the hitters' own value (already credited) | Prior-season patience: +0.06 runs per game per 0.1 pitches per PA (0.01, 0.11) fit; 0.00 (−0.09, +0.08) held out. |
+| SP8 | Reconciliation with S3 / X2 / X3 / E12 | the same number | In-series −0.0005 runs per bullpen pitch (−0.0012, +0.0004); extra-inning shock +0.0011 (−0.0017, +0.0043); lab +0.0008 (−0.0005, +0.0019). |
+| SP9 | Fan stat: bullpen arms forced per series | survives as a count only | Odd/even reliability 0.42; link with winning falls from 0.20 to 0.04 once own runs are removed. |
+
+## 12. Proposed and not yet tested
 
 H11 situational lift (batter avoids grounders when a double play is on) · H16 catcher pitch-sequence effects on strikeouts and walks (partly touched by A15) · H18 availability and flexibility ledger · M9 inning Shapley · M10 stretch tax · M14 Aumann–Shapley additivity audit · M15 replacement level from actual stand-ins · M17 deployment-neutral baselines · M18 shift-ban experiment · C2 one opponent model · C3 neutral-season simulator · C4 inning-replay expected wins · C12 DH-day fielding test · C15 luck budget · C16 lockbox · P4 command (miss distance from target) · P10 runner-going pitch tax · P13 positioning as its own bucket (alignment flags only; no fielder start positions in public data) · I8 shift-ban tax · I9 pitch-clock footprint (Savant's timestamp field is empty) · I10 run-chain length · I11 comeback excess · I17 player signature · I18 clip explainer · I19 drama index (built, ranking rule unsettled) · N3 information from teammates' plate appearances (probe underpowered) · N8 velocity as a fatigue meter · N11 partnerships · N12 timing disruption · N14 attempt-neutral steal errors · N15 platoon neighbours and the three-batter minimum · N16 portable and situational credit side by side.
 
