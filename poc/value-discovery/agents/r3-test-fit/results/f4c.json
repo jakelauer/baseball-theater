@@ -1,0 +1,30 @@
+{
+ "home fingerprint HF": {
+  "share of franchise variance removed": -0.025,
+  "ci": [
+   -0.1314,
+   0.1467
+  ]
+ },
+ "home and road parts H, R": {
+  "share of franchise variance removed": 0.099,
+  "ci": [
+   -0.1015,
+   0.4867
+  ]
+ },
+ "weather (relative and absolute exposure)": {
+  "share of franchise variance removed": -0.021,
+  "ci": [
+   -0.1211,
+   0.1542
+  ]
+ },
+ "park factor + park term": {
+  "share of franchise variance removed": -0.013,
+  "ci": [
+   -0.0507,
+   0.3309
+  ]
+ }
+}

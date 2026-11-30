@@ -248,16 +248,91 @@ if set([2021, 2022]).issubset(YEARS):
 
 	# ---- G. portability: hitters who batted ahead of the pitcher before the rule change (100+ such PA in 2019+2021) and had 200+ PA in 2022-23
 	P["keep_pa"] = P.dre_iw - P.gift_pa
-	pre = P[P.season.isin([2019, 2021])].groupby("batter").agg(n=("pa", "sum"), npit=("od_pit", "sum"), credit=("dre_iw", "sum"), keep=("keep_pa", "sum"), gift=("gift_pa", "sum"), q=("dre", "mean"))
-	post = P[P.season.isin([2022, 2023])].groupby("batter").agg(n=("pa", "sum"), credit=("dre_iw", "sum"), keep=("keep_pa", "sum"), gift=("gift_pa", "sum"), q=("dre", "mean"))
+	P["val0"] = np.where(P.iw == 1, 0.0, P.dre)
+	pre = P[P.season.isin([2019, 2021])].groupby("batter").agg(n=("pa", "sum"), npit=("od_pit", "sum"), val=("val0", "sum"), credit=("dre_iw", "sum"), keep=("keep_pa", "sum"), gift=("gift_pa", "sum"), q=("dre", "mean"))
+	post = P[P.season.isin([2022, 2023])].groupby("batter").agg(n=("pa", "sum"), val=("val0", "sum"), credit=("dre_iw", "sum"), keep=("keep_pa", "sum"), gift=("gift_pa", "sum"), q=("dre", "mean"))
 	j = pre.join(post, lsuffix="_pre", rsuffix="_post", how="inner")
 	j = j[(j.n_pre >= 200) & (j.n_post >= 200)]
 	G = {}
 	for nm, m in [("ahead of the pitcher 100+ PA", j.npit >= 100), ("comparison: under 10 PA ahead of a pitcher", j.npit < 10)]:
 		g = j[m]; G[nm] = {"hitters": int(len(g))}
-		for c, lab in [("credit", "old rule: table credit for intentional walks, per 600 PA"), ("keep", "new rule: kept part, per 600 PA"), ("gift", "gift per 600 PA")]:
+		for c, lab in [("credit", "old rule: table credit for intentional walks, per 600 PA"), ("keep", "new rule: kept part, per 600 PA"), ("gift", "gift per 600 PA"), ("val", "RE24 when pitched to, per 600 PA")]:
 			dlt = (g[c + "_post"] / g.n_post - g[c + "_pre"] / g.n_pre) * 600
 			G[nm][lab + " pre"] = round(float((g[c + "_pre"] / g.n_pre).mean() * 600), 3); G[nm][lab + " change"] = boot_mean(dlt.to_numpy(), 1000)
 	out["G_portability"] = G
 	print(pd.DataFrame(G).to_string(), flush=True)
+# ---- H. how much of his intentional walks is the man behind him? logistic model of an intentional walk, fit 1998-2014
+def logit_fit(X, y, it=30, l2=1e-4):
+	b = np.zeros(X.shape[1])
+	for _ in range(it):
+		p = 1 / (1 + np.exp(-(X @ b))); g = X.T @ (y - p) - l2 * b; Hm = (X * (p * (1 - p))[:, None]).T @ X + l2 * np.eye(len(b))
+		step = np.linalg.solve(Hm, g); b += step
+		if np.abs(step).max() < 1e-7: break
+	return b
+bc = P.s_pre.to_numpy() % 8; oc = P.s_pre.to_numpy() // 8
+open1 = np.isin(bc, [2, 4, 6])                                   # first base open with a runner in scoring position: where nearly all ordered walks happen
+late = (P.inning >= 7).to_numpy().astype(float)
+def design(qo, pito):
+	cols_ = [np.ones(len(P))]
+	for b_ in (2, 4, 6):
+		for o_ in (0, 1, 2):
+			cols_.append(((bc == b_) & (oc == o_)).astype(float))
+	qb = P.q_b.to_numpy()
+	cols_ += [qb, qo, pito, late, qb * pito, late * pito, qo * late]
+	return np.column_stack(cols_)
+Xa = design(P.q_o.to_numpy(), P.od_pit.to_numpy().astype(float)); Xn = design(np.zeros(len(P)), np.zeros(len(P)))
+mfit = (P.fit & open1 & ~P.pit_b).to_numpy(); yv = P.iw.to_numpy().astype(float)
+bl = logit_fit(Xa[mfit], yv[mfit])
+P["p_act"] = np.where(open1, 1 / (1 + np.exp(-(Xa @ bl))), np.nan); P["p_neu"] = np.where(open1, 1 / (1 + np.exp(-(Xn @ bl))), np.nan)
+Hh = {"coef: hitter quality, next-hitter quality, pitcher next, late, hitter x pitcher next, late x pitcher next, next quality x late": [round(float(v), 2) for v in bl[10:]]}
+tt = P[P.test & open1 & ~P.pit_b]
+Hh["test calibration: predicted vs actual intentional-walk rate"] = {"pitcher slot next (2015-21)": [round(float(tt[tt.od_pit].p_act.mean()), 4), round(float(tt[tt.od_pit].iw.mean()), 4), int(tt.od_pit.sum())]}
+nh = tt[~tt.od_pit]; q3 = pd.qcut(nh.q_o, 3, labels=["weak next hitter", "middle", "strong next hitter"])
+for lab, g_ in nh.groupby(q3, observed=True):
+	Hh["test calibration: predicted vs actual intentional-walk rate"][str(lab)] = [round(float(g_.p_act.mean()), 4), round(float(g_.iw.mean()), 4), int(len(g_))]
+# event-based share: of each walk he was given, the part the model lays on the man behind him (can be negative behind a strong hitter)
+P["od_share"] = np.where((P.iw == 1) & open1, 1 - P.p_neu / P.p_act, 0.0)
+P["od_debt"] = P.od_share * P.gift_pa                            # runs: the on-deck part of the gift
+P["od_exp"] = np.where(open1, (P.p_act - P.p_neu), 0.0) * 0.16   # expected version: extra walks expected because of the next hitter x a typical gift
+hd = P.groupby(["season", "batter"]).agg(npa=("pa", "sum"), ibb=("iw", "sum"), gift=("gift_pa", "sum"), od_debt=("od_debt", "sum"), od_exp=("od_exp", "sum"), pa_pit_next=("od_pit", "sum")).reset_index()
+hd.to_parquet(f"{SCR}/ibb_hit_ondeck.parquet")
+r3 = hd[hd.npa >= 300]
+for nm, m in [("fit 1998-2014", r3.season <= 2014), ("test 2015-2021", (r3.season >= 2015) & (r3.season <= 2021) & (r3.season != 2020)), ("2022-2025", r3.season >= 2022)]:
+	g_ = r3[m]; a8 = g_[g_.pa_pit_next >= 150]
+	Hh[nm] = {"sd on-deck part (runs/season)": round(float(g_.od_debt.std()), 3), "sd expected version": round(float(g_.od_exp.std()), 3), "max": round(float(g_.od_debt.max()), 2), "min": round(float(g_.od_debt.min()), 2),
+		"hitters with 150+ PA ahead of the pitcher: n, mean on-deck part, mean gift, mean expected version": [int(len(a8)), round(float(a8.od_debt.mean()), 2) if len(a8) else None, round(float(a8.gift.mean()), 2) if len(a8) else None, round(float(a8.od_exp.mean()), 2) if len(a8) else None],
+		"share of all gift runs that is the on-deck part": round(float(g_.od_debt.sum() / g_.gift.sum()), 3)}
+hd["od_pa"] = hd.od_debt / hd.npa.clip(lower=1); hd["resp_pa"] = (hd.gift - hd.od_debt) / hd.npa.clip(lower=1)
+Hh["year-to-year r: on-deck part per PA / the rest of the gift per PA"] = [yoy(hd, "batter", "od_pa", 300, "npa"), yoy(hd, "batter", "resp_pa", 300, "npa")]
+# does the rest of the gift (the 'respect' part) travel with a hitter who changes clubs between seasons? what he actually got in each season
+tm = P.groupby(["season", "batter"]).batteam.agg(lambda s_: s_.mode().iloc[0]).rename("team").reset_index()
+hd = hd.merge(tm, on=["season", "batter"]); a_ = hd[hd.npa >= 300]; b_ = a_.copy(); b_["season"] -= 1
+mm = a_.merge(b_, on=["batter", "season"], suffixes=("", "_n")); mm = mm[~mm.season.isin([2019, 2020])]
+Hh["rest of the gift per PA, year to year: stayed / changed clubs"] = [[round(corr(g_.resp_pa, g_.resp_pa_n), 3), int(len(g_))] for g_ in (mm[mm.team == mm.team_n], mm[mm.team != mm.team_n])]
+if 2025 in YEARS:
+	h25 = hd[hd.season == 2025].sort_values("od_debt")
+	Hh["2025 on-deck part: most credit owed to the man behind (top 3) and least (bottom 3)"] = [h25.tail(3)[["batter", "ibb", "gift", "od_debt"]].round(2).to_dict("records"), h25.head(3)[["batter", "ibb", "gift", "od_debt"]].round(2).to_dict("records")]
+h21 = hd[(hd.season <= 2021)].sort_values("od_debt").tail(5)
+Hh["largest on-deck parts, 1998-2021"] = h21[["season", "batter", "npa", "pa_pit_next", "ibb", "gift", "od_debt"]].round(2).to_dict("records")
+out["H_ondeck_share"] = Hh
+print(pd.Series(Hh).to_string(), flush=True)
+
+# ---- I. team accounting: per-stint team totals of the lab's WAR v2 with and without the walk line, against N2x, N0 and actual wins
+try:
+	tt_ = pd.read_parquet("poc/value-discovery/agents/outliers/scratch/teams.parquet")[["season", "team", "g", "real", "N0", "N2x", "pred"]]
+	fs = pd.read_parquet("poc/value-discovery/agents/full-season/scratch/team.parquet")[["season", "team", "rpw"]]
+	tt_ = tt_.merge(fs, on=["season", "team"]).merge(team[["season", "team", "player_total_change", "gift_received", "table_cost"]], on=["season", "team"], how="left").fillna(0)
+	tt_["new"] = tt_.pred + tt_.player_total_change / tt_.rpw * 162 / tt_.g
+	Ia = {}
+	for nm, m in [("fit 1998-2014", tt_.season <= 2014), ("test 2015-2025 ex 2020", (tt_.season >= 2015) & (tt_.season != 2020))]:
+		g_ = tt_[m]; Ia[nm] = {"team-seasons": int(len(g_)), "sd of the change in a team's player total (wins)": round(float((g_.new - g_.pred).std()), 3)}
+		for tg in ["N2x", "N0", "real"]:
+			tv = g_[tg].to_numpy() * (162 / g_.g.to_numpy() if tg == "real" else 1.0) if False else g_[tg].to_numpy()
+			eo = (g_.pred - tv).to_numpy(); en = (g_.new - tv).to_numpy()
+			Ia[nm][tg] = {"rmse players only, old": round(float(np.sqrt((eo ** 2).mean())), 4), "rmse players only, walk line taken out": round(float(np.sqrt((en ** 2).mean())), 4),
+				"difference (new - old)": boot_stat(lambda i: np.sqrt((en[i] ** 2).mean()) - np.sqrt((eo[i] ** 2).mean()), len(g_), 1000), "r of old miss with the walk line": round(corr(eo, (g_.new - g_.pred).to_numpy()), 3)}
+	out["I_team_accounting"] = Ia
+	print(pd.DataFrame(Ia).to_string(), flush=True)
+except Exception as ex:
+	out["I_team_accounting"] = "failed: " + repr(ex); print(ex)
 dump("ondeck" if len(YEARS) > 20 else "ondeck_partial", out)

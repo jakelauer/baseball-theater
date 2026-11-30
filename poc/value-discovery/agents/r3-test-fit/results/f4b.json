@@ -1,0 +1,83 @@
+{
+ "HF: lag-matched r, same park vs different park (moved franchises)": {
+  "same": 0.062,
+  "ci same": [
+   0.0226,
+   0.1066
+  ],
+  "different": 0.058,
+  "ci different": [
+   -0.0334,
+   0.1599
+  ],
+  "diff": 0.004,
+  "ci diff": [
+   -0.0709,
+   0.0768
+  ]
+ },
+ "H: lag-matched r, same park vs different park (moved franchises)": {
+  "same": 0.106,
+  "ci same": [
+   0.0364,
+   0.1896
+  ],
+  "different": 0.129,
+  "ci different": [
+   0.0323,
+   0.24
+  ],
+  "diff": -0.023,
+  "ci diff": [
+   -0.1283,
+   0.0784
+  ]
+ },
+ "U: lag-matched r, same park vs different park (moved franchises)": {
+  "same": 0.035,
+  "ci same": [
+   -0.0332,
+   0.1176
+  ],
+  "different": 0.084,
+  "ci different": [
+   -0.0216,
+   0.2473
+  ],
+  "diff": -0.049,
+  "ci diff": [
+   -0.2535,
+   0.1167
+  ]
+ },
+ "franchise means: corr(HF, park factor)": -0.647,
+ "team-season: corr(HF, pf)": -0.273,
+ "franchise mean U (wins/162): 5 lowest, 5 highest": {
+  "KCA": -0.66,
+  "MIN": -0.61,
+  "NYA": -0.5,
+  "MIA": -0.41,
+  "PHI": -0.39,
+  "COL": 0.54,
+  "HOU": 0.51,
+  "PIT": 0.49,
+  "SLN": 0.43,
+  "BAL": 0.42
+ },
+ "franchise mean HF (wins per 81 home games beyond road): 5 lowest, 5 highest": {
+  "COL": -6.4,
+  "BOS": -5.48,
+  "TEX": -5.4,
+  "ATL": -5.18,
+  "ARI": -5.12,
+  "PHI": -1.79,
+  "LAN": -2.11,
+  "CIN": -2.62,
+  "SDN": -2.63,
+  "NYN": -2.83
+ },
+ "true franchise SD (method of moments, wins)": {
+  "U": 0.283,
+  "HF": 0.945
+ }
+}

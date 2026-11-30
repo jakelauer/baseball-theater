@@ -1352,6 +1352,13 @@
     -1.10773,
     -0.68281,
     30
+   ],
+   "RE24 when pitched to, per 600 PA pre": -12.191,
+   "RE24 when pitched to, per 600 PA change": [
+    -2.1646,
+    -7.11607,
+    3.08031,
+    30
    ]
   },
   "comparison: under 10 PA ahead of a pitcher": {
@@ -1376,7 +1383,265 @@
     -0.10886,
     0.03364,
     176
+   ],
+   "RE24 when pitched to, per 600 PA pre": 7.915,
+   "RE24 when pitched to, per 600 PA change": [
+    -7.67634,
+    -10.65947,
+    -4.63243,
+    176
    ]
+  }
+ },
+ "H_ondeck_share": {
+  "coef: hitter quality, next-hitter quality, pitcher next, late, hitter x pitcher next, late x pitcher next, next quality x late": [
+   23.42,
+   -10.39,
+   1.26,
+   1.29,
+   -15.05,
+   -1.63,
+   2.49
+  ],
+  "test calibration: predicted vs actual intentional-walk rate": {
+   "pitcher slot next (2015-21)": [
+    0.1505,
+    0.1456,
+    7535
+   ],
+   "weak next hitter": [
+    0.041,
+    0.0245,
+    76483
+   ],
+   "middle": [
+    0.0381,
+    0.0274,
+    76480
+   ],
+   "strong next hitter": [
+    0.0349,
+    0.0238,
+    76481
+   ]
+  },
+  "fit 1998-2014": {
+   "sd on-deck part (runs/season)": 0.263,
+   "sd expected version": 0.216,
+   "max": 3.49,
+   "min": -1.93,
+   "hitters with 150+ PA ahead of the pitcher: n, mean on-deck part, mean gift, mean expected version": [
+    176,
+    0.86,
+    1.12,
+    0.73
+   ],
+   "share of all gift runs that is the on-deck part": 0.058
+  },
+  "test 2015-2021": {
+   "sd on-deck part (runs/season)": 0.208,
+   "sd expected version": 0.171,
+   "max": 2.09,
+   "min": -0.89,
+   "hitters with 150+ PA ahead of the pitcher: n, mean on-deck part, mean gift, mean expected version": [
+    36,
+    0.92,
+    1.18,
+    0.78
+   ],
+   "share of all gift runs that is the on-deck part": 0.074
+  },
+  "2022-2025": {
+   "sd on-deck part (runs/season)": 0.071,
+   "sd expected version": 0.079,
+   "max": 0.39,
+   "min": -0.77,
+   "hitters with 150+ PA ahead of the pitcher: n, mean on-deck part, mean gift, mean expected version": [
+    0,
+    null,
+    null,
+    null
+   ],
+   "share of all gift runs that is the on-deck part": -0.032
+  },
+  "year-to-year r: on-deck part per PA / the rest of the gift per PA": [
+   [
+    0.451,
+    5111
+   ],
+   [
+    0.475,
+    5111
+   ]
+  ],
+  "rest of the gift per PA, year to year: stayed / changed clubs": [
+   [
+    0.498,
+    3929
+   ],
+   [
+    0.35,
+    1182
+   ]
+  ],
+  "2025 on-deck part: most credit owed to the man behind (top 3) and least (bottom 3)": [
+   [
+    {
+     "batter": "mccua001",
+     "ibb": 5,
+     "gift": 0.88,
+     "od_debt": 0.17
+    },
+    {
+     "batter": "seagc001",
+     "ibb": 10,
+     "gift": 2.25,
+     "od_debt": 0.18
+    },
+    {
+     "batter": "ramij003",
+     "ibb": 22,
+     "gift": 4.16,
+     "od_debt": 0.39
+    }
+   ],
+   [
+    {
+     "batter": "judga001",
+     "ibb": 36,
+     "gift": 4.57,
+     "od_debt": -0.77
+    },
+    {
+     "batter": "sotoj001",
+     "ibb": 13,
+     "gift": 1.92,
+     "od_debt": -0.47
+    },
+    {
+     "batter": "martk001",
+     "ibb": 6,
+     "gift": 1.6,
+     "od_debt": -0.46
+    }
+   ]
+  ],
+  "largest on-deck parts, 1998-2021": [
+   {
+    "season": 2002,
+    "batter": "andem003",
+    "npa": 592,
+    "pa_pit_next": 255,
+    "ibb": 14,
+    "gift": 3.17,
+    "od_debt": 2.34
+   },
+   {
+    "season": 2002,
+    "batter": "ordor001",
+    "npa": 499,
+    "pa_pit_next": 416,
+    "ibb": 11,
+    "gift": 2.43,
+    "od_debt": 2.34
+   },
+   {
+    "season": 1999,
+    "batter": "ordor001",
+    "npa": 584,
+    "pa_pit_next": 498,
+    "ibb": 12,
+    "gift": 2.71,
+    "od_debt": 2.5
+   },
+   {
+    "season": 2001,
+    "batter": "ordor001",
+    "npa": 505,
+    "pa_pit_next": 440,
+    "ibb": 17,
+    "gift": 3.25,
+    "od_debt": 3.02
+   },
+   {
+    "season": 2003,
+    "batter": "mathm001",
+    "npa": 498,
+    "pa_pit_next": 338,
+    "ibb": 16,
+    "gift": 3.78,
+    "od_debt": 3.49
+   }
+  ]
+ },
+ "I_team_accounting": {
+  "fit 1998-2014": {
+   "team-seasons": 510,
+   "sd of the change in a team's player total (wins)": 0.257,
+   "N2x": {
+    "rmse players only, old": 2.0914,
+    "rmse players only, walk line taken out": 2.0898,
+    "difference (new - old)": [
+     -0.00158,
+     -0.02083,
+     0.01908
+    ],
+    "r of old miss with the walk line": -0.068
+   },
+   "N0": {
+    "rmse players only, old": 2.9171,
+    "rmse players only, walk line taken out": 2.9094,
+    "difference (new - old)": [
+     -0.00776,
+     -0.03183,
+     0.01367
+    ],
+    "r of old miss with the walk line": -0.074
+   },
+   "real": {
+    "rmse players only, old": 4.4571,
+    "rmse players only, walk line taken out": 4.4854,
+    "difference (new - old)": [
+     0.02829,
+     0.00507,
+     0.05153
+    ],
+    "r of old miss with the walk line": 0.082
+   }
+  },
+  "test 2015-2025 ex 2020": {
+   "team-seasons": 300,
+   "sd of the change in a team's player total (wins)": 0.197,
+   "N2x": {
+    "rmse players only, old": 2.0156,
+    "rmse players only, walk line taken out": 1.9808,
+    "difference (new - old)": [
+     -0.0348,
+     -0.05449,
+     -0.01271
+    ],
+    "r of old miss with the walk line": -0.224
+   },
+   "N0": {
+    "rmse players only, old": 2.8484,
+    "rmse players only, walk line taken out": 2.8518,
+    "difference (new - old)": [
+     0.00343,
+     -0.01692,
+     0.02425
+    ],
+    "r of old miss with the walk line": -0.017
+   },
+   "real": {
+    "rmse players only, old": 4.8955,
+    "rmse players only, walk line taken out": 4.9123,
+    "difference (new - old)": [
+     0.01681,
+     -0.00639,
+     0.0408
+    ],
+    "r of old miss with the walk line": 0.066
+   }
   }
  }
 }

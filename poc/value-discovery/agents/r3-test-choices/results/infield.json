@@ -1,0 +1,295 @@
+{
+ "retrosheet_proxy": {
+  "fit 1998-2014": {
+   "runner on third=True | close_late": {
+    "n": 5893,
+    "hit rate": 0.2588,
+    "runner scores": 0.5087,
+    "runner out at home": 0.0984,
+    "double play": 0.1768,
+    "RE24 of the play": -0.2132
+   },
+   "runner on third=True | blowout": {
+    "n": 12282,
+    "hit rate": 0.2461,
+    "runner scores": 0.6483,
+    "runner out at home": 0.0432,
+    "double play": 0.1878,
+    "RE24 of the play": -0.1196
+   },
+   "runner on third=False | close_late": {
+    "n": 68572,
+    "hit rate": 0.2422,
+    "runner scores": null,
+    "runner out at home": null,
+    "double play": 0.0749,
+    "RE24 of the play": -0.0853
+   },
+   "runner on third=False | blowout": {
+    "n": 136399,
+    "hit rate": 0.2325,
+    "runner scores": null,
+    "runner out at home": null,
+    "double play": 0.0946,
+    "RE24 of the play": -0.1004
+   },
+   "difference in differences (close-late minus blowout, runner on third minus not)": {
+    "hit rate": [
+     0.003,
+     -0.0119,
+     0.0172
+    ],
+    "RE24 of the play": [
+     -0.1088,
+     -0.1341,
+     -0.0826
+    ],
+    "double play": [
+     0.0086,
+     -0.004,
+     0.0215
+    ]
+   },
+   "runner scores, close-late minus blowout": [
+    -0.1396,
+    -0.1552,
+    -0.1254
+   ],
+   "such grounders per season (runner on third, under two outs): all / close-late": [
+    3237.0,
+    347.0
+   ]
+  },
+  "test 2015-2025 ex 2020": {
+   "runner on third=True | close_late": {
+    "n": 3339,
+    "hit rate": 0.3082,
+    "runner scores": 0.5394,
+    "runner out at home": 0.1069,
+    "double play": 0.1438,
+    "RE24 of the play": -0.1285
+   },
+   "runner on third=True | blowout": {
+    "n": 6404,
+    "hit rate": 0.2595,
+    "runner scores": 0.6758,
+    "runner out at home": 0.0406,
+    "double play": 0.1791,
+    "RE24 of the play": -0.0799
+   },
+   "runner on third=False | close_late": {
+    "n": 36552,
+    "hit rate": 0.2412,
+    "runner scores": null,
+    "runner out at home": null,
+    "double play": 0.0791,
+    "RE24 of the play": -0.0796
+   },
+   "runner on third=False | blowout": {
+    "n": 74258,
+    "hit rate": 0.242,
+    "runner scores": null,
+    "runner out at home": null,
+    "double play": 0.0949,
+    "RE24 of the play": -0.0879
+   },
+   "difference in differences (close-late minus blowout, runner on third minus not)": {
+    "hit rate": [
+     0.0495,
+     0.0315,
+     0.07
+    ],
+    "RE24 of the play": [
+     -0.0568,
+     -0.0895,
+     -0.0207
+    ],
+    "double play": [
+     -0.0195,
+     -0.035,
+     -0.005
+    ]
+   },
+   "runner scores, close-late minus blowout": [
+    -0.1364,
+    -0.1573,
+    -0.1165
+   ],
+   "such grounders per season (runner on third, under two outs): all / close-late": [
+    2790.0,
+    334.0
+   ]
+  }
+ },
+ "savant": {
+  "share 'Strategic' by situation": {
+   "runner on third=False close-late=False": [
+    0.071,
+    89719
+   ],
+   "runner on third=False close-late=True": [
+    0.102,
+    11279
+   ],
+   "runner on third=True close-late=False": [
+    0.326,
+    7213
+   ],
+   "runner on third=True close-late=True": [
+    0.723,
+    1200
+   ]
+  },
+  "runner on third, under two outs, grounders 2023-2025": {
+   "Infield shade": {
+    "n": 674,
+    "hit rate": 0.2715,
+    "expected hit rate from speed and angle": 0.2383,
+    "runner scores": 0.7418,
+    "double play": 0.1662,
+    "run value (Savant)": -0.02,
+    "exit speed": 86.0
+   },
+   "Standard": {
+    "n": 4520,
+    "hit rate": 0.2542,
+    "expected hit rate from speed and angle": 0.2376,
+    "runner scores": 0.7204,
+    "double play": 0.231,
+    "run value (Savant)": -0.0369,
+    "exit speed": 84.6
+   },
+   "Strategic": {
+    "n": 3219,
+    "hit rate": 0.329,
+    "expected hit rate from speed and angle": 0.2303,
+    "runner scores": 0.5362,
+    "double play": 0.0478,
+    "run value (Savant)": 0.0715,
+    "exit speed": 82.7
+   }
+  },
+  "same, no runner on first (no double play in order)": {
+   "Infield shade": {
+    "n": 290,
+    "hit rate": 0.2862,
+    "expected hit rate from speed and angle": 0.2412,
+    "runner scores": 0.7483,
+    "run value (Savant)": 0.0212
+   },
+   "Standard": {
+    "n": 1114,
+    "hit rate": 0.2549,
+    "expected hit rate from speed and angle": 0.2394,
+    "runner scores": 0.8618,
+    "run value (Savant)": 0.0055
+   },
+   "Strategic": {
+    "n": 2406,
+    "hit rate": 0.3342,
+    "expected hit rate from speed and angle": 0.2278,
+    "runner scores": 0.5224,
+    "run value (Savant)": 0.0857
+   }
+  },
+  "effect of 'Strategic' against 'Standard' (runner on third, under two outs), game-clustered bootstrap": {
+   "hit rate, raw": [
+    0.07478,
+    0.05417,
+    0.09472
+   ],
+   "hit rate, given expected hit rate, outs, runners on first and second, close-late": [
+    0.0761,
+    0.04951,
+    0.09928
+   ],
+   "runner scores, raw": [
+    -0.18416,
+    -0.20566,
+    -0.16309
+   ],
+   "runner scores, given exit speed, runner sprint speed, outs, runners on first and second, close-late": [
+    -0.21994,
+    -0.24561,
+    -0.19581
+   ],
+   "run value, raw": [
+    0.10842,
+    0.09268,
+    0.12393
+   ],
+   "run value, given exit speed, outs, runners on first and second, close-late": [
+    0.08621,
+    0.0669,
+    0.10673
+   ]
+  },
+  "runner scores: per ft/s of his sprint speed (same model)": 0.0152
+ },
+ "sizes": {
+  "grounders with runner on third and under two outs per season": 2804.0,
+  "value of scoring against not, on these plays (runs)": 0.359,
+  "runner-seasons": 1564,
+  "sd of misplaced runner credit (runs/season)": 0.085,
+  "max abs": 0.41,
+  "mean chances for runners with any": 5.4,
+  "sd of misplaced batter credit (runs/season)": 0.164,
+  "max abs batter": 0.78,
+  "league total moved per season (sum of absolute play shifts, runs)": 80.6,
+  "runner-seasons with 8+ chances: r of score rate with share of chances played infield-in": [
+   -0.195,
+   411
+  ],
+  "2025 runners most under-credited by a blind baseline (top 3) and most over-credited (bottom 3)": [
+   [
+    {
+     "name": "Rhys Hoskins",
+     "n": 6,
+     "strat": 0.833,
+     "mis": 0.21
+    },
+    {
+     "name": "Jacob Wilson",
+     "n": 11,
+     "strat": 0.636,
+     "mis": 0.211
+    },
+    {
+     "name": "Pete Alonso",
+     "n": 10,
+     "strat": 0.6,
+     "mis": 0.248
+    }
+   ],
+   [
+    {
+     "name": "Corbin Carroll",
+     "n": 18,
+     "strat": 0.278,
+     "mis": -0.405
+    },
+    {
+     "name": "Lars Nootbaar",
+     "n": 12,
+     "strat": 0.25,
+     "mis": -0.287
+    },
+    {
+     "name": "Trent Grisham",
+     "n": 9,
+     "strat": 0.222,
+     "mis": -0.256
+    }
+   ]
+  ],
+  "fielding team-season: mean infield-in grounders, mean run expectancy given up by the alignment choice (runs), sd": [
+   35.8,
+   -0.0,
+   0.58
+  ],
+  "year-to-year r of a team's infield-in share on these plays": [
+   0.414,
+   60
+  ]
+ }
+}

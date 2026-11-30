@@ -1,0 +1,232 @@
+{
+ "trait": {
+  "pitcher-seasons with 100+ chances and 150+ chances in other seasons": 3585,
+  "sd of H (same season)": 0.0398,
+  "sd of H from other seasons": 0.0301,
+  "r same season vs other seasons": 0.635,
+  "league attempt rate per chance": 0.0778
+ },
+ "retrosheet": {
+  "fit 1998-2014": {
+   "double play per grounder: effect per unit of H (attempts per chance), no 'runner going' control": [
+    -0.14057,
+    -0.2321,
+    -0.03229,
+    163079,
+    1198
+   ],
+   "double play per grounder: with 'runner going on the pitch' in the model": [
+    -0.08426,
+    -0.17645,
+    0.02759,
+    163079,
+    1198
+   ],
+   "double play per grounder: runner not going only": [
+    -0.06993,
+    -0.16626,
+    0.05105,
+    155789,
+    1196
+   ],
+   "runner going on the pitch (grounders): effect per unit of H": [
+    0.19612,
+    0.13612,
+    0.25378,
+    163079,
+    1198
+   ],
+   "first to third (or home) on a single: effect per unit of H": [
+    0.28896,
+    0.1748,
+    0.39421,
+    98590,
+    1191
+   ],
+   "scores from first on a double: effect per unit of H": [
+    -0.10809,
+    -0.29385,
+    0.07113,
+    39727,
+    1170
+   ],
+   "double play rate on these grounders / with runner going / not going": [
+    0.3433,
+    0.0839,
+    0.355,
+    "share going",
+    0.0431
+   ]
+  },
+  "test 2015-2025 ex 2020": {
+   "double play per grounder: effect per unit of H (attempts per chance), no 'runner going' control": [
+    -0.02493,
+    -0.16664,
+    0.09954,
+    78993,
+    931
+   ],
+   "double play per grounder: with 'runner going on the pitch' in the model": [
+    0.04201,
+    -0.09378,
+    0.16665,
+    78993,
+    931
+   ],
+   "double play per grounder: runner not going only": [
+    0.06801,
+    -0.04546,
+    0.18148,
+    76134,
+    931
+   ],
+   "runner going on the pitch (grounders): effect per unit of H": [
+    0.20867,
+    0.1732,
+    0.24791,
+    78993,
+    931
+   ],
+   "first to third (or home) on a single: effect per unit of H": [
+    0.10525,
+    -0.03461,
+    0.24856,
+    47186,
+    924
+   ],
+   "scores from first on a double: effect per unit of H": [
+    -0.02028,
+    -0.25745,
+    0.2142,
+    19420,
+    900
+   ],
+   "double play rate on these grounders / with runner going / not going": [
+    0.3417,
+    0.0705,
+    0.3515,
+    "share going",
+    0.035
+   ]
+  }
+ },
+ "quartiles": {
+  "RHP by quartile of same-season H: double plays per grounder (low H = holds well)": [
+   0.3619,
+   0.3486,
+   0.3461,
+   0.3447,
+   542
+  ],
+  "RHP by quartile of other-season H: double plays per grounder (low H = holds well)": [
+   0.3559,
+   0.3521,
+   0.3432,
+   0.3503,
+   542
+  ],
+  "LHP by quartile of same-season H: double plays per grounder (low H = holds well)": [
+   0.3759,
+   0.3605,
+   0.3757,
+   0.3779,
+   226
+  ],
+  "LHP by quartile of other-season H: double plays per grounder (low H = holds well)": [
+   0.3607,
+   0.3767,
+   0.3734,
+   0.3788,
+   226
+  ]
+ },
+ "value": {
+  "run value of a double play against no double play on these grounders (offence)": -0.975,
+  "effect used (average of the two periods)": -0.0828,
+  "pitcher-seasons (100+ chances)": 3778,
+  "sd runs per pitcher-season": 0.127,
+  "largest": 0.48,
+  "smallest": -0.68,
+  "sd among 150+ double-play grounders (heavy-use starters)": NaN,
+  "2025 most runs saved by the hold (top 3) / most given up (bottom 3)": [
+   [
+    {
+     "pitcher": "peted003",
+     "n": 62,
+     "H": -0.058,
+     "runs_saved": 0.29
+    },
+    {
+     "pitcher": "parkm001",
+     "n": 42,
+     "H": -0.091,
+     "runs_saved": 0.309
+    },
+    {
+     "pitcher": "sorij002",
+     "n": 71,
+     "H": -0.064,
+     "runs_saved": 0.369
+    }
+   ],
+   [
+    {
+     "pitcher": "cabre003",
+     "n": 24,
+     "H": 0.193,
+     "runs_saved": -0.374
+    },
+    {
+     "pitcher": "alcas001",
+     "n": 38,
+     "H": 0.103,
+     "runs_saved": -0.315
+    },
+    {
+     "pitcher": "rasmd002",
+     "n": 38,
+     "H": 0.087,
+     "runs_saved": -0.265
+    }
+   ]
+  ]
+ },
+ "double plays per grounder above expectation, year to year (60+ grounders, one club each year)": {
+  "stayed": [
+   -0.0573,
+   -0.28182,
+   0.16585,
+   85
+  ],
+  "changed clubs": [
+   0.2044,
+   -0.35224,
+   0.64897,
+   11
+  ]
+ },
+ "savant": {
+  "grounders": 30745,
+  "with a pitcher hold trait from other seasons": 20413,
+  "double-play rate": 0.3192,
+  "effect per unit of H, state and hands only": [
+   -0.05513,
+   -0.28398,
+   0.17091,
+   20413,
+   492
+  ],
+  "effect per unit of H, adding exit speed, direction, batter and runner sprint speed": [
+   -0.0689,
+   -0.2902,
+   0.12828,
+   20413,
+   492
+  ],
+  "pitchers with 60+ such grounders: r of H with mean exit speed / share up the middle": [
+   0.194,
+   0.117,
+   122
+  ]
+ }
+}

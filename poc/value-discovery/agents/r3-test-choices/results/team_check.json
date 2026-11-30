@@ -1,0 +1,128 @@
+{
+ "fit 1998-2014": {
+  "team-seasons": 510,
+  "r of miss vs N2x with send effect (runner removed)": [
+   -0.17502,
+   -0.25855,
+   -0.09191
+  ],
+  "r of miss vs N2x with runs on send chances vs league": [
+   -0.26193,
+   -0.34196,
+   -0.1754
+  ],
+  "r of miss vs N2x with value of intentional walks ordered": [
+   -0.02225,
+   -0.09474,
+   0.0558
+  ],
+  "r of miss vs N2x with intentional walks ordered": [
+   0.03814,
+   -0.04935,
+   0.11846
+  ],
+  "r of miss vs N0 with send effect (runner removed)": [
+   -0.03982,
+   -0.12465,
+   0.04296
+  ],
+  "r of miss vs N0 with runs on send chances vs league": [
+   0.14474,
+   0.05651,
+   0.23246
+  ],
+  "r of miss vs N0 with value of intentional walks ordered": [
+   -0.07221,
+   -0.15648,
+   0.0144
+  ],
+  "r of miss vs N0 with intentional walks ordered": [
+   0.08372,
+   -0.00719,
+   0.16909
+  ],
+  "r of miss vs real with send effect (runner removed)": [
+   -0.05147,
+   -0.13846,
+   0.03279
+  ],
+  "r of miss vs real with runs on send chances vs league": [
+   0.00517,
+   -0.07356,
+   0.0795
+  ],
+  "r of miss vs real with value of intentional walks ordered": [
+   0.10069,
+   0.01281,
+   0.18821
+  ],
+  "r of miss vs real with intentional walks ordered": [
+   0.00672,
+   -0.07776,
+   0.09156
+  ]
+ },
+ "test 2015-2025 ex 2020": {
+  "team-seasons": 300,
+  "r of miss vs N2x with send effect (runner removed)": [
+   -0.15419,
+   -0.26263,
+   -0.04099
+  ],
+  "r of miss vs N2x with runs on send chances vs league": [
+   -0.27449,
+   -0.36398,
+   -0.17642
+  ],
+  "r of miss vs N2x with value of intentional walks ordered": [
+   -0.13483,
+   -0.24411,
+   -0.02072
+  ],
+  "r of miss vs N2x with intentional walks ordered": [
+   0.1392,
+   0.03297,
+   0.24424
+  ],
+  "r of miss vs N0 with send effect (runner removed)": [
+   -0.02242,
+   -0.13201,
+   0.08536
+  ],
+  "r of miss vs N0 with runs on send chances vs league": [
+   0.09137,
+   -0.01296,
+   0.18442
+  ],
+  "r of miss vs N0 with value of intentional walks ordered": [
+   -0.01146,
+   -0.12481,
+   0.09073
+  ],
+  "r of miss vs N0 with intentional walks ordered": [
+   -0.0051,
+   -0.11156,
+   0.11163
+  ],
+  "r of miss vs real with send effect (runner removed)": [
+   0.06972,
+   -0.03826,
+   0.16956
+  ],
+  "r of miss vs real with runs on send chances vs league": [
+   -0.0217,
+   -0.14012,
+   0.08526
+  ],
+  "r of miss vs real with value of intentional walks ordered": [
+   0.00178,
+   -0.11777,
+   0.10996
+  ],
+  "r of miss vs real with intentional walks ordered": [
+   -0.00893,
+   -0.1078,
+   0.09954
+  ]
+ }
+}

@@ -1,0 +1,170 @@
+{
+ "arm A: Statcast play level 2023-2025": {
+  "ground_ball": {
+   "balls": 143051,
+   "team-seasons": 90,
+   "coef product (logit, per SD x SD)": 0.0026,
+   "ci": [
+    -0.01,
+    0.0139
+   ],
+   "main effects (sprint, F, tend)": [
+    -0.1097,
+    0.0308,
+    0.0035
+   ],
+   "out-of-sample loglik gain of product (sum of two halves)": -1.51,
+   "linear run model: product coef (runs per ball)": 0.00061,
+   "ci_lin": [
+    -0.0008,
+    0.0021
+   ],
+   "run swing out vs not (runs)": 0.718,
+   "SD across team-seasons of interaction runs (logit model)": 0.147,
+   "SD interval (coef bootstrap)": [
+    0.018,
+    0.823
+   ],
+   "SD across team-seasons (linear model)": 0.287,
+   "max |team-season| interaction runs": 0.56,
+   "mean balls per team-season": 1589.0,
+   "conservation check (max |team sum change|)": 0.0
+  },
+  "fly_ball": {
+   "balls": 76492,
+   "team-seasons": 90,
+   "coef product (logit, per SD x SD)": -0.0082,
+   "ci": [
+    -0.0338,
+    0.0181
+   ],
+   "main effects (sprint, F, tend)": [
+    0.0147,
+    0.0605,
+    0.0485
+   ],
+   "out-of-sample loglik gain of product (sum of two halves)": -4.35,
+   "linear run model: product coef (runs per ball)": -0.00101,
+   "ci_lin": [
+    -0.0028,
+    0.0009
+   ],
+   "run swing out vs not (runs)": 0.857,
+   "SD across team-seasons of interaction runs (logit model)": 0.114,
+   "SD interval (coef bootstrap)": [
+    0.007,
+    0.475
+   ],
+   "SD across team-seasons (linear model)": 0.189,
+   "max |team-season| interaction runs": 0.45,
+   "mean balls per team-season": 850.0,
+   "conservation check (max |team sum change|)": 0.0
+  }
+ },
+ "arm B: Retrosheet pitcher-team-season": {
+  "ground": {
+   "conv fit 1998-2014": {
+    "pitcher-team-seasons": 6688,
+    "coef product": -0.00067,
+    "ci": [
+     -0.0018,
+     0.0004
+    ],
+    "coef F_other z": 0.00792,
+    "coef tendency z": 0.00384
+   },
+   "conv test 2015-2025": {
+    "pitcher-team-seasons": 4101,
+    "coef product": -0.00079,
+    "ci": [
+     -0.0022,
+     0.0007
+    ],
+    "coef F_other z": 0.00556,
+    "coef tendency z": 0.0031
+   },
+   "rvpb fit 1998-2014": {
+    "pitcher-team-seasons": 6688,
+    "coef product": -0.00104,
+    "ci": [
+     -0.0019,
+     -0.0001
+    ],
+    "coef F_other z": 0.00653,
+    "coef tendency z": 0.00512
+   },
+   "rvpb test 2015-2025": {
+    "pitcher-team-seasons": 4101,
+    "coef product": -0.00073,
+    "ci": [
+     -0.0021,
+     0.0007
+    ],
+    "coef F_other z": 0.00369,
+    "coef tendency z": 0.00493
+   },
+   "SD across team-seasons of interaction runs (fit-era run coef, all seasons)": 0.592
+  },
+  "air": {
+   "conv fit 1998-2014": {
+    "pitcher-team-seasons": 7234,
+    "coef product": 0.00022,
+    "ci": [
+     -0.001,
+     0.0014
+    ],
+    "coef F_other z": 0.00612,
+    "coef tendency z": 0.02136
+   },
+   "conv test 2015-2025": {
+    "pitcher-team-seasons": 4577,
+    "coef product": 8e-05,
+    "ci": [
+     -0.0014,
+     0.0017
+    ],
+    "coef F_other z": 0.00749,
+    "coef tendency z": 0.02309
+   },
+   "rvpb fit 1998-2014": {
+    "pitcher-team-seasons": 7234,
+    "coef product": -0.00045,
+    "ci": [
+     -0.0015,
+     0.0007
+    ],
+    "coef F_other z": 0.00625,
+    "coef tendency z": 0.01784
+   },
+   "rvpb test 2015-2025": {
+    "pitcher-team-seasons": 4577,
+    "coef product": -0.00017,
+    "ci": [
+     -0.0017,
+     0.0014
+    ],
+    "coef F_other z": 0.00753,
+    "coef tendency z": 0.01763
+   },
+   "SD across team-seasons of interaction runs (fit-era run coef, all seasons)": 0.279
+  }
+ },
+ "team level: corr of fit wins (runs/10) with residuals": {
+  "U": {
+   "fit": -0.02,
+   "test": -0.082
+  },
+  "gapE": {
+   "fit": -0.05,
+   "test": 0.004
+  },
+  "gapE_N0": {
+   "fit": 0.013,
+   "test": -0.004
+  },
+  "gapA": {
+   "fit": 0.017,
+   "test": 0.082
+  }
+ }
+}

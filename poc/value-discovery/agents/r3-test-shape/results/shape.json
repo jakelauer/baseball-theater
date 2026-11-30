@@ -890,63 +890,63 @@
 			]
 		},
 		"TEAM CEILING: shape of the team's whole game credit (not a player split)": {
-			"SD per team-season, wins per 162": 11.714,
+			"SD per team-season, wins per 162": 2.312,
 			"1998-2014: slope of (actual - N0) on it [est, 95%]": [
-				0.028,
-				-0.007,
-				0.061
+				0.99,
+				0.833,
+				1.145
 			],
 			"1998-2014: corr with (actual - N0) / (actual - N2x)": [
-				0.069,
-				-0.013
+				0.477,
+				0.374
 			],
-			"1998-2014: share of var(actual - N0) removed, added at slope 1": -5.914,
+			"1998-2014: share of var(actual - N0) removed, added at slope 1": 0.227,
 			"1998-2014: RMSE change vs real (v2 4.457) [est, 95%]": [
-				6.557,
-				5.93,
-				7.176
+				-0.44,
+				-0.615,
+				-0.266
 			],
 			"1998-2014: RMSE change vs N0 (v2 2.917) [est, 95%]": [
-				7.857,
-				7.3,
-				8.464
+				0.679,
+				0.509,
+				0.848
 			],
 			"1998-2014: RMSE change vs N2x (v2 2.091) [est, 95%]": [
-				8.126,
-				7.546,
-				8.706
+				0.789,
+				0.636,
+				0.941
 			],
 			"1998-2014: calibration slope, real on v2+it (v2 alone)": [
-				2.592,
+				1.093,
 				0.991
 			],
 			"2015-2025 ex 2020: slope of (actual - N0) on it [est, 95%]": [
-				0.077,
-				0.037,
-				0.117
+				0.852,
+				0.674,
+				1.027
 			],
 			"2015-2025 ex 2020: corr with (actual - N0) / (actual - N2x)": [
-				0.23,
-				0.091
+				0.499,
+				0.388
 			],
-			"2015-2025 ex 2020: share of var(actual - N0) removed, added at slope 1": -7.436,
+			"2015-2025 ex 2020: share of var(actual - N0) removed, added at slope 1": 0.241,
 			"2015-2025 ex 2020: RMSE change vs real (v2 4.896) [est, 95%]": [
-				7.601,
-				6.648,
-				8.61
+				-0.718,
+				-0.991,
+				-0.44
 			],
 			"2015-2025 ex 2020: RMSE change vs N0 (v2 2.848) [est, 95%]": [
-				10.068,
-				9.123,
-				11.054
+				0.75,
+				0.485,
+				0.999
 			],
 			"2015-2025 ex 2020: RMSE change vs N2x (v2 2.016) [est, 95%]": [
-				10.153,
-				9.274,
-				11.022
+				0.715,
+				0.473,
+				0.963
 			],
 			"2015-2025 ex 2020: calibration slope, real on v2+it (v2 alone)": [
-				1.783,
+				1.055,
 				0.912
 			]
 		}
@@ -955,7 +955,33 @@
 		"1998-2014": 4.212,
 		"2015-2025 ex 2020": 4.409
 	},
-	"corr of summed player shape (all ID+QC) with the team ceiling": 0.205,
+	"corr of summed player shape (all ID+QC) with the team ceiling": 0.157,
+	"team ceiling, game-denominated team credit (rest-of-game curve from 1998-2014)": {
+		"1998-2014": {
+			"RMSE vs actual: game wins from team game credit (TW) / same credit at a flat rate (TL) / v2": [
+				4.016,
+				4.455,
+				4.457
+			],
+			"RMSE vs N0: TW / TL / v2": [
+				3.599,
+				2.918,
+				2.917
+			]
+		},
+		"2015-2025 ex 2020": {
+			"RMSE vs actual: game wins from team game credit (TW) / same credit at a flat rate (TL) / v2": [
+				4.173,
+				4.89,
+				4.896
+			],
+			"RMSE vs N0: TW / TL / v2": [
+				3.6,
+				2.848,
+				2.848
+			]
+		}
+	},
 	"2025 starters by ID (wins; our stat): top 5 / bottom 5 [name, team, starts, ID, v2 runs]": [
 		[
 			"JP Sears",

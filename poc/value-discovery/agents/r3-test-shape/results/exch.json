@@ -1,0 +1,279 @@
+{
+	"average exchange rate (runs per win, least squares over events), 1998-2014": 10.905,
+	"1998-2014 table: runs per win of each event vs an out, premium (runs per event at the average rate), coverage of states": {
+		"OUT": [
+			null,
+			0.0,
+			1.0
+		],
+		"K": [
+			10.01,
+			-0.0015,
+			1.0
+		],
+		"GDP": [
+			10.9,
+			-0.0004,
+			0.191
+		],
+		"SF": [
+			9.7,
+			0.0643,
+			0.082
+		],
+		"SH": [
+			9.26,
+			0.0411,
+			0.247
+		],
+		"BBHBP": [
+			11.13,
+			-0.0124,
+			1.0
+		],
+		"1B": [
+			10.9,
+			0.0002,
+			1.0
+		],
+		"2B": [
+			11.0,
+			-0.0087,
+			1.0
+		],
+		"3B": [
+			10.76,
+			0.0174,
+			0.999
+		],
+		"HR": [
+			10.81,
+			0.0141,
+			1.0
+		],
+		"ROE": [
+			10.95,
+			-0.0029,
+			1.0
+		]
+	},
+	"HR minus walk, runs per win, 1998-2014 [est, 95% jackknife]": [
+		-0.318,
+		-0.416,
+		-0.219
+	],
+	"era check (same cell weights)": {
+		"1998-2005": {
+			"runs per win by event": {
+				"K": 12.42,
+				"GDP": 11.19,
+				"SF": 10.04,
+				"SH": 9.64,
+				"BBHBP": 11.26,
+				"1B": 11.07,
+				"2B": 11.25,
+				"3B": 10.98,
+				"HR": 11.08,
+				"ROE": 11.21
+			},
+			"HR - walk [est, 95%]": [
+				-0.17,
+				-0.347,
+				0.007
+			],
+			"order of runs per win (low to high)": [
+				"3B",
+				"1B",
+				"HR",
+				"2B",
+				"BBHBP"
+			]
+		},
+		"2006-2014": {
+			"runs per win by event": {
+				"K": 9.7,
+				"GDP": 10.84,
+				"SF": 9.38,
+				"SH": 9.0,
+				"BBHBP": 11.0,
+				"1B": 10.79,
+				"2B": 10.88,
+				"3B": 10.51,
+				"HR": 10.64,
+				"ROE": 10.82
+			},
+			"HR - walk [est, 95%]": [
+				-0.361,
+				-0.492,
+				-0.23
+			],
+			"order of runs per win (low to high)": [
+				"3B",
+				"HR",
+				"1B",
+				"2B",
+				"BBHBP"
+			]
+		},
+		"2015-2025": {
+			"runs per win by event": {
+				"K": 9.82,
+				"GDP": 10.82,
+				"SF": 9.86,
+				"SH": 9.75,
+				"BBHBP": 11.07,
+				"1B": 10.87,
+				"2B": 10.92,
+				"3B": 10.86,
+				"HR": 10.78,
+				"ROE": 10.95
+			},
+			"HR - walk [est, 95%]": [
+				-0.287,
+				-0.438,
+				-0.137
+			],
+			"order of runs per win (low to high)": [
+				"HR",
+				"3B",
+				"1B",
+				"2B",
+				"BBHBP"
+			]
+		}
+	},
+	"team accounting (premium added to v2, per stint)": {
+		"SD per team-season, wins per 162": 0.137,
+		"1998-2014: corr with (actual - N0) / (actual - N2x)": [
+			-0.01,
+			0.045
+		],
+		"1998-2014: slope of (actual - N0) on it [est, 95%]": [
+			-0.318,
+			-3.215,
+			2.43
+		],
+		"1998-2014: RMSE change vs real (v2 4.457) [est, 95%]": [
+			-0.003,
+			-0.015,
+			0.01
+		],
+		"1998-2014: RMSE change vs N0 (v2 2.917) [est, 95%]": [
+			-0.007,
+			-0.02,
+			0.007
+		],
+		"1998-2014: RMSE change vs N2x (v2 2.091) [est, 95%]": [
+			0.009,
+			-0.004,
+			0.022
+		],
+		"1998-2014: calibration slope v2+premium (v2)": [
+			0.99,
+			0.991
+		],
+		"2015-2025 ex 2020: corr with (actual - N0) / (actual - N2x)": [
+			0.016,
+			0.092
+		],
+		"2015-2025 ex 2020: slope of (actual - N0) on it [est, 95%]": [
+			0.544,
+			-3.267,
+			4.44
+		],
+		"2015-2025 ex 2020: RMSE change vs real (v2 4.896) [est, 95%]": [
+			-0.007,
+			-0.022,
+			0.008
+		],
+		"2015-2025 ex 2020: RMSE change vs N0 (v2 2.848) [est, 95%]": [
+			-0.008,
+			-0.022,
+			0.007
+		],
+		"2015-2025 ex 2020: RMSE change vs N2x (v2 2.016) [est, 95%]": [
+			0.014,
+			0.0,
+			0.027
+		],
+		"2015-2025 ex 2020: calibration slope v2+premium (v2)": [
+			0.912,
+			0.912
+		]
+	},
+	"hitters 400+ PA: SD premium runs per season / year-to-year r / corr with HR rate / corr with walk rate": [
+		0.3,
+		0.534,
+		-0.085,
+		-0.721
+	],
+	"pitchers 400+ BF: SD premium runs per season": 0.28,
+	"2025 hitters, premium runs (our stat): top 5 / bottom 5": [
+		[
+			"Pete Crow-Armstrong",
+			1.0
+		],
+		[
+			"Luis Arraez",
+			0.92
+		],
+		[
+			"Michael Harris",
+			0.85
+		],
+		[
+			"Kyle Isbel",
+			0.6
+		],
+		[
+			"Junior Caminero",
+			0.59
+		],
+		[
+			"Rafael Devers",
+			-0.62
+		],
+		[
+			"Gavin Lux",
+			-0.55
+		],
+		[
+			"Jonathan India",
+			-0.51
+		],
+		[
+			"James Wood",
+			-0.51
+		],
+		[
+			"Ryan Jeffers",
+			-0.51
+		]
+	],
+	"2025 pitchers, premium runs: top 3 / bottom 3": [
+		[
+			"Gavin Williams",
+			0.48
+		],
+		[
+			"Jose Soriano",
+			0.48
+		],
+		[
+			"Mike Vasil",
+			0.48
+		],
+		[
+			"Chris Paddack",
+			-0.74
+		],
+		[
+			"Tomoyuki Sugano",
+			-0.5
+		],
+		[
+			"Nick Martinez",
+			-0.49
+		]
+	]
+}

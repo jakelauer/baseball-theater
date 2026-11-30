@@ -1,0 +1,569 @@
+{
+ "chances": {
+  "A": {
+   "n": 121148,
+   "per team-season": 144.2,
+   "send": 0.707,
+   "out per send": 0.0424,
+   "scored": 0.677
+  },
+  "B": {
+   "n": 70844,
+   "per team-season": 84.3,
+   "send": 0.448,
+   "out per send": 0.0622,
+   "scored": 0.42
+  },
+  "C": {
+   "n": 44397,
+   "per team-season": 52.9,
+   "send": 0.814,
+   "out per send": 0.0248,
+   "scored": 0.794
+  }
+ },
+ "runner shrinkage grid (fit seasons, year-to-year r of team send effect)": {
+  "5": 0.1015,
+  "15": 0.1154,
+  "40": 0.1372
+ },
+ "coach coverage": {
+  "team-seasons": 840,
+  "with a listed 3B coach": 785,
+  "with more than one listed that year": 40,
+  "distinct coaches": 176
+ },
+ "year_to_year": {
+  "fit 1998-2014": {
+   "raw send rate above league": {
+    "same coach": [
+     0.29033,
+     0.16849,
+     0.40418,
+     273
+    ],
+    "coach changed": [
+     0.30938,
+     0.16734,
+     0.44146,
+     146
+    ],
+    "all": [
+     0.30598,
+     0.22536,
+     0.38576,
+     478
+    ]
+   },
+   "send effect, runner removed": {
+    "same coach": [
+     0.14272,
+     0.02556,
+     0.27318,
+     273
+    ],
+    "coach changed": [
+     0.05536,
+     -0.09194,
+     0.20319,
+     146
+    ],
+    "all": [
+     0.13723,
+     0.05677,
+     0.22384,
+     478
+    ]
+   },
+   "outs per send, runner removed": {
+    "same coach": [
+     -0.02579,
+     -0.15231,
+     0.10175,
+     273
+    ],
+    "coach changed": [
+     0.07963,
+     -0.07112,
+     0.23291,
+     146
+    ],
+    "all": [
+     0.011,
+     -0.0806,
+     0.10458,
+     478
+    ]
+   },
+   "runner part (roster)": {
+    "same coach": [
+     0.7327,
+     0.65594,
+     0.79691,
+     273
+    ],
+    "coach changed": [
+     0.69591,
+     0.60077,
+     0.77087,
+     146
+    ],
+    "all": [
+     0.71744,
+     0.66851,
+     0.76083,
+     478
+    ]
+   },
+   "runs on these chances": {
+    "same coach": [
+     0.05276,
+     -0.06377,
+     0.17148,
+     273
+    ],
+    "coach changed": [
+     0.1715,
+     -0.01925,
+     0.3475,
+     146
+    ],
+    "all": [
+     0.10536,
+     0.01718,
+     0.19096,
+     478
+    ]
+   }
+  },
+  "test 2015-2025": {
+   "raw send rate above league": {
+    "same coach": [
+     0.49326,
+     0.37081,
+     0.60277,
+     162
+    ],
+    "coach changed": [
+     0.24887,
+     0.03449,
+     0.451,
+     77
+    ],
+    "all": [
+     0.42743,
+     0.32025,
+     0.52252,
+     239
+    ]
+   },
+   "send effect, runner removed": {
+    "same coach": [
+     0.2168,
+     0.07762,
+     0.35577,
+     162
+    ],
+    "coach changed": [
+     0.02759,
+     -0.19333,
+     0.25979,
+     77
+    ],
+    "all": [
+     0.16329,
+     0.03318,
+     0.2857,
+     239
+    ]
+   },
+   "outs per send, runner removed": {
+    "same coach": [
+     -0.06081,
+     -0.21766,
+     0.10644,
+     162
+    ],
+    "coach changed": [
+     -0.24381,
+     -0.4543,
+     -0.01163,
+     77
+    ],
+    "all": [
+     -0.12319,
+     -0.24929,
+     0.01161,
+     239
+    ]
+   },
+   "runner part (roster)": {
+    "same coach": [
+     0.66139,
+     0.57161,
+     0.74125,
+     162
+    ],
+    "coach changed": [
+     0.50862,
+     0.35587,
+     0.6535,
+     77
+    ],
+    "all": [
+     0.60945,
+     0.53096,
+     0.68321,
+     239
+    ]
+   },
+   "runs on these chances": {
+    "same coach": [
+     0.11978,
+     -0.03158,
+     0.27229,
+     162
+    ],
+    "coach changed": [
+     -0.06355,
+     -0.25762,
+     0.12563,
+     77
+    ],
+    "all": [
+     0.07248,
+     -0.05399,
+     0.19399,
+     239
+    ]
+   }
+  },
+  "all seasons pooled": {
+   "raw send rate above league": {
+    "same coach": [
+     0.36349,
+     0.27994,
+     0.43991,
+     454
+    ],
+    "coach changed": [
+     0.30262,
+     0.17272,
+     0.4225,
+     234
+    ],
+    "all": [
+     0.34409,
+     0.27382,
+     0.40826,
+     688
+    ],
+    "same minus changed": [
+     0.06087,
+     -0.09461,
+     0.19662
+    ]
+   },
+   "send effect, runner removed": {
+    "same coach": [
+     0.16438,
+     0.08224,
+     0.25655,
+     454
+    ],
+    "coach changed": [
+     0.08969,
+     -0.04085,
+     0.22166,
+     234
+    ],
+    "all": [
+     0.13795,
+     0.06209,
+     0.20748,
+     688
+    ],
+    "same minus changed": [
+     0.07469,
+     -0.09075,
+     0.22453
+    ]
+   },
+   "outs per send, runner removed": {
+    "same coach": [
+     -0.04348,
+     -0.13688,
+     0.04785,
+     454
+    ],
+    "coach changed": [
+     -0.02755,
+     -0.16139,
+     0.1032,
+     234
+    ],
+    "all": [
+     -0.03144,
+     -0.10874,
+     0.04448,
+     688
+    ],
+    "same minus changed": [
+     -0.01593,
+     -0.17109,
+     0.15113
+    ]
+   },
+   "runs on these chances": {
+    "same coach": [
+     0.07305,
+     -0.01337,
+     0.16422,
+     454
+    ],
+    "coach changed": [
+     0.12712,
+     -0.01312,
+     0.26066,
+     234
+    ],
+    "all": [
+     0.10102,
+     0.02573,
+     0.17415,
+     688
+    ],
+    "same minus changed": [
+     -0.05407,
+     -0.22635,
+     0.10098
+    ]
+   }
+  }
+ },
+ "follows_the_coach": {
+  "coach-club pairs": 124,
+  "coaches": 49,
+  "r send effect, club 1 vs club 2": [
+   0.11381,
+   -0.08497,
+   0.3072
+  ],
+  "r outs per send, club 1 vs club 2": [
+   0.09973,
+   -0.07724,
+   0.26522
+  ],
+  "club pairs with different coaches": 874,
+  "r send effect, same club under two different coaches": [
+   0.10691,
+   0.03416,
+   0.1717
+  ]
+ },
+ "home vs road r of team send effect (same season)": 0.237,
+ "sd of park-season raw send residual": 0.0601,
+ "movers": {
+  "changed clubs: slope of his change on the clubs' difference (1 = all club, 0 = all runner)": [
+   0.17076,
+   0.01698,
+   0.31633,
+   903
+  ],
+  "stayed (placebo: the club's own year-to-year change)": [
+   0.24188,
+   0.14953,
+   0.33113,
+   3421
+  ]
+ },
+ "sprint_speed_check": {
+  "chances matched to sprint speed": 75049,
+  "send rate per ft/s of runner speed": 0.051,
+  "r of runner's send residual with speed (runner-seasons 20+ chances)": [
+   0.589,
+   1517
+  ],
+  "team raw send residual vs team mean runner speed, r": 0.386,
+  "year-to-year r of team send effect after speed, same coach": [
+   0.41636,
+   0.26841,
+   0.54143,
+   142
+  ],
+  "year-to-year r of team send effect after speed, coach changed": [
+   0.18255,
+   -0.02295,
+   0.39666,
+   67
+  ]
+ },
+ "value": {
+  "fit 1998-2014": {
+   "team-seasons": 510,
+   "chances per team-season": 298.9,
+   "sd of runs on these chances (all causes)": 8.35,
+   "sd of runs from send rate alone": 4.37,
+   "sd of send effect (rate)": 0.0328,
+   "sd expected from chance alone (rate)": 0.0234,
+   "outs on the bases at home per team-season": 8.5
+  },
+  "test 2015-2025 ex 2020": {
+   "team-seasons": 300,
+   "chances per team-season": 270.2,
+   "sd of runs on these chances (all causes)": 7.09,
+   "sd of runs from send rate alone": 4.1,
+   "sd of send effect (rate)": 0.033,
+   "sd expected from chance alone (rate)": 0.0246,
+   "outs on the bases at home per team-season": 6.9
+  }
+ },
+ "repeatable spread": {
+  "send rate, same coach, sd (share of chances)": 0.0135,
+  "runs per team-season if a send is worth the league-average gain": 1.72,
+  "league-average gain of a send over a hold on these chances (runs)": 0.455,
+  "runs on these chances, same coach, sd": 2.16,
+  "runs on these chances, coach changed, sd": 2.77
+ },
+ "runs per chance gained per unit of send effect (slope; 0.40 would mean an extra send is worth the average send)": [
+  0.35076,
+  0.29357,
+  0.40111
+ ],
+ "break_even": [
+  {
+   "typ": "A",
+   "outs_pre": 0,
+   "n": 12097.0,
+   "safe": 0.974,
+   "v_safe": 0.965,
+   "v_out": -0.471,
+   "v_hold": 0.745,
+   "break_even": 0.847
+  },
+  {
+   "typ": "A",
+   "outs_pre": 1,
+   "n": 27893.0,
+   "safe": 0.959,
+   "v_safe": 1.051,
+   "v_out": -0.353,
+   "v_hold": 0.637,
+   "break_even": 0.706
+  },
+  {
+   "typ": "A",
+   "outs_pre": 2,
+   "n": 45706.0,
+   "safe": 0.953,
+   "v_safe": 1.125,
+   "v_out": -0.248,
+   "v_hold": 0.42,
+   "break_even": 0.487
+  },
+  {
+   "typ": "B",
+   "outs_pre": 0,
+   "n": 6056.0,
+   "safe": 0.954,
+   "v_safe": 1.339,
+   "v_out": -0.006,
+   "v_hold": 1.215,
+   "break_even": 0.908
+  },
+  {
+   "typ": "B",
+   "outs_pre": 1,
+   "n": 9973.0,
+   "safe": 0.938,
+   "v_safe": 1.411,
+   "v_out": 0.045,
+   "v_hold": 1.128,
+   "break_even": 0.793
+  },
+  {
+   "typ": "B",
+   "outs_pre": 2,
+   "n": 15715.0,
+   "safe": 0.931,
+   "v_safe": 1.527,
+   "v_out": 0.095,
+   "v_hold": 0.765,
+   "break_even": 0.468
+  },
+  {
+   "typ": "C",
+   "outs_pre": 0,
+   "n": 10247.0,
+   "safe": 0.984,
+   "v_safe": -0.217,
+   "v_out": -1.574,
+   "v_hold": -0.633,
+   "break_even": 0.693
+  },
+  {
+   "typ": "C",
+   "outs_pre": 1,
+   "n": 25914.0,
+   "safe": 0.972,
+   "v_safe": 0.012,
+   "v_out": -1.266,
+   "v_hold": -0.753,
+   "break_even": 0.402
+  }
+ ],
+ "2025 clubs, send effect (share of chances) and runs on these chances": {
+  "most cautious": [
+   {
+    "team": "NYA",
+    "coach": "rojal801",
+    "n": 279,
+    "eff_send": -0.103,
+    "val_total": 4.104
+   },
+   {
+    "team": "TOR",
+    "coach": "feblc001",
+    "n": 326,
+    "eff_send": -0.043,
+    "val_total": -3.536
+   },
+   {
+    "team": "SEA",
+    "coach": "youne003",
+    "n": 253,
+    "eff_send": -0.034,
+    "val_total": -5.334
+   }
+  ],
+  "most aggressive": [
+   {
+    "team": "CHN",
+    "coach": "berrq001",
+    "n": 293,
+    "eff_send": 0.016,
+    "val_total": 7.318
+   },
+   {
+    "team": "MIA",
+    "coach": "lallb001",
+    "n": 278,
+    "eff_send": 0.019,
+    "val_total": -2.588
+   },
+   {
+    "team": "DET",
+    "coach": "coraj001",
+    "n": 273,
+    "eff_send": 0.064,
+    "val_total": 13.342
+   }
+  ]
+ },
+ "largest runner-season move if the whole raw club effect were the coach's (runs)": [
+  -2.08,
+  1.79,
+  "sd",
+  0.262
+ ]
+}

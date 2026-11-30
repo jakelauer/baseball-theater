@@ -1,0 +1,16 @@
+{
+ "defence style (K, BB, HR, GDP, SB allowed)": {
+  "share of franchise variance removed": 0.435,
+  "ci": [
+   0.16,
+   0.9376
+  ]
+ },
+ "BABIP allowed and runs per baserunner, both sides": {
+  "share of franchise variance removed": -0.001,
+  "ci": [
+   -0.3157,
+   0.3309
+  ]
+ }
+}

@@ -210,9 +210,16 @@ def main() -> None:
 	Vs, sl = curves(tgc.c.to_numpy(), tgc.margin.to_numpy(), tgc.season.to_numpy(), f)
 	G = np.empty(len(tgc))
 	for s, idx in tgc.groupby("season").indices.items():
-		G[idx] = np.interp(tgc.c.to_numpy()[idx], GRID, Vs[s]) - sl[s] * tgc.c.to_numpy()[idx]
-	tgc["tshape"] = G - pd.Series(G).groupby(tgc.season.to_numpy()).transform("mean").to_numpy()  # zero-sum per season
-	T["team_ceiling"] = tgc.groupby(["season", "team"]).tshape.sum().reindex(T.index) * 162 / T.g
+		G[idx] = np.interp(tgc.c.to_numpy()[idx], GRID, Vs[s])
+	tgc["G"] = G
+	tgc["Lv2"] = tgc.c * tgc.season.map(T.groupby(level="season").wpr.first()).to_numpy()  # v2's own flat wins per run
+	tgc["tshape"] = tgc.G - tgc.Lv2
+	tgc["tshape"] = tgc.tshape - tgc.groupby("season").tshape.transform("mean")  # zero-sum per season
+	tt = tgc.groupby(["season", "team"])[["G", "Lv2", "tshape"]].sum().reindex(T.index)
+	T["team_ceiling"] = tt.tshape * 162 / T.g
+	for k, src in (("TW", tt.G), ("TL", tt.Lv2)):
+		x = src * 162 / T.g
+		T[k] = 81 + x - x.groupby(level="season").transform("mean")  # league-season average set to .500
 	tgc["seq"] = tgc.margin - tgc.c  # what v2 credit does not see inside games: sequencing
 	for ch, tp_ in team_parts.items():
 		for k in ("QC", "ID", "level"):
@@ -249,6 +256,11 @@ def main() -> None:
 	out["team accounting (per-stint sums added to v2)"] = tacc
 	out["actual - N0, SD wins per 162"] = {"1998-2014": round(float(T.gap.to_numpy()[train].std()), 3), "2015-2025 ex 2020": round(float(T.gap.to_numpy()[test].std()), 3)}
 	out["corr of summed player shape (all ID+QC) with the team ceiling"] = r_corr(variants["all ID+QC"], T.team_ceiling)
+	cz = {}
+	for lab, idx in (("1998-2014", train), ("2015-2025 ex 2020", test)):
+		cz[lab] = {"RMSE vs actual: game wins from team game credit (TW) / same credit at a flat rate (TL) / v2": [round(rmse((T[k] - T.real).to_numpy()[idx]), 3) for k in ("TW", "TL", "v2")],
+			"RMSE vs N0: TW / TL / v2": [round(rmse((T[k] - T.N0).to_numpy()[idx]), 3) for k in ("TW", "TL", "v2")]}
+	out["team ceiling, game-denominated team credit (rest-of-game curve from 1998-2014)"] = cz
 	T.reset_index().to_parquet(SCR / f"team_shape{TAG}.parquet", index=False)
 
 	if not SMOOTH:

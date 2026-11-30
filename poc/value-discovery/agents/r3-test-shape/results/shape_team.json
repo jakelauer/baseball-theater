@@ -1,0 +1,99 @@
+{
+	"largest team-game conservation error (wins)": 0.00012128754796483267,
+	"team shape: SD wins per team-season, year-to-year r (same franchise)": [
+		2.225,
+		0.229
+	],
+	"player-season split (Aumann-Shapley, teammate-dependent), stints with 400+ PA+outs": {
+		"n": 8223,
+		"SD wins": 0.739,
+		"corr with his own v2 credit": 0.642,
+		"odd/even r (raw)": 0.263,
+		"year-to-year r, stayers / movers": [
+			0.373,
+			0.218
+		],
+		"pairs stayers / movers": [
+			4170,
+			891
+		]
+	},
+	"2025, split team shape (wins): top 5 / bottom 5": [
+		[
+			"Shohei Ohtani",
+			"LAN",
+			2.75
+		],
+		[
+			"Paul Skenes",
+			"PIT",
+			2.62
+		],
+		[
+			"Jose Ramirez",
+			"CLE",
+			2.08
+		],
+		[
+			"Yoshinobu Yamamoto",
+			"LAN",
+			2.07
+		],
+		[
+			"Ketel Marte",
+			"ARI",
+			1.78
+		],
+		[
+			"Adolis Garcia",
+			"TEX",
+			-1.94
+		],
+		[
+			"Brandon Nimmo",
+			"NYN",
+			-1.87
+		],
+		[
+			"Christian Walker",
+			"HOU",
+			-1.71
+		],
+		[
+			"Anthony Volpe",
+			"NYA",
+			-1.66
+		],
+		[
+			"Ernie Clement",
+			"TOR",
+			-1.44
+		]
+	],
+	"2025 teams, team shape (wins): top 3 / bottom 3": [
+		[
+			"COL",
+			8.2
+		],
+		[
+			"ANA",
+			6.0
+		],
+		[
+			"WAS",
+			5.24
+		],
+		[
+			"CHN",
+			-6.89
+		],
+		[
+			"NYA",
+			-6.5
+		],
+		[
+			"PHI",
+			-4.46
+		]
+	]
+}

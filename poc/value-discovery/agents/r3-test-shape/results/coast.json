@@ -1,0 +1,1039 @@
+{
+	"A size": {
+		"1998-2014": {
+			"share of PAs decided (ahead / behind)": [
+				0.0627,
+				0.0628
+			],
+			"share of absolute credited batting runs earned in decided PAs": 0.1255,
+			"PAs against position players pitching": 531,
+			"mean run value per PA against them": 0.066
+		},
+		"2015-2025": {
+			"share of PAs decided (ahead / behind)": [
+				0.0655,
+				0.0643
+			],
+			"share of absolute credited batting runs earned in decided PAs": 0.1302,
+			"PAs against position players pitching": 6024,
+			"mean run value per PA against them": 0.062
+		},
+		"team net decided-state runs: SD runs per team-season / corr with v2 wins": [
+			20.21,
+			0.611
+		]
+	},
+	"B behaviour": {
+		"1998-2014, all PAs": {
+			"interaction g (per unit of batter x pitcher effect)": 156.911,
+			"SD batter / pitcher effect (300+ PA)": [
+				0.0128,
+				0.0084
+			],
+			"cells [effect runs/PA, 2.5%, 97.5%, PAs]": {
+				"lead <=-6, inn 1-3": [
+					-0.0109,
+					-0.0183,
+					-0.0015,
+					9132
+				],
+				"lead <=-6, inn 4-6": [
+					0.0064,
+					0.0022,
+					0.0104,
+					47954
+				],
+				"lead <=-6, inn 7+": [
+					-0.0007,
+					-0.0035,
+					0.0018,
+					91590
+				],
+				"lead -5..-3, inn 7+": [
+					0.0005,
+					-0.0014,
+					0.0026,
+					177181
+				],
+				"lead -2..-1, inn 7+": [
+					0.0021,
+					0.0005,
+					0.0039,
+					203994
+				],
+				"lead 0, inn 7+": [
+					0.0104,
+					0.0084,
+					0.0124,
+					158369
+				],
+				"lead 1..2, inn 7+": [
+					0.0063,
+					0.0042,
+					0.0082,
+					172710
+				],
+				"lead 3..5, inn 7+": [
+					0.0005,
+					-0.0015,
+					0.0023,
+					149639
+				],
+				"lead >=6, inn 1-3": [
+					-0.0014,
+					-0.0085,
+					0.007,
+					10502
+				],
+				"lead >=6, inn 4-6": [
+					-0.0032,
+					-0.0068,
+					0.0001,
+					51934
+				],
+				"lead >=6, inn 7+": [
+					-0.0052,
+					-0.0083,
+					-0.0022,
+					77021
+				]
+			},
+			"by decided state [runs/PA vs all-PA mean, 2.5%, 97.5%, PAs]": {
+				"decided, batting team ahead (WE >= .97)": [
+					-0.0043,
+					-0.0064,
+					-0.0025,
+					197885
+				],
+				"decided, batting team behind (WE <= .03)": [
+					0.0025,
+					0.0005,
+					0.0042,
+					198319
+				],
+				"not decided": [
+					0.0001,
+					-0.0004,
+					0.0006,
+					2761729
+				]
+			},
+			"lead >=6, inn 7+ WITHOUT the interaction term": -0.0056
+		},
+		"1998-2014, batters who started the game": {
+			"interaction g (per unit of batter x pitcher effect)": 166.034,
+			"SD batter / pitcher effect (300+ PA)": [
+				0.0125,
+				0.0079
+			],
+			"cells [effect runs/PA, 2.5%, 97.5%, PAs]": {
+				"lead <=-6, inn 1-3": [
+					-0.0117,
+					-0.0206,
+					-0.004,
+					9115
+				],
+				"lead <=-6, inn 4-6": [
+					0.0063,
+					0.0021,
+					0.0108,
+					44838
+				],
+				"lead <=-6, inn 7+": [
+					0.0016,
+					-0.0013,
+					0.0044,
+					74515
+				],
+				"lead -5..-3, inn 7+": [
+					0.0021,
+					-0.0,
+					0.0041,
+					154433
+				],
+				"lead -2..-1, inn 7+": [
+					0.0037,
+					0.0018,
+					0.0056,
+					174027
+				],
+				"lead 0, inn 7+": [
+					0.0122,
+					0.0098,
+					0.0147,
+					135411
+				],
+				"lead 1..2, inn 7+": [
+					0.0075,
+					0.0053,
+					0.0096,
+					156451
+				],
+				"lead 3..5, inn 7+": [
+					0.0014,
+					-0.0009,
+					0.0036,
+					136387
+				],
+				"lead >=6, inn 1-3": [
+					-0.0016,
+					-0.009,
+					0.0063,
+					10461
+				],
+				"lead >=6, inn 4-6": [
+					-0.0029,
+					-0.0067,
+					0.0006,
+					50657
+				],
+				"lead >=6, inn 7+": [
+					-0.0045,
+					-0.008,
+					-0.0013,
+					64882
+				]
+			},
+			"by decided state [runs/PA vs all-PA mean, 2.5%, 97.5%, PAs]": {
+				"decided, batting team ahead (WE >= .97)": [
+					-0.0039,
+					-0.0058,
+					-0.0018,
+					177049
+				],
+				"decided, batting team behind (WE <= .03)": [
+					0.0043,
+					0.0022,
+					0.0062,
+					168330
+				],
+				"not decided": [
+					-0.0,
+					-0.0005,
+					0.0005,
+					2654880
+				]
+			}
+		},
+		"1998-2014, position players pitching removed": {
+			"interaction g (per unit of batter x pitcher effect)": 156.349,
+			"SD batter / pitcher effect (300+ PA)": [
+				0.0128,
+				0.0084
+			],
+			"cells [effect runs/PA, 2.5%, 97.5%, PAs]": {
+				"lead <=-6, inn 1-3": [
+					-0.0109,
+					-0.0199,
+					-0.0017,
+					9132
+				],
+				"lead <=-6, inn 4-6": [
+					0.0064,
+					0.0025,
+					0.0104,
+					47954
+				],
+				"lead <=-6, inn 7+": [
+					-0.0007,
+					-0.0031,
+					0.002,
+					91590
+				],
+				"lead -5..-3, inn 7+": [
+					0.0005,
+					-0.0015,
+					0.0025,
+					177177
+				],
+				"lead -2..-1, inn 7+": [
+					0.0021,
+					0.0002,
+					0.0036,
+					203994
+				],
+				"lead 0, inn 7+": [
+					0.0104,
+					0.0084,
+					0.0124,
+					158322
+				],
+				"lead 1..2, inn 7+": [
+					0.0063,
+					0.0042,
+					0.0081,
+					172696
+				],
+				"lead 3..5, inn 7+": [
+					0.0005,
+					-0.0019,
+					0.0028,
+					149619
+				],
+				"lead >=6, inn 1-3": [
+					-0.0014,
+					-0.0097,
+					0.0073,
+					10502
+				],
+				"lead >=6, inn 4-6": [
+					-0.0032,
+					-0.0069,
+					0.001,
+					51934
+				],
+				"lead >=6, inn 7+": [
+					-0.0055,
+					-0.0085,
+					-0.0024,
+					76578
+				]
+			},
+			"by decided state [runs/PA vs all-PA mean, 2.5%, 97.5%, PAs]": {
+				"decided, batting team ahead (WE >= .97)": [
+					-0.0045,
+					-0.0062,
+					-0.0026,
+					197429
+				],
+				"decided, batting team behind (WE <= .03)": [
+					0.0025,
+					0.0005,
+					0.0043,
+					198319
+				],
+				"not decided": [
+					0.0001,
+					-0.0004,
+					0.0007,
+					2761654
+				]
+			}
+		},
+		"1998-2014, started + no position-player pitching": {
+			"interaction g (per unit of batter x pitcher effect)": 165.557,
+			"SD batter / pitcher effect (300+ PA)": [
+				0.0125,
+				0.0079
+			],
+			"cells [effect runs/PA, 2.5%, 97.5%, PAs]": {
+				"lead <=-6, inn 1-3": [
+					-0.0117,
+					-0.0201,
+					-0.0035,
+					9115
+				],
+				"lead <=-6, inn 4-6": [
+					0.0064,
+					0.0025,
+					0.0102,
+					44838
+				],
+				"lead <=-6, inn 7+": [
+					0.0016,
+					-0.0013,
+					0.0046,
+					74515
+				],
+				"lead -5..-3, inn 7+": [
+					0.0021,
+					0.0001,
+					0.0043,
+					154430
+				],
+				"lead -2..-1, inn 7+": [
+					0.0037,
+					0.0018,
+					0.0055,
+					174027
+				],
+				"lead 0, inn 7+": [
+					0.0121,
+					0.01,
+					0.0145,
+					135377
+				],
+				"lead 1..2, inn 7+": [
+					0.0075,
+					0.0053,
+					0.0094,
+					156439
+				],
+				"lead 3..5, inn 7+": [
+					0.0014,
+					-0.0009,
+					0.0036,
+					136370
+				],
+				"lead >=6, inn 1-3": [
+					-0.0016,
+					-0.0096,
+					0.007,
+					10461
+				],
+				"lead >=6, inn 4-6": [
+					-0.0029,
+					-0.0067,
+					0.0007,
+					50657
+				],
+				"lead >=6, inn 7+": [
+					-0.0048,
+					-0.008,
+					-0.0016,
+					64585
+				]
+			},
+			"by decided state [runs/PA vs all-PA mean, 2.5%, 97.5%, PAs]": {
+				"decided, batting team ahead (WE >= .97)": [
+					-0.004,
+					-0.0059,
+					-0.002,
+					176741
+				],
+				"decided, batting team behind (WE <= .03)": [
+					0.0043,
+					0.0022,
+					0.0065,
+					168330
+				],
+				"not decided": [
+					-0.0,
+					-0.0005,
+					0.0005,
+					2654822
+				]
+			}
+		},
+		"2015-2025, all PAs": {
+			"interaction g (per unit of batter x pitcher effect)": 220.391,
+			"SD batter / pitcher effect (300+ PA)": [
+				0.012,
+				0.0079
+			],
+			"cells [effect runs/PA, 2.5%, 97.5%, PAs]": {
+				"lead <=-6, inn 1-3": [
+					-0.0181,
+					-0.029,
+					-0.0068,
+					5574
+				],
+				"lead <=-6, inn 4-6": [
+					0.0026,
+					-0.0025,
+					0.0069,
+					28515
+				],
+				"lead <=-6, inn 7+": [
+					-0.004,
+					-0.0071,
+					-0.0003,
+					56602
+				],
+				"lead -5..-3, inn 7+": [
+					-0.003,
+					-0.0055,
+					-0.0005,
+					104446
+				],
+				"lead -2..-1, inn 7+": [
+					-0.0002,
+					-0.0024,
+					0.0021,
+					122470
+				],
+				"lead 0, inn 7+": [
+					0.0112,
+					0.0087,
+					0.0139,
+					87096
+				],
+				"lead 1..2, inn 7+": [
+					0.0054,
+					0.003,
+					0.008,
+					105239
+				],
+				"lead 3..5, inn 7+": [
+					0.0022,
+					-0.0005,
+					0.0051,
+					89676
+				],
+				"lead >=6, inn 1-3": [
+					0.0062,
+					-0.0054,
+					0.0168,
+					6586
+				],
+				"lead >=6, inn 4-6": [
+					-0.0004,
+					-0.0051,
+					0.0045,
+					31642
+				],
+				"lead >=6, inn 7+": [
+					0.0007,
+					-0.003,
+					0.0045,
+					48502
+				]
+			},
+			"by decided state [runs/PA vs all-PA mean, 2.5%, 97.5%, PAs]": {
+				"decided, batting team ahead (WE >= .97)": [
+					0.0013,
+					-0.0011,
+					0.0036,
+					124338
+				],
+				"decided, batting team behind (WE <= .03)": [
+					-0.0017,
+					-0.004,
+					0.0006,
+					121939
+				],
+				"not decided": [
+					0.0,
+					-0.0006,
+					0.0007,
+					1651147
+				]
+			},
+			"lead >=6, inn 7+ WITHOUT the interaction term": 0.0063
+		},
+		"2015-2025, batters who started the game": {
+			"interaction g (per unit of batter x pitcher effect)": 227.069,
+			"SD batter / pitcher effect (300+ PA)": [
+				0.0119,
+				0.0077
+			],
+			"cells [effect runs/PA, 2.5%, 97.5%, PAs]": {
+				"lead <=-6, inn 1-3": [
+					-0.0184,
+					-0.0304,
+					-0.0082,
+					5557
+				],
+				"lead <=-6, inn 4-6": [
+					0.0036,
+					-0.0016,
+					0.0087,
+					27212
+				],
+				"lead <=-6, inn 7+": [
+					-0.0029,
+					-0.0066,
+					0.0014,
+					47618
+				],
+				"lead -5..-3, inn 7+": [
+					-0.0012,
+					-0.0042,
+					0.0015,
+					92448
+				],
+				"lead -2..-1, inn 7+": [
+					0.0008,
+					-0.0017,
+					0.003,
+					106077
+				],
+				"lead 0, inn 7+": [
+					0.0119,
+					0.0089,
+					0.0152,
+					75826
+				],
+				"lead 1..2, inn 7+": [
+					0.0063,
+					0.0037,
+					0.0091,
+					96156
+				],
+				"lead 3..5, inn 7+": [
+					0.0032,
+					0.0004,
+					0.006,
+					82623
+				],
+				"lead >=6, inn 1-3": [
+					0.0059,
+					-0.0038,
+					0.016,
+					6552
+				],
+				"lead >=6, inn 4-6": [
+					-0.0004,
+					-0.0047,
+					0.0045,
+					30864
+				],
+				"lead >=6, inn 7+": [
+					0.0004,
+					-0.0036,
+					0.0045,
+					41904
+				]
+			},
+			"by decided state [runs/PA vs all-PA mean, 2.5%, 97.5%, PAs]": {
+				"decided, batting team ahead (WE >= .97)": [
+					0.0016,
+					-0.001,
+					0.004,
+					112943
+				],
+				"decided, batting team behind (WE <= .03)": [
+					-0.0002,
+					-0.0024,
+					0.0026,
+					106244
+				],
+				"not decided": [
+					-0.0001,
+					-0.0008,
+					0.0006,
+					1592648
+				]
+			}
+		},
+		"2015-2025, position players pitching removed": {
+			"interaction g (per unit of batter x pitcher effect)": 212.957,
+			"SD batter / pitcher effect (300+ PA)": [
+				0.0118,
+				0.0082
+			],
+			"cells [effect runs/PA, 2.5%, 97.5%, PAs]": {
+				"lead <=-6, inn 1-3": [
+					-0.0174,
+					-0.0284,
+					-0.007,
+					5565
+				],
+				"lead <=-6, inn 4-6": [
+					0.0029,
+					-0.002,
+					0.0082,
+					28500
+				],
+				"lead <=-6, inn 7+": [
+					-0.0044,
+					-0.0077,
+					-0.001,
+					56347
+				],
+				"lead -5..-3, inn 7+": [
+					-0.003,
+					-0.0057,
+					-0.0007,
+					104407
+				],
+				"lead -2..-1, inn 7+": [
+					-0.0001,
+					-0.0026,
+					0.0023,
+					122417
+				],
+				"lead 0, inn 7+": [
+					0.0112,
+					0.0083,
+					0.0138,
+					87061
+				],
+				"lead 1..2, inn 7+": [
+					0.0054,
+					0.0026,
+					0.0078,
+					105208
+				],
+				"lead 3..5, inn 7+": [
+					0.0022,
+					-0.0006,
+					0.005,
+					89638
+				],
+				"lead >=6, inn 1-3": [
+					0.0066,
+					-0.0041,
+					0.0159,
+					6586
+				],
+				"lead >=6, inn 4-6": [
+					-0.0004,
+					-0.005,
+					0.0043,
+					31607
+				],
+				"lead >=6, inn 7+": [
+					-0.005,
+					-0.008,
+					-0.0009,
+					44967
+				]
+			},
+			"by decided state [runs/PA vs all-PA mean, 2.5%, 97.5%, PAs]": {
+				"decided, batting team ahead (WE >= .97)": [
+					-0.0008,
+					-0.0031,
+					0.0015,
+					120735
+				],
+				"decided, batting team behind (WE <= .03)": [
+					-0.0018,
+					-0.0044,
+					0.0006,
+					121666
+				],
+				"not decided": [
+					0.0002,
+					-0.0004,
+					0.0009,
+					1648999
+				]
+			}
+		},
+		"2015-2025, started + no position-player pitching": {
+			"interaction g (per unit of batter x pitcher effect)": 220.256,
+			"SD batter / pitcher effect (300+ PA)": [
+				0.0118,
+				0.0079
+			],
+			"cells [effect runs/PA, 2.5%, 97.5%, PAs]": {
+				"lead <=-6, inn 1-3": [
+					-0.0178,
+					-0.0297,
+					-0.0074,
+					5548
+				],
+				"lead <=-6, inn 4-6": [
+					0.0038,
+					-0.0016,
+					0.0088,
+					27197
+				],
+				"lead <=-6, inn 7+": [
+					-0.0033,
+					-0.0074,
+					0.0002,
+					47420
+				],
+				"lead -5..-3, inn 7+": [
+					-0.0012,
+					-0.0036,
+					0.0013,
+					92412
+				],
+				"lead -2..-1, inn 7+": [
+					0.0009,
+					-0.0015,
+					0.0033,
+					106025
+				],
+				"lead 0, inn 7+": [
+					0.0118,
+					0.0085,
+					0.0148,
+					75796
+				],
+				"lead 1..2, inn 7+": [
+					0.0063,
+					0.0034,
+					0.009,
+					96127
+				],
+				"lead 3..5, inn 7+": [
+					0.0032,
+					0.0002,
+					0.0062,
+					82590
+				],
+				"lead >=6, inn 1-3": [
+					0.0064,
+					-0.0049,
+					0.0159,
+					6552
+				],
+				"lead >=6, inn 4-6": [
+					-0.0003,
+					-0.0052,
+					0.0043,
+					30835
+				],
+				"lead >=6, inn 7+": [
+					-0.005,
+					-0.0089,
+					-0.001,
+					39225
+				]
+			},
+			"by decided state [runs/PA vs all-PA mean, 2.5%, 97.5%, PAs]": {
+				"decided, batting team ahead (WE >= .97)": [
+					-0.0003,
+					-0.0026,
+					0.0023,
+					110207
+				],
+				"decided, batting team behind (WE <= .03)": [
+					-0.0004,
+					-0.0029,
+					0.002,
+					106029
+				],
+				"not decided": [
+					0.0,
+					-0.0006,
+					0.0008,
+					1590514
+				]
+			}
+		}
+	},
+	"C treatments": {
+		"refitted price: control / C2": [
+			0.991,
+			1.09
+		],
+		"C1 change: SD wins per team-season, corr with v2 wins": [
+			0.105,
+			-0.58
+		],
+		"v2": {
+			"1998-2014": {
+				"RMSE vs real": 4.457,
+				"RMSE vs N0": 2.917,
+				"RMSE vs N2x": 2.091,
+				"calibration slope (real on pred) [est, 95%]": [
+					0.991,
+					0.956,
+					1.027
+				],
+				"top tenth: actual - predicted": -1.96
+			},
+			"2015-2025 ex 2020": {
+				"RMSE vs real": 4.896,
+				"RMSE vs N0": 2.848,
+				"RMSE vs N2x": 2.016,
+				"calibration slope (real on pred) [est, 95%]": [
+					0.912,
+					0.869,
+					0.954
+				],
+				"top tenth: actual - predicted": -3.36
+			}
+		},
+		"v2, price refitted 1998-2014 (control)": {
+			"1998-2014": {
+				"RMSE vs real": 4.456,
+				"RMSE vs N0": 2.912,
+				"RMSE vs N2x": 2.067,
+				"calibration slope (real on pred) [est, 95%]": [
+					1.0,
+					0.963,
+					1.035
+				],
+				"top tenth: actual - predicted": -1.8,
+				"RMSE change vs v2, target real [est, 95%]": [
+					-0.001,
+					-0.009,
+					0.007
+				],
+				"RMSE change vs v2, target N0 [est, 95%]": [
+					-0.005,
+					-0.014,
+					0.004
+				],
+				"RMSE change vs v2, target N2x [est, 95%]": [
+					-0.024,
+					-0.032,
+					-0.016
+				]
+			},
+			"2015-2025 ex 2020": {
+				"RMSE vs real": 4.87,
+				"RMSE vs N0": 2.832,
+				"RMSE vs N2x": 1.958,
+				"calibration slope (real on pred) [est, 95%]": [
+					0.92,
+					0.877,
+					0.964
+				],
+				"top tenth: actual - predicted": -3.16,
+				"RMSE change vs v2, target real [est, 95%]": [
+					-0.026,
+					-0.039,
+					-0.012
+				],
+				"RMSE change vs v2, target N0 [est, 95%]": [
+					-0.017,
+					-0.03,
+					-0.004
+				],
+				"RMSE change vs v2, target N2x [est, 95%]": [
+					-0.058,
+					-0.07,
+					-0.045
+				]
+			}
+		},
+		"C1 decided-game baseline (context, zero-sum)": {
+			"1998-2014": {
+				"RMSE vs real": 4.499,
+				"RMSE vs N0": 2.921,
+				"RMSE vs N2x": 2.072,
+				"calibration slope (real on pred) [est, 95%]": [
+					0.995,
+					0.958,
+					1.03
+				],
+				"top tenth: actual - predicted": -1.88,
+				"RMSE change vs v2, target real [est, 95%]": [
+					0.042,
+					0.033,
+					0.05
+				],
+				"RMSE change vs v2, target N0 [est, 95%]": [
+					0.004,
+					-0.005,
+					0.012
+				],
+				"RMSE change vs v2, target N2x [est, 95%]": [
+					-0.019,
+					-0.028,
+					-0.01
+				]
+			},
+			"2015-2025 ex 2020": {
+				"RMSE vs real": 4.918,
+				"RMSE vs N0": 2.841,
+				"RMSE vs N2x": 1.987,
+				"calibration slope (real on pred) [est, 95%]": [
+					0.915,
+					0.875,
+					0.957
+				],
+				"top tenth: actual - predicted": -3.27,
+				"RMSE change vs v2, target real [est, 95%]": [
+					0.023,
+					0.011,
+					0.034
+				],
+				"RMSE change vs v2, target N0 [est, 95%]": [
+					-0.008,
+					-0.019,
+					0.003
+				],
+				"RMSE change vs v2, target N2x [est, 95%]": [
+					-0.028,
+					-0.04,
+					-0.017
+				]
+			}
+		},
+		"C2 decided plays carry no wins, price refitted 1998-2014": {
+			"1998-2014": {
+				"RMSE vs real": 4.222,
+				"RMSE vs N0": 3.536,
+				"RMSE vs N2x": 2.916,
+				"calibration slope (real on pred) [est, 95%]": [
+					1.0,
+					0.968,
+					1.035
+				],
+				"top tenth: actual - predicted": -1.38,
+				"RMSE change vs v2, target real [est, 95%]": [
+					-0.235,
+					-0.385,
+					-0.083
+				],
+				"RMSE change vs v2, target N0 [est, 95%]": [
+					0.619,
+					0.469,
+					0.77
+				],
+				"RMSE change vs v2, target N2x [est, 95%]": [
+					0.825,
+					0.685,
+					0.963
+				]
+			},
+			"2015-2025 ex 2020": {
+				"RMSE vs real": 4.68,
+				"RMSE vs N0": 3.379,
+				"RMSE vs N2x": 2.454,
+				"calibration slope (real on pred) [est, 95%]": [
+					0.945,
+					0.903,
+					0.988
+				],
+				"top tenth: actual - predicted": -2.51,
+				"RMSE change vs v2, target real [est, 95%]": [
+					-0.216,
+					-0.399,
+					-0.029
+				],
+				"RMSE change vs v2, target N0 [est, 95%]": [
+					0.531,
+					0.359,
+					0.699
+				],
+				"RMSE change vs v2, target N2x [est, 95%]": [
+					0.438,
+					0.275,
+					0.613
+				]
+			}
+		}
+	},
+	"2025 hitters (400+ PA): batting runs above average earned in decided states, most / least [name, runs, decided PAs]": [
+		[
+			"Aaron Judge",
+			16.5,
+			83
+		],
+		[
+			"Nick Kurtz",
+			14.6,
+			72
+		],
+		[
+			"Rafael Devers",
+			13.7,
+			75
+		],
+		[
+			"Cal Raleigh",
+			9.7,
+			83
+		],
+		[
+			"Andy Pages",
+			8.8,
+			70
+		],
+		[
+			"Pete Alonso",
+			-9.2,
+			80
+		],
+		[
+			"Oneil Cruz",
+			-8.2,
+			65
+		],
+		[
+			"Brooks Lee",
+			-8.0,
+			69
+		],
+		[
+			"Luis Arraez",
+			-7.5,
+			76
+		],
+		[
+			"Gabriel Arias",
+			-6.8,
+			51
+		]
+	],
+	"SD across 400+ PA hitters of decided-state runs, 2015-2025": 4.01
+}

@@ -1,0 +1,78 @@
+{
+	"1998-2014": {
+		"v2": {
+			"calibration slope [est, 95%]": [
+				0.991,
+				0.954,
+				1.026
+			],
+			"top tenth actual - pred": -1.96,
+			"bottom tenth actual - pred": 0.95,
+			"RMSE vs real": 4.457
+		},
+		"TW": {
+			"calibration slope [est, 95%]": [
+				1.094,
+				1.062,
+				1.125
+			],
+			"top tenth actual - pred": -0.31,
+			"bottom tenth actual - pred": -1.11,
+			"RMSE vs real": 4.016
+		},
+		"TL": {
+			"calibration slope [est, 95%]": [
+				0.992,
+				0.956,
+				1.027
+			],
+			"top tenth actual - pred": -1.95,
+			"bottom tenth actual - pred": 0.95,
+			"RMSE vs real": 4.455
+		},
+		"TW minus v2, RMSE vs real [est, 95%]": [
+			-0.441,
+			-0.622,
+			-0.27
+		],
+		"corr of team ceiling (TW - TL) with v2 wins above .500": -0.481
+	},
+	"2015-2025 ex 2020": {
+		"v2": {
+			"calibration slope [est, 95%]": [
+				0.912,
+				0.867,
+				0.953
+			],
+			"top tenth actual - pred": -3.36,
+			"bottom tenth actual - pred": 1.27,
+			"RMSE vs real": 4.896
+		},
+		"TW": {
+			"calibration slope [est, 95%]": [
+				1.056,
+				1.014,
+				1.095
+			],
+			"top tenth actual - pred": -0.19,
+			"bottom tenth actual - pred": -2.23,
+			"RMSE vs real": 4.173
+		},
+		"TL": {
+			"calibration slope [est, 95%]": [
+				0.912,
+				0.872,
+				0.956
+			],
+			"top tenth actual - pred": -3.35,
+			"bottom tenth actual - pred": 1.27,
+			"RMSE vs real": 4.89
+		},
+		"TW minus v2, RMSE vs real [est, 95%]": [
+			-0.723,
+			-1.007,
+			-0.446
+		],
+		"corr of team ceiling (TW - TL) with v2 wins above .500": -0.667
+	}
+}

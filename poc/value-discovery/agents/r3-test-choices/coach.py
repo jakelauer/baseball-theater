@@ -10,13 +10,13 @@ sys.path.insert(0, "poc/value-discovery/agents/r3-test-choices")
 from lib import *
 
 out = {}
-cols = ["season", "gid", "date", "seq", "inning", "site", "batteam", "pitteam", "batter", "single", "double", "fly", "line", "ground", "sf", "bip", "outs_pre", "outs_post", "br1_pre", "br2_pre", "br3_pre",
+cols = ["season", "gid", "date", "seq", "inning", "site", "batteam", "pitteam", "batter", "single", "double", "triple", "hr", "roe", "fc", "fly", "line", "ground", "sf", "bip", "outs_pre", "outs_post", "br1_pre", "br2_pre", "br3_pre",
 	"run1", "run2", "run3", "brout1", "brout2", "brout3", "brout_b", "firstf", "loc", "hittype", "runs", "rte", "s_pre", "s_post", "top_bot", "score_v", "score_h", "pa"]
 d = add_re(load(cols))
 of = d.firstf.isin([7, 8, 9])
 A = (d.single == 1) & d.br2_pre.notna() & of
 B = (d.double == 1) & d.br1_pre.notna() & of
-C = (d.pa == 1) & (d.bip == 1) & d.br3_pre.notna() & (d.outs_pre < 2) & of & (d.single + d.double == 0) & (d.hittype.isin(["F", "L"])) & (d.brout_b > 0)
+C = (d.pa == 1) & (d.bip == 1) & d.br3_pre.notna() & (d.outs_pre < 2) & of & (d.single + d.double + d.triple + d.hr + d.roe + d.fc == 0) & (d.hittype.isin(["F", "L"])) & (d.outs_post > d.outs_pre)
 ch = []
 for typ, m, rc, sc, oc in [("A", A, "br2_pre", "run2", "brout2"), ("B", B, "br1_pre", "run1", "brout1"), ("C", C, "br3_pre", "run3", "brout3")]:
 	g = d[m].copy(); g["typ"] = typ; g["runner"] = g[rc]; g["scored"] = g[sc].notna().astype(float); g["out"] = (g[oc] > 0).astype(float)
@@ -98,7 +98,14 @@ for nm, era in [("fit 1998-2014", m.season <= 2013), ("test 2015-2025", m.season
 	T[nm] = {}
 	for col, lab in [("raw_send", "raw send rate above league"), ("eff_send", "send effect, runner removed"), ("eff_out", "outs per send, runner removed"), ("runner_part", "runner part (roster)"), ("val_total", "runs on these chances")]:
 		T[nm][lab] = {"same coach": rr(e[same], col), "coach changed": rr(e[~same], col), "all": rr(m[era], col)}
+e = m[m.coach.notna() & m.coach_n.notna()]; same = (e.coach == e.coach_n).to_numpy()
+T["all seasons pooled"] = {}
+for col, lab in [("raw_send", "raw send rate above league"), ("eff_send", "send effect, runner removed"), ("eff_out", "outs per send, runner removed"), ("val_total", "runs on these chances")]:
+	x = e[col].to_numpy(); y = e[col + "_n"].to_numpy()
+	T["all seasons pooled"][lab] = {"same coach": rr(e[same], col), "coach changed": rr(e[~same], col), "all": rr(e, col),
+		"same minus changed": boot_stat(lambda i: corr(x[i][same[i]], y[i][same[i]]) - corr(x[i][~same[i]], y[i][~same[i]]), len(e), 1000)}
 out["year_to_year"] = T
+print(T["all seasons pooled"], flush=True)
 print(pd.DataFrame({k: {l: (v["same coach"], v["coach changed"]) for l, v in d_.items()} for k, d_ in T.items()}).to_string(), flush=True)
 
 # follows the coach: a coach's effect with one club against the same coach's effect with another club (all seasons with each, chance-weighted)
@@ -183,6 +190,10 @@ out["repeatable spread"] = {"send rate, same coach, sd (share of chances)": roun
 	"league-average gain of a send over a hold on these chances (runs)": round(gain, 3), "runs on these chances, same coach, sd": round(true_sd(e, "val_total"), 2),
 	"runs on these chances, coach changed, sd": round(true_sd(m[m.coach.notna() & m.coach_n.notna() & (m.coach != m.coach_n)], "val_total"), 2)}
 print(V, out["repeatable spread"], flush=True)
+# what an extra send is actually worth: runs per chance against the club's send effect (if aggressive clubs gain nothing, the slope is 0)
+xx = t.eff_send.to_numpy(); yy = (t.val_total / t.n).to_numpy()
+out["runs per chance gained per unit of send effect (slope; 0.40 would mean an extra send is worth the average send)"] = boot_stat(lambda i: np.polyfit(xx[i], yy[i], 1)[0], len(t), 1000)
+print(out["runs per chance gained per unit of send effect (slope; 0.40 would mean an extra send is worth the average send)"])
 # break-even: success rate needed for a send to pay, against the actual success rate, by type and outs
 be = c[c.send == 1].groupby(["typ", "outs_pre"]).apply(lambda g: pd.Series({"n": len(g), "safe": 1 - g.out.mean(), "v_safe": g[g.out == 0].dre.mean(), "v_out": g[g.out == 1].dre.mean()}), include_groups=False)
 vh = c[c.send == 0].groupby(["typ", "outs_pre"]).dre.mean().rename("v_hold")
