@@ -1,0 +1,833 @@
+{
+	"runs per win used (v2.1 structural)": {
+		"2023": 10.245,
+		"2024": 9.885,
+		"2025": 9.973
+	},
+	"teams 2023-2025 (90 team-seasons): spread and repeatability": {
+		"tto": {
+			"SD (runs)": 53.01,
+			"odd/even r": 0.638,
+			"repeatable SD (runs)": 47.02,
+			"95%": [
+				36.38,
+				56.21
+			],
+			"SD (wins)": 5.3,
+			"repeatable SD (wins)": 4.69
+		},
+		"contact": {
+			"SD (runs)": 20.01,
+			"odd/even r": 0.328,
+			"repeatable SD (runs)": 14.13,
+			"95%": [
+				8.0,
+				18.38
+			],
+			"SD (wins)": 2.01,
+			"repeatable SD (wins)": 1.41
+		},
+		"direction": {
+			"SD (runs)": 8.73,
+			"odd/even r": 0.212,
+			"repeatable SD (runs)": 5.18,
+			"95%": [
+				0.0,
+				7.26
+			],
+			"SD (wins)": 0.87,
+			"repeatable SD (wins)": 0.52
+		},
+		"fielders": {
+			"SD (runs)": 25.64,
+			"odd/even r": 0.333,
+			"repeatable SD (runs)": 18.22,
+			"95%": [
+				10.07,
+				23.4
+			],
+			"SD (wins)": 2.57,
+			"repeatable SD (wins)": 1.82
+		},
+		"mirror": {
+			"SD (runs)": 8.83,
+			"odd/even r": 0.12,
+			"repeatable SD (runs)": 4.06,
+			"95%": [
+				0.0,
+				6.59
+			],
+			"SD (wins)": 0.89,
+			"repeatable SD (wins)": 0.4
+		},
+		"park": {
+			"SD (runs)": 15.51,
+			"odd/even r": 0.993,
+			"repeatable SD (runs)": 15.57,
+			"95%": [
+				11.49,
+				18.69
+			],
+			"SD (wins)": 1.56,
+			"repeatable SD (wins)": 1.55
+		},
+		"detail": {
+			"SD (runs)": 7.26,
+			"odd/even r": 0.541,
+			"repeatable SD (runs)": 6.11,
+			"95%": [
+				4.79,
+				7.25
+			],
+			"SD (wins)": 0.73,
+			"repeatable SD (wins)": 0.61
+		},
+		"untracked": {
+			"SD (runs)": 1.58,
+			"odd/even r": 0.062,
+			"repeatable SD (runs)": 0.55,
+			"95%": [
+				0.0,
+				1.08
+			],
+			"SD (wins)": 0.16,
+			"repeatable SD (wins)": 0.05
+		},
+		"other": {
+			"SD (runs)": 0.83,
+			"odd/even r": 0.04,
+			"repeatable SD (runs)": 0.23,
+			"95%": [
+				0.0,
+				0.63
+			],
+			"SD (wins)": 0.08,
+			"repeatable SD (wins)": 0.02
+		},
+		"pitching_ab": {
+			"SD (runs)": 60.62,
+			"odd/even r": 0.618,
+			"repeatable SD (runs)": 53.27,
+			"95%": [
+				38.49,
+				65.06
+			],
+			"SD (wins)": 6.07,
+			"repeatable SD (wins)": 5.31
+		},
+		"fielding_c": {
+			"SD (runs)": 29.03,
+			"odd/even r": 0.424,
+			"repeatable SD (runs)": 22.52,
+			"95%": [
+				15.57,
+				27.73
+			],
+			"SD (wins)": 2.91,
+			"repeatable SD (wins)": 2.24
+		},
+		"bip_all": {
+			"SD (runs)": 45.51,
+			"odd/even r": 0.544,
+			"repeatable SD (runs)": 38.41,
+			"95%": [
+				29.13,
+				45.61
+			],
+			"SD (wins)": 4.56,
+			"repeatable SD (wins)": 3.83
+		},
+		"total": {
+			"SD (runs)": 83.17,
+			"odd/even r": 0.656,
+			"repeatable SD (runs)": 74.41,
+			"95%": [
+				55.41,
+				89.99
+			],
+			"SD (wins)": 8.32,
+			"repeatable SD (wins)": 7.42
+		}
+	},
+	"teams: year to year (2023->24, 2024->25)": {
+		"tto": {
+			"n": 59,
+			"r": 0.549,
+			"95%": [
+				0.284,
+				0.739
+			]
+		},
+		"contact": {
+			"n": 59,
+			"r": 0.511,
+			"95%": [
+				0.302,
+				0.662
+			]
+		},
+		"direction": {
+			"n": 59,
+			"r": 0.169,
+			"95%": [
+				-0.105,
+				0.427
+			]
+		},
+		"fielders": {
+			"n": 59,
+			"r": 0.426,
+			"95%": [
+				0.211,
+				0.61
+			]
+		},
+		"mirror": {
+			"n": 59,
+			"r": 0.281,
+			"95%": [
+				-0.032,
+				0.531
+			]
+		},
+		"park": {
+			"n": 59,
+			"r": 0.991,
+			"95%": [
+				0.981,
+				0.995
+			]
+		},
+		"detail": {
+			"n": 59,
+			"r": 0.491,
+			"95%": [
+				0.284,
+				0.642
+			]
+		},
+		"untracked": {
+			"n": 59,
+			"r": 0.015,
+			"95%": [
+				-0.206,
+				0.252
+			]
+		},
+		"other": {
+			"n": 59,
+			"r": 0.041,
+			"95%": [
+				-0.193,
+				0.277
+			]
+		},
+		"pitching_ab": {
+			"n": 59,
+			"r": 0.592,
+			"95%": [
+				0.287,
+				0.771
+			]
+		},
+		"fielding_c": {
+			"n": 59,
+			"r": 0.431,
+			"95%": [
+				0.212,
+				0.613
+			]
+		},
+		"bip_all": {
+			"n": 59,
+			"r": 0.618,
+			"95%": [
+				0.473,
+				0.742
+			]
+		},
+		"total": {
+			"n": 59,
+			"r": 0.649,
+			"95%": [
+				0.421,
+				0.79
+			]
+		}
+	},
+	"teams: paired difference of repeatable SDs (runs) [diff, 95%]": {
+		"fielding_c minus contact": [
+			8.39,
+			0.13,
+			16.28
+		],
+		"fielders minus contact": [
+			4.09,
+			-5.25,
+			12.53
+		],
+		"pitching_ab minus fielding_c": [
+			30.75,
+			16.24,
+			45.13
+		],
+		"tto minus fielding_c": [
+			24.5,
+			13.02,
+			35.66
+		]
+	},
+	"teams: correlations between components (season totals)": {
+		"tto": {
+			"tto": 1.0,
+			"contact": 0.22,
+			"direction": -0.21,
+			"fielders": 0.39,
+			"mirror": 0.01,
+			"park": 0.27,
+			"detail": 0.33
+		},
+		"contact": {
+			"tto": 0.22,
+			"contact": 1.0,
+			"direction": 0.13,
+			"fielders": -0.0,
+			"mirror": 0.28,
+			"park": 0.24,
+			"detail": 0.22
+		},
+		"direction": {
+			"tto": -0.21,
+			"contact": 0.13,
+			"direction": 1.0,
+			"fielders": -0.06,
+			"mirror": 0.11,
+			"park": -0.07,
+			"detail": -0.05
+		},
+		"fielders": {
+			"tto": 0.39,
+			"contact": -0.0,
+			"direction": -0.06,
+			"fielders": 1.0,
+			"mirror": 0.24,
+			"park": -0.11,
+			"detail": 0.47
+		},
+		"mirror": {
+			"tto": 0.01,
+			"contact": 0.28,
+			"direction": 0.11,
+			"fielders": 0.24,
+			"mirror": 1.0,
+			"park": 0.09,
+			"detail": 0.2
+		},
+		"park": {
+			"tto": 0.27,
+			"contact": 0.24,
+			"direction": -0.07,
+			"fielders": -0.11,
+			"mirror": 0.09,
+			"park": 1.0,
+			"detail": -0.09
+		},
+		"detail": {
+			"tto": 0.33,
+			"contact": 0.22,
+			"direction": -0.05,
+			"fielders": 0.47,
+			"mirror": 0.2,
+			"park": -0.09,
+			"detail": 1.0
+		}
+	},
+	"teams, road games only (no home park): spread and repeatability": {
+		"tto": {
+			"SD (runs)": 28.17,
+			"odd/even r": 0.447,
+			"repeatable SD (runs)": 22.16,
+			"95%": [
+				15.57,
+				27.47
+			]
+		},
+		"contact": {
+			"SD (runs)": 12.36,
+			"odd/even r": 0.242,
+			"repeatable SD (runs)": 7.74,
+			"95%": [
+				2.56,
+				10.72
+			]
+		},
+		"fielders": {
+			"SD (runs)": 13.02,
+			"odd/even r": -0.054,
+			"repeatable SD (runs)": 0.0,
+			"95%": [
+				0.0,
+				7.14
+			]
+		},
+		"mirror": {
+			"SD (runs)": 5.31,
+			"odd/even r": -0.106,
+			"repeatable SD (runs)": 0.0,
+			"95%": [
+				0.0,
+				2.26
+			]
+		},
+		"pitching_ab": {
+			"SD (runs)": 31.18,
+			"odd/even r": 0.461,
+			"repeatable SD (runs)": 24.89,
+			"95%": [
+				17.63,
+				30.58
+			]
+		},
+		"fielding_c": {
+			"SD (runs)": 14.39,
+			"odd/even r": -0.002,
+			"repeatable SD (runs)": 0.0,
+			"95%": [
+				0.0,
+				8.99
+			]
+		},
+		"total": {
+			"SD (runs)": 38.73,
+			"odd/even r": 0.36,
+			"repeatable SD (runs)": 28.34,
+			"95%": [
+				17.18,
+				36.51
+			]
+		}
+	},
+	"teams, home games only: spread and repeatability": {
+		"tto": {
+			"SD (runs)": 31.57,
+			"odd/even r": 0.491,
+			"repeatable SD (runs)": 25.76,
+			"95%": [
+				18.86,
+				31.62
+			]
+		},
+		"contact": {
+			"SD (runs)": 13.16,
+			"odd/even r": 0.213,
+			"repeatable SD (runs)": 7.83,
+			"95%": [
+				0.0,
+				11.01
+			]
+		},
+		"fielders": {
+			"SD (runs)": 19.06,
+			"odd/even r": 0.384,
+			"repeatable SD (runs)": 14.27,
+			"95%": [
+				10.03,
+				17.37
+			]
+		},
+		"mirror": {
+			"SD (runs)": 6.04,
+			"odd/even r": 0.19,
+			"repeatable SD (runs)": 3.4,
+			"95%": [
+				0.0,
+				5.11
+			]
+		},
+		"pitching_ab": {
+			"SD (runs)": 36.81,
+			"odd/even r": 0.493,
+			"repeatable SD (runs)": 30.07,
+			"95%": [
+				20.32,
+				37.74
+			]
+		},
+		"fielding_c": {
+			"SD (runs)": 21.16,
+			"odd/even r": 0.444,
+			"repeatable SD (runs)": 16.69,
+			"95%": [
+				12.36,
+				19.89
+			]
+		},
+		"total": {
+			"SD (runs)": 54.71,
+			"odd/even r": 0.641,
+			"repeatable SD (runs)": 48.55,
+			"95%": [
+				36.19,
+				59.3
+			]
+		}
+	},
+	"teams: fielder play with the park rate from all defences (over-adjusted bound)": {
+		"fld_allpark": {
+			"SD (runs)": 21.11,
+			"odd/even r": 0.153,
+			"repeatable SD (runs)": 10.93,
+			"95%": [
+				0.0,
+				17.16
+			]
+		}
+	},
+	"teams: same, year to year": {
+		"fld_allpark": {
+			"n": 59,
+			"r": 0.15,
+			"95%": [
+				-0.099,
+				0.387
+			]
+		}
+	},
+	"pitchers 400+ batters faced (pitcher-seasons): spread and repeatability": {
+		"n": 409,
+		"tto": {
+			"SD (runs)": 12.29,
+			"odd/even r": 0.438,
+			"repeatable SD (runs)": 9.6,
+			"95%": [
+				8.26,
+				10.85
+			]
+		},
+		"contact": {
+			"SD (runs)": 5.93,
+			"odd/even r": 0.276,
+			"repeatable SD (runs)": 3.91,
+			"95%": [
+				3.18,
+				4.5
+			]
+		},
+		"direction": {
+			"SD (runs)": 2.71,
+			"odd/even r": 0.096,
+			"repeatable SD (runs)": 1.14,
+			"95%": [
+				0.21,
+				1.62
+			]
+		},
+		"fielders_behind": {
+			"SD (runs)": 5.99,
+			"odd/even r": 0.09,
+			"repeatable SD (runs)": 2.43,
+			"95%": [
+				0.0,
+				3.43
+			]
+		},
+		"park": {
+			"SD (runs)": 1.56,
+			"odd/even r": 0.729,
+			"repeatable SD (runs)": 1.43,
+			"95%": [
+				1.23,
+				1.61
+			]
+		},
+		"detail": {
+			"SD (runs)": 1.53,
+			"odd/even r": 0.141,
+			"repeatable SD (runs)": 0.76,
+			"95%": [
+				0.4,
+				1.01
+			]
+		},
+		"pitching_ab": {
+			"SD (runs)": 13.52,
+			"odd/even r": 0.396,
+			"repeatable SD (runs)": 10.2,
+			"95%": [
+				8.8,
+				11.63
+			]
+		}
+	},
+	"pitchers 400+ BF: year to year (and those who changed teams)": {
+		"tto": {
+			"n": 162,
+			"r": 0.59,
+			"95%": [
+				0.494,
+				0.681
+			],
+			"changed teams: n": 44,
+			"changed teams: r": 0.588,
+			"changed teams: 95%": [
+				0.416,
+				0.74
+			]
+		},
+		"contact": {
+			"n": 162,
+			"r": 0.447,
+			"95%": [
+				0.325,
+				0.566
+			],
+			"changed teams: n": 44,
+			"changed teams: r": 0.323,
+			"changed teams: 95%": [
+				0.029,
+				0.563
+			]
+		},
+		"direction": {
+			"n": 162,
+			"r": 0.105,
+			"95%": [
+				-0.036,
+				0.236
+			],
+			"changed teams: n": 44,
+			"changed teams: r": -0.001,
+			"changed teams: 95%": [
+				-0.266,
+				0.285
+			]
+		},
+		"fielders_behind": {
+			"n": 162,
+			"r": 0.134,
+			"95%": [
+				-0.01,
+				0.264
+			],
+			"changed teams: n": 44,
+			"changed teams: r": 0.009,
+			"changed teams: 95%": [
+				-0.245,
+				0.273
+			]
+		},
+		"park": {
+			"n": 162,
+			"r": 0.662,
+			"95%": [
+				0.492,
+				0.79
+			],
+			"changed teams: n": 44,
+			"changed teams: r": -0.229,
+			"changed teams: 95%": [
+				-0.43,
+				0.037
+			]
+		},
+		"detail": {
+			"n": 162,
+			"r": 0.123,
+			"95%": [
+				-0.042,
+				0.294
+			],
+			"changed teams: n": 44,
+			"changed teams: r": -0.074,
+			"changed teams: 95%": [
+				-0.366,
+				0.237
+			]
+		},
+		"pitching_ab": {
+			"n": 162,
+			"r": 0.561,
+			"95%": [
+				0.463,
+				0.654
+			],
+			"changed teams: n": 44,
+			"changed teams: r": 0.545,
+			"changed teams: 95%": [
+				0.334,
+				0.708
+			]
+		}
+	},
+	"pitchers: corr(contact allowed, fielder play behind him), season totals": -0.014,
+	"fielders 2,500+ fielding outs (player-seasons): spread and repeatability": {
+		"n": 502,
+		"rf": {
+			"SD (runs)": 7.07,
+			"odd/even r": 0.283,
+			"repeatable SD (runs)": 4.7,
+			"95%": [
+				3.72,
+				5.51
+			]
+		},
+		"mirror": {
+			"SD (runs)": 2.51,
+			"odd/even r": 0.169,
+			"repeatable SD (runs)": 1.35,
+			"95%": [
+				0.87,
+				1.69
+			]
+		},
+		"fielding_c": {
+			"SD (runs)": 7.52,
+			"odd/even r": 0.277,
+			"repeatable SD (runs)": 4.96,
+			"95%": [
+				3.94,
+				5.8
+			]
+		}
+	},
+	"fielders 2,500+ outs, road games only (half the games: double the repeatable SD to compare)": {
+		"rf": {
+			"SD (runs)": 4.23,
+			"odd/even r": 0.14,
+			"repeatable SD (runs)": 2.1,
+			"95%": [
+				1.18,
+				2.74
+			]
+		},
+		"mirror": {
+			"SD (runs)": 1.66,
+			"odd/even r": 0.062,
+			"repeatable SD (runs)": 0.57,
+			"95%": [
+				0.0,
+				0.92
+			]
+		},
+		"fielding_c": {
+			"SD (runs)": 4.55,
+			"odd/even r": 0.147,
+			"repeatable SD (runs)": 2.3,
+			"95%": [
+				1.36,
+				2.98
+			]
+		}
+	},
+	"pitchers 400+ BF, road games only (double to compare)": {
+		"tto": {
+			"SD (runs)": 7.02,
+			"odd/even r": 0.188,
+			"repeatable SD (runs)": 3.95,
+			"95%": [
+				2.79,
+				4.88
+			]
+		},
+		"contact": {
+			"SD (runs)": 3.87,
+			"odd/even r": 0.177,
+			"repeatable SD (runs)": 2.12,
+			"95%": [
+				1.43,
+				2.62
+			]
+		},
+		"fielders_behind": {
+			"SD (runs)": 4.14,
+			"odd/even r": 0.046,
+			"repeatable SD (runs)": 1.24,
+			"95%": [
+				0.0,
+				2.13
+			]
+		}
+	},
+	"fielders 2,500+ outs: year to year (and those who changed teams)": {
+		"rf": {
+			"n": 213,
+			"r": 0.401,
+			"95%": [
+				0.247,
+				0.533
+			],
+			"changed teams: n": 32,
+			"changed teams: r": 0.424,
+			"changed teams: 95%": [
+				0.099,
+				0.676
+			]
+		},
+		"mirror": {
+			"n": 213,
+			"r": 0.302,
+			"95%": [
+				0.165,
+				0.419
+			],
+			"changed teams: n": 32,
+			"changed teams: r": 0.128,
+			"changed teams: 95%": [
+				-0.256,
+				0.484
+			]
+		},
+		"fielding_c": {
+			"n": 213,
+			"r": 0.416,
+			"95%": [
+				0.279,
+				0.542
+			],
+			"changed teams: n": 32,
+			"changed teams: r": 0.387,
+			"changed teams: 95%": [
+				0.148,
+				0.644
+			]
+		}
+	},
+	"teams 2015-2025 without 2020 (300 team-seasons): strikeouts-walks-homers vs whole ball-in-play result": {
+		"tto": {
+			"SD (runs)": 60.16,
+			"odd/even r": 0.699,
+			"repeatable SD (runs)": 54.61,
+			"95%": [
+				48.9,
+				59.55
+			]
+		},
+		"bip_all": {
+			"SD (runs)": 40.94,
+			"odd/even r": 0.482,
+			"repeatable SD (runs)": 33.06,
+			"95%": [
+				28.31,
+				37.1
+			]
+		}
+	},
+	"teams 2015-2025: year to year": {
+		"tto": {
+			"n": 239,
+			"r": 0.614,
+			"95%": [
+				0.534,
+				0.684
+			]
+		},
+		"bip_all": {
+			"n": 239,
+			"r": 0.477,
+			"95%": [
+				0.383,
+				0.563
+			]
+		}
+	}
+}

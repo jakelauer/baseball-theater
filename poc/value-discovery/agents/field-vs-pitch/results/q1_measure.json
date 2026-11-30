@@ -1,0 +1,129 @@
+{
+	"team totals: Statcast rule minus Retrosheet rule, largest abs (wins)": 7.105427357601002e-15,
+	"1. spread among regulars, 2023-2025 player-seasons": {
+		"non-catchers, 2,500+ fielding outs": {
+			"n": 485,
+			"Retrosheet rule: SD fielding (runs)": 4.66,
+			"Statcast rule: SD fielding (runs)": 7.89,
+			"Retrosheet rule: SD ball-in-play piece": 3.68,
+			"Statcast rule: SD ball-in-play piece": 7.44,
+			"SD of the mirror pieces (same under both rules)": 2.62,
+			"Retrosheet rule: SD fielding + positional": 7.13,
+			"Statcast rule: SD fielding + positional": 10.02,
+			"corr of fielding between the rules": 0.706
+		},
+		"catchers, 2,000+ fielding outs": {
+			"n": 78,
+			"Retrosheet rule: SD fielding (runs)": 1.83,
+			"Statcast rule: SD fielding (runs)": 6.56,
+			"Retrosheet rule: SD ball-in-play piece": 0.51,
+			"Statcast rule: SD ball-in-play piece": 0.8,
+			"SD of the mirror pieces (same under both rules)": 0.73,
+			"Retrosheet rule: SD fielding + positional": 2.95,
+			"Statcast rule: SD fielding + positional": 7.18,
+			"corr of fielding between the rules": 0.401
+		},
+		"shortstops and centre fielders, 2,500+": {
+			"n": 161,
+			"Retrosheet rule: SD fielding (runs)": 4.96,
+			"Statcast rule: SD fielding (runs)": 8.03,
+			"Retrosheet rule: SD ball-in-play piece": 3.91,
+			"Statcast rule: SD ball-in-play piece": 7.51,
+			"SD of the mirror pieces (same under both rules)": 2.79,
+			"Retrosheet rule: SD fielding + positional": 5.67,
+			"Statcast rule: SD fielding + positional": 8.85,
+			"corr of fielding between the rules": 0.711
+		}
+	},
+	"2. ball-in-play fielding vs Savant fielding runs prevented (non-catchers, 1,500+ outs)": {
+		"2023-2025": {
+			"n": 782,
+			"SD Savant runs prevented": 5.51,
+			"Retrosheet rule": {
+				"SD ours": 3.39,
+				"corr": 0.489,
+				"slope of ours on Savant's (runs per run)": [
+					0.301,
+					0.26,
+					0.347
+				],
+				"phi that would give slope 1 (phi 0.465 / slope; a scale, not attribution)": 1.54
+			},
+			"Statcast rule": {
+				"SD ours": 6.81,
+				"corr": 0.585,
+				"slope of ours on Savant's (runs per run)": [
+					0.723,
+					0.639,
+					0.803
+				]
+			},
+			"Retrosheet rule, all fielding": {
+				"SD ours": 4.32,
+				"corr": 0.434,
+				"slope of ours on Savant's (runs per run)": [
+					0.34,
+					0.293,
+					0.395
+				]
+			},
+			"Statcast rule, all fielding": {
+				"SD ours": 7.29,
+				"corr": 0.576,
+				"slope of ours on Savant's (runs per run)": [
+					0.762,
+					0.678,
+					0.849
+				]
+			}
+		},
+		"2016-2022 (Retrosheet rule only)": {
+			"n": 1585,
+			"SD Savant runs prevented": 5.79,
+			"Retrosheet rule": {
+				"SD ours": 3.56,
+				"corr": 0.516,
+				"slope of ours on Savant's (runs per run)": [
+					0.317,
+					0.288,
+					0.348
+				],
+				"phi that would give slope 1 (phi 0.465 / slope; a scale, not attribution)": 1.47
+			},
+			"Retrosheet rule, all fielding": {
+				"SD ours": 4.58,
+				"corr": 0.494,
+				"slope of ours on Savant's (runs per run)": [
+					0.39,
+					0.352,
+					0.428
+				]
+			}
+		}
+	},
+	"3. FanGraphs 2025 top-22 hitters, aggregates only (per-player table in the scratchpad)": {
+		"n matched": 22,
+		"our_def_ret": {
+			"corr with FG Def": 0.886,
+			"SD ours": 9.44,
+			"SD FG Def": 12.47,
+			"mean ours minus FG": -1.53
+		},
+		"our_def_sc": {
+			"corr with FG Def": 0.819,
+			"SD ours": 13.22,
+			"SD FG Def": 12.47,
+			"mean ours minus FG": 1.66
+		},
+		"fld vs (FG Def minus our positional)": {
+			"corr": 0.598,
+			"SD ours": 5.88,
+			"SD FG side": 7.21
+		},
+		"fld_sc vs (FG Def minus our positional)": {
+			"corr": 0.628,
+			"SD ours": 9.89,
+			"SD FG side": 7.21
+		}
+	}
+}

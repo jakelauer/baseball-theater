@@ -1,0 +1,386 @@
+{
+	"A. team grade": {
+		"largest difference in any team total across all 10 settings (wins)": 1.4210854715202004e-14,
+		"v2.2 held out, every setting (300 team-seasons)": {
+			"N2x": 2.172,
+			"N0": 2.744,
+			"real": 4.797
+		},
+		"v2.2 held out: slope of actual wins on predicted": 0.927
+	},
+	"B. follows-the-player team change, Retrosheet rule": {
+		"fit pairs 1999-2014": {
+			"0": {
+				"corr": 0.012,
+				"slope of change on credit (1 = right size)": 0.017,
+				"RMSE (runs per 4,000 balls)": 48.91
+			},
+			"0.05": {
+				"corr": 0.016,
+				"slope of change on credit (1 = right size)": 0.024,
+				"RMSE (runs per 4,000 balls)": 48.05
+			},
+			"0.1": {
+				"corr": 0.021,
+				"slope of change on credit (1 = right size)": 0.033,
+				"RMSE (runs per 4,000 balls)": 47.25
+			},
+			"0.15": {
+				"corr": 0.026,
+				"slope of change on credit (1 = right size)": 0.042,
+				"RMSE (runs per 4,000 balls)": 46.51
+			},
+			"0.2": {
+				"corr": 0.032,
+				"slope of change on credit (1 = right size)": 0.054,
+				"RMSE (runs per 4,000 balls)": 45.82
+			},
+			"0.25": {
+				"corr": 0.037,
+				"slope of change on credit (1 = right size)": 0.067,
+				"RMSE (runs per 4,000 balls)": 45.2
+			},
+			"0.3": {
+				"corr": 0.044,
+				"slope of change on credit (1 = right size)": 0.082,
+				"RMSE (runs per 4,000 balls)": 44.64
+			},
+			"0.35": {
+				"corr": 0.05,
+				"slope of change on credit (1 = right size)": 0.098,
+				"RMSE (runs per 4,000 balls)": 44.15
+			},
+			"0.4": {
+				"corr": 0.057,
+				"slope of change on credit (1 = right size)": 0.115,
+				"RMSE (runs per 4,000 balls)": 43.72
+			},
+			"0.45": {
+				"corr": 0.064,
+				"slope of change on credit (1 = right size)": 0.133,
+				"RMSE (runs per 4,000 balls)": 43.37
+			},
+			"0.5": {
+				"corr": 0.071,
+				"slope of change on credit (1 = right size)": 0.15,
+				"RMSE (runs per 4,000 balls)": 43.08
+			},
+			"0.55": {
+				"corr": 0.077,
+				"slope of change on credit (1 = right size)": 0.166,
+				"RMSE (runs per 4,000 balls)": 42.87
+			},
+			"0.6": {
+				"corr": 0.083,
+				"slope of change on credit (1 = right size)": 0.18,
+				"RMSE (runs per 4,000 balls)": 42.74
+			},
+			"0.65": {
+				"corr": 0.088,
+				"slope of change on credit (1 = right size)": 0.19,
+				"RMSE (runs per 4,000 balls)": 42.68
+			},
+			"0.7": {
+				"corr": 0.092,
+				"slope of change on credit (1 = right size)": 0.196,
+				"RMSE (runs per 4,000 balls)": 42.7
+			},
+			"0.75": {
+				"corr": 0.095,
+				"slope of change on credit (1 = right size)": 0.198,
+				"RMSE (runs per 4,000 balls)": 42.79
+			},
+			"0.8": {
+				"corr": 0.097,
+				"slope of change on credit (1 = right size)": 0.197,
+				"RMSE (runs per 4,000 balls)": 42.96
+			},
+			"0.85": {
+				"corr": 0.099,
+				"slope of change on credit (1 = right size)": 0.193,
+				"RMSE (runs per 4,000 balls)": 43.2
+			},
+			"0.9": {
+				"corr": 0.099,
+				"slope of change on credit (1 = right size)": 0.187,
+				"RMSE (runs per 4,000 balls)": 43.52
+			},
+			"0.95": {
+				"corr": 0.099,
+				"slope of change on credit (1 = right size)": 0.179,
+				"RMSE (runs per 4,000 balls)": 43.9
+			},
+			"1": {
+				"corr": 0.099,
+				"slope of change on credit (1 = right size)": 0.17,
+				"RMSE (runs per 4,000 balls)": 44.36
+			},
+			"free regression of the change on the raw movers' sums": {
+				"fielders' movers sum (raw)": [
+					0.17,
+					0.011,
+					0.361
+				],
+				"pitchers' movers sum (raw)": [
+					0.011,
+					-0.112,
+					0.148
+				]
+			},
+			"n team pairs": 478,
+			"reliability of carried rates (movers, slope of this year's rate on last year's)": {
+				"fielders": {
+					"n movers": 757,
+					"slope (reliability)": 0.242,
+					"95%": [
+						0.168,
+						0.309
+					]
+				},
+				"pitchers": {
+					"n movers": 388,
+					"slope (reliability)": 0.092,
+					"95%": [
+						-0.008,
+						0.196
+					]
+				}
+			},
+			"phi at which fielders' credit matches the team change (bF / relF)": [
+				0.7,
+				0.05,
+				1.57
+			],
+			"phi at which pitchers' credit matches the team change (1 - bP / relP)": [
+				0.88,
+				-2.36,
+				3.66
+			],
+			"corr at phi 0.9 minus at 0.465 [diff, 95%]": [
+				0.033,
+				-0.04,
+				0.104
+			],
+			"corr at phi 1.0 minus at 0.465 [diff, 95%]": [
+				0.033,
+				-0.053,
+				0.116
+			],
+			"phi with the highest correlation": "0.85"
+		},
+		"held-out pairs 2015-2025 (without 2020 and 2021)": {
+			"0": {
+				"corr": 0.006,
+				"slope of change on credit (1 = right size)": 0.009,
+				"RMSE (runs per 4,000 balls)": 46.04
+			},
+			"0.05": {
+				"corr": 0.015,
+				"slope of change on credit (1 = right size)": 0.025,
+				"RMSE (runs per 4,000 balls)": 45.2
+			},
+			"0.1": {
+				"corr": 0.025,
+				"slope of change on credit (1 = right size)": 0.045,
+				"RMSE (runs per 4,000 balls)": 44.4
+			},
+			"0.15": {
+				"corr": 0.037,
+				"slope of change on credit (1 = right size)": 0.068,
+				"RMSE (runs per 4,000 balls)": 43.66
+			},
+			"0.2": {
+				"corr": 0.049,
+				"slope of change on credit (1 = right size)": 0.096,
+				"RMSE (runs per 4,000 balls)": 42.97
+			},
+			"0.25": {
+				"corr": 0.063,
+				"slope of change on credit (1 = right size)": 0.128,
+				"RMSE (runs per 4,000 balls)": 42.33
+			},
+			"0.3": {
+				"corr": 0.077,
+				"slope of change on credit (1 = right size)": 0.165,
+				"RMSE (runs per 4,000 balls)": 41.76
+			},
+			"0.35": {
+				"corr": 0.092,
+				"slope of change on credit (1 = right size)": 0.206,
+				"RMSE (runs per 4,000 balls)": 41.24
+			},
+			"0.4": {
+				"corr": 0.108,
+				"slope of change on credit (1 = right size)": 0.25,
+				"RMSE (runs per 4,000 balls)": 40.79
+			},
+			"0.45": {
+				"corr": 0.124,
+				"slope of change on credit (1 = right size)": 0.295,
+				"RMSE (runs per 4,000 balls)": 40.4
+			},
+			"0.5": {
+				"corr": 0.139,
+				"slope of change on credit (1 = right size)": 0.337,
+				"RMSE (runs per 4,000 balls)": 40.08
+			},
+			"0.55": {
+				"corr": 0.153,
+				"slope of change on credit (1 = right size)": 0.374,
+				"RMSE (runs per 4,000 balls)": 39.83
+			},
+			"0.6": {
+				"corr": 0.165,
+				"slope of change on credit (1 = right size)": 0.403,
+				"RMSE (runs per 4,000 balls)": 39.65
+			},
+			"0.65": {
+				"corr": 0.176,
+				"slope of change on credit (1 = right size)": 0.422,
+				"RMSE (runs per 4,000 balls)": 39.54
+			},
+			"0.7": {
+				"corr": 0.184,
+				"slope of change on credit (1 = right size)": 0.431,
+				"RMSE (runs per 4,000 balls)": 39.5
+			},
+			"0.75": {
+				"corr": 0.19,
+				"slope of change on credit (1 = right size)": 0.431,
+				"RMSE (runs per 4,000 balls)": 39.54
+			},
+			"0.8": {
+				"corr": 0.195,
+				"slope of change on credit (1 = right size)": 0.423,
+				"RMSE (runs per 4,000 balls)": 39.65
+			},
+			"0.85": {
+				"corr": 0.197,
+				"slope of change on credit (1 = right size)": 0.409,
+				"RMSE (runs per 4,000 balls)": 39.82
+			},
+			"0.9": {
+				"corr": 0.199,
+				"slope of change on credit (1 = right size)": 0.392,
+				"RMSE (runs per 4,000 balls)": 40.07
+			},
+			"0.95": {
+				"corr": 0.199,
+				"slope of change on credit (1 = right size)": 0.373,
+				"RMSE (runs per 4,000 balls)": 40.39
+			},
+			"1": {
+				"corr": 0.199,
+				"slope of change on credit (1 = right size)": 0.353,
+				"RMSE (runs per 4,000 balls)": 40.77
+			},
+			"free regression of the change on the raw movers' sums": {
+				"fielders' movers sum (raw)": [
+					0.356,
+					0.162,
+					0.587
+				],
+				"pitchers' movers sum (raw)": [
+					0.022,
+					-0.162,
+					0.215
+				]
+			},
+			"n team pairs": 269,
+			"reliability of carried rates (movers, slope of this year's rate on last year's)": {
+				"fielders": {
+					"n movers": 359,
+					"slope (reliability)": 0.311,
+					"95%": [
+						0.22,
+						0.411
+					]
+				},
+				"pitchers": {
+					"n movers": 166,
+					"slope (reliability)": -0.008,
+					"95%": [
+						-0.132,
+						0.122
+					]
+				}
+			},
+			"phi at which fielders' credit matches the team change (bF / relF)": [
+				1.15,
+				0.5,
+				2.08
+			],
+			"phi at which pitchers' credit matches the team change (1 - bP / relP)": [
+				3.7,
+				-20.12,
+				18.27
+			],
+			"corr at phi 0.9 minus at 0.465 [diff, 95%]": [
+				0.07,
+				-0.023,
+				0.156
+			],
+			"corr at phi 1.0 minus at 0.465 [diff, 95%]": [
+				0.07,
+				-0.038,
+				0.167
+			],
+			"phi with the highest correlation": "0.9"
+		}
+	},
+	"C. follows-the-player team change, Statcast rule 2023->24, 2024->25 (w = fielder weight)": {
+		"0.5": {
+			"corr": -0.059,
+			"slope of change on credit (1 = right size)": -0.09,
+			"RMSE (runs per 4,000 balls)": 39.56
+		},
+		"0.75": {
+			"corr": 0.015,
+			"slope of change on credit (1 = right size)": 0.023,
+			"RMSE (runs per 4,000 balls)": 39.07
+		},
+		"1": {
+			"corr": 0.073,
+			"slope of change on credit (1 = right size)": 0.09,
+			"RMSE (runs per 4,000 balls)": 40.16
+		},
+		"1.25": {
+			"corr": 0.111,
+			"slope of change on credit (1 = right size)": 0.113,
+			"RMSE (runs per 4,000 balls)": 42.7
+		},
+		"1.5": {
+			"corr": 0.134,
+			"slope of change on credit (1 = right size)": 0.114,
+			"RMSE (runs per 4,000 balls)": 46.45
+		},
+		"0": {
+			"corr": -0.169,
+			"slope of change on credit (1 = right size)": -0.206,
+			"RMSE (runs per 4,000 balls)": 44.88
+		},
+		"2": {
+			"corr": 0.16,
+			"slope of change on credit (1 = right size)": 0.099,
+			"RMSE (runs per 4,000 balls)": 56.57
+		},
+		"free regression of the change on the raw movers' sums": {
+			"fielders' movers sum (raw)": [
+				0.244,
+				-0.068,
+				0.608
+			],
+			"pitchers' movers sum (raw)": [
+				-0.281,
+				-0.833,
+				0.308
+			],
+			"fielder play on the pitchers' balls (raw)": [
+				0.112,
+				-0.659,
+				0.772
+			]
+		},
+		"n team pairs": 59
+	}
+}

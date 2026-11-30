@@ -1,0 +1,227 @@
+{
+	"A. split from raw Savant pitches (cells, Savant run values)": {
+		"teams, all games": {
+			"tto": {
+				"n": 90,
+				"SD": 47.38,
+				"repeatable SD": 40.64,
+				"95%": [
+					28.98,
+					49.33
+				]
+			},
+			"contact": {
+				"n": 90,
+				"SD": 17.83,
+				"repeatable SD": 13.57,
+				"95%": [
+					9.53,
+					16.82
+				]
+			},
+			"fielders": {
+				"n": 90,
+				"SD": 18.47,
+				"repeatable SD": 14.93,
+				"95%": [
+					10.9,
+					18.23
+				]
+			},
+			"rest": {
+				"n": 90,
+				"SD": 14.09,
+				"repeatable SD": 8.88,
+				"95%": [
+					4.34,
+					11.88
+				]
+			}
+		},
+		"teams, road games": {
+			"tto": {
+				"n": 90,
+				"SD": 26.03,
+				"repeatable SD": 20.1,
+				"95%": [
+					13.34,
+					24.86
+				]
+			},
+			"contact": {
+				"n": 90,
+				"SD": 11.02,
+				"repeatable SD": 6.35,
+				"95%": [
+					1.59,
+					9.34
+				]
+			},
+			"fielders": {
+				"n": 90,
+				"SD": 8.65,
+				"repeatable SD": 3.68,
+				"95%": [
+					0.0,
+					6.35
+				]
+			},
+			"rest": {
+				"n": 90,
+				"SD": 7.91,
+				"repeatable SD": 0.0,
+				"95%": [
+					0.0,
+					4.3
+				]
+			}
+		},
+		"teams, home games": {
+			"tto": {
+				"n": 90,
+				"SD": 29.17,
+				"repeatable SD": 22.17,
+				"95%": [
+					15.27,
+					27.5
+				]
+			},
+			"contact": {
+				"n": 90,
+				"SD": 11.72,
+				"repeatable SD": 8.27,
+				"95%": [
+					5.22,
+					10.55
+				]
+			},
+			"fielders": {
+				"n": 90,
+				"SD": 14.75,
+				"repeatable SD": 11.61,
+				"95%": [
+					7.93,
+					14.42
+				]
+			},
+			"rest": {
+				"n": 90,
+				"SD": 10.45,
+				"repeatable SD": 6.86,
+				"95%": [
+					2.99,
+					9.24
+				]
+			}
+		},
+		"teams, year to year": {
+			"tto": {
+				"n": 60,
+				"r": 0.506
+			},
+			"contact": {
+				"n": 60,
+				"r": 0.512
+			},
+			"fielders": {
+				"n": 60,
+				"r": 0.504
+			},
+			"rest": {
+				"n": 60,
+				"r": 0.454
+			}
+		},
+		"pitchers 400+ BF": {
+			"tto": {
+				"n": 409,
+				"SD": 11.36,
+				"repeatable SD": 8.32,
+				"95%": [
+					7.06,
+					9.43
+				]
+			},
+			"contact": {
+				"n": 409,
+				"SD": 5.32,
+				"repeatable SD": 3.36,
+				"95%": [
+					2.63,
+					3.96
+				]
+			},
+			"fielders": {
+				"n": 409,
+				"SD": 4.2,
+				"repeatable SD": 1.6,
+				"95%": [
+					0.0,
+					2.45
+				]
+			}
+		},
+		"pitchers 400+ BF, year to year": {
+			"tto": {
+				"n": 162,
+				"r": 0.556
+			},
+			"contact": {
+				"n": 162,
+				"r": 0.437
+			},
+			"fielders": {
+				"n": 162,
+				"r": 0.1
+			}
+		}
+	},
+	"B. Savant fielding runs prevented (outside reference)": {
+		"players, SD per season (all listed)": 4.18,
+		"players, year to year r (stayers)": [
+			1908,
+			0.493
+		],
+		"players, year to year r (changed teams)": [
+			555,
+			0.342
+		],
+		"teams (traded players' rows missing), SD per season": 17.06,
+		"teams, year to year r": [
+			210,
+			0.341
+		]
+	},
+	"C. phi movers test re-coded from war-v2's raw rows": {
+		"pairs <= 2014": {
+			"n": 478,
+			"corr by phi": {
+				"0.0": 0.012,
+				"0.25": 0.037,
+				"0.465": 0.066,
+				"0.75": 0.094,
+				"0.9": 0.099,
+				"1.0": 0.098
+			},
+			"free regression: fielders, pitchers": [
+				0.169,
+				0.011
+			]
+		},
+		"pairs >= 2015": {
+			"n": 269,
+			"corr by phi": {
+				"0.0": 0.006,
+				"0.25": 0.062,
+				"0.465": 0.126,
+				"0.75": 0.187,
+				"0.9": 0.195,
+				"1.0": 0.195
+			},
+			"free regression: fielders, pitchers": [
+				0.351,
+				0.021
+			]
+		}
+	}
+}

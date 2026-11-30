@@ -1,0 +1,79 @@
+{
+	"1a. pitchers 400+ BF 2023-25: runs of each measured piece that stay on the pitcher under v2.2 (Retrosheet rule, phi 0.465)": {
+		"n": 409,
+		"contact": [
+			0.216,
+			0.195,
+			0.238
+		],
+		"direction": [
+			0.493,
+			0.444,
+			0.544
+		],
+		"fielders": [
+			0.549,
+			0.526,
+			0.573
+		],
+		"park": [
+			0.453,
+			0.379,
+			0.524
+		],
+		"detail": [
+			0.557,
+			0.469,
+			0.645
+		],
+		"SD of the fielder play behind him (runs)": 6.0,
+		"SD of his contact (runs)": 5.94
+	},
+	"1b. fielders 2,500+ outs 2023-25: v2.2 ball-in-play credit per run of measured fielder play": {
+		"n": 484,
+		"slope": [
+			0.324,
+			0.288,
+			0.358
+		],
+		"corr": 0.66,
+		"SD v2.2 (runs)": 3.49,
+		"SD measured (runs)": 7.11
+	},
+	"2. phi 0.465 -> 0.9, change in WAR per player-season, 2015-2025 without 2020": {
+		"starters 500+ BF": {
+			"n": 1114,
+			"SD change (wins)": 0.36,
+			"mean change": -0.057,
+			"share over 0.5 wins": 0.167
+		},
+		"relievers 150-499 BF": {
+			"n": 3231,
+			"SD change (wins)": 0.209,
+			"mean change": -0.003,
+			"share over 0.5 wins": 0.022
+		},
+		"fielders 2,500+ outs (not C)": {
+			"n": 1649,
+			"SD change (wins)": 0.358,
+			"mean change": 0.043,
+			"share over 0.5 wins": 0.163
+		},
+		"SS + CF 2,500+ outs": {
+			"n": 514,
+			"SD change (wins)": 0.405,
+			"mean change": 0.061,
+			"share over 0.5 wins": 0.212
+		},
+		"catchers 2,000+ outs": {
+			"n": 266,
+			"SD change (wins)": 0.042,
+			"mean change": -0.0,
+			"share over 0.5 wins": 0.0
+		}
+	},
+	"2b. fielding spread, fielders 2,500+ outs (runs SD): phi 0.465 / 0.9": [
+		4.97,
+		8.21
+	]
+}

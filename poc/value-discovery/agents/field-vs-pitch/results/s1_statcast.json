@@ -1,0 +1,39 @@
+{
+	"balls in play per season": {
+		"2023": 117799,
+		"2024": 118268,
+		"2025": 118669
+	},
+	"2023 team-season SD (runs)": {
+		"contact": 19.52,
+		"direction": 9.22,
+		"fielders": 25.78,
+		"park": 15.66,
+		"detail": 6.9,
+		"total": 41.82
+	},
+	"2024 team-season SD (runs)": {
+		"contact": 23.41,
+		"direction": 7.98,
+		"fielders": 25.97,
+		"park": 15.77,
+		"detail": 7.42,
+		"total": 40.48
+	},
+	"2025 team-season SD (runs)": {
+		"contact": 17.71,
+		"direction": 9.38,
+		"fielders": 26.46,
+		"park": 15.88,
+		"detail": 7.79,
+		"total": 43.29
+	},
+	"2024: player-position sums, 3-season pool vs v2.1's 2-season pool": {
+		"corr": 0.998,
+		"SD of difference (runs)": 0.154
+	},
+	"2025: player-position sums, 3-season pool vs v2.1's 2-season pool": {
+		"corr": 0.9983,
+		"SD of difference (runs)": 0.145
+	}
+}
