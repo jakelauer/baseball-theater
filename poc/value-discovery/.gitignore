@@ -1,0 +1,7 @@
+data/
+scratch/
+__pycache__/
+*.pyc
+*.parquet
+*.log
+agents/*/scratch/
