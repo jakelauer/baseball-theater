@@ -73,7 +73,7 @@ if __name__ == '__main__':
     files = sorted(glob.glob(f'{ROOT}/data/savant_pitch/[0-9][0-9][0-9][0-9].parquet'))
     print('complete seasons:', [os.path.basename(f) for f in files])
     d = pd.concat([load_season(f) for f in files], ignore_index=True)
-    d = umpire_join(d)
+    d = pd.concat([umpire_join(d[d.season == s_]) for s_ in sorted(d.season.unique())], ignore_index=True)  # team codes change between seasons (OAK -> ATH)
     d = d.dropna(subset=['umphome'])
     for c in ['batter', 'pitcher', 'fielder_2']:
         d[c] = d[c].astype(np.int64)

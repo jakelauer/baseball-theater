@@ -17,7 +17,7 @@ Switches (defaults = the prior study's carried-forward version, `war_seq` with p
   bip      "team"     pitcher/fielder split of the ball-in-play result beyond type:
                       "team" = prior as coded (pitcher gives up phi x his balls x the TEAM's average result);
                       "play" = pitcher gives up phi x the result on HIS OWN balls; "type" = same with shares
-                      by batted-ball type; "statcast" = 2025: fielders get fielder play in full per ball
+                      by batted-ball type; "statcast" = 2024-25: fielders get fielder play in full per ball
                       (park-adjusted), pitcher keeps the rest; other seasons fall back to "play"
   wp_c     0.0        share of wild-pitch value charged to the catcher (passed balls stay his); v2 0.5
   framing  False      2025 only, provisional: zone-model's catcher term, taken from his pitchers pitch by pitch
@@ -36,7 +36,8 @@ DH_ADJ, DH_PA = -17.5, 700.0
 REP_PER_TEAM_GAME = 1000.0 / 4860.0
 REP_WINPCT = 1000.0 / 4860.0  # per team-game; a replacement team is .500 - this = .2942
 PHI_TYPE = {"G": 0.71, "F": 0.59, "L": 0.57, "O": 0.89}  # play-validate-bip per-ball shares (adv-bip: these measure chance, see RESULT.md)
-SC_YEAR = 2025
+SC_YEARS = (2024, 2025)  # seasons with the Statcast ball-in-play rule available
+FR_YEAR = 2025  # season with zone-model's framing term
 
 V1 = dict(sched=True, calib="v1", rep="pa", dpfix=False, s=1.0, bip="team", wp_c=0.0, framing=False)
 STEPS = [
@@ -49,8 +50,8 @@ STEPS = [
 	("d1 + half of wild pitches to the catcher  = v2", dict(wp_c=0.5)),
 ]
 EXTRA = [
-	("v2 + Statcast ball-in-play rule (2025)", dict(bip="statcast")),
-	("v2 + Statcast rule + framing (2025, provisional)", dict(bip="statcast", framing=True)),
+	("v2 + Statcast ball-in-play rule (2024-25)", dict(bip="statcast")),
+	("v2 + Statcast rule + framing (2025)", dict(bip="statcast", framing=True)),
 	("v2 with by-type shares instead (not adopted)", dict(bip="type")),
 ]
 
@@ -104,13 +105,17 @@ class Rows:
 		pit["rep_pa"] = 1000 * (1 - REP_SHARE_POS) * pit.season.map(gshare) * pit.raw_p / pit.season.map(fp.groupby("season").raw_p.sum())
 		bat["rep_game"] = REP_PER_TEAM_GAME * REP_SHARE_POS * bat.rep_gshare
 		pit["rep_game"] = REP_PER_TEAM_GAME * (1 - REP_SHARE_POS) * pit.rep_gshare
-		# Statcast and framing rows (2025)
+		# Statcast and framing rows
 		K = ["gid", "team", "player"]
-		for name, tab, on, cols in (("sc_pit", "pit", K, ["sc_give", "sc_n"]), ("fr_pit", "pit", K, ["fr_give"]), ("fr_cat", "fld", K + ["pos"], ["fr_cat"])):
-			f = SCR / f"{name}_{SC_YEAR}.parquet"
+
+		def read(name: str, years: tuple[int, ...]) -> pd.DataFrame | None:
+			fs = [SCR / f"{name}_{y}.parquet" for y in years if (SCR / f"{name}_{y}.parquet").exists()]
+			return pd.concat([pd.read_parquet(f) for f in fs], ignore_index=True) if fs else None
+
+		for name, tab, on, cols, yrs in (("sc_pit", "pit", K, ["sc_give", "sc_n"], SC_YEARS), ("fr_pit", "pit", K, ["fr_give"], (FR_YEAR,)), ("fr_cat", "fld", K + ["pos"], ["fr_cat"], (FR_YEAR,))):
 			t = getattr(self, tab)
-			if f.exists():
-				x = pd.read_parquet(f)
+			x = read(name, yrs)
+			if x is not None:
 				if name == "fr_cat":
 					x["pos"] = 2
 				n0 = len(t)
@@ -120,9 +125,9 @@ class Rows:
 			else:
 				for c in cols:
 					t[c] = np.nan
-		f = SCR / f"sc_fld_{SC_YEAR}.parquet"
-		if f.exists():
-			x = pd.read_parquet(f)
+		x = read("sc_fld", SC_YEARS)
+		self.sc_seasons = tuple(y for y in SC_YEARS if (SCR / f"sc_fld_{y}.parquet").exists())
+		if x is not None:
 			own = x[x.pos == 1].rename(columns={"sc_fld": "sc_own"})[K + ["sc_own"]]
 			n0 = len(self.pit)
 			self.pit = self.pit.merge(own, on=K, how="left")
@@ -130,7 +135,7 @@ class Rows:
 			n0 = len(self.fld)
 			self.fld = self.fld.merge(x[x.pos > 1], on=K + ["pos"], how="left")
 			assert len(self.fld) == n0
-			self.sc_unplaced = float(x.sc_fld.sum() - self.pit.sc_own.sum() - self.fld.sc_fld.sum()) if (seasons is None or SC_YEAR in seasons) else 0.0
+			self.sc_unplaced = float(x.sc_fld.sum() - self.pit.sc_own.sum() - self.fld.sc_fld.sum()) if seasons is None else 0.0
 		else:
 			self.pit["sc_own"] = np.nan
 			self.fld["sc_fld"] = np.nan
@@ -161,7 +166,7 @@ def build(R: Rows, cfg: dict, by: tuple[str, ...] = ("season", "team", "player")
 	o_run = s * bat.c_br_pa + bat.c_br_np + bat.c_br_alone + (0.0 if cfg["dpfix"] else bat.c_br_dp)
 	off = o_bat + o_dp + o_advb + o_run
 	# ---- pitching
-	is_sc_p = (pit.season == SC_YEAR).to_numpy() & sc
+	is_sc_p = pit.season.isin(R.sc_seasons).to_numpy() & sc
 	mode = "play" if sc else cfg["bip"]
 	if mode == "team":
 		give = phi * pit.bip * pit.t_rate
@@ -174,7 +179,7 @@ def build(R: Rows, cfg: dict, by: tuple[str, ...] = ("season", "team", "player")
 	p_fr = pit.fr_give if cfg["framing"] else 0.0
 	pitv = pit.lw_def_raa + (pit.sched if cfg["sched"] else 0.0) - give + p_own - cfg["wp_c"] * pit.c_wp - p_fr
 	# ---- fielding
-	is_sc_f = (fld.season == SC_YEAR).to_numpy() & sc
+	is_sc_f = fld.season.isin(R.sc_seasons).to_numpy() & sc
 	rng = phi * (fld.tz_adj + fld.slack)
 	if mode == "type":
 		rng = rng + (fld._pool_type - phi * fld._t_res) * fld.type_extra_unit

@@ -76,3 +76,21 @@ for k, (cv, oldrep) in conv.items():
 	res[k] = r
 	print(f"{k:72s} {r['slope_pre']:.3f}       {r['slope_post']:.3f} ({lo:.3f}, {hi:.3f})   {r['rmse_real']:.2f}       {r['rmse_neutral']:.2f}    [pre: real {r['rmse_real_pre']:.2f} neutral {r['rmse_neutral_pre']:.2f}; neutral-on-pred slope post {r['slope_neutral_post']:.3f}]")
 json.dump(res, open(HERE / "results" / "war_conv.json", "w"), indent=1, default=float)
+
+# paired bootstrap (same resampled team-seasons) of the held-out slope gain from the shape factor
+pa_ = (k3 * d.C).to_numpy()
+pb_ = (k3 * d.f * d.C).to_numpy()
+y = d.wd.to_numpy()
+ip = np.where(post)[0]
+gain = [sl(pb_[i], y[i]) - sl(pa_[i], y[i]) for i in (RNG.choice(ip, len(ip)) for _ in range(2000))]
+# the factor has one value per season, so also resample whole seasons
+ys = sorted(set(season[post]))
+idx = {s: np.where(season == s)[0] for s in ys}
+gain_s = []
+for _ in range(2000):
+	i = np.concatenate([idx[s] for s in RNG.choice(ys, len(ys))])
+	gain_s.append(sl(pb_[i], y[i]) - sl(pa_[i], y[i]))
+print("\nheld-out slope gain from the shape factor: %.3f; team-season bootstrap (%.3f, %.3f); whole-season bootstrap (%.3f, %.3f)" % (
+	sl(pb_[post], y[post]) - sl(pa_[post], y[post]), *np.percentile(gain, [2.5, 97.5]), *np.percentile(gain_s, [2.5, 97.5])))
+res["gain"] = dict(point=sl(pb_[post], y[post]) - sl(pa_[post], y[post]), ci_team=list(np.percentile(gain, [2.5, 97.5])), ci_season=list(np.percentile(gain_s, [2.5, 97.5])))
+json.dump(res, open(HERE / "results" / "war_conv.json", "w"), indent=1, default=float)

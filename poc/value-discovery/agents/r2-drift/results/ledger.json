@@ -1,0 +1,275 @@
+{
+ "n_pa": 182284,
+ "identity_err": [
+  2.220446049250313e-16,
+  2.220446049250313e-16
+ ],
+ "count_table": [
+  {
+   "index": "0-0",
+   "V_count": -0.0014,
+   "bip_mean_x": 0.0553,
+   "n_bip": 21070,
+   "count_in_contact": 0.015
+  },
+  {
+   "index": "0-1",
+   "V_count": -0.0411,
+   "bip_mean_x": 0.0298,
+   "n_bip": 16094,
+   "count_in_contact": -0.0105
+  },
+  {
+   "index": "0-2",
+   "V_count": -0.0959,
+   "bip_mean_x": 0.0112,
+   "n_bip": 8268,
+   "count_in_contact": -0.029
+  },
+  {
+   "index": "1-0",
+   "V_count": 0.0322,
+   "bip_mean_x": 0.0526,
+   "n_bip": 10926,
+   "count_in_contact": 0.0123
+  },
+  {
+   "index": "1-1",
+   "V_count": -0.0166,
+   "bip_mean_x": 0.0411,
+   "n_bip": 14312,
+   "count_in_contact": 0.0009
+  },
+  {
+   "index": "1-2",
+   "V_count": -0.0788,
+   "bip_mean_x": 0.0171,
+   "n_bip": 14119,
+   "count_in_contact": -0.0231
+  },
+  {
+   "index": "2-0",
+   "V_count": 0.0937,
+   "bip_mean_x": 0.0775,
+   "n_bip": 3734,
+   "count_in_contact": 0.0372
+  },
+  {
+   "index": "2-1",
+   "V_count": 0.0328,
+   "bip_mean_x": 0.0529,
+   "n_bip": 8289,
+   "count_in_contact": 0.0126
+  },
+  {
+   "index": "2-2",
+   "V_count": -0.0411,
+   "bip_mean_x": 0.0238,
+   "n_bip": 14283,
+   "count_in_contact": -0.0164
+  },
+  {
+   "index": "3-0",
+   "V_count": 0.1991,
+   "bip_mean_x": 0.1341,
+   "n_bip": 262,
+   "count_in_contact": 0.0939
+  },
+  {
+   "index": "3-1",
+   "V_count": 0.1373,
+   "bip_mean_x": 0.0841,
+   "n_bip": 3258,
+   "count_in_contact": 0.0438
+  },
+  {
+   "index": "3-2",
+   "V_count": 0.0508,
+   "bip_mean_x": 0.0494,
+   "n_bip": 10273,
+   "count_in_contact": 0.0091
+  }
+ ],
+ "xbar": 0.040250631803806954,
+ "pitchers": {
+  "n": 186,
+  "sd": {
+   "battle": 3.5,
+   "inplay_c": 6.05,
+   "contact_c": 7.35,
+   "field": 8.25,
+   "nobip": 7.65,
+   "naive_contact": 7.4,
+   "count_in_contact": 0.57,
+   "dup": 6.1,
+   "dup_c": 1.76
+  },
+  "league_sum": {
+   "battle": -1690.2,
+   "inplay_c": 6450.0,
+   "contact_c": -0.0,
+   "field": -72.0,
+   "nobip": -4687.8,
+   "naive_contact": -1.1,
+   "count_in_contact": -1.1,
+   "dup": -6451.1
+  },
+  "r_dup_battle": 0.677,
+  "r_countincontact_battle": 0.591,
+  "share_var_naive_from_count": 0.009,
+  "max_abs_dup": 5.2,
+  "p95_abs_dup": 3.6,
+  "odd_even_r_per_ball": {
+   "naive_contact": [
+    0.253,
+    0.102,
+    0.396
+   ],
+   "contact_c": [
+    0.248,
+    0.097,
+    0.387
+   ],
+   "count_in_contact": [
+    0.413,
+    0.278,
+    0.53
+   ]
+  },
+  "n_rel": 158
+ },
+ "batters": {
+  "n": 277,
+  "sd": {
+   "battle": 3.44,
+   "inplay_c": 4.88,
+   "contact_c": 15.2,
+   "field": 8.0,
+   "nobip": 6.73,
+   "naive_contact": 15.54,
+   "count_in_contact": 0.72,
+   "dup": 5.12,
+   "dup_c": 2.01
+  },
+  "league_sum": {
+   "battle": -1690.2,
+   "inplay_c": 6450.0,
+   "contact_c": -0.0,
+   "field": -72.0,
+   "nobip": -4687.8,
+   "naive_contact": -1.1,
+   "count_in_contact": -1.1,
+   "dup": -6451.1
+  },
+  "r_dup_battle": 0.746,
+  "r_countincontact_battle": 0.564,
+  "share_var_naive_from_count": 0.023,
+  "max_abs_dup": 8.1,
+  "p95_abs_dup": 4.1,
+  "odd_even_r_per_ball": {
+   "naive_contact": [
+    0.712,
+    0.64,
+    0.774
+   ],
+   "contact_c": [
+    0.703,
+    0.626,
+    0.763
+   ],
+   "count_in_contact": [
+    0.608,
+    0.519,
+    0.687
+   ]
+  },
+  "n_rel": 266
+ },
+ "framing_seam": {
+  "n": 367618,
+  "max_err": 0.2704206848615235,
+  "share_bad": 5.440430011588116e-06,
+  "price_32": 0.5821172946522024,
+  "price_00": 0.07328959676060852
+ },
+ "shares": {
+  "battle_var_call": 263.1667655539955,
+  "n_take_nonfinal": 343435,
+  "n_take_final": 24183,
+  "call_abs_nonfinal": 3931.985815009068,
+  "call_abs_final": 1161.099697289646
+ },
+ "catchers": {
+  "same_pitcher": {
+   "n": 50,
+   "sd": {
+    "battle": 4.84,
+    "call_nf": 3.17,
+    "loc_nf": 4.85,
+    "rest": 2.27,
+    "call_f": 2.34,
+    "zm_framing": 4.77
+   },
+   "r_battle_zm": [
+    0.232,
+    -0.21,
+    0.58
+   ],
+   "slope_battle_on_zm": [
+    0.235,
+    -0.234,
+    0.551
+   ],
+   "var_share_of_battle": {
+    "call_nf": 0.2,
+    "loc_nf": 0.716,
+    "rest": 0.084
+   },
+   "r_call_nf_zm": 0.796,
+   "r_call_all_zm": 0.796,
+   "slope_call_all_on_zm": 0.82,
+   "r_rest_zm": 0.065,
+   "r_loc_zm": -0.32,
+   "r_battle_minus_call_zm": -0.285,
+   "odd_even_r": {
+    "battle": 0.279,
+    "call_nf": 0.344,
+    "loc_nf": 0.284,
+    "rest": -0.108
+   },
+   "n_odd_even": 48
+  },
+  "joint": {
+   "n": 50,
+   "sd": {
+    "battle": 5.71,
+    "call_nf": 4.05,
+    "loc_nf": 5.82,
+    "rest": 2.37,
+    "call_f": 2.25,
+    "zm_framing": 4.77
+   },
+   "r_battle_zm": [
+    0.372,
+    -0.001,
+    0.641
+   ],
+   "slope_battle_on_zm": [
+    0.445,
+    -0.001,
+    0.753
+   ],
+   "var_share_of_battle": {
+    "call_nf": 0.178,
+    "loc_nf": 0.786,
+    "rest": 0.036
+   },
+   "r_call_nf_zm": 0.94,
+   "r_call_all_zm": 0.962,
+   "slope_call_all_on_zm": 1.134,
+   "r_rest_zm": -0.299,
+   "r_loc_zm": -0.167,
+   "r_battle_minus_call_zm": -0.275
+  }
+ }
+}

@@ -1,8 +1,7 @@
-"""WAR v2, stage 3: the Statcast-era pieces (2025 only, the one season with Savant pitch data).
+"""WAR v2, stage 3: the Statcast-era pieces (2024 and 2025, the seasons with complete Savant pitch data).
 
-(1) Ball-in-play rule. Reuses play-validate-bip's cross-fitted stage table
-    (agents/play-validate-bip/scratch/stages_2025.parquet, built by its 01_join.py and
-    03_stages.py; if it is missing, run those two scripts first). For every tracked ball that
+(1) Ball-in-play rule. Uses play-validate-bip's cross-fitted stage table, built by its own
+    code into this folder's scratch by s3a_stages.py (run that first). For every tracked ball that
     stayed in the park:
         fielder play  RF = (out made - chance of an out) x (value of a hit - value of an out)
     Fielders get RF, allocated by play-validate-bip's variant B (`fielder_long` in its
@@ -12,18 +11,17 @@
     hit detail (play-validate-bip's "physics-2"). Following adv-bip, the park part of RF is
     taken out of the fielders first (rate per ball measured on VISITING defences only, shrunk);
     it stays with the pitcher, whose run-park term already covers the park, so the park is
-    still booked once.
+    still booked once. Park rates are per season (one season of visitors each).
     Conserving per ball: fielders' credit + pitcher's give-up = 0.
 
-(2) Framing (provisional). Uses zone-model's joint model output (agents/zone-model/scratch/
+(2) Framing (2025 only; zone-model had fitted only 2025). Uses zone-model's joint model output (agents/zone-model/scratch/
     catcher_2025.parquet, taken.parquet): each catcher's runs from called strikes, with umpire,
     pitcher and batter effects already separated. The catcher gets his rate on every taken pitch
     he received; the pitcher who threw that pitch gives up the same amount. Zero-sum per pitch.
-    The umpire part is not booked (zone-model's team net is 0.3 runs SD). zone-model had not
-    written its RESULT.md when this was built, so this is a switch outside v2 proper.
+    The umpire part is not booked (zone-model's team net is 0.3 runs SD).
 
 Run from the worktree root:  python3 -I poc/value-discovery/agents/war-v2/s3_statcast.py
-Writes scratch/sc_fld_2025.parquet, sc_pit_2025.parquet, fr_cat_2025.parquet, fr_pit_2025.parquet.
+Writes scratch/sc_fld_<season>.parquet, sc_pit_<season>.parquet, fr_cat_2025.parquet, fr_pit_2025.parquet.
 """
 from __future__ import annotations
 
@@ -37,11 +35,15 @@ HERE = pathlib.Path(__file__).resolve().parent
 AG = HERE.parent
 WAR = pathlib.Path("/home/user/baseball-theater/.claude/worktrees/poc-war-research/poc/war/data")
 SCR = HERE / "scratch"
-YEAR = 2025
+YEARS = (2024, 2025)
+YEAR = 2025  # framing season
 
 
-def bip() -> None:
-	d = pd.read_parquet(AG / "play-validate-bip" / "scratch" / f"stages_{YEAR}.parquet")
+def bip(year: int) -> None:
+	f = SCR / f"stages_{year}.parquet"
+	if not f.exists():
+		f = AG / "play-validate-bip" / "scratch" / f"stages_{year}.parquet"
+	d = pd.read_parquet(f)
 	d = d[d.inpark].reset_index(drop=True)
 	delta = (d.vh - d.vo).to_numpy()
 	made = d.made.to_numpy().astype(float)
@@ -71,7 +73,7 @@ def bip() -> None:
 	grand = float(rf[vis].mean())
 	tau2 = max(float(np.var(g["mean"])) - float((s2 / g["size"]).mean()), 0.0)
 	rate = grand + (g["mean"] - grand) * tau2 / (tau2 + s2 / g["size"])
-	print("park part of fielder play, per ball: true SD %.4f runs (chance alone %.4f); most hurt %s, most helped %s" % (tau2 ** 0.5, float((s2 / g["size"]).mean()) ** 0.5, rate.idxmin(), rate.idxmax()))
+	print(year, "park part of fielder play, per ball: true SD %.4f runs (chance alone %.4f); most hurt %s, most helped %s" % (tau2 ** 0.5, float((s2 / g["size"]).mean()) ** 0.5, rate.idxmin(), rate.idxmax()))
 	park = pd.Series(home).map(rate).fillna(grand).to_numpy()
 	adj = rf - park
 	adj -= adj.mean()  # league-centred, so fielders sum to zero over the season
@@ -84,9 +86,9 @@ def bip() -> None:
 		who = d.pitcher if j == 1 else d[f"f{j}"]
 		parts.append(pd.DataFrame({"gid": d.gid, "team": d.pitteam, "player": who, "pos": j, "sc_fld": credB[:, j - 1]}))
 	fl = pd.concat(parts).groupby(["gid", "team", "player", "pos"], sort=False).sc_fld.sum().reset_index()
-	fl.to_parquet(SCR / f"sc_fld_{YEAR}.parquet", index=False)
+	fl.to_parquet(SCR / f"sc_fld_{year}.parquet", index=False)
 	pt = pd.DataFrame({"gid": d.gid, "team": d.pitteam, "player": d.pitcher, "sc_give": adj, "sc_n": 1}).groupby(["gid", "team", "player"], sort=False).sum().reset_index()
-	pt.to_parquet(SCR / f"sc_pit_{YEAR}.parquet", index=False)
+	pt.to_parquet(SCR / f"sc_pit_{year}.parquet", index=False)
 	print("balls %d; fielders' total %.3f; pitchers' give-up total %.3f" % (len(d), fl.sc_fld.sum(), pt.sc_give.sum()))
 
 
@@ -134,5 +136,6 @@ def framing() -> None:
 
 
 if __name__ == "__main__":
-	bip()
+	for y in YEARS:
+		bip(y)
 	framing()

@@ -1,0 +1,141 @@
+board,end,rank,player,mlbam,runs,pitches
+batter runs from the eye (opponent-adjusted),top,1,Aaron Judge,592450,21.7,2882
+batter runs from the eye (opponent-adjusted),top,2,George Springer,543807,18.5,2296
+batter runs from the eye (opponent-adjusted),top,3,Andrew McCutchen,457705,15.5,2162
+batter runs from the eye (opponent-adjusted),top,4,Juan Soto,665742,12.3,2956
+batter runs from the eye (opponent-adjusted),top,5,William Contreras,661388,12.3,2677
+batter runs from the eye (opponent-adjusted),top,6,Gleyber Torres,650402,12.1,2809
+batter runs from the eye (opponent-adjusted),top,7,Dylan Moore,664238,11.5,1803
+batter runs from the eye (opponent-adjusted),top,8,Taylor Ward,621493,10.9,2592
+batter runs from the eye (opponent-adjusted),top,9,Jesse Winker,608385,10.6,2060
+batter runs from the eye (opponent-adjusted),top,10,Mookie Betts,605141,10.4,2046
+batter runs from the eye (opponent-adjusted),bottom,1,Ezequiel Tovar,678662,-19.3,2523
+batter runs from the eye (opponent-adjusted),bottom,2,Anthony Santander,623993,-17.6,2738
+batter runs from the eye (opponent-adjusted),bottom,3,José Altuve,514888,-16.7,2450
+batter runs from the eye (opponent-adjusted),bottom,4,Ceddanne Rafaela,678882,-16.0,2069
+batter runs from the eye (opponent-adjusted),bottom,5,Salvador Pérez,521692,-15.8,2298
+batter runs from the eye (opponent-adjusted),bottom,6,Yainer Diaz,673237,-14.5,2119
+batter runs from the eye (opponent-adjusted),bottom,7,Keibert Ruiz,660688,-12.9,1658
+batter runs from the eye (opponent-adjusted),bottom,8,José Caballero,676609,-12.0,1893
+batter runs from the eye (opponent-adjusted),bottom,9,Luis Arráez,650333,-11.6,2416
+batter runs from the eye (opponent-adjusted),bottom,10,Harrison Bader,664056,-11.3,1647
+batter runs from the bat (opponent-adjusted),top,1,Juan Soto,665742,48.3,2956
+batter runs from the bat (opponent-adjusted),top,2,Bobby Witt,677951,47.2,2595
+batter runs from the bat (opponent-adjusted),top,3,Marcell Ozuna,542303,47.1,2871
+batter runs from the bat (opponent-adjusted),top,4,Yordan Álvarez,670541,45.5,2262
+batter runs from the bat (opponent-adjusted),top,5,Shohei Ohtani,660271,42.6,2838
+batter runs from the bat (opponent-adjusted),top,6,Vladimir Guerrero,665489,40.1,2592
+batter runs from the bat (opponent-adjusted),top,7,Aaron Judge,592450,37.9,2882
+batter runs from the bat (opponent-adjusted),top,8,Salvador Pérez,521692,34.0,2298
+batter runs from the bat (opponent-adjusted),top,9,Jackson Merrill,701538,33.5,2210
+batter runs from the bat (opponent-adjusted),top,10,Brent Rooker,667670,29.1,2376
+batter runs from the bat (opponent-adjusted),bottom,1,Zack Gelof,680869,-24.2,2053
+batter runs from the bat (opponent-adjusted),bottom,2,Nicky Lopez,670032,-24.0,1620
+batter runs from the bat (opponent-adjusted),bottom,3,Will Benson,666181,-23.3,1656
+batter runs from the bat (opponent-adjusted),bottom,4,Orlando Arcia,606115,-20.0,2329
+batter runs from the bat (opponent-adjusted),bottom,5,Brayan Rocchio,677587,-19.7,1666
+batter runs from the bat (opponent-adjusted),bottom,6,Bo Naylor,666310,-17.2,1617
+batter runs from the bat (opponent-adjusted),bottom,7,Mitch Garver,641598,-16.7,1812
+batter runs from the bat (opponent-adjusted),bottom,8,Blake Perkins,663368,-16.6,1734
+batter runs from the bat (opponent-adjusted),bottom,9,Daulton Varsho,662139,-16.2,2039
+batter runs from the bat (opponent-adjusted),bottom,10,Kyle Isbel,664728,-13.7,1582
+batter pitched-around runs,top,1,Juan Soto,665742,10.2,2956
+batter pitched-around runs,top,2,Anthony Santander,623993,8.1,2738
+batter pitched-around runs,top,3,Bryce Harper,547180,6.7,2464
+batter pitched-around runs,top,4,Bryan Reynolds,668804,5.7,2604
+batter pitched-around runs,top,5,Corbin Carroll,682998,5.3,2648
+batter pitched-around runs,top,6,Matt Olson,621566,5.0,2946
+batter pitched-around runs,top,7,Michael Busch,683737,4.5,2363
+batter pitched-around runs,top,8,Brayan Rocchio,677587,4.4,1666
+batter pitched-around runs,top,9,Josh Naylor,647304,4.4,2275
+batter pitched-around runs,top,10,José Altuve,514888,4.3,2450
+batter pitched-around runs,bottom,1,Xander Bogaerts,593428,-5.0,1791
+batter pitched-around runs,bottom,2,Anthony Volpe,683011,-4.8,2789
+batter pitched-around runs,bottom,3,Matt Vierling,663837,-4.7,2289
+batter pitched-around runs,bottom,4,Maikel García,672580,-4.6,2356
+batter pitched-around runs,bottom,5,Jared Triolo,669707,-4.4,1762
+batter pitched-around runs,bottom,6,Paul Goldschmidt,502671,-4.3,2708
+batter pitched-around runs,bottom,7,Masyn Winn,691026,-4.2,2548
+batter pitched-around runs,bottom,8,Jonathan India,663697,-4.2,2648
+batter pitched-around runs,bottom,9,Yandy Díaz,650490,-4.1,2459
+batter pitched-around runs,bottom,10,Alex Verdugo,657077,-4.0,2342
+pitcher runs from location,top,1,Miles Mikolas,571945,16.0,2700
+pitcher runs from location,top,2,Erick Fedde,607200,14.9,2889
+pitcher runs from location,top,3,George Kirby,669923,13.6,2962
+pitcher runs from location,top,4,Joe Ryan,657746,12.8,2103
+pitcher runs from location,top,5,Austin Gomber,596295,12.7,2621
+pitcher runs from location,top,6,Aaron Nola,605400,12.0,3181
+pitcher runs from location,top,7,Jameson Taillon,592791,11.8,2483
+pitcher runs from location,top,8,Zach Eflin,621107,11.3,2444
+pitcher runs from location,top,9,Bryce Miller,682243,10.6,2741
+pitcher runs from location,top,10,Brandon Pfaadt,694297,10.6,2788
+pitcher runs from location,bottom,1,Edward Cabrera,665795,-9.4,1725
+pitcher runs from location,bottom,2,Luis Gil,661563,-7.7,2661
+pitcher runs from location,bottom,3,Carlos Rodón,607074,-7.0,3089
+pitcher runs from location,bottom,4,Hunter Greene,668881,-6.5,2563
+pitcher runs from location,bottom,5,Jordan Hicks,663855,-6.3,1958
+pitcher runs from location,bottom,6,José Soriano,667755,-5.1,1735
+pitcher runs from location,bottom,7,David Peterson,656849,-4.9,1869
+pitcher runs from location,bottom,8,Alec Marsh,679525,-4.6,2154
+pitcher runs from location,bottom,9,Taj Bradley,671737,-4.5,2294
+pitcher runs from location,bottom,10,Jordan Montgomery,656756,-4.4,1926
+pitcher deception runs (bad swing decisions induced),top,1,Sonny Gray,543243,7.1,2474
+pitcher deception runs (bad swing decisions induced),top,2,Mike King,650633,7.0,2889
+pitcher deception runs (bad swing decisions induced),top,3,Carlos Rodón,607074,5.7,3089
+pitcher deception runs (bad swing decisions induced),top,4,Zac Gallen,668678,5.6,2506
+pitcher deception runs (bad swing decisions induced),top,5,José Berríos,621244,5.2,2904
+pitcher deception runs (bad swing decisions induced),top,6,Taj Bradley,671737,5.1,2294
+pitcher deception runs (bad swing decisions induced),top,7,Logan Webb,657277,5.0,3188
+pitcher deception runs (bad swing decisions induced),top,8,Chris Sale,519242,4.8,2810
+pitcher deception runs (bad swing decisions induced),top,9,Aaron Nola,605400,4.6,3181
+pitcher deception runs (bad swing decisions induced),top,10,Nick Pivetta,601713,4.6,2384
+pitcher deception runs (bad swing decisions induced),bottom,1,Erick Fedde,607200,-9.1,2889
+pitcher deception runs (bad swing decisions induced),bottom,2,Austin Gomber,596295,-6.7,2621
+pitcher deception runs (bad swing decisions induced),bottom,3,Matt Waldron,663362,-5.5,2449
+pitcher deception runs (bad swing decisions induced),bottom,4,Cal Quantrill,615698,-5.0,2628
+pitcher deception runs (bad swing decisions induced),bottom,5,Joey Estes,683155,-4.9,2027
+pitcher deception runs (bad swing decisions induced),bottom,6,Colin Rea,607067,-4.9,2648
+pitcher deception runs (bad swing decisions induced),bottom,7,Kevin Gausman,592332,-4.8,2863
+pitcher deception runs (bad swing decisions induced),bottom,8,Martín Pérez,527048,-4.7,2199
+pitcher deception runs (bad swing decisions induced),bottom,9,Ben Lively,594902,-4.7,2400
+pitcher deception runs (bad swing decisions induced),bottom,10,JP Sears,676664,-4.7,2855
+pitcher contact-suppression runs,top,1,Tarik Skubal,669373,20.0,2833
+pitcher contact-suppression runs,top,2,Cole Ragans,666142,18.4,3114
+pitcher contact-suppression runs,top,3,Hunter Greene,668881,18.4,2563
+pitcher contact-suppression runs,top,4,Justin Steele,657006,15.7,2046
+pitcher contact-suppression runs,top,5,Zack Wheeler,554430,13.9,3130
+pitcher contact-suppression runs,top,6,Paul Skenes,694973,13.0,2124
+pitcher contact-suppression runs,top,7,Tyler Glasnow,607192,12.9,2003
+pitcher contact-suppression runs,top,8,Chris Sale,519242,12.8,2810
+pitcher contact-suppression runs,top,9,Framber Valdez,664285,12.8,2593
+pitcher contact-suppression runs,top,10,Luis Gil,661563,12.6,2661
+pitcher contact-suppression runs,bottom,1,Patrick Corbin,571578,-15.1,2877
+pitcher contact-suppression runs,bottom,2,Logan Webb,657277,-14.6,3188
+pitcher contact-suppression runs,bottom,3,José Berríos,621244,-14.5,2904
+pitcher contact-suppression runs,bottom,4,Cole Irvin,608344,-14.5,1760
+pitcher contact-suppression runs,bottom,5,Kyle Gibson,502043,-13.2,2764
+pitcher contact-suppression runs,bottom,6,Miles Mikolas,571945,-12.6,2700
+pitcher contact-suppression runs,bottom,7,Austin Gomber,596295,-11.6,2621
+pitcher contact-suppression runs,bottom,8,Kenta Maeda,628317,-11.4,1956
+pitcher contact-suppression runs,bottom,9,Tyler Alexander,641302,-11.4,1668
+pitcher contact-suppression runs,bottom,10,Randy Vásquez,681190,-11.1,1677
+catcher framing runs,top,1,Patrick Bailey,672275,20.6,15096
+catcher framing runs,top,2,Cal Raleigh,663728,16.2,17394
+catcher framing runs,top,3,Jake Rogers,668670,10.4,11859
+catcher framing runs,top,4,Alejandro Kirk,672386,10.0,12293
+catcher framing runs,top,5,Christian Vázquez,543877,9.0,11982
+catcher framing runs,top,6,Bo Naylor,666310,7.6,14665
+catcher framing runs,top,7,Salvador Pérez,521692,6.7,12512
+catcher framing runs,top,8,Austin Hedges,595978,6.6,6552
+catcher framing runs,top,9,Francisco Álvarez,682626,5.5,11991
+catcher framing runs,top,10,Jose Trevino,624431,5.1,9406
+catcher framing runs,bottom,1,Will Smith,669257,-8.8,17072
+catcher framing runs,bottom,2,Shea Langeliers,669127,-8.5,18161
+catcher framing runs,bottom,3,Luis Campusano,669134,-8.5,11176
+catcher framing runs,bottom,4,Danny Jansen,643376,-8.0,10831
+catcher framing runs,bottom,5,Jacob Stallings,607732,-7.9,10424
+catcher framing runs,bottom,6,Yainer Diaz,673237,-6.6,14899
+catcher framing runs,bottom,7,Logan O'Hoppe,681351,-6.5,17789
+catcher framing runs,bottom,8,Tyler Stephenson,663886,-6.2,16568
+catcher framing runs,bottom,9,Christian Bethancourt,542194,-6.2,6461
+catcher framing runs,bottom,10,Korey Lee,686676,-5.8,14689

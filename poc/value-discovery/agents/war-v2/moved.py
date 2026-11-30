@@ -9,8 +9,8 @@ separates two things that are easy to confuse:
     and for 2025 the Statcast ball-in-play rule and provisional framing): move runs between
     teammates and leave every team total exactly where it was.
 
-For Statcast seasons (2025) "v2" means v2 with the Statcast ball-in-play rule; the
-Retrosheet-only v2 is shown beside it.
+For Statcast seasons (2025) "v2" means v2 with the Statcast ball-in-play rule and the
+framing term; the Retrosheet-only v2 and the no-framing version are shown beside it.
 
 Run from the worktree root:  python3 poc/value-discovery/agents/war-v2/moved.py
 Writes results/moved_summary.csv, results/moved_2025_top_bottom10.csv, results/moved.json.
@@ -68,6 +68,8 @@ def main() -> None:
 		# credit rules of v2 on v1's calibration: isolates the moves between teammates
 		"credit": {**V2, "calib": "v1", "rep": "pa"},
 		"credit_sc": {**V2, "calib": "v1", "rep": "pa", "bip": "statcast"},
+		"credit_scfr": {**V2, "calib": "v1", "rep": "pa", "bip": "statcast", "framing": True},
+		"only_run75": {**V1, "dpfix": True, "s": 0.75},
 		# one seam at a time on v1's calibration (each is a pure move; b0 also removes the double booking)
 		"only_dp": {**V1, "dpfix": True},
 		"only_run": {**V1, "dpfix": True, "s": 0.45},
@@ -95,6 +97,7 @@ def main() -> None:
 	d["calibration"] = war.only_calib - war.v1
 	d["dp_runs"] = raa.only_dp - raa.v1
 	d["runner_share_runs"] = raa.only_run - raa.only_dp
+	d["runner_share_0.75_runs"] = raa.only_run75 - raa.only_dp
 	d["bip_runs"] = raa.only_bip - raa.v1
 	d["wp_runs"] = raa.only_wp - raa.v1
 	d["bytype_vs_perplay_runs"] = raa.only_type - raa.only_bip
@@ -118,7 +121,7 @@ def main() -> None:
 			mm = (m & pm).to_numpy()
 			if mm.sum() < 20:
 				continue
-			for col, unit in (("total", "wins"), ("calibration", "wins"), ("credit", "wins"), ("dp_runs", "runs"), ("runner_share_runs", "runs"), ("bip_runs", "runs"), ("wp_runs", "runs"), ("bytype_vs_perplay_runs", "runs")):
+			for col, unit in (("total", "wins"), ("calibration", "wins"), ("credit", "wins"), ("dp_runs", "runs"), ("runner_share_runs", "runs"), ("runner_share_0.75_runs", "runs"), ("bip_runs", "runs"), ("wp_runs", "runs"), ("bytype_vs_perplay_runs", "runs")):
 				rows.append({"seasons": period, "role": role, "change": col, "unit": unit, **stats(d[col][mm])})
 	summ = pd.DataFrame(rows)
 	summ.to_csv(HERE / "results" / "moved_summary.csv", index=False)
@@ -132,8 +135,8 @@ def main() -> None:
 	sc = pd.DataFrame(index=base.index)
 	sc["statcast_vs_v2_wins"] = war.v2sc - war.v2
 	sc["framing_wins"] = war.v2scfr - war.v2sc
-	sc["total_v1_to_v2sc"] = war.v2sc - war.v1
-	sc["credit_v1_to_v2sc"] = war.credit_sc - war.v1
+	sc["total_v1_to_v2_statcast_and_framing"] = war.v2scfr - war.v1
+	sc["credit_only_v1_to_v2_statcast_and_framing"] = war.credit_scfr - war.v1
 	rows25 = []
 	for role, m in roles.items():
 		mm = (m & y).to_numpy()
@@ -145,16 +148,16 @@ def main() -> None:
 	s25.to_csv(HERE / "results" / "moved_2025_statcast_by_role.csv", index=False)
 	print(s25.to_string(index=False))
 
-	# top 10 gainers and losers, 2025 (v1 -> v2 with the Statcast rule), our own values only
+	# top 10 gainers and losers, 2025 (v1 -> v2 with the Statcast rule and framing), our own values only
 	nm = names()
 	comp = {}
-	for k in ("v1", "v2sc"):
+	for k in ("v1", "v2scfr"):
 		g = T[k][T[k].season == 2025].groupby("player")[["off", "fld", "pit", "posadj", "rep", "war", "o_bat", "o_dp", "o_advb", "o_run", "f_range", "f_cat", "p_give", "p_own", "p_wp"]].sum()
 		comp[k] = g
-	a, b = comp["v1"], comp["v2sc"]
+	a, b = comp["v1"], comp["v2scfr"]
 	lb = pd.DataFrame({
 		"name": a.index.map(nm), "war_v1": a.war, "war_v2": b.war, "change": b.war - a.war,
-		"war_v2_retrosheet_rule": war.v2[y].droplevel(0).reindex(a.index), "war_v2_plus_framing": war.v2scfr[y].droplevel(0).reindex(a.index),
+		"war_v2_retrosheet_rule": war.v2[y].droplevel(0).reindex(a.index), "war_v2_statcast_no_framing": war.v2sc[y].droplevel(0).reindex(a.index),
 		"d_batting_runs": (b.o_bat + b.o_dp + b.o_advb) - (a.o_bat + a.o_dp + a.o_advb), "d_running_runs": b.o_run - a.o_run,
 		"d_fielding_runs": b.fld - a.fld, "d_pitching_runs": b.pit - a.pit, "d_replacement_wins": b.rep - a.rep,
 	})
@@ -163,7 +166,7 @@ def main() -> None:
 	top.to_csv(HERE / "results" / "moved_2025_top_bottom10.csv")
 	print(top.to_string())
 	# and by credit only (calibration held at v1): the pure "who gets the credit" list
-	cr = (war.credit_sc - war.v1)[y].droplevel(0).sort_values(ascending=False)
+	cr = (war.credit_scfr - war.v1)[y].droplevel(0).sort_values(ascending=False)
 	cl = pd.concat([cr.head(10), cr.tail(10)]).rename("credit_only_change_wins").to_frame()
 	cl.insert(0, "name", cl.index.map(nm))
 	cl.round(2).to_csv(HERE / "results" / "moved_2025_credit_only_top_bottom10.csv")

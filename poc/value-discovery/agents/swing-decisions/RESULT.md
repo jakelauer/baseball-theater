@@ -1,24 +1,24 @@
 # Pitch-level value: swing/take decisions, contact physics, and the pitch ledger with real locations
 
-Agent `swing-decisions`. Ideas P1, P3, P4, P11, P18 (brain-pitch) and I20 (brain-beyond). Data: Savant pitch-level 2025 (712,528 regular-season pitches)__Y2Y_DATA__. Code: `build.py` (ledger and split), `analyze.py` (reliability, predictive, movers, catcher invariance, count slices), `owners.py` (who owns each slice), `physics.py` (P11), `command.py` (P4), `yoy.py` (year to year). Tables: `results/`.
+Agent `swing-decisions`. Ideas P1, P3, P4, P11, P18 (brain-pitch) and I20 (brain-beyond). Data: Savant pitch-level 2025 (712,528 regular-season pitches), plus 2024 (711,899 pitches; it finished downloading during this run) for year-to-year checks and a repeat of the 2025 tests. Code: `build.py` (ledger and split), `analyze.py` (reliability, predictive, movers, catcher invariance, count slices), `owners.py` (who owns each slice), `physics.py` (P11), `command.py` (P4), `yoy.py` (year to year). Tables: `results/`.
 
 ## Summary (max 250 words; the lead reads this first)
 
-Every pitch now has an exact run price, and its price is split five ways that add back to it exactly: **pitch location** (what the league would expect from a pitch there, in that count, before the batter acts), **swing decision** (the batter's choice against the league's usual swing rate there), **contact** (what the swing produced up to the quality of contact), **the call** (a taken pitch's ball/strike result against its expected call), and **ball in play** (outcome against contact quality: fielders, luck). A plate appearance's pitches add to its linear-weight value exactly.
+Every pitch now has an exact run price, split five ways that add back to it exactly: **location** (the league's expected value of a pitch there, in that count, before the batter acts), **swing decision**, **contact**, **the call** on a taken pitch, and **ball in play** (fielders, luck). A plate appearance's pitches sum exactly to its linear-weight value.
 
-The swing decision ("runs from the eye") is the most repeatable batting skill we measured: odd/even-date r = 0.75 (full-season reliability 0.85), against 0.27 for total batting value__Y2Y_EYE__. But it is not only the batter's. Pitchers reliably induce bad decisions (r = 0.50), and pitches thrown to a hitter differ reliably by hitter (pitched around, r = 0.36). A batter + pitcher (+ catcher) ownership model hands each piece to one player, conserving exactly. Catchers own framing (it follows the catcher within the same pitcher, r = 0.36), but have no measurable effect on location (r = 0.02).
+The swing decision ("runs from the eye") is the most repeatable batting skill we measured: odd/even-date r = 0.75 (full-season reliability 0.85), against 0.27 for total batting value. From 2024 to 2025 it is r = 0.82, against 0.49 for total batting value. But it is not only the batter's. Pitchers reliably induce bad decisions (r = 0.50), and pitches thrown to a hitter differ reliably by hitter (pitched around, r = 0.36). A batter + pitcher (+ catcher) ownership model hands each piece to one player, conserving exactly. Catchers own framing (it follows the catcher within the same pitcher, r = 0.36), but have no measurable effect on location (r = 0.02).
 
-Independent physical checks: a batter's contact runs track his tracked bat speed (r = 0.32); a pitcher's contact suppression tracks his pitch physics (r = 0.43). P11: bat speed explains 64% of hitter-to-hitter differences in exit velocity, squared-up contact 36%, pitch speed about 0%. The "borrowed energy" hard throwers hand to hitters is real but small (1.9 runs per season, SD).
+Independent physical checks: a batter's contact runs track his tracked bat speed (r = 0.32); a pitcher's contact suppression tracks his pitch physics (r = 0.43). P11: bat speed explains 64% of hitter-to-hitter differences in exit velocity, squared-up contact 36%, pitch speed about 0%. Hard throwers' "borrowed energy" is real but small (1.9 runs per season, SD).
 
-Not shown: that eye runs predict future value better than the total (they do not, R² 0.07 either way).
+Refuted: eye runs do not forecast the rest of a season better than the total does (R² 0.07 either way).
 
 ## Verdict table
 
 | id | status | one-line evidence |
 | --- | --- | --- |
 | P1 pitch ledger | supported (as accounting) | exact: per-pitch parts sum to the pitch (max error 3e-16), PA sums to LW(event) - V(0-0) exactly; agrees with Savant `delta_run_exp` at r = 0.95 per pitch, 0.95 per batter-season |
-| P3 swing/take decision runs (batter "eye") | supported | split-half r 0.75 [0.69, 0.79], n = 328 batters; follows movers to new teams (r 0.54 [0.32, 0.73], n = 32) __Y2Y_EYE_ROW__ |
-| P3 pitcher side: deception (bad decisions induced) | supported (new) | pitcher effect on hitters' decisions, fold-fitted r 0.50 [0.41, 0.58], n = 293 __Y2Y_DEC_ROW__ |
+| P3 swing/take decision runs (batter "eye") | supported | split-half r 0.75 [0.69, 0.79], n = 328 batters; follows movers to new teams (r 0.54 [0.32, 0.73], n = 32) ; 2024→2025 r 0.82 [0.77, 0.87], n = 225; 2024 split-half 0.73 |
+| P3 pitcher side: deception (bad decisions induced) | supported (new) | pitcher effect on hitters' decisions, fold-fitted r 0.50 [0.41, 0.58], n = 293 ; 2024 fold-fitted 0.39 [0.30, 0.48]; 2024→2025 r 0.64 [0.53, 0.73], n = 155 |
 | P3 pitcher side: location runs | supported | pitcher location value r 0.53 [0.45, 0.61]; no catcher effect within pitcher (r 0.02 [-0.22, 0.29], n = 70 catchers) |
 | batter "pitched around" (location faced) | supported, small | batter effect on location faced r 0.36 [0.25, 0.47]; SD 2.7 runs per regular |
 | framing inside the call slice | supported | catcher within-pitcher call effect r 0.36 [0.16, 0.53]; ownership-model catcher r 0.55 [0.31, 0.71] (n = 85) |
@@ -79,7 +79,27 @@ Variants tried, counted: ledger 2 (RE24, linear weights); location model about 1
 | pitcher | ball-in-play residual | 0.09 [-0.03, 0.21] | 299 |
 | catcher | calls | 0.29 [-0.02, 0.59] | 85 |
 
-__Y2Y_TABLE__
+**Repeat on 2024** (same code; `results/reliability.csv`): batter total 0.41, eye 0.73, bat 0.49; pitcher total 0.36, location 0.51, hitters' eye against him 0.36, contact against him 0.39. The pattern holds.
+
+**Year to year, 2024 → 2025** (players with 1,000+ modelled pitches in both seasons; `results/year_to_year.csv`, `results/owners_year_to_year.csv`):
+
+| owner | share | r 2024→2025 | n |
+| --- | --- | --- | --- |
+| batter | total v | 0.49 [0.36, 0.60] | 225 |
+| batter | eye (opponent-adjusted) | **0.82** [0.77, 0.87] | 225 |
+| batter | bat (opponent-adjusted) | 0.56 [0.46, 0.66] | 225 |
+| batter | pitched around | 0.56 [0.46, 0.65] | 225 |
+| batter | call share | 0.49 [0.39, 0.59] | 225 |
+| batter | ball-in-play residual | 0.24 [0.10, 0.37] | 225 |
+| pitcher | total v | 0.27 [0.12, 0.42] | 156 |
+| pitcher | location | 0.62 [0.52, 0.72] | 155 |
+| pitcher | deception | 0.64 [0.53, 0.73] | 155 |
+| pitcher | contact suppression | 0.53 [0.42, 0.63] | 155 |
+| pitcher | call share | 0.41 [0.25, 0.54] | 155 |
+| pitcher | ball-in-play residual | 0.00 [-0.14, 0.15] | 156 |
+| catcher | framing | 0.63 [0.38, 0.78] | 61 |
+
+Year-to-year correlations are a different thing from split-half ones (a whole season each side, but a year of ageing in between). Every pitch-level share repeats far better than the player's total value. The ball-in-play residual does not repeat for pitchers at all, which is the familiar "pitchers do not control balls in play" pattern [memory: Voros McCracken, DIPS].
 
 The pitcher row for dec is the important surprise: **the batter's eye runs are partly the pitcher's**. That is a credit-split question, so it is handled with player-level tests next.
 
@@ -143,7 +163,7 @@ Sanity: the soft-tossing command pitchers (Mikolas, Paddack, Sugano) top locatio
 - **Model-defined baselines.** Every slice except v depends on league models: location bins of 0.2 ft by 10% of zone height, four pitch groups. Anything finer than the bins (exact edge, sequencing, tunnelling) lands in the eye/bat slices and then, through the ownership model, partly with the pitcher. The deception share is "what the location model cannot see", which is a pitcher property but not proven to be deception in the plain sense.
 - **Ownership model choices.** A ridge additive model assumes effects add and do not interact (no batter x pitcher matchup terms). The default owner of each residual (batter for eye and bat, pitcher for location, a no-player bucket for calls) is a choice. Different defaults move the unexplained part, which is most of each slice per pitch, though not most of each player's total.
 - **Calls.** The batter call share (r 0.40) correlates with his eye (0.20) and slightly with zone height (0.10). It could be umpire reputation or an error in Savant's batter-specific zone heights. We do not recommend crediting it until checked against umpire-level data (the Savant `umpire` field is empty; Retrosheet `umphome` could be joined by game).
-- **Single season.** All headline numbers are 2025. Odd/even-date halves share opponents, parks, weather and the season's form; split-half reliability is a check that a stat measures something real, not evidence of correct attribution (COMMON's rule). The mover test has n = 29-32 per role.
+- **Mostly single season.** Headline numbers are 2025, repeated on 2024 and checked 2024→2025; the 2025 location models were fitted within 2025 (cross-fitted), not on 2024. Odd/even-date halves share opponents, parks, weather and the season's form; split-half reliability is a check that a stat measures something real, not evidence of correct attribution (COMMON's rule). The mover test has n = 29-32 per role.
 - **Cross-fitting leaks.** The stuff model's fitting fold uses Es values fitted on the other fold, a minor leak. RE and LW tables are fitted on the whole season (descriptive baselines, like linear weights).
 - **Savant data quirks.** Base states come from the next pitch's runners (a pickoff between PAs is credited to the PA's last pitch in the RE24 ledger). About 4% of balls in play lack bat speed. `delta_run_exp` disagrees with RE24 arithmetic on some PA-ending events, so we used it only as an agreement check.
 - **Double counting avoided, but watch it downstream.** Borrowed-energy runs and the stuff model are both inside the pitcher suppression share. Report them as explanations, never add them to it. The `bip` residual must go to fielders and runners by another agent's split, never also to the batter.
@@ -153,7 +173,7 @@ Sanity: the soft-tossing command pitchers (Mikolas, Paddack, Sugano) top locatio
 - Join umpires (Retrosheet `gameinfo`/`umphome` by date and teams) so the call slice splits catcher / umpire / batter reputation properly, and test whether the batter call share survives.
 - Matchup terms: does a pitcher's deception depend on hitter type (chasers vs disciplined)? That is the first interaction worth a model.
 - Feed the `bip` residual to play-validate-bip (OAA, sprint speed) so the whole pitch is owned.
-- More seasons (2021-2023 arriving): year-to-year for every share, and a 2021-2023 fit / 2024-2025 test of the location model.
+- More seasons (2021-2023 arriving): rerun `build.py <season>` and `owners.py <season>`; fit the location model on 2021-2023 and test it on 2024-2025.
 - Fan card: "eye / bat / pitched-around" bars for hitters and "location / deception / suppression" bars for pitchers. Each bar sums into the player's linear-weight runs, so the card adds up.
 
 ## Considered and rejected

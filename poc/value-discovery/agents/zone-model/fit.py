@@ -12,6 +12,8 @@ from zm import *
 import os
 
 SEASON = int(sys.argv[1]) if len(sys.argv) > 1 else 2025
+# optional fixed penalties 'c,u,p,b' (chosen on both seasons by tune_effects.py); otherwise tuned on this season
+FIXED = [float(v) for v in sys.argv[2].split(',')] if len(sys.argv) > 2 else None
 SURF_LAM = 0.3  # chosen in tune_surface.py (30, 3, 0.3 tried)
 os.makedirs(OUTD, exist_ok=True)
 T0 = time.time()
@@ -72,8 +74,8 @@ for k in range(4):
         v = heldout_dev(cand); tune.append(({fac_names[k]: cand[k]}, v)); log('lam', fac_names[k], cand[k], f'{v:.6f}')
         if v < best[1]:
             best = (cand, v); lams = cand
-lams = best[0]
-log('chosen penalties', dict(zip(fac_names, lams)), 'held-out dev', best[1])
+lams = best[0] if FIXED is None else FIXED
+log('season-tuned', best[0], '; used' + (' FIXED' if FIXED else ''), 'penalties', dict(zip(fac_names, lams)), 'held-out dev', best[1])
 log('implied effect SD on logit scale (1/sqrt(lam)):', {n: round(1 / np.sqrt(l), 3) for n, l in zip(fac_names, lams)})
 
 

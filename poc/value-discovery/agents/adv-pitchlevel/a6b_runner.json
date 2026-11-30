@@ -1,0 +1,16 @@
+{
+ "main": 2.665767386501841,
+ "pitcherFE_only": 2.7531047764938648,
+ "plus_inning": 2.7309376675938832,
+ "first_pitch_only_rows": 10510,
+ "main_ci": [
+  1.4348843123064141,
+  3.9630615286884745
+ ],
+ "perm_mean": 0.12772795862955286,
+ "perm_sd": 0.625495367739894,
+ "perm_p_two_sided": 0.01639344262295082,
+ "perm_n": 60,
+ "runner_level_corr_speed": 0.34304011406607204,
+ "runner_level_n": 179
+}

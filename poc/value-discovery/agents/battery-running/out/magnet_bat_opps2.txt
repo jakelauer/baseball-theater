@@ -5,3 +5,40 @@
   batter   tau=0.0570 raw odd/even r=0.664 levels=742 lambda=190
   bteam    tau=0.0396 raw odd/even r=0.648 levels=360 lambda=395
   tuned odd/even r: runner 0.97 (n=925), pitcher 0.91 (n=787), catcher 0.89 (n=155), batter 0.73 (n=742), bteam 0.57 (n=360)
+  pitchers (>=300 opp, n=534): corr(throw effect, attempt effect) 0.15; corr(throw effect, success-allowed effect) -0.05
+  runners (>=300 opp, n=550): corr(throws drawn, attempt rate) 0.90
+[test throws to first per opportunity] mean 0.314, n=423927
+  runner   tau=0.1982 raw odd/even r=0.966 levels=941 lambda=11
+  pitcher  tau=0.1153 raw odd/even r=0.911 levels=750 lambda=33
+  catcher  tau=0.0404 raw odd/even r=0.844 levels=150 lambda=273
+  batter   tau=0.0330 raw odd/even r=0.447 levels=710 lambda=408
+  bteam    tau=0.0387 raw odd/even r=0.656 levels=300 lambda=297
+  tuned odd/even r: runner 0.97 (n=941), pitcher 0.92 (n=750), catcher 0.85 (n=150), batter 0.56 (n=710), bteam 0.66 (n=300)
+  pitchers (>=300 opp, n=442): corr(throw effect, attempt effect) 0.31; corr(throw effect, success-allowed effect) 0.10
+  runners (>=300 opp, n=486): corr(throws drawn, attempt rate) 0.88
+
+[train] PAs with runner on first, second open: 741295; SD of runner threat across runners 0.0447 attempts/opp
+  batter yval: slope +0.0606 per unit of threat [+0.0400, +0.0813]  (n=741295, runners=3173)
+  batter hit: slope -0.0068 per unit of threat [-0.0241, +0.0108]  (n=741295, runners=3173)
+  batter bb: slope +0.0985 per unit of threat [+0.0857, +0.1096]  (n=741295, runners=3173)
+  batter kk: slope -0.0440 per unit of threat [-0.0587, -0.0306]  (n=741295, runners=3173)
+  size: a +2 SD threat runner changes batters' run value by +0.80 runs/season [+0.53, +1.08] over 148 PAs behind him
+  batter yval on runner's throw-draw rate: slope +0.0174 per unit of tdraw [+0.0111, +0.0243]  (n=519813, runners=2478)
+  hole maker: LHB grounder hit rate: slope +0.0249 per unit of threat [-0.0186, +0.0797]  (n=70705, runners=2351)
+  hole maker: LHB grounder right-side share: slope +0.0182 per unit of threat [-0.0451, +0.0844]  (n=70705, runners=2351)
+  hole maker: RHB grounder hit rate: slope +0.0718 per unit of threat [+0.0268, +0.1154]  (n=123418, runners=2491)
+  hole maker: RHB grounder right-side share: slope +0.0698 per unit of threat [+0.0326, +0.1124]  (n=123418, runners=2491)
+  runner as a factor in the batter's run value: tau=0.0068 runs/PA, raw odd/even r=0.07 (n=715); batter tau=0.0316
+
+[test] PAs with runner on first, second open: 426723; SD of runner threat across runners 0.0476 attempts/opp
+  batter yval: slope +0.0535 per unit of threat [+0.0256, +0.0823]  (n=426723, runners=2181)
+  batter hit: slope -0.0028 per unit of threat [-0.0243, +0.0207]  (n=426723, runners=2181)
+  batter bb: slope +0.0771 per unit of threat [+0.0608, +0.0912]  (n=426723, runners=2181)
+  batter kk: slope -0.0409 per unit of threat [-0.0617, -0.0211]  (n=426723, runners=2181)
+  size: a +2 SD threat runner changes batters' run value by +0.71 runs/season [+0.34, +1.10] over 140 PAs behind him
+  batter yval on runner's throw-draw rate: slope +0.0157 per unit of tdraw [+0.0073, +0.0231]  (n=426723, runners=2181)
+  hole maker: LHB grounder hit rate: slope +0.0617 per unit of threat [-0.0137, +0.1306]  (n=39657, runners=1709)
+  hole maker: LHB grounder right-side share: slope -0.0513 per unit of threat [-0.1393, +0.0204]  (n=39657, runners=1709)
+  hole maker: RHB grounder hit rate: slope +0.0455 per unit of threat [-0.0095, +0.1126]  (n=70727, runners=1809)
+  hole maker: RHB grounder right-side share: slope +0.0675 per unit of threat [+0.0162, +0.1199]  (n=70727, runners=1809)
+  runner as a factor in the batter's run value: tau=0.0073 runs/PA, raw odd/even r=0.07 (n=472); batter tau=0.0249

@@ -4,6 +4,7 @@ seasons,role,change,unit,n,sd,mean,share_over_0.5,share_over_1.0,p05,p95,max_abs
 2015-2025 ex 2020,all player-seasons with 300+ PA or 150+ outs pitched,credit,wins,6186,0.258,-0.019,0.056,0.001,-0.43,0.4,1.38
 2015-2025 ex 2020,all player-seasons with 300+ PA or 150+ outs pitched,dp_runs,runs,6186,1.145,0.004,0.357,0.244,-1.92,2.06,8.51
 2015-2025 ex 2020,all player-seasons with 300+ PA or 150+ outs pitched,runner_share_runs,runs,6186,1.254,-0.003,0.373,0.259,-2.21,2.18,8.49
+2015-2025 ex 2020,all player-seasons with 300+ PA or 150+ outs pitched,runner_share_0.75_runs,runs,6186,0.57,-0.001,0.244,0.1,-1.0,0.99,3.86
 2015-2025 ex 2020,all player-seasons with 300+ PA or 150+ outs pitched,bip_runs,runs,6186,2.029,-0.178,0.469,0.383,-3.81,3.19,12.9
 2015-2025 ex 2020,all player-seasons with 300+ PA or 150+ outs pitched,wp_runs,runs,6186,0.398,-0.023,0.135,0.029,-0.57,0.62,4.82
 2015-2025 ex 2020,all player-seasons with 300+ PA or 150+ outs pitched,bytype_vs_perplay_runs,runs,6186,0.976,-0.068,0.498,0.24,-1.67,1.47,5.96
@@ -12,6 +13,7 @@ seasons,role,change,unit,n,sd,mean,share_over_0.5,share_over_1.0,p05,p95,max_abs
 2015-2025 ex 2020,"hitters, 300+ PA",credit,wins,2769,0.239,0.007,0.039,0.0,-0.37,0.41,1.04
 2015-2025 ex 2020,"hitters, 300+ PA",dp_runs,runs,2769,1.698,0.06,0.753,0.538,-2.58,2.97,8.51
 2015-2025 ex 2020,"hitters, 300+ PA",runner_share_runs,runs,2769,1.863,0.0,0.785,0.569,-3.06,3.1,8.49
+2015-2025 ex 2020,"hitters, 300+ PA",runner_share_0.75_runs,runs,2769,0.847,0.0,0.538,0.224,-1.39,1.41,3.86
 2015-2025 ex 2020,"hitters, 300+ PA",bip_runs,runs,2769,0.17,0.001,0.009,0.003,0.0,0.0,5.53
 2015-2025 ex 2020,"hitters, 300+ PA",wp_runs,runs,2769,0.407,0.007,0.075,0.044,-0.03,0.33,4.82
 2015-2025 ex 2020,"hitters, 300+ PA",bytype_vs_perplay_runs,runs,2769,0.585,0.018,0.332,0.095,-0.97,1.0,2.82
@@ -20,6 +22,7 @@ seasons,role,change,unit,n,sd,mean,share_over_0.5,share_over_1.0,p05,p95,max_abs
 2015-2025 ex 2020,"starters, 100+ IP as a starter",credit,wins,1226,0.338,-0.083,0.152,0.005,-0.64,0.48,1.38
 2015-2025 ex 2020,"starters, 100+ IP as a starter",dp_runs,runs,1226,0.286,-0.085,0.093,0.015,-0.64,0.18,3.14
 2015-2025 ex 2020,"starters, 100+ IP as a starter",runner_share_runs,runs,1226,0.31,-0.016,0.09,0.023,-0.49,0.44,3.37
+2015-2025 ex 2020,"starters, 100+ IP as a starter",runner_share_0.75_runs,runs,1226,0.141,-0.007,0.015,0.001,-0.22,0.2,1.53
 2015-2025 ex 2020,"starters, 100+ IP as a starter",bip_runs,runs,1226,3.402,-0.557,0.885,0.762,-6.22,4.87,12.9
 2015-2025 ex 2020,"starters, 100+ IP as a starter",wp_runs,runs,1226,0.422,-0.194,0.316,0.014,-0.74,0.59,1.67
 2015-2025 ex 2020,"starters, 100+ IP as a starter",bytype_vs_perplay_runs,runs,1226,1.551,-0.253,0.728,0.504,-2.82,2.27,5.96
@@ -28,6 +31,7 @@ seasons,role,change,unit,n,sd,mean,share_over_0.5,share_over_1.0,p05,p95,max_abs
 2015-2025 ex 2020,"relievers, 40+ relief IP and under 10 as a starter",credit,wins,1781,0.204,-0.021,0.012,0.0,-0.35,0.32,0.84
 2015-2025 ex 2020,"relievers, 40+ relief IP and under 10 as a starter",dp_runs,runs,1781,0.037,-0.004,0.001,0.0,-0.04,0.0,0.52
 2015-2025 ex 2020,"relievers, 40+ relief IP and under 10 as a starter",runner_share_runs,runs,1781,0.041,0.001,0.002,0.0,-0.0,0.0,0.82
+2015-2025 ex 2020,"relievers, 40+ relief IP and under 10 as a starter",runner_share_0.75_runs,runs,1781,0.019,0.0,0.0,0.0,-0.0,0.0,0.37
 2015-2025 ex 2020,"relievers, 40+ relief IP and under 10 as a starter",bip_runs,runs,1781,2.043,-0.3,0.803,0.626,-3.7,3.15,8.77
 2015-2025 ex 2020,"relievers, 40+ relief IP and under 10 as a starter",wp_runs,runs,1781,0.344,0.089,0.121,0.025,-0.29,0.83,2.16
 2015-2025 ex 2020,"relievers, 40+ relief IP and under 10 as a starter",bytype_vs_perplay_runs,runs,1781,0.856,-0.126,0.542,0.243,-1.48,1.26,3.66
@@ -36,6 +40,7 @@ seasons,role,change,unit,n,sd,mean,share_over_0.5,share_over_1.0,p05,p95,max_abs
 2015-2025 ex 2020,"catchers, 2000+ outs caught",credit,wins,257,0.235,0.047,0.031,0.0,-0.36,0.43,0.76
 2015-2025 ex 2020,"catchers, 2000+ outs caught",dp_runs,runs,257,1.405,-0.578,0.763,0.537,-3.0,1.68,4.33
 2015-2025 ex 2020,"catchers, 2000+ outs caught",runner_share_runs,runs,257,1.481,0.89,0.743,0.529,-1.4,3.54,5.27
+2015-2025 ex 2020,"catchers, 2000+ outs caught",runner_share_0.75_runs,runs,257,0.673,0.405,0.502,0.187,-0.64,1.61,2.4
 2015-2025 ex 2020,"catchers, 2000+ outs caught",bip_runs,runs,257,0.066,0.007,0.008,0.0,0.0,0.0,0.6
 2015-2025 ex 2020,"catchers, 2000+ outs caught",wp_runs,runs,257,1.226,0.165,0.704,0.436,-2.08,1.94,3.33
 2015-2025 ex 2020,"catchers, 2000+ outs caught",bytype_vs_perplay_runs,runs,257,0.038,0.002,0.0,0.0,-0.02,0.02,0.39
@@ -44,6 +49,7 @@ seasons,role,change,unit,n,sd,mean,share_over_0.5,share_over_1.0,p05,p95,max_abs
 2015-2025 ex 2020,"shortstops and centre fielders, 2500+ outs there",credit,wins,405,0.235,-0.053,0.032,0.0,-0.43,0.37,0.69
 2015-2025 ex 2020,"shortstops and centre fielders, 2500+ outs there",dp_runs,runs,405,1.725,0.391,0.775,0.578,-2.28,3.43,6.11
 2015-2025 ex 2020,"shortstops and centre fielders, 2500+ outs there",runner_share_runs,runs,405,1.773,-0.937,0.81,0.605,-3.78,2.01,5.81
+2015-2025 ex 2020,"shortstops and centre fielders, 2500+ outs there",runner_share_0.75_runs,runs,405,0.806,-0.426,0.583,0.284,-1.72,0.92,2.64
 2015-2025 ex 2020,"shortstops and centre fielders, 2500+ outs there",bip_runs,runs,405,0.037,0.003,0.0,0.0,0.0,0.0,0.46
 2015-2025 ex 2020,"shortstops and centre fielders, 2500+ outs there",wp_runs,runs,405,0.001,-0.0,0.0,0.0,0.0,0.0,0.01
 2015-2025 ex 2020,"shortstops and centre fielders, 2500+ outs there",bytype_vs_perplay_runs,runs,405,0.71,0.063,0.459,0.158,-1.03,1.17,2.61
@@ -52,6 +58,7 @@ seasons,role,change,unit,n,sd,mean,share_over_0.5,share_over_1.0,p05,p95,max_abs
 2015-2025 ex 2020,"other fielders (not C, SS, CF), 2500+ outs in the field",credit,wins,1011,0.26,0.027,0.063,0.001,-0.38,0.49,1.04
 2015-2025 ex 2020,"other fielders (not C, SS, CF), 2500+ outs in the field",dp_runs,runs,1011,1.862,0.108,0.768,0.572,-2.91,3.18,8.51
 2015-2025 ex 2020,"other fielders (not C, SS, CF), 2500+ outs in the field",runner_share_runs,runs,1011,1.982,0.17,0.791,0.586,-3.19,3.4,7.58
+2015-2025 ex 2020,"other fielders (not C, SS, CF), 2500+ outs in the field",runner_share_0.75_runs,runs,1011,0.901,0.077,0.55,0.254,-1.45,1.54,3.45
 2015-2025 ex 2020,"other fielders (not C, SS, CF), 2500+ outs in the field",bip_runs,runs,1011,0.048,0.003,0.002,0.001,0.0,0.0,1.01
 2015-2025 ex 2020,"other fielders (not C, SS, CF), 2500+ outs in the field",wp_runs,runs,1011,0.015,-0.001,0.0,0.0,0.0,0.0,0.49
 2015-2025 ex 2020,"other fielders (not C, SS, CF), 2500+ outs in the field",bytype_vs_perplay_runs,runs,1011,0.694,0.053,0.445,0.145,-1.05,1.13,2.82
@@ -60,6 +67,7 @@ seasons,role,change,unit,n,sd,mean,share_over_0.5,share_over_1.0,p05,p95,max_abs
 2015-2025 ex 2020,"fast runners, sprint 29+ ft/s, 300+ PA (2016+)",credit,wins,210,0.223,-0.097,0.029,0.0,-0.43,0.27,0.66
 2015-2025 ex 2020,"fast runners, sprint 29+ ft/s, 300+ PA (2016+)",dp_runs,runs,210,1.62,0.378,0.781,0.548,-1.98,3.15,6.11
 2015-2025 ex 2020,"fast runners, sprint 29+ ft/s, 300+ PA (2016+)",runner_share_runs,runs,210,1.683,-1.388,0.833,0.662,-3.93,1.42,6.06
+2015-2025 ex 2020,"fast runners, sprint 29+ ft/s, 300+ PA (2016+)",runner_share_0.75_runs,runs,210,0.765,-0.631,0.643,0.343,-1.79,0.65,2.75
 2015-2025 ex 2020,"fast runners, sprint 29+ ft/s, 300+ PA (2016+)",bip_runs,runs,210,0.054,0.006,0.005,0.0,0.0,0.0,0.57
 2015-2025 ex 2020,"fast runners, sprint 29+ ft/s, 300+ PA (2016+)",wp_runs,runs,210,0.001,-0.0,0.0,0.0,0.0,0.0,0.01
 2015-2025 ex 2020,"fast runners, sprint 29+ ft/s, 300+ PA (2016+)",bytype_vs_perplay_runs,runs,210,0.614,0.049,0.39,0.105,-0.98,1.06,1.65
@@ -68,6 +76,7 @@ seasons,role,change,unit,n,sd,mean,share_over_0.5,share_over_1.0,p05,p95,max_abs
 2015-2025 ex 2020,"slow runners, sprint under 26 ft/s, 300+ PA (2016+)",credit,wins,463,0.229,0.099,0.048,0.0,-0.25,0.5,0.89
 2015-2025 ex 2020,"slow runners, sprint under 26 ft/s, 300+ PA (2016+)",dp_runs,runs,463,1.561,-0.344,0.741,0.523,-2.96,2.25,5.36
 2015-2025 ex 2020,"slow runners, sprint under 26 ft/s, 300+ PA (2016+)",runner_share_runs,runs,463,1.651,1.282,0.808,0.626,-1.3,4.02,7.08
+2015-2025 ex 2020,"slow runners, sprint under 26 ft/s, 300+ PA (2016+)",runner_share_0.75_runs,runs,463,0.751,0.583,0.59,0.274,-0.59,1.83,3.22
 2015-2025 ex 2020,"slow runners, sprint under 26 ft/s, 300+ PA (2016+)",bip_runs,runs,463,0.092,0.007,0.011,0.0,0.0,0.0,0.84
 2015-2025 ex 2020,"slow runners, sprint under 26 ft/s, 300+ PA (2016+)",wp_runs,runs,463,0.679,0.072,0.212,0.123,-0.87,1.24,3.21
 2015-2025 ex 2020,"slow runners, sprint under 26 ft/s, 300+ PA (2016+)",bytype_vs_perplay_runs,runs,463,0.454,-0.008,0.227,0.043,-0.73,0.76,2.76
@@ -76,6 +85,7 @@ seasons,role,change,unit,n,sd,mean,share_over_0.5,share_over_1.0,p05,p95,max_abs
 2015-2025 ex 2020,"sluggers, top tenth of home-run value among 400+ PA",credit,wins,176,0.265,-0.019,0.062,0.0,-0.45,0.37,0.89
 2015-2025 ex 2020,"sluggers, top tenth of home-run value among 400+ PA",dp_runs,runs,176,1.952,-0.648,0.824,0.665,-3.64,2.55,5.36
 2015-2025 ex 2020,"sluggers, top tenth of home-run value among 400+ PA",runner_share_runs,runs,176,1.834,0.492,0.79,0.574,-2.81,3.49,6.42
+2015-2025 ex 2020,"sluggers, top tenth of home-run value among 400+ PA",runner_share_0.75_runs,runs,176,0.834,0.223,0.54,0.199,-1.28,1.59,2.92
 2015-2025 ex 2020,"sluggers, top tenth of home-run value among 400+ PA",bip_runs,runs,176,0.554,-0.032,0.023,0.023,0.0,0.0,5.53
 2015-2025 ex 2020,"sluggers, top tenth of home-run value among 400+ PA",wp_runs,runs,176,0.409,-0.011,0.051,0.028,0.0,0.0,3.33
 2015-2025 ex 2020,"sluggers, top tenth of home-run value among 400+ PA",bytype_vs_perplay_runs,runs,176,0.663,0.078,0.369,0.131,-0.95,1.14,2.82
@@ -84,6 +94,7 @@ seasons,role,change,unit,n,sd,mean,share_over_0.5,share_over_1.0,p05,p95,max_abs
 1998-2014,all player-seasons with 300+ PA or 150+ outs pitched,credit,wins,10175,0.28,-0.018,0.078,0.002,-0.48,0.44,1.23
 1998-2014,all player-seasons with 300+ PA or 150+ outs pitched,dp_runs,runs,10175,1.231,-0.02,0.399,0.266,-2.09,2.22,7.9
 1998-2014,all player-seasons with 300+ PA or 150+ outs pitched,runner_share_runs,runs,10175,1.403,-0.005,0.414,0.286,-2.47,2.45,8.16
+1998-2014,all player-seasons with 300+ PA or 150+ outs pitched,runner_share_0.75_runs,runs,10175,0.638,-0.002,0.268,0.122,-1.12,1.11,3.71
 1998-2014,all player-seasons with 300+ PA or 150+ outs pitched,bip_runs,runs,10175,2.214,-0.148,0.467,0.392,-4.14,3.6,13.35
 1998-2014,all player-seasons with 300+ PA or 150+ outs pitched,wp_runs,runs,10175,0.413,-0.014,0.14,0.034,-0.58,0.67,5.07
 1998-2014,all player-seasons with 300+ PA or 150+ outs pitched,bytype_vs_perplay_runs,runs,10175,1.128,-0.057,0.553,0.301,-1.94,1.76,6.08
@@ -92,6 +103,7 @@ seasons,role,change,unit,n,sd,mean,share_over_0.5,share_over_1.0,p05,p95,max_abs
 1998-2014,"hitters, 300+ PA",credit,wins,4651,0.259,0.007,0.056,0.001,-0.42,0.44,1.19
 1998-2014,"hitters, 300+ PA",dp_runs,runs,4651,1.794,0.052,0.768,0.564,-2.82,3.03,7.9
 1998-2014,"hitters, 300+ PA",runner_share_runs,runs,4651,2.049,0.004,0.789,0.602,-3.27,3.32,8.16
+1998-2014,"hitters, 300+ PA",runner_share_0.75_runs,runs,4651,0.931,0.002,0.57,0.266,-1.49,1.51,3.71
 1998-2014,"hitters, 300+ PA",bip_runs,runs,4651,0.02,0.0,0.0,0.0,0.0,0.0,0.52
 1998-2014,"hitters, 300+ PA",wp_runs,runs,4651,0.409,0.014,0.071,0.046,-0.01,0.31,5.07
 1998-2014,"hitters, 300+ PA",bytype_vs_perplay_runs,runs,4651,0.709,0.012,0.392,0.153,-1.14,1.25,3.16
@@ -100,6 +112,7 @@ seasons,role,change,unit,n,sd,mean,share_over_0.5,share_over_1.0,p05,p95,max_abs
 1998-2014,"starters, 100+ IP as a starter",credit,wins,2250,0.364,-0.066,0.182,0.008,-0.67,0.53,1.23
 1998-2014,"starters, 100+ IP as a starter",dp_runs,runs,2250,0.377,-0.165,0.198,0.038,-0.89,0.37,1.95
 1998-2014,"starters, 100+ IP as a starter",runner_share_runs,runs,2250,0.431,-0.024,0.201,0.047,-0.77,0.77,2.13
+1998-2014,"starters, 100+ IP as a starter",runner_share_0.75_runs,runs,2250,0.196,-0.011,0.032,0.0,-0.35,0.35,0.97
 1998-2014,"starters, 100+ IP as a starter",bip_runs,runs,2250,3.702,-0.353,0.896,0.791,-6.38,5.69,13.35
 1998-2014,"starters, 100+ IP as a starter",wp_runs,runs,2250,0.477,-0.155,0.34,0.028,-0.76,0.76,2.57
 1998-2014,"starters, 100+ IP as a starter",bytype_vs_perplay_runs,runs,2250,1.754,-0.158,0.775,0.561,-3.11,2.7,6.08
@@ -108,6 +121,7 @@ seasons,role,change,unit,n,sd,mean,share_over_0.5,share_over_1.0,p05,p95,max_abs
 1998-2014,"relievers, 40+ relief IP and under 10 as a starter",credit,wins,2613,0.208,-0.035,0.02,0.0,-0.37,0.31,0.77
 1998-2014,"relievers, 40+ relief IP and under 10 as a starter",dp_runs,runs,2613,0.052,-0.005,0.001,0.0,-0.04,0.0,0.62
 1998-2014,"relievers, 40+ relief IP and under 10 as a starter",runner_share_runs,runs,2613,0.076,0.0,0.007,0.001,-0.03,0.03,1.05
+1998-2014,"relievers, 40+ relief IP and under 10 as a starter",runner_share_0.75_runs,runs,2613,0.035,0.0,0.0,0.0,-0.02,0.01,0.48
 1998-2014,"relievers, 40+ relief IP and under 10 as a starter",bip_runs,runs,2613,2.132,-0.428,0.819,0.639,-3.88,3.05,8.39
 1998-2014,"relievers, 40+ relief IP and under 10 as a starter",wp_runs,runs,2613,0.333,0.071,0.11,0.02,-0.28,0.76,2.03
 1998-2014,"relievers, 40+ relief IP and under 10 as a starter",bytype_vs_perplay_runs,runs,2613,0.934,-0.199,0.59,0.283,-1.75,1.31,3.95
@@ -116,6 +130,7 @@ seasons,role,change,unit,n,sd,mean,share_over_0.5,share_over_1.0,p05,p95,max_abs
 1998-2014,"catchers, 2000+ outs caught",credit,wins,460,0.277,0.062,0.067,0.002,-0.41,0.5,1.01
 1998-2014,"catchers, 2000+ outs caught",dp_runs,runs,460,1.716,-0.312,0.789,0.561,-3.01,2.53,5.76
 1998-2014,"catchers, 2000+ outs caught",runner_share_runs,runs,460,1.739,0.781,0.791,0.604,-2.14,3.54,5.7
+1998-2014,"catchers, 2000+ outs caught",runner_share_0.75_runs,runs,460,0.791,0.355,0.574,0.263,-0.97,1.61,2.59
 1998-2014,"catchers, 2000+ outs caught",bip_runs,runs,460,0.0,0.0,0.0,0.0,0.0,0.0,0.01
 1998-2014,"catchers, 2000+ outs caught",wp_runs,runs,460,1.263,0.172,0.67,0.439,-2.1,2.04,5.07
 1998-2014,"catchers, 2000+ outs caught",bytype_vs_perplay_runs,runs,460,0.029,0.0,0.0,0.0,-0.0,0.01,0.31
@@ -124,6 +139,7 @@ seasons,role,change,unit,n,sd,mean,share_over_0.5,share_over_1.0,p05,p95,max_abs
 1998-2014,"shortstops and centre fielders, 2500+ outs there",credit,wins,771,0.26,-0.089,0.07,0.001,-0.52,0.32,1.19
 1998-2014,"shortstops and centre fielders, 2500+ outs there",dp_runs,runs,771,1.877,0.213,0.774,0.591,-2.93,3.19,6.39
 1998-2014,"shortstops and centre fielders, 2500+ outs there",runner_share_runs,runs,771,1.98,-1.137,0.811,0.633,-4.63,1.94,7.72
+1998-2014,"shortstops and centre fielders, 2500+ outs there",runner_share_0.75_runs,runs,771,0.9,-0.517,0.615,0.323,-2.11,0.88,3.51
 1998-2014,"shortstops and centre fielders, 2500+ outs there",bip_runs,runs,771,0.006,-0.0,0.0,0.0,0.0,0.0,0.15
 1998-2014,"shortstops and centre fielders, 2500+ outs there",wp_runs,runs,771,0.001,-0.0,0.0,0.0,0.0,0.0,0.04
 1998-2014,"shortstops and centre fielders, 2500+ outs there",bytype_vs_perplay_runs,runs,771,0.844,0.065,0.524,0.226,-1.28,1.44,2.79
@@ -132,6 +148,7 @@ seasons,role,change,unit,n,sd,mean,share_over_0.5,share_over_1.0,p05,p95,max_abs
 1998-2014,"other fielders (not C, SS, CF), 2500+ outs in the field",credit,wins,1939,0.269,0.028,0.065,0.0,-0.42,0.48,0.92
 1998-2014,"other fielders (not C, SS, CF), 2500+ outs in the field",dp_runs,runs,1939,1.929,0.045,0.785,0.586,-2.99,3.34,7.9
 1998-2014,"other fielders (not C, SS, CF), 2500+ outs in the field",runner_share_runs,runs,1939,2.14,0.242,0.801,0.63,-3.22,3.92,8.16
+1998-2014,"other fielders (not C, SS, CF), 2500+ outs in the field",runner_share_0.75_runs,runs,1939,0.973,0.11,0.593,0.293,-1.46,1.78,3.71
 1998-2014,"other fielders (not C, SS, CF), 2500+ outs in the field",bip_runs,runs,1939,0.014,0.0,0.0,0.0,0.0,0.0,0.47
 1998-2014,"other fielders (not C, SS, CF), 2500+ outs in the field",wp_runs,runs,1939,0.012,-0.0,0.0,0.0,0.0,0.0,0.43
 1998-2014,"other fielders (not C, SS, CF), 2500+ outs in the field",bytype_vs_perplay_runs,runs,1939,0.851,0.026,0.533,0.227,-1.3,1.54,3.16
@@ -140,6 +157,7 @@ seasons,role,change,unit,n,sd,mean,share_over_0.5,share_over_1.0,p05,p95,max_abs
 1998-2014,"sluggers, top tenth of home-run value among 400+ PA",credit,wins,395,0.274,0.041,0.076,0.0,-0.4,0.49,0.91
 1998-2014,"sluggers, top tenth of home-run value among 400+ PA",dp_runs,runs,395,1.848,-0.535,0.815,0.641,-3.46,2.34,5.54
 1998-2014,"sluggers, top tenth of home-run value among 400+ PA",runner_share_runs,runs,395,2.168,0.941,0.825,0.63,-2.7,4.73,7.7
+1998-2014,"sluggers, top tenth of home-run value among 400+ PA",runner_share_0.75_runs,runs,395,0.985,0.428,0.595,0.324,-1.23,2.15,3.5
 1998-2014,"sluggers, top tenth of home-run value among 400+ PA",bip_runs,runs,395,0.017,0.001,0.0,0.0,0.0,0.0,0.33
 1998-2014,"sluggers, top tenth of home-run value among 400+ PA",wp_runs,runs,395,0.357,0.015,0.025,0.018,0.0,0.0,5.07
 1998-2014,"sluggers, top tenth of home-run value among 400+ PA",bytype_vs_perplay_runs,runs,395,0.842,0.014,0.501,0.22,-1.29,1.46,2.77
