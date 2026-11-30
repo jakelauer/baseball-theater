@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Highlight Reel Demo</title>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<style>
+:root { --bg:#f5f6f4; --surface:#fff; --fg:#1c2220; --muted:#5f6b66; --rule:#d9ded9; --accent:#1f6b4e; --tick:#c47a12; }
+@media (prefers-color-scheme: dark) { :root { --bg:#121614; --surface:#1a201d; --fg:#e7ece9; --muted:#9eaaa4; --rule:#2d3632; --accent:#6fcf9f; --tick:#e3a34c; color-scheme: dark; } }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; display:flex; flex-direction:column; gap:20px; }
+h1 { margin:0; font-size:1.6rem; } h2 { margin:0; font-size:1.15rem; }
+p { margin:0; } .muted { color: var(--muted); font-size: 0.9rem; }
+.grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 20px; }
+.card { background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:10px; min-width:0; }
+.stage { position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:6px; overflow:hidden; }
+.stage video { position:absolute; inset:0; width:100%; height:100%; background:#000; }
+.stage video.hidden { visibility:hidden; }
+.bar { position:relative; height:14px; background:var(--rule); border-radius:7px; cursor:pointer; }
+.fill { position:absolute; left:0; top:0; bottom:0; background:var(--accent); border-radius:7px; width:0; }
+.tick { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--tick); }
+.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+button { font:inherit; padding:6px 12px; border-radius:6px; border:1px solid var(--rule); background:var(--bg); color:var(--fg); cursor:pointer; }
+button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+ol { margin:0; padding-left:1.3rem; font-size:0.9rem; } li.now { font-weight:600; color:var(--accent); }
+li { cursor:pointer; }
+pre { margin:0; font: 12px/1.45 ui-monospace, Menlo, monospace; background:var(--bg); border:1px solid var(--rule); border-radius:6px; padding:8px; max-height:180px; overflow:auto; white-space:pre-wrap; }
+.time { font: 13px ui-monospace, Menlo, monospace; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+	<header style="display:flex;flex-direction:column;gap:6px">
+		<h1>Highlight Reel Demo</h1>
+		<p class="muted">Six real highlights from CHC @ MIA (Sep 5, 2026), played back to back as one video, two ways. Everything streams straight from MLB's servers; nothing is copied. Press Play on each and watch the cuts between clips. The log under each player records how long each cut took.</p>
+	</header>
+
+	<div class="grid">
+		<section class="card" id="hlsCard">
+			<h2>Option 2: one stitched stream (HLS)</h2>
+			<p class="muted">The page builds one playlist out of the six clips' segments, with a marker at each cut, and plays it as a single stream (hls.js, or Safari's own player).</p>
+			<div class="stage"><video id="hlsVideo" playsinline controls></video></div>
+			<div class="bar" id="hlsBar"><div class="fill" id="hlsFill"></div></div>
+			<div class="row"><button class="primary" id="hlsPlay">Build and play</button><span class="time" id="hlsTime"></span></div>
+			<ol id="hlsList"></ol>
+			<pre id="hlsLog"></pre>
+		</section>
+
+		<section class="card" id="mp4Card">
+			<h2>Option 1: two players, swapped at each cut (MP4)</h2>
+			<p class="muted">Two video players stacked; the hidden one loads the next clip while the visible one plays, and they swap the instant a clip ends. One progress bar spans all six.</p>
+			<div class="stage" id="mp4Stage"><video id="mp4A" playsinline preload="auto"></video><video id="mp4B" class="hidden" playsinline preload="auto"></video></div>
+			<div class="bar" id="mp4Bar"><div class="fill" id="mp4Fill"></div></div>
+			<div class="row"><button class="primary" id="mp4Play">Play</button><button id="mp4Pause">Pause</button><button id="mp4Prev">Previous</button><button id="mp4Next">Next</button><span class="time" id="mp4Time"></span></div>
+			<ol id="mp4List"></ol>
+			<pre id="mp4Log"></pre>
+		</section>
+	</div>
+	<p class="muted">Orange ticks mark the cuts. Click anywhere on a bar, or a title, to jump. Tried on: note your browser and device when you tell me how it went.</p>
+</div>
+
+<script>
+const CLIPS = [
+	{ t: "Griffin Conine's two-run home run (15)", hls: "https://mlb-cuts-diamond.mlb.com/FORGE/2026/2026-09/05/14a4ae76-3a25da95-de37775b-csvm-diamondgcp-asset.m3u8", mp4: "https://mlb-cuts-diamond.mlb.com/FORGE/2026/2026-09/05/14a4ae76-3a25da95-de37775b-csvm-diamondgcp-asset_1280x720_59_4000K.mp4" },
+	{ t: "Ian Happ's two-run single", hls: "https://bdata-producedclips.mlb.com/4b03089e-85b8-45bb-b5bd-940b0201ade3.m3u8", mp4: "https://bdata-producedclips.mlb.com/4b03089e-85b8-45bb-b5bd-940b0201ade3.mp4" },
+	{ t: "Kyle Stowers' solo home run (19)", hls: "https://mlb-cuts-diamond.mlb.com/FORGE/2026/2026-09/05/412bb432-93b39d88-e0196755-csvm-diamondgcp-asset.m3u8", mp4: "https://mlb-cuts-diamond.mlb.com/FORGE/2026/2026-09/05/412bb432-93b39d88-e0196755-csvm-diamondgcp-asset_1280x720_59_4000K.mp4" },
+	{ t: "Michael Busch's RBI single", hls: "https://bdata-producedclips.mlb.com/584b60a5-6c74-46eb-ac7c-e74312369698.m3u8", mp4: "https://bdata-producedclips.mlb.com/584b60a5-6c74-46eb-ac7c-e74312369698.mp4" },
+	{ t: "Michael Conforto hits Cubs' 200th home run (14)", hls: "https://mlb-cuts-diamond.mlb.com/FORGE/2026/2026-09/05/c4b45d7f-8dc5270e-34ecddd7-csvm-diamondgcp-asset.m3u8", mp4: "https://mlb-cuts-diamond.mlb.com/FORGE/2026/2026-09/05/c4b45d7f-8dc5270e-34ecddd7-csvm-diamondgcp-asset_1280x720_59_4000K.mp4" },
+	{ t: "Ryan Zeferjahn secures the save", hls: "https://bdata-producedclips.mlb.com/bfb955df-4d39-4ce9-b386-f8a134dcf2ca.m3u8", mp4: "https://bdata-producedclips.mlb.com/bfb955df-4d39-4ce9-b386-f8a134dcf2ca.mp4" },
+];
+const fmt = (s) => { s = Math.max(0, s || 0); const m = Math.floor(s / 60); return m + ":" + String(Math.floor(s % 60)).padStart(2, "0"); };
+const logTo = (el) => (msg) => { el.textContent += `[${(performance.now() / 1000).toFixed(2)}s] ${msg}\n`; el.scrollTop = el.scrollHeight; };
+
+function drawTicks(bar, durations) {
+	bar.querySelectorAll(".tick").forEach((n) => n.remove());
+	const total = durations.reduce((a, b) => a + b, 0);
+	let acc = 0;
+	durations.slice(0, -1).forEach((d) => { acc += d; const tk = document.createElement("div"); tk.className = "tick"; tk.style.left = (100 * acc / total) + "%"; bar.appendChild(tk); });
+}
+function listClips(ol, onPick) {
+	ol.innerHTML = "";
+	CLIPS.forEach((c, i) => { const li = document.createElement("li"); li.textContent = c.t; li.onclick = () => onPick(i); ol.appendChild(li); });
+}
+function markNow(ol, i) { [...ol.children].forEach((li, k) => li.classList.toggle("now", k === i)); }
+
+/* ---------- Option 2: stitched HLS ---------- */
+(() => {
+	const video = document.getElementById("hlsVideo"), bar = document.getElementById("hlsBar"), fill = document.getElementById("hlsFill");
+	const list = document.getElementById("hlsList"), time = document.getElementById("hlsTime"), log = logTo(document.getElementById("hlsLog"));
+	let starts = [], durs = [], total = 0, built = false, lastClip = -1, cutAt = 0;
+	listClips(list, (i) => { if (built) { video.currentTime = starts[i] + 0.05; video.play(); } });
+
+	async function mediaPlaylistFor(url) {
+		const text = await (await fetch(url)).text();
+		if (!text.includes("#EXT-X-STREAM-INF")) return { url, text };
+		// A master playlist: pick the 720p 29.97 rendition (or the highest bandwidth at or under 720p).
+		const lines = text.split("\n"); let best = null;
+		for (let i = 0; i < lines.length; i++) {
+			if (!lines[i].startsWith("#EXT-X-STREAM-INF")) continue;
+			const bw = +(/BANDWIDTH=(\d+)/.exec(lines[i]) || [])[1] || 0, h = +(/RESOLUTION=\d+x(\d+)/.exec(lines[i]) || [])[1] || 0, fps = +(/FRAME-RATE=([\d.]+)/.exec(lines[i]) || [])[1] || 30;
+			if (h > 720 || fps > 31) continue;
+			if (!best || bw > best.bw) best = { bw, uri: lines[i + 1].trim(), h };
+		}
+		const vurl = new URL(best.uri, url).href;
+		return { url: vurl, text: await (await fetch(vurl)).text(), picked: best.h + "p" };
+	}
+
+	async function build() {
+		const t0 = performance.now();
+		let out = "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-MEDIA-SEQUENCE:0\n", target = 0;
+		starts = []; durs = []; total = 0;
+		const parts = await Promise.all(CLIPS.map((c) => mediaPlaylistFor(c.hls)));
+		parts.forEach((p, i) => {
+			const lines = p.text.split("\n"); let d = 0, body = "";
+			for (let k = 0; k < lines.length; k++) {
+				const ln = lines[k].trim();
+				if (ln.startsWith("#EXTINF:")) { const sec = parseFloat(ln.slice(8)); d += sec; target = Math.max(target, Math.ceil(sec)); body += ln + "\n" + new URL(lines[k + 1].trim(), p.url).href + "\n"; k++; }
+			}
+			starts.push(total); durs.push(d); total += d;
+			out += (i ? "#EXT-X-DISCONTINUITY\n" : "") + body;
+			log(`clip ${i + 1}: ${d.toFixed(1)}s${p.picked ? ", " + p.picked : ""} from ${new URL(p.url).host}`);
+		});
+		out = out.replace("#EXT-X-MEDIA-SEQUENCE:0\n", `#EXT-X-TARGETDURATION:${target}\n#EXT-X-MEDIA-SEQUENCE:0\n`) + "#EXT-X-ENDLIST\n";
+		log(`stitched ${CLIPS.length} clips, ${fmt(total)} total, in ${((performance.now() - t0) / 1000).toFixed(2)}s`);
+		drawTicks(bar, durs);
+		return out;
+	}
+
+	document.getElementById("hlsPlay").onclick = async () => {
+		if (built) { video.play(); return; }
+		try {
+			const m3u8 = await build(); built = true;
+			if (window.Hls && Hls.isSupported()) {
+				log("playing with hls.js " + Hls.version);
+				const hls = new Hls({ maxBufferLength: 30 });
+				hls.on(Hls.Events.ERROR, (_, d) => log(`hls.js ${d.fatal ? "FATAL" : "warning"}: ${d.details}`));
+				hls.loadSource(URL.createObjectURL(new Blob([m3u8], { type: "application/vnd.apple.mpegurl" })));
+				hls.attachMedia(video);
+			} else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+				log("playing with Safari's own player (data: playlist)");
+				video.src = "data:application/vnd.apple.mpegurl;base64," + btoa(m3u8);
+			} else { log("this browser can't play HLS"); return; }
+			video.play().catch((e) => log("play() refused: " + e.message + " (press play on the video)"));
+		} catch (e) { log("failed: " + e.message); }
+	};
+	video.addEventListener("timeupdate", () => {
+		const t = video.currentTime; fill.style.width = (total ? 100 * t / total : 0) + "%"; time.textContent = fmt(t) + " / " + fmt(total);
+		const i = starts.findLastIndex((s) => t >= s - 0.01);
+		if (i !== lastClip) { if (lastClip >= 0) log(`cut into clip ${i + 1}`); lastClip = i; markNow(list, i); }
+	});
+	video.addEventListener("waiting", () => { cutAt = performance.now(); log("stalled (buffering)"); });
+	video.addEventListener("playing", () => { if (cutAt) { log(`resumed after ${(performance.now() - cutAt).toFixed(0)} ms`); cutAt = 0; } });
+	bar.onclick = (e) => { if (!built) return; const r = bar.getBoundingClientRect(); video.currentTime = total * (e.clientX - r.left) / r.width; };
+})();
+
+/* ---------- Option 1: double-buffered MP4 ---------- */
+(() => {
+	const A = document.getElementById("mp4A"), B = document.getElementById("mp4B"), bar = document.getElementById("mp4Bar"), fill = document.getElementById("mp4Fill");
+	const list = document.getElementById("mp4List"), time = document.getElementById("mp4Time"), log = logTo(document.getElementById("mp4Log"));
+	const durs = CLIPS.map(() => 0); let cur = 0, front = A, back = B, endedAt = 0;
+	listClips(list, (i) => jump(i, 0, true));
+
+	// Learn every clip's length up front so the bar spans the whole reel.
+	CLIPS.forEach((c, i) => { const v = document.createElement("video"); v.preload = "metadata"; v.src = c.mp4; v.onloadedmetadata = () => { durs[i] = v.duration; drawTicks(bar, durs); v.removeAttribute("src"); v.load(); }; });
+	const total = () => durs.reduce((a, b) => a + b, 0);
+	const startOf = (i) => durs.slice(0, i).reduce((a, b) => a + b, 0);
+
+	function load(v, i) { v.src = CLIPS[i].mp4; v.dataset.clip = i; v.load(); }
+	function prepareNext() { if (cur + 1 < CLIPS.length) load(back, cur + 1); }
+	function jump(i, offset, play) {
+		cur = i; load(front, i); front.currentTime = offset || 0; markNow(list, i); prepareNext();
+		if (play) front.play().catch((e) => log("play() refused: " + e.message));
+	}
+	function swap() {
+		if (cur + 1 >= CLIPS.length) { log("reel finished"); return; }
+		endedAt = performance.now();
+		const next = back; next.classList.remove("hidden"); next.play().catch((e) => log("play() refused: " + e.message));
+		front.classList.add("hidden"); front.pause();
+		[front, back] = [next, front]; cur += 1; markNow(list, cur); prepareNext();
+	}
+	[A, B].forEach((v) => {
+		v.addEventListener("ended", () => { if (v === front) swap(); });
+		v.addEventListener("playing", () => { if (v === front && endedAt) { log(`cut into clip ${cur + 1} took ${(performance.now() - endedAt).toFixed(0)} ms`); endedAt = 0; } });
+		v.addEventListener("timeupdate", () => { if (v !== front) return; const t = startOf(cur) + v.currentTime, T = total(); fill.style.width = (T ? 100 * t / T : 0) + "%"; time.textContent = fmt(t) + " / " + fmt(T); });
+		v.addEventListener("waiting", () => { if (v === front) log(`clip ${cur + 1} stalled (buffering)`); });
+	});
+	document.getElementById("mp4Play").onclick = () => { if (!front.src) jump(0, 0, true); else front.play(); };
+	document.getElementById("mp4Pause").onclick = () => front.pause();
+	document.getElementById("mp4Next").onclick = () => { if (cur + 1 < CLIPS.length) jump(cur + 1, 0, true); };
+	document.getElementById("mp4Prev").onclick = () => jump(Math.max(0, cur - 1), 0, true);
+	bar.onclick = (e) => { const r = bar.getBoundingClientRect(), T = total(); if (!T) return; let t = T * (e.clientX - r.left) / r.width, i = 0; while (i < CLIPS.length - 1 && t >= startOf(i + 1)) i++; jump(i, t - startOf(i), true); };
+	listClips; markNow(list, 0);
+})();
+</script>
+</body>
+</html>
