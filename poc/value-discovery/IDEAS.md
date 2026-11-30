@@ -4,7 +4,7 @@ Living ledger of the discovery program. Lab protocol and the owner's rules: `lab
 
 **Status:** proposed (not yet tested) / testing / supported / refuted / inconclusive / parked (out of evidence by the owner's ruling, or blocked on data).
 **Checked by:** the agent that built and tested it, then after the slash the different agent that tried to break it. `none` means no adversarial check was run.
-**Idea ids:** H = hidden contributions (`brain-hidden`), M = attribution machinery (`brain-machinery`), C = targets and tests (`brain-targets`), P = pitch-level (`brain-pitch`), I = beyond WAR (`brain-beyond`), N = round two (`brain-round2`), W = the WAR itself, U = unexplained-value leads.
+**Idea ids:** H = hidden contributions (`brain-hidden`), M = attribution machinery (`brain-machinery`), C = targets and tests (`brain-targets`), P = pitch-level (`brain-pitch`), I = beyond WAR (`brain-beyond`), N = round two (`brain-round2`), W = the WAR itself, U = unexplained-value leads, R3A / K / FP / R / social = round three (`r3-analogies`, `r3-contrarian`, `r3-first-principles`, `r3-residuals`, `r3-physical`, `r3-social`), MG = managers, B = breakouts, KC = strikeouts against contact, ABS = ball-strike challenges, E = era check.
 
 ## 1. The WAR and how it is graded
 
@@ -33,8 +33,13 @@ Living ledger of the discovery program. Lab protocol and the owner's rules: `lab
 | W20 | Rest and travel as a context (I12) | brain-beyond | refuted | Nothing replicates once home field is controlled. | context-v2 / adv-context |
 | W21 | Platoon exposure as a context | context-v2 | refuted (it is the player's value) | 94% is his handedness. | context-v2 / none |
 | W22 | Umpire as a context like a park (H14, I6, P15, M4) | brain-hidden et al. | supported as real; negligible as a WAR term | Zone trait repeats 0.60 year to year; a player's umpire schedule is 0.1 to 0.4 runs a season. | umpire, zone-model / adv-count, adv-pitchlevel |
-| W23 | Second look: a starter facing the same club again that season (N1, N2) | brain-round2 | see report section 6 | Probe +0.16 runs per 25 batters. | r2-familiarity / adv-battery |
-| W24 | Position players pitching as a context (N4) | brain-round2 | see report section 6 | 720 batters faced in 2025, about 100 runs of hitter credit. | r2-familiarity / adv-battery |
+| W23 | Second look: a starter facing the same club again that season (N1, N2) | brain-round2 | supported as real; refuted as a WAR term | +0.0029 runs per batter (0.0013, 0.0045) fit, +0.0016 (−0.0007, +0.0038) held out; it is the hitters' own earlier looks, not the club's. 0.3 runs SD per starter-season; the balanced schedule (2023) halved it. | r2-familiarity / none (adv-battery finished before it landed) |
+| W24 | Position players pitching as a context (N4) | brain-round2 | supported | +0.12 runs per PA for hitters (0.095, 0.136); 100 runs in 2025. A per-season baseline improves per-stint totals against actual wins (5.009 → 4.976). | r2-familiarity / none |
+| W25 | WAR v2.1: defensive mirror plus four share corrections | lab | supported on real-runs and actual-wins targets; not on the event target | 2.20 / 2.72 / 4.82 (BaseRuns+ / Pythag-on-runs / actual); N0 −0.13 (−0.24, −0.02) against v2; tie with Baseball-Reference published on actual wins. The N0 gain is near-arithmetic; the mirror does not repeat odd/even after park (r −0.01). | war-v21 / adv-warv21 |
+| W26 | Top-tenth over-credit is WAR in general | by-quality | supported | v2 −2.0 / −3.4 wins (fit / held out), Baseball-Reference −2.5 / −1.1, FanGraphs −1.4 / −1.4. Decided-game runs 46%, wins-per-run drift 48%. Pythagorean wins on real runs show it too after 2015 (−2.5). | by-quality / adv-residual |
+| W27 | Team-game win curve ("a win counts once") | r3-first-principles, r3-contrarian K4 | supported as team-level description; not a player credit; owner to rule | Removes 24% of actual-minus-Pythagorean held out; actual-wins miss 4.90 → 4.17; both neutral targets worse by +0.7; player split depends on teammates. | r3-test-shape / adv-r3tests |
+| W28 | Decided-game plays carry no wins | r3-first-principles FP5 | owner to rule | Actual wins −0.22 (−0.40, −0.03); N0 +0.53, N2x +0.44. | r3-test-shape / adv-r3tests |
+| W29 | Starter quality curvature (support-neutral diminishing returns) | r3-first-principles FP1 | supported as re-pricing; owner to rule | SD 0.14 wins, year to year 0.45; held out actual −0.08, N0 −0.06, N2x −0.16. | r3-test-shape / adv-r3tests |
 
 ## 2. Who gets the credit (splits between teammates)
 
@@ -59,6 +64,13 @@ Living ledger of the discovery program. Lab protocol and the owner's rules: `lab
 | A17 | Deterrence: stopping steal attempts (H3, M16, P9) | brain-hidden | supported as a trait, refuted as value | Pitchers own 85 to 90% of attempts; an attempt is near break-even, so 0.1 to 0.2 runs a season. | battery-running / adv-battery |
 | A18 | Baserunning credit belongs to the runner, not the batter | prior study, lineup-card | supported in direction; the 1.10 vs 0.42 contrast overturned | Disputed piece alone: runner 0.98 (0.29, 1.69), batter 0.75 (0.18, 1.30). | lineup-card / adv-lineup |
 | A19 | Count battle + contact credit against an all-counts average double counts (N13) | brain-round2 | supported (a trap to avoid) | Pays the battle twice on every ball in play: 1.8 runs SD per pitcher. | r2-drift / adv-context |
+| A20 | Defensive mirror: the defence is charged for the double plays and extra bases the offence is credited for | residual-team, outliers (found independently) | supported as bookkeeping; assignment to named fielders supported for outfield arms only | 11.3 runs SD per team-season; identity holds in 132,972 game-sides to 9e-16; outfield piece against arm strength r 0.34 (0.25, 0.43); double-play piece against OAA r 0.10. | war-v21 / adv-residual, adv-warv21 |
+| A21 | Intentional walks: the hitter is paid for the next hitter's weakness, the pitcher charged for the manager's order | r3-social, r3-analogies R3A-6 | supported | Credit 0.17 to 0.19 runs per walk; the hitter's own bat there 0.02; gift up to 4.8 runs a season. 2022 universal DH: slot 8 lost 1.3 ordered walks per 100 PA (−1.7, −1.0). Who receives the gift (manager line or context) is the owner's call. | r3-test-choices / adv-r3tests |
+| A22 | Run table blind to the on-deck hitter leaves unearned credit (R3A-6) | r3-analogies | refuted as a misbooking | Gap −0.10 runs with the pitcher's slot next, of which −0.11 is already charged on the weak hitter's own PA. | r3-test-choices / adv-r3tests |
+| A23 | Infield in: batter credited, runner debited for the defence's choice | r3-social | supported, negligible | Hit rate +7.6 points, runner scores −22 points; nobody moves more than 0.8 runs a season. | r3-test-choices / adv-r3tests |
+| A24 | Workload-based positional adjustment (K5) | r3-contrarian | refuted | 0.1 to 0.44 runs SD; the workload follows the team (r 0.56 stayers, 0.03 movers). | r3-test-fit / adv-r3tests |
+| A25 | Runner share adopted in v2.1: 0.85, per-play rule in Statcast seasons | lab | supported | Runner credit against own sprint speed 0.432 → 0.481 (+0.049; +0.040, +0.059). | war-v21 / adv-warv21 |
+| A26 | Wild pitches 0.85 to the pitcher (v2.1) | war-v21 | weakened: a regression for the catcher | Removes pitcher difficulty from the catcher (0.51 → 0.17) but also his own blocking (0.60 → 0.17); share closest to his blocking 0.55 (0.49, 0.61). Open between 0.15 and 0.55. | war-v21 / adv-warv21 |
 
 ## 3. Tests of attribution
 
@@ -97,7 +109,14 @@ Living ledger of the discovery program. Lab protocol and the owner's rules: `lab
 | S16 | Runner as magnet: batters strike out less behind high-threat runners (H1) | brain-hidden | supported, small | +0.7 to 0.8 runs a season to the batters behind a +2 SD runner. | battery-running / adv-battery |
 | S17 | Pitchers throw more fastballs with a fast runner on first (H13) | brain-hidden | supported; batter does not gain | +2.7 fastballs per 100 (replicated 2.67), about 4 SD by permutation. | deception / adv-pitchlevel |
 | S18 | Catcher pull on fastball share (P7) | brain-pitch | supported as a trait; no result effect | r 0.35 to 0.43; results r ≈ 0. | deception / adv-pitchlevel |
-| S19 | Known-stories panel (owner's cases) | owner | supported | Arrieta 2015: 2.3-win miss from a carried first-half rate; Ramirez 2008: +3.0; Sabathia 2008: +1.5. | known-stories, -2, -3 / adv-wincurve |
+| S19 | Known-stories panel (owner's cases) | owner | supported | Arrieta 2015: 2.3-win miss from a carried first-half rate; Ramirez 2008: +3.0; Sabathia 2008: +1.5. Crow-Armstrong 2026 (+10 runs, −17 to +35) and Raleigh 2026 (+16.5 runs, +0.4 to +32.9) are batting-only approximations at the edge of noise. | known-stories, -2, -3 / adv-wincurve (2026 cases unchecked) |
+| S20 | Intentional-walk gift | r3-social | supported | See A21. Judge 2025: 4.6 of 8.3 runs. | r3-test-choices / adv-r3tests |
+| S21 | "What changed for him": velocity, pitch mix, pulled-air rate, launch-angle tightness, bat speed | breakouts | supported as description; adds nothing beyond strikeouts, walks and contact quality | Velocity +4.9 runs per 180 IP per 0.84 mph held out (2.0, 8.2). | breakouts / adv-manager |
+| S22 | Early signal: velocity up or a new pitch by 31 May | breakouts | supported (pooled, not held out) | +5.4 (2.3, 7.9) and +3.6 (0.8, 6.4) runs per 180 IP beyond early results. | breakouts / adv-manager |
+| S23 | Backed gains (a gain that came with better contact quality lasts) | breakouts | weakened | 72% kept against 33% (difference 0.39; 0.02, 0.81); borderline under other reasonable cuts. | breakouts / adv-manager |
+| S24 | Home-field fingerprint (R3) | r3-residuals | supported as a stat; not a residual source | True SD 0.95 wins per 81 home games; franchise-persistent; tracks the park factor (r −0.65). | r3-test-fit / adv-r3tests |
+| S25 | Respect: pitchers throw harder to better hitters | r3-social | probe only | +0.19 to +0.20 mph per +.100 wOBA; hitter trait odd/even r 0.55 to 0.59; under 1 run. | r3-social probe / none |
+| S26 | Batter-specific called zone (K7) | r3-contrarian | probe only; probably the zone-height artefact zone-model found | Odd/even 0.31 to 0.47; tied to height (r −0.36); about 1 run SD. | r3-contrarian probe / none |
 
 ## 5. Refuted or dead
 
@@ -117,11 +136,56 @@ Living ledger of the discovery program. Lab protocol and the owner's rules: `lab
 | X12 | The long sit (N7); defender's shadow on pitch selection (N9) | brain-round2 | refuted at probe level | Clean nulls. | brain-round2 / none |
 | X13 | First-pitch strategy (P18), two-strike survival (H17, P17) as value | brain-pitch, brain-hidden | repeatable styles, under a run a season | | count-ledger / adv-count |
 | X14 | Throwing over deters runners (P9) | brain-pitch | refuted | Throw-overs do not deter. | battery-running / none |
+| X15 | Holding runners buys double plays | r3-social | refuted on held-out seasons | −0.141 (−0.232, −0.032) fit; −0.025 (−0.167, +0.100) held out; 0.13 runs SD at face value. | r3-test-choices / adv-r3tests |
+| X16 | Third-base coach line (R8) | r3-social, r3-residuals | inconclusive, leaning refuted | Send rates follow the runner (83%); club effect at most 1.7 runs; follows the coach r 0.11 (−0.08, 0.31). | r3-test-choices / adv-r3tests |
+| X17 | Semi-intentional walks (pitched around ahead of a weak bat) | r3-social | refuted | −0.001 per PA (−0.004, +0.002). | r3-test-choices / adv-r3tests |
+| X18 | Lineup protection (zone rate by on-deck hitter) | r3-analogies, r3-social | refuted at probe level, twice | +0.0005 per +.100 wOBA (−0.004, +0.005). | probes; residual-player P-R4 / none |
+| X19 | Defence-staff fit (K2) | r3-contrarian | refuted as material | Product term +0.003 (−0.010, +0.014) log-odds; 0.15 runs SD per team-season (upper 0.8). | r3-test-fit / adv-r3tests |
+| X20 | Lineup complementarity (K1) and run-scoring synergy | r3-contrarian | refuted | Real runs beyond linear weights against on-base × power: −0.6 (−2.2, +1.3) fit, +0.2 (−2.2, +3.2) held out. | r3-test-fit, residual-team / adv-r3tests |
+| X21 | Game shape as a player's value: starters, hitters, bullpens (FP1, FP2) | r3-first-principles | refuted as material | SD 0.06 to 0.14 wins; odd/even r −0.02 to 0.07. | r3-test-shape / adv-r3tests |
+| X22 | Coasting with a big lead (FP5) | r3-first-principles | real, tiny; refuted as "easing off" | −0.005 runs per PA; bat speed +0.24 mph and exit velocity +0.73 mph when up 6+. | r3-test-shape / adv-r3tests |
+| X23 | Event exchange rates (FP3) | r3-first-principles | refuted as material | Home run 10.81, walk 11.13 runs per win; hitter premium SD 0.30 runs. | r3-test-shape / adv-r3tests |
+| X24 | Franchise residual is the park, the weather, the home field or the coaches (R1, R2, R3, R5, R6) | r3-residuals | refuted (weak power for park) | Each removes about 0% of the franchise piece; no interval above about 35%. | r3-test-fit / adv-r3tests |
+| X25 | Home-scorer bias (K8), error contagion (K9), retaliation, sign relay from second | r3-contrarian, r3-social | refuted at probe level | Clean nulls. | probes / none |
+| X26 | Weather as a hitter context (K14, R3A) | r3-contrarian, r3-analogies | real, immaterial | 0.03 runs per game per °F; 0.26 to 0.5 runs SD per hitter-season. | probes, r3-test-fit / none |
+| X27 | Pinch hitters face better pitchers (K10) | r3-contrarian | real, immaterial | 0.011 runs per PA; at most about 1 run a season. | probe / none |
+| X28 | Bullpen deployment explains 8 to 10% of the actual-wins gap | by-quality | overturned (circular) | 1 to 2% once the reliever's rate excludes the plays being weighted; residual-team's four-term version 6.1% (3.1, 9.0). | by-quality, residual-team / adv-residual |
+| X29 | Late-season easing; deadline buyers beat their credit | by-quality | refuted (selection) | Contenders +4.0 before 1 August, +1.0 (−0.2, +2.2) after. | by-quality / adv-residual |
 
 ## 6. Unexplained value: leads
 
-Filled from `agents/residual-team`, `agents/residual-player`, `agents/outliers` and their adversarial check. See REPORT.md section 8 for the ranked table.
+Ranked by how much repeatable residual each moves, held out (fit 1998-2014, scored 2015-2025). Gap A = actual wins minus credited (SD 4.8 wins). Gap E = neutral expected wins minus credited (SD 2.1).
 
-## 7. Proposed and not yet tested
+| ID | Lead | Residual | Status | Evidence | Checked by |
+| --- | --- | --- | --- | --- | --- |
+| U1 | Game-sampling noise | A | supported: luck | 85 to 87% of the miss; one-run record explains 45% of the same season and predicts other games at r 0.02. Top 12 over-performers +12.4 → −0.3 next season. | residual-team, outliers / adv-residual |
+| U2 | Yardstick prices events by BaseRuns, WAR by linear weights | E | supported: target arithmetic | Held-out R² 0.41 (0.32, 0.49); adversary 0.47. | outliers / adv-residual |
+| U3 | Runner advancement credited by WAR, unseen by the event target | E | supported: target blind spot | Coefficient −0.98; R² 0.59 → 0.76. | outliers / adv-residual |
+| U4 | Defensive mirror | E, N0, A | supported: new credit, adopted (A20) | 9 to 15% of the real-runs residual. | residual-team, outliers / adv-residual, adv-warv21 |
+| U5 | Runs to wins: one win per game, wins-per-run drift | over-spread | supported; team-level only (W26, W27) | See W14, W26, W27. | by-quality, r3-test-shape / adv-residual, adv-r3tests |
+| U6 | Schedule term removes 60% of schedule strength | E | supported (accounting, not yet fixed) | Coefficient 1.02; +0.07 R². | outliers / none |
+| U7 | Context that stays behind on a move (role 22%, staff 18%, park 17%) | player | supported | 55% (32, 90) of pitchers' mover gap; hitters 19%. | residual-player / adv-residual |
+| U8 | Pitchers' strikeout, walk, homer last-pitch value | player | open | 71% (42, 96) of its mover gap unexplained; suspect: framing on two-strike and three-ball takes. | residual-player / none |
+| U9 | Franchise remainder | E | open, unnamed | 0.28 wins SD; year to year 0.22. Staff style (double plays and steals allowed) removes 43% (16, 94), found after the fact, weak held out. | outliers, r3-test-fit / adv-r3tests |
+| U10 | Fielders' credit carries a stable part OAA does not share | player | open | Year to year 0.37; not shared by teammates: positioning or a model difference. | residual-player / none |
+| U11 | Hitters hit better with the pitcher on deck (pre-2022) | player | new lead, historical | +0.012 runs per PA when pitched to (0.007, 0.018). | r3-test-choices / adv-r3tests |
+
+## 7. Managers and breakouts
+
+| ID | Idea | Origin | Status | Evidence | Checked by |
+| --- | --- | --- | --- | --- | --- |
+| MG1 | The same managers show up in the gaps (owner) | owner | not shown; the null is weak | Manager SD 0.0 wins (0 to 1.0); mover r −0.05 (−0.32, +0.20), n 70. 80% power needs 1.3 wins; firing-after-bad-luck biases toward zero (dropping those seasons: r +0.19; −0.07, +0.42). | manager / adv-manager |
+| MG2 | Four habits follow the manager | manager | supported | Intentional walks r 0.44, defensive subs 0.35, steal attempts 0.26, pinch-hitting 0.25. | manager / adv-manager |
+| MG3 | Decision value is large | manager | refuted for the nine valued families | SD 0.12 wins per team-season, max 0.44; a floor, not a bound on managers. | manager / adv-manager |
+| MG4 | Managers are fired after bad luck | manager | supported | Both luck steps −0.7 to −0.8 wins the season before a change (n 177). | manager / adv-manager |
+| MG5 | Manager WAR | owner | not warranted on this evidence; a decision ledger is | See MG1 to MG3. | manager / adv-manager |
+| B1 | Breakout mining: 40 gains and 10 declines against articles and pitch data (owner) | owner | supported as a method | 84 pages, 127 claims, 110 of 112 quotes verified; adversary re-resolved 14 of 14. | breakouts / adv-manager |
+| B2 | Any process stat adds beyond strikeouts, walks, contact quality | breakouts | refuted (this design could not find a misassignment) | 1 of 51 partial slopes non-zero held out. | breakouts / adv-manager |
+| B3 | Club or coaching effect on breakouts | breakouts | refuted | Split-half r 0.13 to 0.17; next season −0.17, −0.06. | breakouts / adv-manager |
+| B4 | Stance and depth in the box; health | breakouts | untestable with the lab's data | Named for 7 of 20 hitter gains and 6 of 10 declines. | none |
+
+## 8. Proposed and not yet tested
 
 H11 situational lift (batter avoids grounders when a double play is on) · H16 catcher pitch-sequence effects on strikeouts and walks (partly touched by A15) · H18 availability and flexibility ledger · M9 inning Shapley · M10 stretch tax · M14 Aumann–Shapley additivity audit · M15 replacement level from actual stand-ins · M17 deployment-neutral baselines · M18 shift-ban experiment · C2 one opponent model · C3 neutral-season simulator · C4 inning-replay expected wins · C12 DH-day fielding test · C15 luck budget · C16 lockbox · P4 command (miss distance from target) · P10 runner-going pitch tax · P13 positioning as its own bucket (alignment flags only; no fielder start positions in public data) · I8 shift-ban tax · I9 pitch-clock footprint (Savant's timestamp field is empty) · I10 run-chain length · I11 comeback excess · I17 player signature · I18 clip explainer · I19 drama index (built, ranking rule unsettled) · N3 information from teammates' plate appearances (probe underpowered) · N8 velocity as a fatigue meter · N11 partnerships · N12 timing disruption · N14 attempt-neutral steal errors · N15 platoon neighbours and the three-batter minimum · N16 portable and situational credit side by side.
+
+Round three, proposed and untested: R3A-1 fielder conversion plus-minus (hockey-style on-field residual) · R3A-5 rule changes as planted truth · R3A-12 support-neutral start value (partly W29) · r3-physical: Steal Clock (split each steal by the pitch's flight time and location; aimed at A11), Stay-Too-Long (cost of leaving a fading pitcher in, moved to the manager), Pitcher as Ninth Fielder, Carry-Neutral (game-day air density) · R4 the official scorer's call (scorer ids exist in Retrosheet gameinfo from 2005) · R10 style-pricing audit (see section 9) · R11 debut novelty premium · K-series remainder (replacement level as more than one number; role as context) · starter's hand hands relievers a platoon edge (+7 to 10 points, probe) · opponents rest regulars against aces (0.09 regulars, probe) · payroll tier (source file missing) · manager and general-manager table for the franchise remainder.
