@@ -1,13 +1,15 @@
 ---
 name: backlog
-description: Show the owner the backlog on request, through one action with parameters. Today the only action is list N, which prints the next N open stories and bugs in the backlog's order (doing, todo, blocked; priority within each). Use when the owner types /backlog (for example /backlog list 40) or asks to see the next items in the backlog.
+description: The owner's one backlog command, an action with parameters. list N prints the next N open stories and bugs in the backlog's order; status shows where the current run stands (read-only); run N starts or resumes a run of N items (the run-backlog procedure). Use when the owner types /backlog (for example /backlog list 40, /backlog status, /backlog run 10), asks to see the next items, asks how far along the run is, or asks to loop the next stories or bugs.
 ---
 
 # /backlog
 
 The owner's request (2026-11-28): "Make a command called /backlog which can take an action and parameters. For now the only command is "list" and it takes a number. Like /backlog list 40. That means list the next 40 backlog items in order of priority".
 
-The arguments arrive as `<action> <parameters>`. Today there is one action. Anything else (a missing action, an unknown action, or a `list` without a whole number) gets one line naming the usage, `/backlog list <N>`, and nothing more.
+Then (2026-12-01): "make a command called /status which shows me the run-backlog status", "or maybe backlog-status", "since I guess /status exists", and then "actually - can we update /run-backlog to be /backlog run X? then we could do /backlog list and /backlog status".
+
+The arguments arrive as `<action> <parameters>`. There are three actions: `list N`, `status` and `run [N]`. Anything else (a missing action, an unknown action, or a `list` without a whole number) gets one line naming the usage, `/backlog list <N> | status | run [N]`, and nothing more.
 
 ## list N
 
@@ -19,3 +21,19 @@ Print the next `N` open backlog items (stories and accepted bugs) in the backlog
 4. Reply with one Markdown table: `#`, `Pri`, `ID` (linked to its issue), `Status`, `What` (the title, trimmed to one short line), and `Waits on` (unfinished dependencies and design stories, or `—`). When the list mixes statuses, say in one line that `doing` items come before `todo` before `blocked`, whatever their priority, so a higher number above a lower one isn't a mistake. Then add at most three plain lines: how many open items exist beyond `N`, and anything the list makes obvious that the owner would want to know, such as a decision story that waits on them, or a group of bugs fixed in one pass. For a `blocked` item, name its question from `.pending/needs-input.md` (the section whose `Blocks:` line names it). Nothing else.
 
 If `N` is larger than the open backlog, list everything and say so.
+
+## status
+
+Show the owner where the current `/backlog run` stands. Read-only: it changes nothing (no claims, journal events, labels, pushes or reviews). Run every command from the main checkout.
+
+1. Gather, in one go (all cheap reads):
+    - `node scripts/backlog-vault/runs.ts progress --journal .run/run.json`: the progress bar, done, now, parked and next. If `.run/run.json` is missing, say "No run is in progress." and stop.
+    - `node scripts/backlog-vault/claims.ts list --root .`: the items in flight and which are barriers.
+    - Open pull requests into `stage`, REST only: `GH_NO_UPDATE_NOTIFIER=1 gh api "repos/jakelauer/baseball-theater/pulls?state=open&base=stage&per_page=50" --jq '.[] | "#\(.number) \(.title) (\(.head.ref))"'`; for each one whose branch is an in-flight item's, its checks: `gh api "repos/jakelauer/baseball-theater/commits/<head sha>/check-runs?per_page=100" --jq '[.check_runs[] | .conclusion] | group_by(.) | map("\(.[0] // "running"): \(length)") | join(", ")'`.
+    - `scripts/review-debt.sh` and `pnpm -s parity:debt`: only whether each review is due and the tracker's newest score.
+    - `node scripts/backlog-vault/claims.ts questions`: how many open questions, and how many items they block.
+2. Reply in a few short, plain, conversational lines (the owner listens by text to speech), in this order: the progress line (N of M merged, percent); what's in flight, each with one line on where it is (building, in review, fix round, pull request open with checks running or red, waiting to merge), saying "a barrier, running alone" where it applies; parked items and what each waits on; the next three or four; whether a review is due (score against threshold); and the open questions' count, how many items they block, and that `/pending` asks them. Don't paste raw command output, internal agent IDs or file dumps. If a command fails, say which part couldn't be read and show the rest.
+
+## run [N]
+
+Start or resume a run of `N` items (default 10): follow `.claude/skills/run-backlog/SKILL.md` exactly, with `N` as its argument. That file stays the procedure (the rules, ledger entries and scripts name it as "run-backlog"), and `/run-backlog N` still works the same way.
