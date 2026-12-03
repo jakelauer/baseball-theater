@@ -58,3 +58,4 @@ export * from "./game-state.js";
 export * from "./past-finished.js";
 export * from "./player-of-the-game.js";
 export * from "./extras-repair.js";
+export * from "./patreon-snapshot.js";

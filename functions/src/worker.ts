@@ -12,7 +12,9 @@
  * game asked for the extras it is missing), extracts at most five due final games' player facts (S233,
  * `extractDuePlayerFacts`), and keeps BT's results by pitch type from them (S230, `runPitchTypeResults`: two statements
  * a tick, a third only when its daily pass or today step is due) and BT's own percentile rankings (S237,
- * `runPlayerPercentiles`: two statements a tick, a third only when a ranking is due). Composition lives in `worker-app.ts`.
+ * `runPlayerPercentiles`: two statements a tick, a third only when a ranking is due), and runs the Patreon members snapshot
+ * (S298, `runPatreonSnapshot`: one age-out statement a tick, and only while the creator's token is set and the snapshot
+ * isn't complete, at most two pages read). Composition lives in `worker-app.ts`.
  */
 import { DeferredWorkQueue, withDeferredWork } from "./adapters/background-work.js";
 import { inDatabaseScope } from "./adapters/postgres/connect.js";
@@ -23,6 +25,7 @@ import { retryOwedEdgePurges } from "./services/edge-purge.js";
 import { repairStoredExtras } from "./services/extras-repair.js";
 import { recheckDueGame } from "./services/game-recheck.js";
 import { runPitchTypeResults } from "./services/pitch-type-results.js";
+import { runPatreonSnapshot } from "./services/patreon-snapshot.js";
 import { extractDuePlayerFacts } from "./services/player-facts.js";
 import { runPlayerPercentiles } from "./services/player-percentiles.js";
 import { syncPlayerRegister } from "./services/player-ids.js";
@@ -63,7 +66,8 @@ export default {
 	 * one game's 4 MLB requests a tick, a marked game first, 2 statements a tick once its walk has ended), and the player-facts
 	 * step (S233, `extractDuePlayerFacts`: one statement when nothing is due), and the pitch-type-results step (S230,
 	 * `runPitchTypeResults`: two statements when nothing is due), and the ranking step (S237, `runPlayerPercentiles`: two
-	 * statements when nothing is due). Each runs in its own
+	 * statements when nothing is due), and the Patreon members snapshot (S298, `runPatreonSnapshot`: one statement when its read
+	 * can't run or is complete). Each runs in its own
 	 * `waitUntil` and its own database scope, so one that rejects (and is logged by the runtime)
 	 * doesn't stop the others. A preview's
 	 * `crons: []` (`wrangler.jsonc`) means previews never run either.
@@ -143,6 +147,12 @@ export default {
 				job: "player-percentiles",
 			}));
 		}
+		// S298 AC 5–6: the Patreon members snapshot, in a scope of its own: the age-out's one delete, and, only while the
+		// creator's token and campaign id are set and no completed snapshot is stored, at most two pages read and written.
+		ctx.waitUntil(inDatabaseScope(env.HYPERDRIVE, () => runPatreonSnapshot(app.patreon), undefined, undefined, {
+			kind: "cron",
+			job: "patreon-snapshot",
+		}));
 		// S209 AC 3: one register file's sync, in a scope of its own so its database waits show in their own round-trip line.
 		const {
 			playerIds, playerRegister, playerXrefs,

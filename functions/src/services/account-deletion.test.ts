@@ -10,8 +10,13 @@ import {
 	describe, expect, it,
 } from "vitest";
 import { createDevAccountData } from "../adapters/fixtures/auth.js";
-import { InMemorySettingsRepository, InMemoryUserRepository } from "../adapters/memory/repos.js";
+import {
+	InMemoryPatreonSnapshotRepository, InMemorySettingsRepository, InMemoryUserRepository,
+} from "../adapters/memory/repos.js";
+import { handWrittenPatreonMember } from "../adapters/repository-contract.js";
 import { deleteAccount, reapplyDeletions } from "./account-deletion.js";
+import { downloadFile, requestDownload } from "./data-downloads.js";
+import { PATREON_SNAPSHOT_STORE } from "./personal-data.js";
 
 function user(uid: string): UserProfile
 {
@@ -134,5 +139,39 @@ describe("reapplyDeletions", () =>
 		expect(await reapplyDeletions(deps)).toBe(1);
 		expect(await users.exportFor("fan-1")).toBeNull();
 		expect(await users.getByUid("fan-2")).not.toBeNull();
+	});
+});
+
+describe("the Patreon members snapshot in the download and the deletion (S298)", () =>
+{
+	it("S298 AC 7: a BT user whose account holds a Patreon user id gets that member's row in their download (S80), and account deletion removes it (S77), leaving other members' rows", async () =>
+	{
+		const users = new InMemoryUserRepository();
+		await users.upsert({
+			...user("fan-1"),
+			patreonUserId: "patreon-hand-written-1",
+		});
+		await users.linkIdentity("dev", "fan-1", "fan-1");
+		const patreonSnapshot = new InMemoryPatreonSnapshotRepository();
+		await patreonSnapshot.upsertMembers([handWrittenPatreonMember("patreon-hand-written-1"), handWrittenPatreonMember("not-a-bt-user")], "2026-12-03T00:00:00.000Z");
+		const deps = createDevAccountData({
+			users,
+			settings: new InMemorySettingsRepository(),
+			patreonSnapshot,
+		});
+
+		const requested = await requestDownload(deps, (await users.getByUid("fan-1"))!);
+		const id = "download" in requested ? requested.download.id : "";
+		expect((await downloadFile(deps, "fan-1", id))?.stores[PATREON_SNAPSHOT_STORE]).toEqual({
+			...handWrittenPatreonMember("patreon-hand-written-1"),
+			readAt: "2026-12-03T00:00:00.000Z",
+		});
+
+		expect(await deleteAccount(deps, sessionOf("fan-1"), {
+			phrase: ACCOUNT_DELETION_PHRASE,
+		})).toBeNull();
+		expect(await patreonSnapshot.find("patreon-hand-written-1")).toBeNull();
+		expect(await patreonSnapshot.find("not-a-bt-user")).not.toBeNull();
+		expect(await users.getByUid("fan-1")).toBeNull();
 	});
 });

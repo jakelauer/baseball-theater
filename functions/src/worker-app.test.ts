@@ -28,7 +28,7 @@ import {
 } from "./test/logto-tokens.js";
 import type { WorkerEnv } from "./worker-app.js";
 import {
-	createWorkerApp, devSignInAllowed, edgePurgeFor, logtoAdmin, mockSignInAllowed, tierOverrideAllowed,
+	createWorkerApp, devSignInAllowed, edgePurgeFor, logtoAdmin, mockSignInAllowed, patreonCampaignMembersFor, tierOverrideAllowed,
 } from "./worker-app.js";
 import { CloudflareEdgeCachePurger, NoopEdgeCachePurger } from "./adapters/cloudflare/edge-cache-purger.js";
 
@@ -657,5 +657,23 @@ describe("the edge purge in the Worker composition (S212 AC 4)", () =>
 		const edge = edgePurgeFor(ALL);
 		expect(edge.purger).toBeInstanceOf(CloudflareEdgeCachePurger);
 		expect(edge.origin).toBe("https://stage.baseball.theater");
+	});
+});
+
+describe("the Patreon members snapshot's composition (S298)", () =>
+{
+	it("S298 AC 8: the creator's read is composed only where both Worker secrets are set", () =>
+	{
+		expect(patreonCampaignMembersFor({})).toBeUndefined();
+		expect(patreonCampaignMembersFor({
+			PATREON_CREATOR_TOKEN: "token-hand-written",
+		})).toBeUndefined();
+		expect(patreonCampaignMembersFor({
+			PATREON_CAMPAIGN_ID: "campaign-hand-written",
+		})).toBeUndefined();
+		expect(patreonCampaignMembersFor({
+			PATREON_CREATOR_TOKEN: "token-hand-written",
+			PATREON_CAMPAIGN_ID: "campaign-hand-written",
+		})).toBeDefined();
 	});
 });

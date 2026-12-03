@@ -10,15 +10,16 @@ import type {
 } from "@bt/domain";
 import { entitlementsForTier, projectGame } from "@bt/domain";
 import type {
-	GameProjectionRepository, GameRepository, ReplayArtifact, ReplayArtifactRepository, ScheduleRepository, SettingsRepository, UserRepository, VenueField,
-	VenueFieldRepository,
+	GameProjectionRepository, GameRepository, PatreonSnapshotRepository, ReplayArtifact, ReplayArtifactRepository, ScheduleRepository, SettingsRepository,
+	UserRepository, VenueField, VenueFieldRepository,
 } from "@bt/ports";
 import { FixtureMlbStatsClient } from "./fixtures/mlb.js";
 import { InMemoryExportStore, InMemoryMailer } from "./memory/repos.js";
 import {
-	personalDataStores, SETTINGS_STORE, USERS_STORE,
+	PATREON_SNAPSHOT_STORE, personalDataStores, SETTINGS_STORE, USERS_STORE,
 } from "../services/personal-data.js";
 import {
+	handWrittenPatreonMember,
 	describeBatchedWritesContract, describeGameStateFieldsContract, describeIdentityLinkContract, describePersonalDataStoreContract, describeRepositoryContract,
 	describeScheduleCountsContract, describeVenueFieldContract,
 } from "./repository-contract.js";
@@ -34,6 +35,8 @@ export interface StoreFactories
 	venueFields: () => VenueFieldRepository;
 	users: () => UserRepository;
 	settings: () => SettingsRepository;
+	/** The Patreon members snapshot (S298), built beside `users`, whose Patreon user id reaches its rows. */
+	patreonSnapshot: () => PatreonSnapshotRepository;
 }
 
 const fixtures = new FixtureMlbStatsClient();
@@ -260,15 +263,17 @@ export function describeStorageContract(prefix: string, stores: StoreFactories):
 		},
 	});
 
-	/** A registered store's deletion case (i), through the registry itself, over this adapter's users and settings. */
+	/** A registered store's deletion case (i), through the registry itself, over this adapter's users, settings and Patreon snapshot. */
 	function registered(name: string, write: (deps: { users: UserRepository;
-		settings: SettingsRepository; }, uid: string) => Promise<void>)
+		settings: SettingsRepository;
+		patreonSnapshot: PatreonSnapshotRepository; }, uid: string) => Promise<void>)
 	{
 		return () =>
 		{
 			const deps = {
 				users: stores.users(),
 				settings: stores.settings(),
+				patreonSnapshot: stores.patreonSnapshot(),
 				downloads: new InMemoryExportStore(),
 				mailer: new InMemoryMailer(),
 			};
@@ -307,6 +312,24 @@ export function describeStorageContract(prefix: string, stores: StoreFactories):
 				updatedAt: "2026-10-24T00:00:00.000Z",
 			});
 			await deps.users.linkIdentity("dev", uid, uid);
+		}),
+	});
+
+	// S298 AC 7: a BT user's own snapshot row, reached through the Patreon user id their account holds.
+	describePersonalDataStoreContract(PATREON_SNAPSHOT_STORE, {
+		create: registered(PATREON_SNAPSHOT_STORE, async (deps, uid) =>
+		{
+			await deps.users.upsert({
+				uid,
+				email: `${uid}@example.test`,
+				displayName: uid,
+				patreonUserId: `patreon-${uid}`,
+				role: "member",
+				entitlements: entitlementsForTier("none"),
+				createdAt: "2026-12-03T00:00:00.000Z",
+				updatedAt: "2026-12-03T00:00:00.000Z",
+			});
+			await deps.patreonSnapshot.upsertMembers([handWrittenPatreonMember(`patreon-${uid}`)], "2026-12-03T00:00:00.000Z");
 		}),
 	});
 }

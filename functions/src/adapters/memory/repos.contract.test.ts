@@ -14,7 +14,8 @@ import {
 	describeClipEngagementContract, describeGameActionsContract, describeGameHighlightContract,
 	describeExtrasRepairContract, describeGameRecheckContract, describeGameStateContract,
 	describeLateAsksMarkContract, describeOwedEdgePurgeContract,
-	describePersonalDataStoreContract, describePlayerFactsContract, describePlayerIdContract, describePlayerPercentileContract, describeServedBaseContract,
+	describePatreonSnapshotContract, describePersonalDataStoreContract, describePlayerFactsContract, describePlayerIdContract, describePlayerPercentileContract,
+	describeServedBaseContract,
 } from "../repository-contract.js";
 import { contractGame, describeStorageContract } from "../storage-contract.js";
 import {
@@ -26,6 +27,7 @@ import {
 	InMemoryGameRepository,
 	InMemoryGameStateRepository,
 	InMemoryMailer,
+	InMemoryPatreonSnapshotRepository,
 	InMemoryPlayerFactsRepository,
 	InMemoryPlayerIdRepository,
 	InMemoryPlayerPercentileRepository,
@@ -44,7 +46,11 @@ describeStorageContract("InMemory", {
 	venueFields: () => new InMemoryVenueFieldRepository(),
 	users: () => new InMemoryUserRepository(),
 	settings: () => new InMemorySettingsRepository(),
+	patreonSnapshot: () => new InMemoryPatreonSnapshotRepository(),
 });
+
+// S298 AC 4–6: the Patreon members snapshot's store, the cases Postgres runs on PGlite.
+describePatreonSnapshotContract("InMemoryPatreonSnapshotRepository", () => new InMemoryPatreonSnapshotRepository());
 
 describeGameStateContract("InMemoryGameStateRepository", () => new InMemoryGameStateRepository());
 
@@ -73,6 +79,7 @@ type RegistryDeps = {
 	settings: InMemorySettingsRepository;
 	downloads: InMemoryExportStore;
 	mailer: InMemoryMailer;
+	patreonSnapshot: InMemoryPatreonSnapshotRepository;
 };
 
 /** Every registered store runs the shared deletion case (i), through the registry itself. */
@@ -85,6 +92,7 @@ function registeredStore(name: string, write: (deps: RegistryDeps, uid: string) 
 			settings: new InMemorySettingsRepository(),
 			downloads: new InMemoryExportStore(),
 			mailer: new InMemoryMailer(),
+			patreonSnapshot: new InMemoryPatreonSnapshotRepository(),
 		};
 		const store = personalDataStores(deps).find((s) => s.name === name)!;
 		return {

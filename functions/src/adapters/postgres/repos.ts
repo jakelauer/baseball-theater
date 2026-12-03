@@ -12,7 +12,7 @@
  */
 import type {
 	AccountSettings, ClipViewEvent, Entitlements, ExtrasHeld, ExtrasRepairState, GameProjection, GameRecheckCandidate, GameSnapshot, GameStateFields, GameStateRow,
-	GameStateSource, PatronTier, PitchTypeCounts, Role,
+	GameStateSource, PatreonSnapshotMember, PatreonSnapshotRow, PatronTier, PitchTypeCounts, Role,
 	PlayerGameFacts, PlayerGamePitchTypeFacts,
 	ScheduleDayTally,
 	ScheduleMonthCheck,
@@ -36,6 +36,8 @@ import type {
 	GameStateRepository,
 	OwedEdgePurge,
 	OwedEdgePurgeRepository,
+	PatreonSnapshotProgress,
+	PatreonSnapshotRepository,
 	PitchTypeAggregationKind,
 	PitchTypeAggregationState,
 	PitchTypeCheckQuery,
@@ -74,12 +76,13 @@ import type {
 	VenueFieldRepository,
 } from "@bt/ports";
 import {
-	and, asc, between, eq, inArray, sql,
+	and, asc, between, eq, inArray, isNull, lt, sql,
 } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import {
-	accountSettings, clipEngagement, deletionLog, entitlements, extrasRepair, gameProjections, gameRechecks, games, gameStates, identityLinks, owedEdgePurges, playerIds,
+	accountSettings, clipEngagement, deletionLog, entitlements, extrasRepair, gameProjections, gameRechecks, games, gameStates, identityLinks, owedEdgePurges,
+	patreonMembers, patreonSnapshot, playerIds,
 	playerPercentileRankings, playerPercentiles, playerRegisterFiles,
 	replayArtifacts,
 	scheduleDays, scheduleMonths, tierOverrides, users, venueFields,
@@ -2400,5 +2403,151 @@ export class PostgresPlayerPercentileRepository implements PlayerPercentileRepos
 			watermark: row.watermark,
 			rankedAt: row.rankedAt,
 		} : null;
+	}
+}
+
+/** A `patreon_members` row as the adapter reads it back, as the port's row. */
+function patreonSnapshotRow(row: typeof patreonMembers.$inferSelect): PatreonSnapshotRow
+{
+	return {
+		patreonUserId: row.patreonUserId,
+		tiers: row.tiers,
+		patronStatus: row.patronStatus,
+		campaignLifetimeSupportCents: row.campaignLifetimeSupportCents,
+		pledgeRelationshipStart: row.pledgeRelationshipStart,
+		readAt: row.readAt,
+	};
+}
+
+/**
+ * `patreon_members` and `patreon_snapshot` (S298 AC 4–6): the Patreon members snapshot. Each method is one statement:
+ * a page's members are one upsert that keeps each row's first `read_at`; `take` is one `DELETE … RETURNING`, so S259
+ * can take a row inside its claim's transaction; the age-out is one delete by the read-time index; the progress row
+ * is made by its first write (`INSERT … ON CONFLICT (id) DO UPDATE`).
+ */
+export class PostgresPatreonSnapshotRepository implements PatreonSnapshotRepository
+{
+	constructor(private readonly db: PostgresDb) {}
+
+	async upsertMembers(members: readonly PatreonSnapshotMember[], readAt: string): Promise<void>
+	{
+		if (members.length === 0) return;
+		// One row per member: a page never names a member twice, but two rows for one key in one upsert would fail it.
+		const unique = [...new Map(members.map((member) => [member.patreonUserId, member])).values()];
+		await this.db.insert(patreonMembers).values(unique.map((member) => ({
+			patreonUserId: member.patreonUserId,
+			tiers: member.tiers,
+			patronStatus: member.patronStatus,
+			campaignLifetimeSupportCents: member.campaignLifetimeSupportCents,
+			pledgeRelationshipStart: member.pledgeRelationshipStart,
+			readAt,
+		}))).onConflictDoUpdate({
+			target: patreonMembers.patreonUserId,
+			// `read_at` is left out: a row keeps its first read time, so a page read again changes nothing (ADR-022).
+			set: {
+				tiers: sql`excluded.tiers`,
+				patronStatus: sql`excluded.patron_status`,
+				campaignLifetimeSupportCents: sql`excluded.campaign_lifetime_support_cents`,
+				pledgeRelationshipStart: sql`excluded.pledge_relationship_start`,
+			},
+		});
+	}
+
+	async find(patreonUserId: string): Promise<PatreonSnapshotRow | null>
+	{
+		const [row] = await this.db.select().from(patreonMembers).where(eq(patreonMembers.patreonUserId, patreonUserId));
+		return row ? patreonSnapshotRow(row) : null;
+	}
+
+	async take(patreonUserId: string): Promise<PatreonSnapshotRow | null>
+	{
+		const [row] = await this.db.delete(patreonMembers).where(eq(patreonMembers.patreonUserId, patreonUserId)).returning();
+		return row ? patreonSnapshotRow(row) : null;
+	}
+
+	async deleteReadBefore(line: string): Promise<number>
+	{
+		const deleted = await this.db.delete(patreonMembers).where(lt(patreonMembers.readAt, line)).returning({
+			patreonUserId: patreonMembers.patreonUserId,
+		});
+		return deleted.length;
+	}
+
+	async progress(): Promise<PatreonSnapshotProgress>
+	{
+		const [row] = await this.db.select().from(patreonSnapshot).where(eq(patreonSnapshot.id, 1));
+		return {
+			cursor: row?.cursor ?? null,
+			completedAt: row?.completedAt ?? null,
+			memberCount: row?.memberCount ?? null,
+			notBefore: row?.notBefore ?? null,
+			refusedStatus: row?.refusedStatus ?? null,
+		};
+	}
+
+	async advance(cursor: string): Promise<void>
+	{
+		await this.db.insert(patreonSnapshot).values({
+			id: 1,
+			cursor,
+		}).onConflictDoUpdate({
+			target: patreonSnapshot.id,
+			set: {
+				cursor,
+				notBefore: null,
+			},
+		});
+	}
+
+	async complete(at: string): Promise<number>
+	{
+		// The count is the rows kept when the last page is written, read in the same statement.
+		const count = sql<number>`(SELECT count(*)::integer FROM patreon_members)`;
+		const [row] = await this.db.insert(patreonSnapshot).values({
+			id: 1,
+			completedAt: at,
+			memberCount: count,
+		}).onConflictDoUpdate({
+			target: patreonSnapshot.id,
+			set: {
+				completedAt: at,
+				memberCount: count,
+				notBefore: null,
+			},
+		}).returning({
+			memberCount: patreonSnapshot.memberCount,
+		});
+		return Number(row?.memberCount ?? 0);
+	}
+
+	async waitUntil(notBefore: string): Promise<void>
+	{
+		await this.db.insert(patreonSnapshot).values({
+			id: 1,
+			notBefore,
+		}).onConflictDoUpdate({
+			target: patreonSnapshot.id,
+			set: {
+				notBefore,
+			},
+		});
+	}
+
+	async refuse(status: number): Promise<boolean>
+	{
+		// Stored only where none is: the first refusal returns its row, a later one none, so it is logged once.
+		const stored = await this.db.insert(patreonSnapshot).values({
+			id: 1,
+			refusedStatus: status,
+		}).onConflictDoUpdate({
+			target: patreonSnapshot.id,
+			set: {
+				refusedStatus: status,
+			},
+			setWhere: isNull(patreonSnapshot.refusedStatus),
+		}).returning({
+			id: patreonSnapshot.id,
+		});
+		return stored.length > 0;
 	}
 }

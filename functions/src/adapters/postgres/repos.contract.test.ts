@@ -24,7 +24,7 @@ import { memoryScheduleStores } from "../memory/repos.js";
 import {
 	describeClipEngagementContract, describeGameActionsContract, describeGameHighlightContract,
 	describeExtrasRepairContract, describeGameRecheckContract, describeGameStateContract,
-	describeLateAsksMarkContract, describeOwedEdgePurgeContract, describePlayerFactsContract,
+	describeLateAsksMarkContract, describeOwedEdgePurgeContract, describePatreonSnapshotContract, describePlayerFactsContract,
 	describePlayerIdContract, describePlayerPercentileContract, describeServedBaseContract, withOneAtBat,
 } from "../repository-contract.js";
 import { contractGame, describeStorageContract } from "../storage-contract.js";
@@ -35,6 +35,7 @@ import {
 	PostgresExtrasRepairRepository,
 	PostgresOwedEdgePurgeRepository,
 	PostgresGameProjectionRepository,
+	PostgresPatreonSnapshotRepository,
 	PostgresPlayerFactsRepository,
 	PostgresGameRepository,
 	PostgresGameStateRepository,
@@ -54,7 +55,7 @@ const migrated = migrate(db as Parameters<typeof migrate>[0], {
 });
 
 /** Every table the migrations create, emptied between cases (the test below holds the list to the migrated database). */
-const TABLES = ["schedule_days", "game_states", "schedule_months", "game_rechecks", "owed_edge_purges", "games", "game_projections", "replay_artifacts", "venue_fields", "identity_links", "entitlements", "tier_overrides", "users", "account_settings", "deletion_log", "player_ids", "player_register_files", "clip_engagement", "extras_repair", "player_game_facts", "player_facts_games", "player_facts_sweep", "player_game_pitch_type_facts", "game_pitch_type_totals", "player_pitch_type_results", "player_pitch_type_aggregations", "player_percentiles", "player_percentile_rankings"];
+const TABLES = ["schedule_days", "game_states", "schedule_months", "game_rechecks", "owed_edge_purges", "games", "game_projections", "replay_artifacts", "venue_fields", "identity_links", "entitlements", "tier_overrides", "users", "account_settings", "deletion_log", "player_ids", "player_register_files", "clip_engagement", "extras_repair", "player_game_facts", "player_facts_games", "player_facts_sweep", "player_game_pitch_type_facts", "game_pitch_type_totals", "player_pitch_type_results", "player_pitch_type_aggregations", "player_percentiles", "player_percentile_rankings", "patreon_members", "patreon_snapshot"];
 
 /** Empties every table, after the migrations have run. */
 function emptied(): Promise<unknown>
@@ -123,7 +124,11 @@ describeStorageContract("Postgres", {
 	venueFields: fresh((d) => new PostgresVenueFieldRepository(d)),
 	users: together((d) => new PostgresUserRepository(d)),
 	settings: together((d) => new PostgresSettingsRepository(d)),
+	patreonSnapshot: together((d) => new PostgresPatreonSnapshotRepository(d)),
 });
+
+// S298 AC 4–6: the Patreon members snapshot's store on PGlite with the committed migration, the cases the double runs.
+describePatreonSnapshotContract("PostgresPatreonSnapshotRepository", fresh((d) => new PostgresPatreonSnapshotRepository(d)));
 
 describeGameStateContract("PostgresGameStateRepository", fresh((d) => new PostgresGameStateRepository(d)));
 

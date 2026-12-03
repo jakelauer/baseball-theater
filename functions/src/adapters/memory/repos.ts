@@ -1,6 +1,6 @@
 import type {
 	AccountSettings, ClipViewEvent, Entitlements, ExtrasHeld, GameProjection, GameRecheckCandidate, GameSnapshot, GameStateFields, GameStateRow, PatronTier,
-	PlayerGameFacts, PlayerGamePitchTypeFacts, ScheduleDayTally,
+	PatreonSnapshotMember, PatreonSnapshotRow, PlayerGameFacts, PlayerGamePitchTypeFacts, ScheduleDayTally,
 	ScheduleMonthCheck,
 	StoredScheduleDay, UserProfile,
 } from "@bt/domain";
@@ -27,6 +27,8 @@ import type {
 	Mailer,
 	OwedEdgePurge,
 	OwedEdgePurgeRepository,
+	PatreonSnapshotProgress,
+	PatreonSnapshotRepository,
 	PitchTypeAggregationKind,
 	PitchTypeAggregationState,
 	PitchTypeCheckQuery,
@@ -1912,5 +1914,106 @@ export class InMemoryPlayerPercentileRepository implements PlayerPercentileRepos
 		return found ? {
 			...found,
 		} : null;
+	}
+}
+
+/**
+ * The Patreon members snapshot in memory (S298 AC 4), under the Postgres adapter's rules (`patreon_members` and
+ * `patreon_snapshot`): rows keyed by Patreon user id, each keeping its first read time, read back as copies, and one
+ * progress record. The double the job's tests and local composition use; the shared contract
+ * (`describePatreonSnapshotContract`) holds it to the same answers as Postgres.
+ */
+export class InMemoryPatreonSnapshotRepository implements PatreonSnapshotRepository
+{
+	private readonly rows = new Map<string, PatreonSnapshotRow>();
+	private state: PatreonSnapshotProgress = {
+		cursor: null,
+		completedAt: null,
+		memberCount: null,
+		notBefore: null,
+		refusedStatus: null,
+	};
+
+	async upsertMembers(members: readonly PatreonSnapshotMember[], readAt: string): Promise<void>
+	{
+		for (const member of members)
+		{
+			this.rows.set(member.patreonUserId, jsonCopy({
+				...member,
+				readAt: this.rows.get(member.patreonUserId)?.readAt ?? readAt,
+			}));
+		}
+	}
+
+	async find(patreonUserId: string): Promise<PatreonSnapshotRow | null>
+	{
+		const row = this.rows.get(patreonUserId);
+		return row ? jsonCopy(row) : null;
+	}
+
+	async take(patreonUserId: string): Promise<PatreonSnapshotRow | null>
+	{
+		const row = await this.find(patreonUserId);
+		this.rows.delete(patreonUserId);
+		return row;
+	}
+
+	async deleteReadBefore(line: string): Promise<number>
+	{
+		let deleted = 0;
+		for (const [id, row] of this.rows)
+		{
+			if (row.readAt < line)
+			{
+				this.rows.delete(id);
+				deleted++;
+			}
+		}
+		return deleted;
+	}
+
+	async progress(): Promise<PatreonSnapshotProgress>
+	{
+		return {
+			...this.state,
+		};
+	}
+
+	async advance(cursor: string): Promise<void>
+	{
+		this.state = {
+			...this.state,
+			cursor,
+			notBefore: null,
+		};
+	}
+
+	async complete(at: string): Promise<number>
+	{
+		this.state = {
+			...this.state,
+			completedAt: at,
+			memberCount: this.rows.size,
+			notBefore: null,
+		};
+		return this.rows.size;
+	}
+
+	async waitUntil(notBefore: string): Promise<void>
+	{
+		this.state = {
+			...this.state,
+			notBefore,
+		};
+	}
+
+	async refuse(status: number): Promise<boolean>
+	{
+		if (this.state.refusedStatus !== null) return false;
+		this.state = {
+			...this.state,
+			refusedStatus: status,
+		};
+		return true;
 	}
 }

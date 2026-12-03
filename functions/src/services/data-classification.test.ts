@@ -9,7 +9,7 @@ import {
 	describe, expect, it,
 } from "vitest";
 import {
-	InMemoryExportStore, InMemoryMailer, InMemorySettingsRepository, InMemoryUserRepository,
+	InMemoryExportStore, InMemoryMailer, InMemoryPatreonSnapshotRepository, InMemorySettingsRepository, InMemoryUserRepository,
 } from "../adapters/memory/repos.js";
 import type { DataSection } from "./data-classification.js";
 import { DATA_CLASSIFICATION, findUnlabeled } from "./data-classification.js";
@@ -21,6 +21,7 @@ const storeNames = personalDataStores({
 	settings: new InMemorySettingsRepository(),
 	downloads: new InMemoryExportStore(),
 	mailer: new InMemoryMailer(),
+	patreonSnapshot: new InMemoryPatreonSnapshotRepository(),
 }).map((s) => s.name);
 
 /** Everything the manifest must label, read from source rather than listed by hand. */

@@ -1,6 +1,6 @@
 import type { UserProfile } from "@bt/domain";
 import {
-	DOWNLOADS_STORE, MAIL_STORE, SETTINGS_STORE, USERS_STORE,
+	DOWNLOADS_STORE, MAIL_STORE, PATREON_SNAPSHOT_STORE, SETTINGS_STORE, USERS_STORE,
 } from "./personal-data.js";
 
 /**
@@ -117,6 +117,12 @@ export const DATA_CLASSIFICATION = {
 			kind: "personal",
 			deletedBy: MAIL_STORE,
 		},
+		// S298: the Patreon members snapshot (Patreon user ids, tiers, status, lifetime support, pledge start), most of it
+		// about people who are not BT users: deleted by S259's claim, the age-out, and for a BT user through their account.
+		InMemoryPatreonSnapshotRepository: {
+			kind: "personal",
+			deletedBy: PATREON_SNAPSHOT_STORE,
+		},
 		// The Postgres adapter (S50) backs the same ports under the same registered stores.
 		PostgresScheduleRepository: {
 			kind: "none",
@@ -181,6 +187,10 @@ export const DATA_CLASSIFICATION = {
 		PostgresDeletionLog: {
 			kind: "retained",
 			why: "deleted uids and times only, re-applied after a backup restore (ADR-028)",
+		},
+		PostgresPatreonSnapshotRepository: {
+			kind: "personal",
+			deletedBy: PATREON_SNAPSHOT_STORE,
 		},
 	},
 	/**
@@ -302,6 +312,16 @@ export const DATA_CLASSIFICATION = {
 			kind: "retained",
 			why: "deleted uids and times only, re-applied after a backup restore (ADR-028)",
 		},
+		// S298: one row per Patreon campaign member who ever paid (patreon_user_id, tiers, patron_status,
+		// campaign_lifetime_support_cents, pledge_relationship_start, read_at); ADR-028's `BT database: Patreon members snapshot`.
+		patreon_members: {
+			kind: "personal",
+			deletedBy: PATREON_SNAPSHOT_STORE,
+		},
+		patreon_snapshot: {
+			kind: "none",
+			why: "one row: the Patreon members snapshot read's paging cursor (Patreon's opaque page token), when it completed and how many members it kept (completed_at, member_count), until when a 429 asked BT to wait (not_before) and the status that refused it (refused_status), S298; counts and times, no member's data",
+		},
 	},
 	/** Typed as every key of `UserProfile`, so adding a field without a label doesn't compile either. */
 	userProfileFields: {
@@ -377,6 +397,12 @@ export const DATA_CLASSIFICATION = {
 		postgres: {
 			kind: "personal",
 			deletedBy: USERS_STORE,
+		},
+		// S298: reads BT's Patreon campaign members with the creator's token (the HTTP adapter) or hand-written answers
+		// (the double); keeps nothing itself, and what it reads is kept in the snapshot, which this store deletes.
+		patreon: {
+			kind: "personal",
+			deletedBy: PATREON_SNAPSHOT_STORE,
 		},
 	},
 } satisfies Record<string, Record<string, DataLabel>>;

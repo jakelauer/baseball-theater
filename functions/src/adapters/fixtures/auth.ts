@@ -8,7 +8,7 @@ import type { PersonalDataDeps } from "../../services/personal-data.js";
 import { personalDataStores } from "../../services/personal-data.js";
 import { createSessionSigner, SESSION_KEY_SECRET } from "../../services/session.js";
 import {
-	InMemoryDeletionLog, InMemoryExportStore, InMemoryMailer, InMemoryUserRepository,
+	InMemoryDeletionLog, InMemoryExportStore, InMemoryMailer, InMemoryPatreonSnapshotRepository, InMemoryUserRepository,
 } from "../memory/repos.js";
 
 /** The one address every `dev:` account has, so tests and Settings ("Signed in as …") can expect it. */
@@ -108,10 +108,11 @@ export function createDevAuth(secrets: SecretsProvider = DEV_SECRETS, users: Use
  * `stores` plus in-memory downloads and mailer (returned as their concrete
  * classes, so tests can read what was sent), the dev identity admin and an
  * deletion log (in-memory unless the caller brings one; the Worker passes Postgres, S51).
- * `secrets` supplies the app origin for email links.
+ * `secrets` supplies the app origin for email links. The Patreon members snapshot (S298) is in-memory unless the
+ * caller brings one (the Worker passes Postgres), so every composition registers it.
  */
 export function createDevAccountData(
-	stores: Omit<PersonalDataDeps, "downloads" | "mailer">,
+	stores: Omit<PersonalDataDeps, "downloads" | "mailer" | "patreonSnapshot"> & Partial<Pick<PersonalDataDeps, "patreonSnapshot">>,
 	secrets: SecretsProvider = DEV_SECRETS,
 	deletionLog: DeletionLog = new InMemoryDeletionLog(),
 ): AccountDataDeps & {
@@ -126,6 +127,7 @@ export function createDevAccountData(
 		users: stores.users,
 		stores: personalDataStores({
 			...stores,
+			patreonSnapshot: stores.patreonSnapshot ?? new InMemoryPatreonSnapshotRepository(),
 			downloads,
 			mailer,
 		}),
