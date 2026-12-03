@@ -65,9 +65,10 @@
  *   it records how far the target's own pass has walked the games it holds. Nor are BT's own player facts
  *   (`player_game_facts`, `player_facts_games` and `player_facts_sweep`, S233), following `venue_fields`' and
  *   `player_register_files`' precedent: the target's own cron rebuilds them from the games it holds. Nor are BT's results
- *   by pitch type (`player_game_pitch_type_facts`, `game_pitch_type_totals`, `player_pitch_type_results` and
+  *   by pitch type (`player_game_pitch_type_facts`, `game_pitch_type_totals`, `player_pitch_type_results` and
  *   `player_pitch_type_aggregations`, S230), for the same reason: the target's cron extracts and totals them from the
- *   games it holds. A game's mark of owed late asks
+ *   games it holds. Nor are BT's percentile rankings (`player_percentiles` and `player_percentile_rankings`, S237): the
+ *   target's cron ranks them from its own facts. A game's mark of owed late asks
  *   (`games.late_asks_owed_at`, S260) is a column of its `games` row, so it is copied with the document it describes.
  *
  * A table a migration production hasn't run touched is skipped whole (owner, 2026-11-13: "I think
@@ -132,7 +133,8 @@ export function baseballTables(): string[]
  * `neverCopied` (S194, `schedule_months`; S212, `game_rechecks` and `owed_edge_purges`; S209, `player_ids` and
  * `player_register_files`; S260, `extras_repair`; S233, `player_game_facts`, `player_facts_games` and `player_facts_sweep`;
  * S230, `player_game_pitch_type_facts`, `game_pitch_type_totals`, `player_pitch_type_results` and
- * `player_pitch_type_aggregations`) reads and writes none of the table's rows.
+ * `player_pitch_type_aggregations`; S237, `player_percentiles` and `player_percentile_rankings`) reads and writes none of
+ * the table's rows.
  */
 export type CopyRule = "changedLater" | "stateChangedLater" | "rebuiltFromGames" | "patchCount" | "neverCopied";
 
@@ -153,12 +155,14 @@ export type CopyRule = "changedLater" | "stateChangedLater" | "rebuiltFromGames"
  * extracts from the games it holds, with its records of that work: its sweep re-extracts every copied game, since a
  * copied game has no record there. `player_game_pitch_type_facts`, `game_pitch_type_totals`, `player_pitch_type_results`
  * and `player_pitch_type_aggregations` (S230) are the results by pitch type the target's own cron extracts with those
- * facts and totals from them, with that step's state rows.
+ * facts and totals from them, with that step's state rows. `player_percentiles` and `player_percentile_rankings` (S237)
+ * are the percentile rankings the target's own cron ranks from those facts, with the ranking's state rows.
  */
 export const NEVER_COPIED_WHY = "never copied: it records the target's own cron work (refresh and re-check records, owed edge purges, its extras repair walk, "
 	+ "its copy of the player register and its sync state, the player facts it extracts from its games (player_game_facts, player_facts_games, "
 	+ "player_facts_sweep), the results by pitch type it extracts and totals from them (player_game_pitch_type_facts, game_pitch_type_totals, "
-	+ "player_pitch_type_results, player_pitch_type_aggregations), the field drawings its ingest asked for, the clip counts its own visitors made), "
+	+ "player_pitch_type_results, player_pitch_type_aggregations), the percentile rankings it ranks from them (player_percentiles, "
+	+ "player_percentile_rankings), the field drawings its ingest asked for, the clip counts its own visitors made), "
 	+ "never production's";
 
 /** Each `none` table's {@link CopyRule} (see the module comment for why each is compared the way it is). */
@@ -194,6 +198,9 @@ export const COPY_RULES: Readonly<Record<string, CopyRule>> = {
 	game_pitch_type_totals: "neverCopied",
 	player_pitch_type_results: "neverCopied",
 	player_pitch_type_aggregations: "neverCopied",
+	// S237: the percentile rankings the target's own cron ranks from those facts, with the ranking's state rows.
+	player_percentiles: "neverCopied",
+	player_percentile_rankings: "neverCopied",
 };
 
 /**

@@ -176,6 +176,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/players/percentiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** BT's own percentile rankings (S237) for each asked player that has any, for the served season (the current one once its first ranking is written, else the one before): per metric (exit velocity, max exit velocity, hard-hit %, barrel % by MLB's published rule, strikeout %, walk %, whiff %, chase % and bat speed for batters; four-seam speed and spin, curveball spin, extension, strikeout %, walk %, whiff %, chase %, exit velocity and hard-hit % allowed for pitchers), its label, side and pool rule, BT's value and a percentile from 1 to 100 among the pool (qualified players: 2.1 plate appearances or 1.25 batters faced per team game). The figures are BT's own, ranked from the games BT stores rather than fetched from Baseball Savant, so they may differ slightly from Savant's (`source: "bt"`). A player with none is left out. Cacheable for a day: rankings change at most daily. */
+        get: operations["getPlayerPercentiles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/players/profiles": {
         parameters: {
             query?: never;
@@ -970,6 +987,38 @@ export interface components {
                 mlb: string | null;
                 savant: string | null;
             };
+        };
+        /** @description One of a player's percentiles (S237 AC 6): the metric (a `PERCENTILE_METRICS` id) with its label, side and pool rule, BT's value of it and the percentile, 1 to 100. */
+        PlayerPercentileResponse: {
+            label: string;
+            metric: string;
+            /** @description 1 to 100: the share of the pool ranked below the player, 0 shown as 1. */
+            percentile: number;
+            /** @description Who the metric ranks, in words (its pool's rule). */
+            pool: string;
+            side: components["schemas"]["PlayerFactsRole"];
+            /**
+             * @description Always `"bt"`: BT ranks players itself, so a figure may differ slightly from Savant's.
+             * @constant
+             */
+            source: "bt";
+            /** @description BT's value of the metric for the season (a percentage, an average or a maximum). */
+            value: number;
+        };
+        /** @description A player's percentiles (S237 AC 6), by metric id. */
+        PlayerPercentilesEntry: {
+            percentiles: components["schemas"]["PlayerPercentileResponse"][];
+            personId: number;
+        };
+        /** @description The answer of `GET /api/v1/players/percentiles?personIds=…` (S237 AC 6): BT's own percentile rankings for the served season (`servedSeason` over the newest ranked season), each asked player that has any, by ascending id; a player with none is left out. */
+        PlayerPercentilesResponse: {
+            players: components["schemas"]["PlayerPercentilesEntry"][];
+            season: number;
+            /**
+             * @description Always `"bt"`: the figures are BT's own, computed from the games it stores, so they may differ slightly from Savant's.
+             * @constant
+             */
+            source: "bt";
         };
         /** @description The answer of `GET /api/v1/players/profiles?personIds=…` (S209 AC 3): the pages of each asked player BT has a row for, by ascending MLB id; a player with no row is left out. */
         PlayerProfilesResponse: {
@@ -2008,6 +2057,47 @@ export interface operations {
             };
             /** @description `not_found`: this deployment offers no tier override (production, previews, local dev). */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description `version_unsupported`: this API version has been retired (ADR-015); the client should reload to update. */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    getPlayerPercentiles: {
+        parameters: {
+            query: {
+                /** @description 1 to 100 MLB person ids (MLBAM), comma-separated; repeats count once. */
+                personIds: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerPercentilesResponse"];
+                };
+            };
+            /** @description `personIds` is missing, malformed, or names more than 100 players. */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

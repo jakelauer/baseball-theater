@@ -49,6 +49,7 @@ export * from "./settings.js";
 export * from "./player-links.js";
 export * from "./play-predicates.js";
 export * from "./player-facts.js";
+export * from "./percentiles.js";
 export * from "./served-season.js";
 export * from "./win-probability.js";
 export * from "./sign-in.js";

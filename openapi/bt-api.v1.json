@@ -1191,6 +1191,59 @@
 				"required": ["ids", "profiles"],
 				"type": "object"
 			},
+			"PlayerPercentileResponse": {
+				"additionalProperties": false,
+				"description": "One of a player's percentiles (S237 AC 6): the metric (a `PERCENTILE_METRICS` id) with its label, side and pool rule, BT's value of it and the percentile, 1 to 100.",
+				"properties": {
+					"label": { "type": "string" },
+					"metric": { "type": "string" },
+					"percentile": {
+						"description": "1 to 100: the share of the pool ranked below the player, 0 shown as 1.",
+						"type": "number"
+					},
+					"pool": { "description": "Who the metric ranks, in words (its pool's rule).", "type": "string" },
+					"side": { "$ref": "#/components/schemas/PlayerFactsRole" },
+					"source": {
+						"const": "bt",
+						"description": "Always `\"bt\"`: BT ranks players itself, so a figure may differ slightly from Savant's.",
+						"type": "string"
+					},
+					"value": {
+						"description": "BT's value of the metric for the season (a percentage, an average or a maximum).",
+						"type": "number"
+					}
+				},
+				"required": ["metric", "label", "side", "pool", "value", "percentile", "source"],
+				"type": "object"
+			},
+			"PlayerPercentilesEntry": {
+				"additionalProperties": false,
+				"description": "A player's percentiles (S237 AC 6), by metric id.",
+				"properties": {
+					"percentiles": {
+						"items": { "$ref": "#/components/schemas/PlayerPercentileResponse" },
+						"type": "array"
+					},
+					"personId": { "type": "number" }
+				},
+				"required": ["personId", "percentiles"],
+				"type": "object"
+			},
+			"PlayerPercentilesResponse": {
+				"additionalProperties": false,
+				"description": "The answer of `GET /api/v1/players/percentiles?personIds=…` (S237 AC 6): BT's own percentile rankings for the served season (`servedSeason` over the newest ranked season), each asked player that has any, by ascending id; a player with none is left out.",
+				"properties": {
+					"players": { "items": { "$ref": "#/components/schemas/PlayerPercentilesEntry" }, "type": "array" },
+					"season": { "type": "number" },
+					"source": {
+						"const": "bt",
+						"description": "Always `\"bt\"`: the figures are BT's own, computed from the games it stores, so they may differ slightly from Savant's.",
+						"type": "string"
+					}
+				},
+				"required": ["source", "season", "players"],
+				"type": "object"
+			},
 			"PlayerProfilesResponse": {
 				"additionalProperties": false,
 				"description": "The answer of `GET /api/v1/players/profiles?personIds=…` (S209 AC 3): the pages of each asked player BT has a row for, by ascending MLB id; a player with no row is left out.",
@@ -2425,6 +2478,43 @@
 					}
 				},
 				"summary": "Staging only, for testing: chooses the backer tier to see BT as (`\"none\"` is not a patron; null goes back to the real tier), and answers as the GET does plus a new session token whose entitlements are the chosen tier's, so every check that reads the session uses it at once. Never changes the real tier or calls Patreon. Exists only where the server's deploy-time config allows the override (staging); everywhere else it answers 404. Never cached (`no-store`)."
+			}
+		},
+		"/api/v1/players/percentiles": {
+			"get": {
+				"operationId": "getPlayerPercentiles",
+				"parameters": [
+					{
+						"description": "1 to 100 MLB person ids (MLBAM), comma-separated; repeats count once.",
+						"in": "query",
+						"name": "personIds",
+						"required": true,
+						"schema": { "pattern": "^\\d{1,16}(,\\d{1,16})*$", "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/PlayerPercentilesResponse" }
+							}
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorResponse" } }
+						},
+						"description": "`personIds` is missing, malformed, or names more than 100 players."
+					},
+					"426": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorResponse" } }
+						},
+						"description": "`version_unsupported`: this API version has been retired (ADR-015); the client should reload to update."
+					}
+				},
+				"summary": "BT's own percentile rankings (S237) for each asked player that has any, for the served season (the current one once its first ranking is written, else the one before): per metric (exit velocity, max exit velocity, hard-hit %, barrel % by MLB's published rule, strikeout %, walk %, whiff %, chase % and bat speed for batters; four-seam speed and spin, curveball spin, extension, strikeout %, walk %, whiff %, chase %, exit velocity and hard-hit % allowed for pitchers), its label, side and pool rule, BT's value and a percentile from 1 to 100 among the pool (qualified players: 2.1 plate appearances or 1.25 batters faced per team game). The figures are BT's own, ranked from the games BT stores rather than fetched from Baseball Savant, so they may differ slightly from Savant's (`source: \"bt\"`). A player with none is left out. Cacheable for a day: rankings change at most daily."
 			}
 		},
 		"/api/v1/players/profiles": {

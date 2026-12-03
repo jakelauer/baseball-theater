@@ -81,6 +81,10 @@ export const DATA_CLASSIFICATION = {
 			kind: "none",
 			why: "BT's own results by pitch type from stored MLB games (counts per player, role, pitch type and game, the current season's totals before each game, an earlier season's totals) and the step's state rows (S230); public facts about players, no user data",
 		},
+		InMemoryPlayerPercentileRepository: {
+			kind: "none",
+			why: "BT's own percentile rankings of players (per season, player and metric, BT's value and its percentile) and the ranking's state per season (S237); public facts about players, no user data",
+		},
 		InMemoryPlayerIdRepository: {
 			kind: "none",
 			why: "MLB person ids and their FanGraphs and Baseball-Reference ids (S209), public facts about players; no user data",
@@ -149,6 +153,10 @@ export const DATA_CLASSIFICATION = {
 		PostgresPitchTypeResultsRepository: {
 			kind: "none",
 			why: "BT's own results by pitch type from stored MLB games (counts per player, role, pitch type and game, the current season's totals before each game, an earlier season's totals) and the step's state rows (S230); public facts about players, no user data",
+		},
+		PostgresPlayerPercentileRepository: {
+			kind: "none",
+			why: "BT's own percentile rankings of players (per season, player and metric, BT's value and its percentile) and the ranking's state per season (S237); public facts about players, no user data",
 		},
 		PostgresPlayerIdRepository: {
 			kind: "none",
@@ -243,6 +251,14 @@ export const DATA_CLASSIFICATION = {
 		player_pitch_type_aggregations: {
 			kind: "none",
 			why: "per season and kind (current, earlier), the facts watermark and time the results-by-pitch-type step last ran at, the today step's watermark and date, the resume date of a pass not yet through and when any write last set the row (S230); no user data",
+		},
+		player_percentiles: {
+			kind: "none",
+			why: "per season, MLB player (person_id) and metric, BT's value of the metric from its own player facts and the player's percentile among the metric's pool (S237); public facts about players, no user data",
+		},
+		player_percentile_rankings: {
+			kind: "none",
+			why: "per season, the facts watermark the percentile ranking last ranked and when (S237); no user data",
 		},
 		player_ids: {
 			kind: "none",

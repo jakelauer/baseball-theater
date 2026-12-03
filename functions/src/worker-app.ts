@@ -37,6 +37,7 @@ import {
 	PostgresOwedEdgePurgeRepository,
 	PostgresClipEngagementRepository,
 	PostgresPitchTypeResultsRepository,
+	PostgresPlayerPercentileRepository,
 	PostgresPlayerFactsRepository,
 	PostgresPlayerIdRepository,
 	PostgresSettingsRepository,
@@ -222,6 +223,8 @@ export function createWorkerApp(env: WorkerEnv, db: PostgresDb, options: WorkerA
 		playerFacts: new PostgresPlayerFactsRepository(db),
 		// S230: BT's results by pitch type, which the cron's `pitch-type-results` job keeps and the pitch-types route reads.
 		pitchTypes: new PostgresPitchTypeResultsRepository(db),
+		// S237: BT's own percentile rankings, which the cron's `player-percentiles` job keeps and the percentiles route reads.
+		percentiles: new PostgresPlayerPercentileRepository(db),
 		...live && {
 			playerRegister: new ChadwickPlayerRegister(options.fetch ? (input, init) => options.fetch!(String(input), init) : undefined),
 			playerXrefs: live,

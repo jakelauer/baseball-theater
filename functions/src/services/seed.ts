@@ -8,7 +8,9 @@
  * S233 AC 9: with a player-facts store, the seed also extracts every seeded final game's player facts and records a
  * finished sweep pass at the current extractor version, so `pnpm dev`, whose `wrangler dev` runs no cron sweep, has
  * facts and an open batch gate (`factsBatchDue`). S230 AC 7: with a pitch-type store too, it then runs the daily pass
- * over the seeded season (`seedPitchTypeResults`), so local dev has `before-game` rows.
+ * over the seeded season (`seedPitchTypeResults`), so local dev has `before-game` rows. S237 AC 7: with a percentile
+ * store too, it then ranks the seeded season directly, without the gate (`seedPlayerPercentiles`), so local dev has
+ * percentiles.
  */
 import {
 	factsGameType, isFinalStatus, mlbToday, PITCH_TYPE_PASS_MAX_DATES, PLAYER_FACTS_EXTRACTOR_VERSION, playerGameFacts, playerGamePitchTypeFacts,
@@ -29,6 +31,7 @@ export async function seedFromFixtures(deps: IngestDeps, files: FixtureFiles, no
 	for (const day of days) await ingestScheduleDay(deps, day);
 	await seedPlayerFacts(deps, days, now);
 	await seedPitchTypeResults(deps, days, now);
+	await seedPlayerPercentiles(deps, days, now);
 	return days;
 }
 
@@ -118,4 +121,30 @@ export async function seedPitchTypeResults(deps: Pick<IngestDeps, "pitchTypes">,
 		if (!written.written || written.complete) break;
 	}
 	return rows;
+}
+
+/**
+ * Ranks the seeded season directly (S237 AC 7), after {@link seedPlayerFacts}, without the batch gate, since `pnpm dev`'s
+ * `wrangler dev` runs no cron: the seeded days' newest season, as {@link seedPitchTypeResults} takes it, at the season's
+ * newest `extractedAt` (the gate's own reading), so a later extraction moves past it and the cron's next due run ranks.
+ * Seeding again compares and sets the season's state row as the cron does. Nothing without a percentile store or facts.
+ * Returns the rows it wrote.
+ */
+export async function seedPlayerPercentiles(deps: Pick<IngestDeps, "playerFacts" | "percentiles">, days: readonly string[], now = new Date()): Promise<number>
+{
+	const store = deps.percentiles;
+	const facts = deps.playerFacts;
+	const newest = [...days].sort().at(-1);
+	if (!store || !facts || newest === undefined) return 0;
+	const season = Number(newest.slice(0, 4));
+	const at = now.toISOString();
+	const watermark = (await facts.gateReading(season, at)).newestExtractedAt;
+	if (watermark === null) return 0;
+	const ranked = await store.rank({
+		season,
+		watermark,
+		at,
+		read: await store.state(season),
+	});
+	return ranked.rows;
 }

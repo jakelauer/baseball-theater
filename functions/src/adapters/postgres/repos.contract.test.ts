@@ -25,7 +25,7 @@ import {
 	describeClipEngagementContract, describeGameActionsContract, describeGameHighlightContract,
 	describeExtrasRepairContract, describeGameRecheckContract, describeGameStateContract,
 	describeLateAsksMarkContract, describeOwedEdgePurgeContract, describePlayerFactsContract,
-	describePlayerIdContract, describeServedBaseContract, withOneAtBat,
+	describePlayerIdContract, describePlayerPercentileContract, describeServedBaseContract, withOneAtBat,
 } from "../repository-contract.js";
 import { contractGame, describeStorageContract } from "../storage-contract.js";
 import type { PostgresDb } from "./repos.js";
@@ -39,6 +39,7 @@ import {
 	PostgresGameRepository,
 	PostgresGameStateRepository,
 	PostgresPlayerIdRepository,
+	PostgresPlayerPercentileRepository,
 	PostgresReplayArtifactRepository,
 	PostgresVenueFieldRepository,
 	PostgresScheduleRepository,
@@ -53,7 +54,7 @@ const migrated = migrate(db as Parameters<typeof migrate>[0], {
 });
 
 /** Every table the migrations create, emptied between cases. */
-const TABLES = ["schedule_days", "game_states", "schedule_months", "game_rechecks", "owed_edge_purges", "games", "game_projections", "replay_artifacts", "venue_fields", "identity_links", "entitlements", "users", "account_settings", "deletion_log", "player_ids", "player_register_files", "clip_engagement", "extras_repair", "player_game_facts", "player_facts_games", "player_facts_sweep"];
+const TABLES = ["schedule_days", "game_states", "schedule_months", "game_rechecks", "owed_edge_purges", "games", "game_projections", "replay_artifacts", "venue_fields", "identity_links", "entitlements", "users", "account_settings", "deletion_log", "player_ids", "player_register_files", "clip_engagement", "extras_repair", "player_game_facts", "player_facts_games", "player_facts_sweep", "player_percentiles", "player_percentile_rankings"];
 
 /** Empties every table, after the migrations have run. */
 function emptied(): Promise<unknown>
@@ -487,6 +488,16 @@ describeExtrasRepairContract("PostgresExtrasRepairRepository", () =>
 		repair: gated(new PostgresExtrasRepairRepository(db), ready),
 	};
 }, contractGame);
+
+// S237 AC 6–7: BT's own percentile rankings on PGlite, ranked by the real statement from the stored facts.
+describePlayerPercentileContract("PostgresPlayerPercentileRepository", () =>
+{
+	const ready = emptied();
+	return {
+		playerFacts: gated(new PostgresPlayerFactsRepository(db), ready),
+		percentiles: gated(new PostgresPlayerPercentileRepository(db), ready),
+	};
+});
 
 // S233 AC 4: BT's own player facts on PGlite with the committed migration, the cases the memory double runs.
 describePlayerFactsContract("PostgresPlayerFactsRepository", () =>

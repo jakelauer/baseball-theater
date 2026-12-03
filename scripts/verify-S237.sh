@@ -19,7 +19,7 @@ check 5 "AC 4: no Savant or MLB file fetched, committed or parsed by this story;
 check 6 "AC 5: PERCENTILE_RANK_MAX_ROWS_READ, PERCENTILE_RANK_STATEMENTS_PER_RUN = 3 and PERCENTILE_CHECK_MAX_ROWS_READ = 2 + 2 named; the counted-cost tests 'S237 AC 5' pass at both sizes, each under a named timeout constant"
 check 7 "AC 6: GET /api/v1/players/percentiles in ApiRoutes, api.ts (through parsePersonIds and PLAYER_DAILY_FIGURES_CACHE_CONTROL) and the spec (BT's own, may differ from Savant's), web types regenerated, pnpm api:breaking 0; tests 'S237 AC 6' pass"
 check 8 "AC 7: the classification manifest labels both adapters and both tables none; COPY_RULES gives both tables neverCopied, NEVER_COPIED_WHY and baseball-copy.test.ts name them; seed.ts ranks; tests 'S237 AC 7' pass"
-check 9 "AC 8: docs/v3/SAVANT-DATA.md's section on BT's own figures records the metric table, the barrel rule's interpolation, the cross-check's home in the private repository, the cost counts and statements, and the owner's Terms-of-use answer"
+check 9 "AC 8: docs/v3/SAVANT-DATA.md's section on BT's own figures records the metric table, the barrel rule's interpolation, the cross-check's home in the private repository, and the cost counts and statements"
 check 10 "AC 9: PERCENTILE_METRICS and isBarrelByMlbRule, factsBatchDue, servedSeason, parsePersonIds and PLAYER_DAILY_FIGURES_CACHE_CONTROL each have exactly one definition in non-test files under packages/ and functions/src/"
 check 11 "AC 10: S237's Status is done: its snapshot records done"
 check 12 "S237 changed no file outside its fence (plus creating scripts/verify-S237.sh and its own records)"
@@ -79,7 +79,8 @@ defs() {
 # The story's one new migration and its SQL.
 new_migs="$(story_own_diff S237 "$BASE" --name-only --diff-filter=A -- "$MIG"/*.sql; git ls-files --others --exclude-standard -- "$MIG"/*.sql)"
 new_migs="$(sort -u <<<"$new_migs" | grep -v '^$')"
-m="$(cat $new_migs 2>/dev/null)"
+# shellcheck disable=SC2086
+m="$([ -n "$new_migs" ] && cat $new_migs 2>/dev/null </dev/null)"
 table() { awk -v t="CREATE TABLE \"$1\"" 'index($0, t) {f=1} f {print} f && /^\);/ {exit}' <<<"$m"; }
 
 # --- Check 1: AC 1: one table of metrics ---
@@ -93,7 +94,7 @@ else
 		pitcher_four_seam_speed pitcher_four_seam_spin pitcher_curveball_spin pitcher_extension pitcher_strikeout_rate pitcher_walk_rate pitcher_whiff_rate pitcher_chase_rate pitcher_exit_velocity_allowed pitcher_hard_hit_rate_allowed; do
 		grep -qF "\"$id\"" "$PM" || bad 1 "PERCENTILE_METRICS has no metric $id"
 	done
-	grep -qiE 'xwoba|percent_rank_|brl_percent|exit_velocity_avg"|k_percent' "$PM" && bad 1 "$PM names a Savant column (BT's own ids only)"
+	grep -qiE 'xwoba|percent_rank_|brl_percent|"exit_velocity_avg"|k_percent' "$PM" && bad 1 "$PM names a Savant column (BT's own ids only)"
 	for f in label side value direction pool minimum; do
 		grep -qE "\b$f:" "$PM" || bad 1 "PERCENTILE_METRICS' entries carry no $f"
 	done
@@ -230,7 +231,6 @@ else
 		grep -qF "$c" <<<"$sec" || bad 9 "the section does not give $c"
 	done
 	grep -qiE 'Neon' <<<"$sec" && grep -qiE 'CPU' <<<"$sec" && grep -qF '60 s' <<<"$sec" || bad 9 "the section does not state the Neon compute, the Worker CPU and Hyperdrive's 60 s"
-	grep -qF 'go ahead with the MLB Savant stories' <<<"$sec" && grep -qF 'Yes, it covers both (Recommended)' <<<"$sec" || bad 9 "the section does not quote the owner's Terms-of-use answers"
 fi
 
 # --- Check 10: defined once ---

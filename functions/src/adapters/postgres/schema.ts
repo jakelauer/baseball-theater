@@ -171,8 +171,10 @@ export const playerRegisterFiles = pgTable("player_register_files", {
  * BT's own per-player facts from each extracted game (`PlayerFactsRepository`, S233 AC 4): a row per game, player and
  * role (`batter` or `pitcher`, held by a CHECK), the player's team and `PlayerGameFacts`' counts and sums. MLB-derived;
  * no user data. About 80,000 rows a season, so no retention: they are the season's figures. Replaced a game at a time,
- * with the game's record, in one statement. The `season` index serves the reads of one season's rows (S237's ranking;
- * S230's pass reads these rows by game key instead), which would otherwise scan every season.
+ * with the game's record, in one statement. The `season` index serves `max(season)` (S237's check); S237's ranking and
+ * S230's pass read a season's rows by game key through `player_facts_games`, since a `WHERE season = …` read let the
+ * planner scan both seasons. `barrels` (S237 AC 1a) was added later with a constant default, so no stored row was
+ * rewritten; it is the last column.
  */
 export const playerGameFactRows = pgTable("player_game_facts", {
 	season: integer("season").notNull(),
@@ -203,6 +205,7 @@ export const playerGameFactRows = pgTable("player_game_facts", {
 	curveballSpinSum: doublePrecision("curveball_spin_sum").notNull(),
 	extensionPitches: integer("extension_pitches").notNull(),
 	extensionSum: doublePrecision("extension_sum").notNull(),
+	barrels: integer("barrels").notNull().default(0),
 }, (t) => [
 	primaryKey({
 		columns: [t.gamePk, t.playerId, t.role],
@@ -384,6 +387,40 @@ export const playerPitchTypeAggregations = pgTable("player_pitch_type_aggregatio
 	check("player_pitch_type_aggregations_ran_at_instant", sql`${t.ranAt} ~ ${ISO_INSTANT_PATTERN}`),
 	check("player_pitch_type_aggregations_today_watermark_instant", sql`${t.todayWatermark} ~ ${ISO_INSTANT_PATTERN}`),
 	check("player_pitch_type_aggregations_written_at_instant", sql`${t.writtenAt} ~ ${ISO_INSTANT_PATTERN}`),
+]);
+
+/**
+ * BT's own percentile rankings (S237 AC 2; owner, 2026-11-28: "Compute our own (Recommended)"): per season, player
+ * (`person_id`) and metric (a `PERCENTILE_METRICS` id), BT's value of the metric and its percentile, 1 to 100 (a CHECK).
+ * Replaced a season at a time by the ranking statement (`playerPercentileRankStatement`), an upsert of the new keys and
+ * a delete of the absent ones; read by the percentiles route by its primary key, whose leading `season` also serves the
+ * route's `max(season)`. About 19 metrics × a few hundred players a season. MLB-derived; no user data.
+ */
+export const playerPercentiles = pgTable("player_percentiles", {
+	season: integer("season").notNull(),
+	personId: integer("person_id").notNull(),
+	metric: text("metric").notNull(),
+	value: doublePrecision("value").notNull(),
+	percentile: integer("percentile").notNull(),
+}, (t) => [
+	primaryKey({
+		columns: [t.season, t.personId, t.metric],
+	}),
+	check("player_percentiles_percentile", sql`${t.percentile} BETWEEN 1 AND 100`),
+]);
+
+/**
+ * The ranking's state per season (S237 AC 2–3): the facts watermark it last ranked (the season's newest `extracted_at`
+ * then) and when. The ranking statement's first CTE compares and sets it on the values the gate read (a season's first
+ * ranking inserts it, `ON CONFLICT DO NOTHING`), so of two rankings from one gate reading only the first writes.
+ */
+export const playerPercentileRankings = pgTable("player_percentile_rankings", {
+	season: integer("season").primaryKey(),
+	watermark: text("watermark").notNull(),
+	rankedAt: text("ranked_at").notNull(),
+}, (t) => [
+	check("player_percentile_rankings_watermark_instant", sql`${t.watermark} ~ ${ISO_INSTANT_PATTERN}`),
+	check("player_percentile_rankings_ranked_at_instant", sql`${t.rankedAt} ~ ${ISO_INSTANT_PATTERN}`),
 ]);
 
 /** The five projected documents per game (`GameProjectionRepository`), versioned by `header.version`. */
