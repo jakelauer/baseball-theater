@@ -33,13 +33,13 @@
  */
 import { execFileSync } from "node:child_process";
 import {
-	existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync,
+	existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
 import {
 	dirname, isAbsolute, join, relative, resolve,
 } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 /** The record's format; a record of any other format is never trusted, so changing what is recorded changes this. */
 export const BUILD_INPUTS_FORMAT = "bt-build-inputs/2";
@@ -649,7 +649,19 @@ export async function main(argv: string[], root: string, env: NodeJS.ProcessEnv,
 }
 
 /* v8 ignore start -- the command line itself; main() is what the tests drive */
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href)
+function realPathOrResolve(filePath: string): string
+{
+	try
+	{
+		return realpathSync(filePath);
+	}
+	catch
+	{
+		return resolve(filePath);
+	}
+}
+
+if (process.argv[1] && realPathOrResolve(fileURLToPath(import.meta.url)) === realPathOrResolve(process.argv[1]))
 {
 	const root = execFileSync("git", ["rev-parse", "--show-toplevel"], {
 		encoding: "utf8",
