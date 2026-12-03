@@ -172,5 +172,33 @@
    "hi": 16.7,
    "n": 690287
   }
+ },
+ "9 own results, close games and established pitchers only, all controls": {
+  "gap": {
+   "gap_pts": 21.4,
+   "lo": 14.0,
+   "hi": 28.7,
+   "n": 528050
+  },
+  "carry": {
+   "slope": 0.0398,
+   "lo": 0.028,
+   "hi": 0.0517,
+   "n": 528050
+  }
+ },
+ "9b teammate placebo, close games and established relievers only, all controls": {
+  "gap": {
+   "gap_pts": 6.0,
+   "lo": -1.5,
+   "hi": 14.0,
+   "n": 364147
+  },
+  "carry": {
+   "slope": 0.0253,
+   "lo": 0.0076,
+   "hi": 0.0436,
+   "n": 364147
+  }
  }
 }

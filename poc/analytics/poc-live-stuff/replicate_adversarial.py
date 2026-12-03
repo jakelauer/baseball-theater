@@ -95,3 +95,13 @@ out["8b teammate placebo with the same oracle controls"] = dict(gap=G10(mates, m
 out["8c other-side placebo with the same oracle controls"] = dict(gap=G10(((df.groupby("gid", observed=True)._r.cumsum().to_numpy() - r) - side_cs) / ((df.groupby("gid", observed=True).cumcount().to_numpy() - side_n) + 10), ok, e8))
 json.dump(out, open(os.path.join(HERE, "results", "replication_adversarial.json"), "w"), indent=1)
 for k in list(out)[-3:]: print(k, out[k])
+
+# 9. Blowouts: position players and mop-up arms pitch when a team is far behind, and the baseline rates
+# them as league-average pitchers. Restrict to close games (lead within 3 either way) and to established
+# pitchers (at least 150 batters faced that season), with every control above.
+seasn = df.groupby(["pitcher", "season"], observed=True)._r.transform("size").to_numpy()
+close = (np.abs(df.lead.to_numpy()) <= 3) & (seasn >= 150)
+out["9 own results, close games and established pitchers only, all controls"] = dict(gap=G10(feat, ok & close, e8), carry=SL(raw, ok & close, e8))
+out["9b teammate placebo, close games and established relievers only, all controls"] = dict(gap=G10(mates, mr & close, er8), carry=SL((side_cs - cs) / np.maximum(mates_n, 1), mr & close, er8))
+json.dump(out, open(os.path.join(HERE, "results", "replication_adversarial.json"), "w"), indent=1)
+for k in list(out)[-2:]: print(k, out[k])
