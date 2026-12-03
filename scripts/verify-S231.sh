@@ -15,7 +15,9 @@
 # and Plays, no Box), the score, bar and wording rules, the 25 PA floor, the notice's words and Hide Scores' answer, and
 # check 3 proves a shared component's reach by S231's own before/after exports, as reworded AC 3 says (LOOP §7
 # checklist item 41), not by a 0-pixel match with a sealed PNG. The go-ahead's literal words (AC 4) are pinned once the
-# owner ratifies.
+# owner ratifies. S231's pre-PR review then found check 3 passed with one '<node> <sha>' line, so (shown red first on a
+# copy of A12 cut from 49 proof lines to 12, which the earlier check passed) it now recomputes each page's digest and
+# frame count from the listed lines.
 # Contract: frame note 00, "Verify-script contract". No network. No writes outside /tmp. Does its own checking (never
 # `pnpm verify`). Every match reads a here-string or a file (`grep -q … <<<"$x"`), never `… | grep -q`: under pipefail an
 # early-exiting grep -q gives the writer SIGPIPE, so a present match could report as missing.
@@ -28,7 +30,7 @@ source "$(dirname "$0")/lib/checks.sh"
 
 check 1 "AC 1: S231's text carries **Owner answer:** lines (a)-(c), each quoting its question and the owner's 2026-12-03 words (*\"…\"*): (a) his answer by feel, (b) \"Rules first, LLM later (Recommended)\", (c) \"Show them\""
 check 2 "AC 2: a game-rooms amendment A<N>.md headed '(S231)', N above every amendment number at S231's base, draws Live and Plays (no Box) as <room>-pitchtype-callout and -none at mobile, medium and desktop and -hidden and -earlier at mobile at least, each exported and listed with its width (and every own frame listed); its ## Rules give the notability score, the bar (rises after a callout, falls back, resets each game), the wording (a template set, never the same phrasing twice in a game), the 25 PA floor, the S230 fields each callout shows, how each number is written (.211, 24%), the current season's numbers from before the game, the earlier-season notice in its chosen words (full-season only) and Hide Scores (A3; an earlier season's callouts still show)"
-check 3 "AC 3: ## Components names the callout as one component (or a component set whose variants cover its kinds) placed as instances, the frames drawn on A9's play-row, pitch-view and pitch-accordion-row with A10's 'Savant video' property, BT's Figma file and its section's node, says the live file is never evidence of what is ratified, and, if it edits a shared component, lists every frame placing it (A10's twelve plays-savant-* frames among them) and proves the reach by the same frames' exports before and after its own edit, byte-identical, each as a '<node id> <SHA-256>' line"
+check 3 "AC 3: ## Components names the callout as one component (or a component set whose variants cover its kinds) placed as instances, the frames drawn on A9's play-row, pitch-view and pitch-accordion-row with A10's 'Savant video' property, BT's Figma file and its section's node, says the live file is never evidence of what is ratified, and, if it edits a shared component, lists every frame placing it (A10's twelve plays-savant-* frames among them) and proves the reach by the same frames' exports before and after its own edit, byte-identical: a '<node id> <SHA-256>  <frame>  <page>' line each, and per page a digest row (before equal to after) whose frame count and digest the lines reproduce"
 check 4 "AC 4: the amendment's ## Ratification has 'Ratified by:', 'Date: YYYY-MM-DD' and a quoted 'Go-ahead: \"…\"' line, it no longer calls itself a draft, every open question is answered in quotes, and its ## Manifest hashes exactly its own PNGs"
 check 5 "AC 5: S231's snapshot records Status done (story_snapshot_status)"
 check 6 "no sealed game-rooms file changed: RATIFIED.md, DESIGN.md and the PNGs RATIFIED.md seals, the other amendments and the PNGs their manifests seal"
@@ -181,15 +183,41 @@ else
 	ed=$(grep -E '^\*\*Edits:\*\*' <<<"$cs" | head -1)
 	[ -n "$ed" ] || bad 3 "## Components has no '**Edits:**' line (the shared components it edits, or 'none')"
 	if [ -n "$ed" ] && ! grep -qiE '^\*\*Edits:\*\*[[:space:]]*none\.?[[:space:]]*$' <<<"$ed"; then
-		for s in pitch linkout notyet hidden; do
-			for w in mobile medium desktop; do
-				grep -qF "plays-savant-$s-$w" <<<"$cs" || bad 3 "## Components edits a shared component but does not list A10's plays-savant-$s-$w"
-			done
-		done
 		# Reach by S231's own before/after exports (AC 3 as reworded; LOOP §7 checklist item 41), never a sealed-PNG match.
 		grep -qiE 'before' <<<"$cs" && grep -qiE 'after' <<<"$cs" && grep -qiE 'byte-identical' <<<"$cs" ||
 			bad 3 "## Components edits a shared component but gives no before/after byte-identical proof of its reach"
-		grep -qE '[0-9]+:[0-9]+ [0-9a-f]{64}' <<<"$cs" || bad 3 "## Components gives no '<node id> <SHA-256>' line for the frames it proves"
+		# The whole proof, not one line of it (S231's pre-PR review: a single '<node> <sha>' line passed): each reached
+		# frame's line '<node id> <SHA-256>  <frame>  <page>'; a digest table row '| <page> | <frames> | `<before>` |
+		# `<after>` |' per page, before equal to after, its frame count equal to that page's lines, and its digest
+		# recomputed from those lines in A10's form (the first 16 hex digits of the SHA-256 of the page's '<node> <sha>'
+		# lines, sorted bytewise and each followed by '|'); every line's page has a row; A10's twelve frames have lines.
+		grep -E '^[0-9]+:[0-9]+ [0-9a-f]{64}  [^ ]+  .+$' <<<"$cs" >"$TMP/proof.txt"
+		[ -s "$TMP/proof.txt" ] || bad 3 "## Components gives no '<node id> <SHA-256>  <frame>  <page>' line for the frames it proves"
+		for s in pitch linkout notyet hidden; do
+			for w in mobile medium desktop; do
+				grep -qE "^[0-9]+:[0-9]+ [0-9a-f]{64}  plays-savant-$s-$w  " "$TMP/proof.txt" ||
+					bad 3 "## Components edits a shared component but has no proof line for A10's plays-savant-$s-$w"
+			done
+		done
+		rows=$(grep -E '^\| [^|]+ \| [0-9]+ \| `[0-9a-f]{16}` \| `[0-9a-f]{16}` \|$' <<<"$cs")
+		[ -n "$rows" ] || bad 3 "## Components has no digest table row '| <page> | <frames> | \`<before>\` | \`<after>\` |'"
+		counted=0
+		while IFS='|' read -r _ pg cnt before after _; do
+			[ -z "$pg" ] && continue
+			pg=$(sed 's/^ *//; s/ *$//' <<<"$pg")
+			cnt=$(tr -d ' ' <<<"$cnt")
+			before=$(tr -d ' `' <<<"$before")
+			after=$(tr -d ' `' <<<"$after")
+			[ "$before" = "$after" ] || bad 3 "$pg: the digest before the edit ($before) differs from the one after it ($after)"
+			awk -F'  ' -v p="$pg" '$3==p{print $1}' "$TMP/proof.txt" | LC_ALL=C sort >"$TMP/page.txt"
+			n=$(grep -c . "$TMP/page.txt")
+			[ "$n" = "$cnt" ] || bad 3 "$pg: the digest table counts $cnt frames but $n proof lines name that page"
+			d=$(awk '{printf "%s|", $0}' "$TMP/page.txt" | shasum -a 256 | cut -c1-16)
+			[ "$d" = "$before" ] || bad 3 "$pg: the digest recomputed from its proof lines is $d, not the table's $before"
+			counted=$((counted + n))
+		done <<<"$rows"
+		total=$(grep -c . "$TMP/proof.txt")
+		[ "$counted" = "$total" ] || bad 3 "## Components has $total proof lines but its digest table's pages hold $counted of them"
 	fi
 fi
 
