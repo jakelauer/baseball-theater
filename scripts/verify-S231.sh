@@ -19,7 +19,10 @@
 # copy of A12 cut from 49 proof lines to 12, which the earlier check passed) it now recomputes each page's digest and
 # frame count from the listed lines. Its change review then passed a self-consistent cut (15 lines, the table edited to
 # match), so (shown red first on that cut, in a throwaway worktree) check 3 also ties the lines to the reach
-# paragraph's frame count and to sealed A11's reach table.
+# paragraph's frame count and to sealed A11's reach table; the deferred nit then made A11's three away-only frames
+# required lines and the only exempt names (an invented fourth away-only line, made self-consistent, passed the glob).
+# The owner answered A12's open question 1 (2026-12-03): "Plays only (Recommended)", so check 2 asks the earlier-season
+# frame of Plays alone.
 # Contract: frame note 00, "Verify-script contract". No network. No writes outside /tmp. Does its own checking (never
 # `pnpm verify`). Every match reads a here-string or a file (`grep -q … <<<"$x"`), never `… | grep -q`: under pipefail an
 # early-exiting grep -q gives the writer SIGPIPE, so a present match could report as missing.
@@ -31,7 +34,7 @@ cd "$(dirname "$0")/.."
 source "$(dirname "$0")/lib/checks.sh"
 
 check 1 "AC 1: S231's text carries **Owner answer:** lines (a)-(c), each quoting its question and the owner's 2026-12-03 words (*\"…\"*): (a) his answer by feel, (b) \"Rules first, LLM later (Recommended)\", (c) \"Show them\""
-check 2 "AC 2: a game-rooms amendment A<N>.md headed '(S231)', N above every amendment number at S231's base, draws Live and Plays (no Box) as <room>-pitchtype-callout and -none at mobile, medium and desktop and -hidden and -earlier at mobile at least, each exported and listed with its width (and every own frame listed); its ## Rules give the notability score, the bar (rises after a callout, falls back, resets each game), the wording (a template set, never the same phrasing twice in a game), the 25 PA floor, the S230 fields each callout shows, how each number is written (.211, 24%), the current season's numbers from before the game, the earlier-season notice in its chosen words (full-season only) and Hide Scores (A3; an earlier season's callouts still show)"
+check 2 "AC 2: a game-rooms amendment A<N>.md headed '(S231)', N above every amendment number at S231's base, draws Live and Plays (no Box) as <room>-pitchtype-callout and -none at mobile, medium and desktop and -hidden at mobile at least, and plays-pitchtype-earlier at mobile (Plays only, the owner's answer to A12's open question 1), each exported and listed with its width (and every own frame listed); its ## Rules give the notability score, the bar (rises after a callout, falls back, resets each game), the wording (a template set, never the same phrasing twice in a game), the 25 PA floor, the S230 fields each callout shows, how each number is written (.211, 24%), the current season's numbers from before the game, the earlier-season notice in its chosen words (full-season only) and Hide Scores (A3; an earlier season's callouts still show)"
 check 3 "AC 3: ## Components names the callout as one component (or a component set whose variants cover its kinds) placed as instances, the frames drawn on A9's play-row, pitch-view and pitch-accordion-row with A10's 'Savant video' property, BT's Figma file and its section's node, says the live file is never evidence of what is ratified, and, if it edits a shared component, lists every frame placing it (A10's twelve plays-savant-* frames among them) and proves the reach by the same frames' exports before and after its own edit, byte-identical: a '<node id> <SHA-256>  <frame>  <page>' line each, and per page a digest row (before equal to after) whose frame count and digest the lines reproduce"
 check 4 "AC 4: the amendment's ## Ratification has 'Ratified by:', 'Date: YYYY-MM-DD' and a quoted 'Go-ahead: \"…\"' line, it no longer calls itself a draft, every open question is answered in quotes, and its ## Manifest hashes exactly its own PNGs"
 check 5 "AC 5: S231's snapshot records Status done (story_snapshot_status)"
@@ -129,7 +132,11 @@ else
 				grep -qxF "$f" <<<"$(frames_at "$AR" "$w")" || bad 2 "## Frames has no \`$f\` row paired with $w"
 			done
 		done
-		for s in hidden earlier; do
+		# The earlier-season frame is Plays' only: an earlier season's game is final and has no Live room (owner, A12's
+		# open question 1, 2026-12-03: "Plays only (Recommended)").
+		states="hidden earlier"
+		[ "$r" = live ] && states="hidden"
+		for s in $states; do
 			f="$r-pitchtype-$s-mobile.png"
 			[ -f "$RD/$f" ] || bad 2 "frame $f is missing"
 			grep -qxF "$f" <<<"$(frames_at "$AR" mobile)" || bad 2 "## Frames has no \`$f\` row paired with mobile"
@@ -195,10 +202,10 @@ else
 		# lines, sorted bytewise and each followed by '|'); every line's page has a row; A10's twelve frames have lines.
 		grep -E '^[0-9]+:[0-9]+ [0-9a-f]{64}  [^ ]+  .+$' <<<"$cs" >"$TMP/proof.txt"
 		[ -s "$TMP/proof.txt" ] || bad 3 "## Components gives no '<node id> <SHA-256>  <frame>  <page>' line for the frames it proves"
-		for s in pitch linkout notyet hidden; do
+		for s in pitch linkout notyet hidden away-only; do
 			for w in mobile medium desktop; do
 				grep -qE "^[0-9]+:[0-9]+ [0-9a-f]{64}  plays-savant-$s-$w  " "$TMP/proof.txt" ||
-					bad 3 "## Components edits a shared component but has no proof line for A10's plays-savant-$s-$w"
+					bad 3 "## Components edits a shared component but has no proof line for plays-savant-$s-$w"
 			done
 		done
 		rows=$(grep -E '^\| [^|]+ \| [0-9]+ \| `[0-9a-f]{16}` \| `[0-9a-f]{16}` \|$' <<<"$cs")
@@ -241,7 +248,7 @@ else
 			name=$(awk -F'  ' '{print $2}' <<<"$line")
 			grep -qE "^$node $sha " "$TMP/a11.txt" && continue
 			case "$name" in
-				plays-savant-away-only-*) ;;
+				plays-savant-away-only-mobile | plays-savant-away-only-medium | plays-savant-away-only-desktop) ;;
 				*) bad 3 "the proof line for $name ($node) is neither in A11's reach table nor one of A11's own frames" ;;
 			esac
 		done <"$TMP/proof.txt"
