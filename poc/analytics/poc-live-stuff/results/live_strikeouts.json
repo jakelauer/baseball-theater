@@ -1,0 +1,48 @@
+{
+ "2024": {
+  "strikeouts short of expectation (headline)": {
+   "gap_pts": 23.2,
+   "lo": 8.7,
+   "hi": 37.6,
+   "p": 0.002549444852950713,
+   "n": 66876
+  },
+  "walks above expectation": {
+   "gap_pts": 14.3,
+   "lo": -1.8,
+   "hi": 33.4,
+   "p": 0.1287714570639272,
+   "n": 66876
+  },
+  "placebo: other side's strikeouts short": {
+   "gap_pts": -12.7,
+   "lo": -29.9,
+   "hi": 4.5,
+   "p": 0.14658346032033553,
+   "n": 61219
+  }
+ },
+ "2025": {
+  "strikeouts short of expectation (headline)": {
+   "gap_pts": 25.1,
+   "lo": 8.1,
+   "hi": 41.7,
+   "p": 0.0042443028183706995,
+   "n": 66485
+  },
+  "walks above expectation": {
+   "gap_pts": 30.1,
+   "lo": 12.9,
+   "hi": 48.3,
+   "p": 0.0010469557414142401,
+   "n": 66485
+  },
+  "placebo: other side's strikeouts short": {
+   "gap_pts": 6.4,
+   "lo": -12.7,
+   "hi": 27.1,
+   "p": 0.5395593818703593,
+   "n": 60803
+  }
+ }
+}
