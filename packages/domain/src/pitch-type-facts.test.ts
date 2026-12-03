@@ -490,6 +490,54 @@ describe("each pitch at the count in force, automatic calls included (S292 AC 2)
 		}));
 	});
 
+	it("S292 AC 2: an automatic call whose reported count disagrees leaves the next pitch's count unknown; the pitch after it is read from that pitch's reported count", () =>
+	{
+		// An automatic strike (AC) at 0–0 reported 0–2 (one strike gives 0–1), a foul reported 0–2, a swinging strikeout 0–3.
+		// The call's count is not trusted, so the foul's count before it is unknown: no two-strike pitch. The strikeout pitch
+		// is read from the foul's reported count, as S230 reads a pitch after a pitch: 0–2, a two-strike pitch and a put-away.
+		const rows = playerGamePitchTypeFacts({
+			plays: [{
+				...atBat("strikeout", [pitch("F", "SL", 0, 2), pitch("S", "CU", 0, 3)]),
+				automaticCalls: [automatic("AC", "strike", 0, 0, 2)],
+			}],
+		});
+		expect(batter(rows, "SL")).toEqual(counts({
+			pitches: 1,
+			swings: 1,
+		}));
+		expect(batter(rows, "CU")).toEqual(counts({
+			pitches: 1,
+			swings: 1,
+			whiffs: 1,
+			twoStrikePitches: 1,
+			putAways: 1,
+			plateAppearances: 1,
+			atBats: 1,
+			strikeouts: 1,
+		}));
+	});
+
+	it("S292 AC 2: an unknown count carries through automatic calls until a pitch reports one", () =>
+	{
+		// An automatic strike (AC) at 0–0 reported 0–2 (disagrees), then an automatic ball (VP) reported 1–2, which agrees with
+		// the call's reported 0–2 but follows an unknown count, then a foul 1–2: unknown, no two-strike pitch. The strikeout
+		// pitch is read from the foul's reported count: a two-strike pitch.
+		const rows = playerGamePitchTypeFacts({
+			plays: [{
+				...atBat("strikeout", [pitch("F", "SL", 1, 2), pitch("S", "CU", 1, 3)]),
+				automaticCalls: [automatic("AC", "strike", 0, 0, 2), {
+					...automatic("VP", "ball", 0, 1, 2),
+					index: 1,
+				}],
+			}],
+		});
+		expect(batter(rows, "SL")).toEqual(counts({
+			pitches: 1,
+			swings: 1,
+		}));
+		expect(batter(rows, "CU").twoStrikePitches).toBe(1);
+	});
+
 	it("S292 AC 2: automatic calls before the first pitch and two in a row are each counted in MLB's order", () =>
 	{
 		// An automatic ball (VP) 1–0 before any pitch, a called strike 1–1, then two calls in a row, an automatic strike (AC)

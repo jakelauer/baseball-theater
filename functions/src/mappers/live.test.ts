@@ -1090,6 +1090,36 @@ describe("S292 AC 1: mapAtBat keeps the at-bat's automatic balls and strikes", (
 		}]);
 		expect(atBat.pitches).toHaveLength(2);
 	});
+
+	it("S292 AC 1: an automatic call MLB flags both a ball and a strike maps as a strike", () =>
+	{
+		const raw = parseLiveFeedResponse(readRaw("live-823823.json")).liveData.plays.allPlays.find((play) => play.atBatIndex === 2)!;
+		const [first] = raw.playEvents.filter((event) => event.isPitch);
+		const both = {
+			index: 1,
+			isPitch: false,
+			type: "no_pitch",
+			details: {
+				code: "AC",
+				description: "Automatic Strike",
+				isBall: true,
+				isStrike: true,
+			},
+			count: {
+				balls: 0,
+				strikes: 2,
+				outs: 0,
+			},
+		} as LiveGamePlayEvent;
+		const atBat = mapAtBat({
+			...raw,
+			playEvents: [first!, both],
+		}, {
+			away: 0,
+			home: 0,
+		});
+		expect(atBat.automaticCalls?.map((call) => call.kind)).toEqual(["strike"]);
+	});
 });
 
 describe("S292 AC 5: the fields the backfill's re-map takes from the feed", () =>

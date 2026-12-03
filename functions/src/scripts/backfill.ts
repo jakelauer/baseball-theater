@@ -1,5 +1,5 @@
 /**
- * `pnpm mlb:backfill [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--gap-ms N] [--old-gap-ms N]
+ * `pnpm mlb:backfill [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--gap-ms N] [--old-gap-ms N] [--remap]
  * [--allow-production]` (S122): hydrates every game between the two dates into the database
  * `BT_DATABASE_URL` names, else the local Docker Postgres (`localConnectionString`, as
  * `pnpm db:seed`), migrating it first. It asks live MLB through `HttpMlbStatsClient` paced by

@@ -118,7 +118,12 @@ done
 grep -qE '"ball" \| "strike"|"strike" \| "ball"' <<<"$ac" || bad 1 "AutomaticCall does not say whether it is a ball or a strike"
 grep -qE 'function isAutomaticCall\(' "$LIVE" || bad 1 "$LIVE decides automatic calls in no isAutomaticCall"
 grep -qF 'automaticCalls' "$LIVE" || bad 1 "$LIVE maps no automaticCalls"
-grep -qF 'play.playEvents.filter((event) => event.isPitch).map(mapPitchEvent)' "$LIVE" || bad 1 "pitches are no longer mapped from pitches only"
+# Read with whitespace removed, so a reformatted line still matches: `pitches` is the pitch events alone, each mapped by
+# mapPitchEvent (any parameter name, with or without a type).
+node -e '
+	const src = require("fs").readFileSync(process.argv[1], "utf8").replace(/\s+/g, "");
+	process.exit(/pitches:play\.playEvents\.filter\(\(?([A-Za-z_$][\w$]*)(?::[A-Za-z_$][\w$.]*)?\)?=>\1\.isPitch\)\.map\(mapPitchEvent\)/.test(src) ? 0 : 1);
+' "$LIVE" || bad 1 "pitches are no longer mapped from pitches only"
 for fx in fixtures/plays-823823.json fixtures/game-823823-live.json; do
 	got="$(at_bat_2 "$fx")"
 	node -e '
@@ -153,8 +158,15 @@ run_tagged 2 packages/domain "S292 AC 2"
 run_tagged 3 functions "S292 AC 3"
 all_passed 3 s230-domain
 all_passed 3 s230-functions
+# story_own_diff always returns 0, so a failed read shows only as git's `fatal:`/`error:` on stderr or an empty diff; S292
+# adds tests to both files (AC 2, AC 3), so an empty diff means the read failed, and the check fails rather than pass.
 for f in packages/domain/src/pitch-type-facts.test.ts functions/src/services/pitch-type-results.test.ts; do
-	removed="$(story_own_diff S292 "$BASE" -- "$f" 2>/dev/null | grep -E '^-' | grep -vE '^--- ')"
+	own="$(story_own_diff S292 "$BASE" -- "$f" 2>"$TMP/own.err")"
+	if grep -qE '^(fatal|error):' "$TMP/own.err" || [ -z "$own" ]; then
+		bad 3 "could not read S292's own diff of $f: $(head -2 "$TMP/own.err" | tr '\n' ' ')"
+		continue
+	fi
+	removed="$(grep -E '^-' <<<"$own" | grep -vE '^--- ')"
 	[ -n "$removed" ] && bad 3 "S292's diff deletes or changes lines of $f: $(head -3 <<<"$removed" | tr '\n' ' ')"
 done
 
@@ -204,10 +216,15 @@ done
 
 # --- Check 9: fence ---
 fence='^(packages/domain/|functions/src/|functions/vitest\.config\.ts$|fixtures/plays-823823\.json$|fixtures/game-823823-live\.json$|openapi/|web/src/api/|docs/v3/SAVANT-DATA\.md$|README\.md$|docs/v3/backlog/|docs/v3/audit/|changelog\.d/S292\.md$|scripts/verify-S292\.sh$)'
+# Captured first (a process substitution's failure is never seen): a failed read or an empty list fails the check.
+changed="$(story_own_changed_files S292 "$BASE" . 2>"$TMP/own.err")"
+if grep -qE '^(fatal|error):' "$TMP/own.err" || [ -z "$changed" ]; then
+	bad 9 "could not read S292's changed files: $(head -2 "$TMP/own.err" | tr '\n' ' ')"
+fi
 while IFS= read -r f; do
 	[ -z "$f" ] && continue
 	grep -qE "$fence" <<<"$f" || bad 9 "outside the fence: $f"
-done < <(story_own_changed_files S292 "$BASE" .)
+done <<<"$changed"
 own_added="$(story_own_diff S292 "$BASE" --name-status --diff-filter=A -- scripts/verify-S292.sh)"
 [ -n "$own_added" ] || [ -n "$(git ls-files --others --exclude-standard -- scripts/verify-S292.sh)" ] || bad 9 "scripts/verify-S292.sh was not created by S292"
 

@@ -35,7 +35,9 @@ import {
 import type {
 	BackfillDeps, BackfillState, ExtraSource, ResumeStore,
 } from "./backfill.js";
-import { BACKFILL_REMAP_VERSION, runBackfill } from "./backfill.js";
+import {
+	BACKFILL_REMAP_VERSION, REMAP_SAVE_EVERY_DAYS, runBackfill,
+} from "./backfill.js";
 import { fileResumeStore } from "./backfill-state.js";
 import { switchGameState } from "./game-state.js";
 import { ingestGame, unversionedGame } from "./ingest.js";
@@ -1753,17 +1755,19 @@ describe("runBackfill and suspended games (#79, #323)", () =>
 class RemapMlb extends FakeMlb
 {
 	stripped = false;
+	/** Changes the feed's game before it is sent (a feed MLB now sends differently). */
+	alter: ((game: FetchedGame["game"]) => FetchedGame["game"]) | undefined;
 
 	override async fetchGameFeed(gamePk: number): Promise<FetchedGame>
 	{
 		const fetched = await super.fetchGameFeed(gamePk);
-		if (!this.stripped) return fetched;
+		const game = this.stripped ? {
+			...fetched.game,
+			plays: fetched.game.plays.map(({ automaticCalls: _calls, ...play }) => play),
+		} : fetched.game;
 		return {
 			...fetched,
-			game: {
-				...fetched.game,
-				plays: fetched.game.plays.map(({ automaticCalls: _calls, ...play }) => play),
-			},
+			game: this.alter?.(game) ?? game,
 		};
 	}
 }
@@ -2039,5 +2043,127 @@ describe("runBackfill --remap (S292 AC 5)", () =>
 			remap: true,
 		}), DAY);
 		expect(mlb.requests).toEqual([`feed ${pkOf("2026-07-05", 0)} 2026-07-05`]);
+	});
+
+	it("S292 AC 5: a re-mapped feed that is not final, or has no plays where plays are stored, keeps the stored game and leaves its day for the next run", async () =>
+	{
+		const notFinal = (game: FetchedGame["game"]) => ({
+			...game,
+			status: {
+				...game.status,
+				abstractGameState: "Live",
+				codedGameState: "I",
+				detailedState: "In Progress",
+			},
+		});
+		const noPlays = (game: FetchedGame["game"]) => ({
+			...game,
+			plays: [],
+		});
+		for (const [alter, reason] of [[noPlays, "has no plays"], [notFinal, "is not final"]] as const)
+		{
+			const mlb = new RemapMlb(1);
+			const repos = counted(memoryRepos());
+			const state = memoryStore();
+			await runBackfill(deps(mlb, repos, state), DAY);
+			const pk = pkOf("2026-07-05", 0);
+			const kept = await repos.games.getByPk(pk);
+			expect(kept?.plays.length).toBeGreaterThan(0);
+			mlb.alter = alter;
+			const lines: string[] = [];
+			const result = await runBackfill(deps(mlb, repos, state, {
+				remap: true,
+				log: (line) => lines.push(line),
+			}), DAY);
+			expect(await repos.games.getByPk(pk)).toEqual(kept);
+			expect(result.remapped).toBe(0);
+			expect(result.incomplete).toEqual(["2026-07-05"]);
+			expect(state.saved?.remap?.days ?? []).not.toContain("2026-07-05");
+			expect(lines.some((line) => line.includes(`game ${pk}'s live feed failed`) && line.includes(reason))).toBe(true);
+		}
+
+		// A game stored with no plays (MLB has none for old games) is re-mapped as usual.
+		const mlb = new RemapMlb(1);
+		mlb.alter = noPlays;
+		const repos = counted(memoryRepos());
+		const state = memoryStore();
+		await runBackfill(deps(mlb, repos, state), DAY);
+		const result = await runBackfill(deps(mlb, repos, state, {
+			remap: true,
+		}), DAY);
+		expect(result.incomplete).toEqual([]);
+		expect(state.saved?.remap?.days).toEqual(["2026-07-05"]);
+	});
+
+	it("S292 AC 5: a long --remap run saves its re-mapped days every REMAP_SAVE_EVERY_DAYS days and at its end", async () =>
+	{
+		const LONG = {
+			from: "2026-05-27",
+			to: "2026-07-05",
+		};
+		expect(REMAP_SAVE_EVERY_DAYS).toBeLessThan(40);
+		const mlb = new RemapMlb(1);
+		const repos = counted(memoryRepos());
+		const memory = memoryStore();
+		await runBackfill(deps(mlb, repos, memory), LONG);
+		const saves: number[] = [];
+		const state: ResumeStore = {
+			load: () => memory.load(),
+			save: async (saved) =>
+			{
+				saves.push(saved.remap?.days.length ?? 0);
+				await memory.save(saved);
+			},
+		};
+		await runBackfill(deps(mlb, repos, state, {
+			remap: true,
+		}), LONG);
+		expect(saves).toEqual([REMAP_SAVE_EVERY_DAYS, 40]);
+		expect(memory.saved?.remap?.days).toHaveLength(40);
+	});
+
+	it("S292 AC 5: the re-mapped days finished before a store error are still saved", async () =>
+	{
+		const mlb = new RemapMlb(1);
+		const base = memoryRepos();
+		const state = memoryStore();
+		await runBackfill(deps(mlb, counted(base), state), JULY);
+		// The re-map's 4th day (07-07, newest first) fails to read its stored schedule.
+		const repos = counted(base);
+		const failing: Counted = {
+			...repos,
+			schedules: {
+				...repos.schedules,
+				getByDate: async (date) =>
+				{
+					if (date === "2026-07-07") throw new Error("store down");
+					return repos.schedules.getByDate(date);
+				},
+				getWithServedBase: async (date) =>
+				{
+					if (date === "2026-07-07") throw new Error("store down");
+					return repos.schedules.getWithServedBase(date);
+				},
+			},
+		};
+		await expect(runBackfill(deps(mlb, failing, state, {
+			remap: true,
+		}), JULY)).rejects.toThrow("store down");
+		expect(state.saved?.remap?.days).toEqual(["2026-07-08", "2026-07-09", "2026-07-10"]);
+	});
+
+	it("S292 AC 5: a re-map repairs a stored final game's missing projection even when its feed is unchanged", async () =>
+	{
+		const mlb = new RemapMlb();
+		const base = memoryRepos();
+		const victim = pkOf("2026-07-05", 1);
+		await expect(runBackfill(deps(mlb, counted(base, victim), memoryStore()), JULY)).rejects.toThrow("killed");
+		expect(await base.projections.getByPk(victim)).toBeNull();
+		const result = await runBackfill(deps(mlb, counted(base), memoryStore(), {
+			remap: true,
+		}), DAY);
+		expect(result.repaired).toBe(1);
+		expect(result.remapped).toBe(0);
+		expect((await base.projections.getByPk(victim))?.header.version).toBe((await base.games.getByPk(victim))?.version);
 	});
 });

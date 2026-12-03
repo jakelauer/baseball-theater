@@ -153,8 +153,12 @@ function countAfter(before: { balls: number;
  * order from 0–0, each call placed before the pitch its `pitchesBefore` names. MLB's `count` on an event is the count
  * after it, so the count before an event is the previous event's, pitch or automatic call. It holds only when that count
  * and the event's call give the event's own reported count ({@link countAfter}); when they don't, the count before it
- * is unknown and, for a pitch, the pitch is no two-strike pitch. An at-bat stored without its automatic calls (before
- * S292, until the backfill's re-map reaches it) is counted from its pitches alone, exactly as S230 counted it.
+ * is unknown and, for a pitch, the pitch is no two-strike pitch. A disagreeing pitch voids only itself: its reported
+ * count is the next event's count before, as S230 reads a pitch after a pitch (so an at-bat of pitches alone counts as
+ * S230 counted it). A disagreeing automatic call voids the next event too (S292 AC 2: "a reported count that disagrees
+ * still leaves the next count unknown"), and an unknown count carries through calls until a pitch reports one again.
+ * An at-bat stored without its automatic calls (before S292, until the backfill's re-map reaches it) is counted from its
+ * pitches alone, exactly as S230 counted it.
  */
 function twoStrikePitches(play: Pick<AtBat, "pitches" | "automaticCalls">): boolean[]
 {
@@ -163,15 +167,18 @@ function twoStrikePitches(play: Pick<AtBat, "pitches" | "automaticCalls">): bool
 		balls: 0,
 		strikes: 0,
 	};
+	// Whether `before` can be trusted: false only after an automatic call that was itself unknown.
+	let beforeKnown = true;
 	const step = (event: PitchEvent | AutomaticCall) =>
 	{
 		const after = countAfter(before, event);
-		const known = after !== null && after.balls === event.count.balls && after.strikes === event.count.strikes;
+		const known = beforeKnown && after !== null && after.balls === event.count.balls && after.strikes === event.count.strikes;
 		const twoStrikes = known && before.strikes === 2;
 		before = {
 			balls: event.count.balls,
 			strikes: event.count.strikes,
 		};
+		beforeKnown = "kind" in event ? known : true;
 		return twoStrikes;
 	};
 	let next = 0;
