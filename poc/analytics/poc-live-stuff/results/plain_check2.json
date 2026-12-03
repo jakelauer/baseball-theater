@@ -1,0 +1,93 @@
+{
+ "results so far, all earlier batters today (9+)": {
+  "n": 543107,
+  "carry": 0.0795,
+  "carry_ci": [
+   0.0688,
+   0.0893
+  ],
+  "gap_pts": 38.6,
+  "gap_ci": [
+   32.1,
+   44.8
+  ]
+ },
+ "results so far, earlier innings only (9+ in earlier innings)": {
+  "n": 477900,
+  "carry": 0.0735,
+  "carry_ci": [
+   0.0625,
+   0.0855
+  ],
+  "gap_pts": 35.5,
+  "gap_ci": [
+   28.8,
+   43.1
+  ]
+ },
+ "same, and only the first batter of an inning": {
+  "n": 122186,
+  "carry": 0.0888,
+  "carry_ci": [
+   0.0628,
+   0.1101
+  ],
+  "gap_pts": 39.5,
+  "gap_ci": [
+   22.5,
+   51.0
+  ]
+ },
+ "same, bases empty only": {
+  "n": 293257,
+  "carry": 0.0688,
+  "carry_ci": [
+   0.0515,
+   0.0834
+  ],
+  "gap_pts": 33.0,
+  "gap_ci": [
+   23.1,
+   42.3
+  ]
+ },
+ "strikeouts short of his own rate, all earlier batters today (9+)": {
+  "n": 543107,
+  "carry": 0.0553,
+  "carry_ci": [
+   0.0429,
+   0.0681
+  ],
+  "gap_pts": 23.2,
+  "gap_ci": [
+   17.4,
+   29.7
+  ]
+ },
+ "strikeouts short of his own rate, earlier innings only": {
+  "n": 477900,
+  "carry": 0.0475,
+  "carry_ci": [
+   0.0352,
+   0.0604
+  ],
+  "gap_pts": 22.2,
+  "gap_ci": [
+   15.9,
+   28.9
+  ]
+ },
+ "strikeouts short, earlier innings, first batter of an inning": {
+  "n": 122186,
+  "carry": 0.0463,
+  "carry_ci": [
+   0.0214,
+   0.0732
+  ],
+  "gap_pts": 23.3,
+  "gap_ci": [
+   9.4,
+   36.4
+  ]
+ }
+}

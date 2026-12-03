@@ -1,0 +1,25 @@
+{
+ "starts": 38422,
+ "carry_slope": 0.01663738633111602,
+ "carry_ci": [
+  0.006727314699752838,
+  0.025770865817054574
+ ],
+ "next9_woba_pts_when_first9_had_0_or_1_strikeouts_minus_4_or_more": 2.8949220677967746,
+ "k_ci": [
+  -2.1128444898253314,
+  7.556330401200719
+ ],
+ "share_0_1": 0.34123679142158136,
+ "share_4plus": 0.16235490083806153,
+ "same_but_strikeouts_against_his_own_average": 9.800670369995004,
+ "kown_ci": [
+  2.4242457709757903,
+  17.01812186487686
+ ],
+ "next9_woba_pts_top_fifth_minus_bottom_fifth_of_first9_damage_with_strikeouts_held_fixed": 4.745126062478377,
+ "h_ci": [
+  -1.0513029923246,
+  10.835087119695238
+ ]
+}

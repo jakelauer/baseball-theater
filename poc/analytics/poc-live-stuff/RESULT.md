@@ -67,13 +67,31 @@ Two questions, two answers.
 
 In the top and bottom tenths the pitchers had been, on average, 258 points worse and 224 points better than expected so far that day.
 
+### A model-free rebuild, and a trap
+
+To check the harness had not manufactured the effect, the finding was rebuilt three times with separate code and no model at all: starters only, everything measured against the pitcher's own season average in his other starts (`plain_check.py`, `plain_check2.py`, `plain_check3.py`).
+
+| Rebuild | Carry rate | Gap between tenths |
+| ------- | ---------- | ------------------ |
+| 1. First nine batters against batters 10-18, **only starts that lasted 18 batters** | 0.016 (0.007, 0.026) | n/a |
+| 2. Every later batter as he comes; feature from all earlier batters today | 0.080 (0.069, 0.089) | 38.6 (32.1, 44.8) |
+| 2. Same, feature from earlier innings only, first batter of an inning only | 0.089 (0.063, 0.110) | 39.5 (22.5, 51.0) |
+| 3. **First nine → batters 10-18, any length of start, split-sample levels** | **0.030 (0.018, 0.042)** | **20.2 (10.3, 30.7)** |
+| 3. Same, only starts that reached 18 batters | −0.005 (−0.017, 0.006) | 0.0 (−9.1, 8.7) |
+| 3. First nine → batters 19 and later | 0.032 (0.019, 0.047) | 23.9 (13.3, 34.3) |
+| 3. First nine's strikeouts short of his rate → batters 10-18, any length | 0.030 (0.017, 0.043) | 13.9 (6.4, 22.8) |
+
+- Rebuild 1 nearly killed the finding. Its rule (the start must reach 18 batters) throws away the 8% of starts where the pitcher was pulled between batters 10 and 17, which are exactly the starts where a bad first nine was followed by more damage. Rebuild 3 shows it directly: the same data gives 0.030 with every start and −0.005 with only the long ones. **Conditioning on how long he lasted erases the effect.**
+- Rebuild 2 is too high for a different reason: it subtracts the same noisy season level from both the feature and the outcome, which by itself creates a slope of about 0.02. It does show the effect is not a rally continuing within an inning (it is as large for the first batter of a later inning).
+- Rebuild 3 fixes both (the feature and the outcome use different halves of his other starts) and is the cleanest number here: **a carry of about 3%, 20 points between tenths, from the first nine batters alone.** The harness, which uses everything so far today rather than only the first nine, gives 21 to 25 in comparable conditions. The two agree.
+
 ### What nearly went wrong
 
-The first reading ("a pitcher's form today carries") was right in direction and too big by about 40%. The second reading, after the teammate placebo ("it is really the lineup's day") was wrong: that placebo had a blowout problem of its own. It took a third cut to separate them. This is the argument for the plan's adversary role in one example: each reading would have been written up as a finding by an analyst who stopped there.
+Four times in one afternoon. The first reading ("a pitcher's form today carries") was right in direction and too big by about 40%. The second reading, after the teammate placebo ("it is really the lineup's day") was wrong: that placebo had a blowout problem of its own. It took a third cut to separate them. Then a model-free rebuild said the effect was barely there, and that was a survivorship trap in the rebuild. This is the argument for the plan's adversary role in one example: each reading would have been written up as a finding by an analyst who stopped there.
 
 ### Why this may differ from what is published
 
-From memory, published studies of pitchers "cruising" or "getting hit" through the early innings found little carry-over `[memory]`. This result does not contradict a small effect: a carry rate of 0.04 to 0.07 means 93 to 96% of what has happened so far today is noise. With 690,000 plate appearances a small effect is measurable; with a few thousand it is not.
+From memory, published studies of pitchers "cruising" or "getting hit" through the early innings found little carry-over `[memory]`. This result does not contradict a small effect: a carry rate of 0.04 to 0.07 means 93 to 96% of what has happened so far today is noise. With 690,000 plate appearances a small effect is measurable; with a few thousand it is not. And a study that selects outings by how long they lasted will find nothing, as rebuild 1 did. Whether that explains any published result is a guess; nobody's study was re-read here.
 
 ## 2. Today's stuff
 

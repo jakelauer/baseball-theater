@@ -1,0 +1,94 @@
+{
+ "first nine -> batter 10 only": {
+  "n": 34625,
+  "carry": 0.0416,
+  "carry_ci": [
+   0.009,
+   0.0694
+  ],
+  "gap_pts": 20.7,
+  "gap_ci": [
+   -6.3,
+   42.2
+  ]
+ },
+ "first nine -> batters 10-13": {
+  "n": 137925,
+  "carry": 0.027,
+  "carry_ci": [
+   0.0118,
+   0.0417
+  ],
+  "gap_pts": 13.2,
+  "gap_ci": [
+   -1.7,
+   26.1
+  ]
+ },
+ "first nine -> batters 10-18, any length of start": {
+  "n": 305864,
+  "carry": 0.0303,
+  "carry_ci": [
+   0.0183,
+   0.042
+  ],
+  "gap_pts": 20.2,
+  "gap_ci": [
+   10.3,
+   30.7
+  ]
+ },
+ "first nine -> batters 10-18, ONLY starts that reached 18 (the first check's rule)": {
+  "n": 295065,
+  "carry": -0.0051,
+  "carry_ci": [
+   -0.0169,
+   0.0061
+  ],
+  "gap_pts": -0.0,
+  "gap_ci": [
+   -9.1,
+   8.7
+  ]
+ },
+ "first nine -> batters 19+": {
+  "n": 199416,
+  "carry": 0.0323,
+  "carry_ci": [
+   0.0187,
+   0.0465
+  ],
+  "gap_pts": 23.9,
+  "gap_ci": [
+   13.3,
+   34.3
+  ]
+ },
+ "first nine strikeouts short of his rate -> batters 10-18, any length": {
+  "n": 305864,
+  "carry": 0.0299,
+  "carry_ci": [
+   0.0173,
+   0.0432
+  ],
+  "gap_pts": 13.9,
+  "gap_ci": [
+   6.4,
+   22.8
+  ]
+ },
+ "first nine strikeouts short -> batters 10-18, only starts that reached 18": {
+  "n": 295065,
+  "carry": 0.0137,
+  "carry_ci": [
+   0.0021,
+   0.0276
+  ],
+  "gap_pts": 7.1,
+  "gap_ci": [
+   -1.1,
+   15.2
+  ]
+ },
+ "share of starts reaching batter 10 that also reach batter 18": 0.9194978156678119
+}
