@@ -22,7 +22,14 @@
 # paragraph's frame count and to sealed A11's reach table; the deferred nit then made A11's three away-only frames
 # required lines and the only exempt names (an invented fourth away-only line, made self-consistent, passed the glob).
 # The owner answered A12's open question 1 (2026-12-03): "Plays only (Recommended)", so check 2 asks the earlier-season
-# frame of Plays alone.
+# frame of Plays alone. Then, shown the first draft on real games, the owner redirected it (answers (f)-(i): "once or
+# twice per inning", an LLM at triggers making "a mapping of the facts to situations", "Haiku 5.5 (Recommended)", "Yes,
+# broaden the kinds (Recommended)"), and S231's ACs were rewritten (rule 7): check 1 pins answers (a)-(i), check 2 asks
+# the frames `<room>-callout-<state>-<width>.png` (<state> shown, none, hidden, earlier (Plays only), and a frame per new
+# kind: live-callout-streak, live-callout-history, plays-callout-split) and the LLM design's rules (triggers, the call,
+# the mapping, situations, budget, order, variety, wording, determinism, fallback, cost, kinds), and check 3 a variant
+# per kind; shown red against the first draft before redrawing. Nothing the earlier checks asked is dropped but the
+# rules the owner superseded (the notability score and the bar, answer (b)).
 # Contract: frame note 00, "Verify-script contract". No network. No writes outside /tmp. Does its own checking (never
 # `pnpm verify`). Every match reads a here-string or a file (`grep -q … <<<"$x"`), never `… | grep -q`: under pipefail an
 # early-exiting grep -q gives the writer SIGPIPE, so a present match could report as missing.
@@ -33,9 +40,9 @@ cd "$(dirname "$0")/.."
 # shellcheck source=lib/checks.sh
 source "$(dirname "$0")/lib/checks.sh"
 
-check 1 "AC 1: S231's text carries **Owner answer:** lines (a)-(c), each quoting its question and the owner's 2026-12-03 words (*\"…\"*): (a) his answer by feel, (b) \"Rules first, LLM later (Recommended)\", (c) \"Show them\""
-check 2 "AC 2: a game-rooms amendment A<N>.md headed '(S231)', N above every amendment number at S231's base, draws Live and Plays (no Box) as <room>-pitchtype-callout and -none at mobile, medium and desktop and -hidden at mobile at least, and plays-pitchtype-earlier at mobile (Plays only, the owner's answer to A12's open question 1), each exported and listed with its width (and every own frame listed); its ## Rules give the notability score, the bar (rises after a callout, falls back, resets each game), the wording (a template set, never the same phrasing twice in a game), the 25 PA floor, the S230 fields each callout shows, how each number is written (.211, 24%), the current season's numbers from before the game, the earlier-season notice in its chosen words (full-season only) and Hide Scores (A3; an earlier season's callouts still show)"
-check 3 "AC 3: ## Components names the callout as one component (or a component set whose variants cover its kinds) placed as instances, the frames drawn on A9's play-row, pitch-view and pitch-accordion-row with A10's 'Savant video' property, BT's Figma file and its section's node, says the live file is never evidence of what is ratified, and, if it edits a shared component, lists every frame placing it (A10's twelve plays-savant-* frames among them) and proves the reach by the same frames' exports before and after its own edit, byte-identical: a '<node id> <SHA-256>  <frame>  <page>' line each, and per page a digest row (before equal to after) whose frame count and digest the lines reproduce"
+check 1 "AC 1: S231's text carries **Owner answer:** lines (a)-(i) quoting the owner's 2026-12-03 words (*\"…\"*), (a)-(c) and (f)-(g) each with its question: (a) his answer by feel, (b) \"Rules first, LLM later (Recommended)\", (c) \"Show them\", (d) \"Plays only (Recommended)\", (e) the real-data ask, (f) once or twice per inning, (g) the triggers and mapping, (h) \"Haiku 5.5 (Recommended)\", (i) \"Yes, broaden the kinds (Recommended)\""
+check 2 "AC 2: a game-rooms amendment A<N>.md headed '(S231)', N above every amendment number at S231's base, draws Live and Plays (no Box) as <room>-callout-shown and -none at mobile, medium and desktop, <room>-callout-hidden at mobile, plays-callout-earlier at mobile (Plays only, answer (d)) and a frame per new kind (live-callout-streak, live-callout-history, plays-callout-split at mobile), each exported and listed with its width (and every own frame listed); its ## Rules give the triggers (the owner's words), the call, the mapping (factId, situation, priority, sentence; schema-checked), situations that read no score, the budget (the owner's \"once or twice per inning\", one per plate appearance, never the same fact twice), the order, variety across kinds, the wording (BT fills numbers; a template set; never the same phrasing twice in a game), the same answer everywhere (a pure function; Plays once per finished game), the rules-only fallback, the cost (Claude Haiku 5.5, per game and per season), the kinds (streak, batter-vs-pitcher, situational split from later stories), the 25 PA floor, the S230 fields, how numbers are written (.211, 24%), before-game numbers, the earlier-season notice in its words (full-season, Plays only) and Hide Scores (A3; *\"Show them\"*)"
+check 3 "AC 3: ## Components names the callout as one component (or a component set whose variants cover its kinds) placed as instances with a variant per kind (Put-away, Versus type, Streak, Batter vs pitcher, Situational split, Season notice), the frames drawn on A9's play-row, pitch-view and pitch-accordion-row with A10's 'Savant video' property, BT's Figma file and its section's node, says the live file is never evidence of what is ratified, and, if it edits a shared component, lists every frame placing it (A10's twelve plays-savant-* frames among them) and proves the reach by the same frames' exports before and after its own edit, byte-identical: a '<node id> <SHA-256>  <frame>  <page>' line each, and per page a digest row (before equal to after) whose frame count and digest the lines reproduce"
 check 4 "AC 4: the amendment's ## Ratification has 'Ratified by:', 'Date: YYYY-MM-DD' and a quoted 'Go-ahead: \"…\"' line, it no longer calls itself a draft, every open question is answered in quotes, and its ## Manifest hashes exactly its own PNGs"
 check 5 "AC 5: S231's snapshot records Status done (story_snapshot_status)"
 check 6 "no sealed game-rooms file changed: RATIFIED.md, DESIGN.md and the PNGs RATIFIED.md seals, the other amendments and the PNGs their manifests seal"
@@ -81,14 +88,16 @@ AR=$(grep -lE '^# A[0-9]+ .*\(S231\)$' "$RD"/A[0-9]*.md 2>/dev/null | head -1)
 # --- Check 1: AC 1's owner answers ------------------------------------------------------------------
 node scripts/backlog-vault/text-records.ts newest S231 >"$TMP/story.md" 2>/dev/null || bad 1 "no text record for S231"
 grep -E '^\*\*Owner answer:\*\*' "$TMP/story.md" >"$TMP/answers.txt"
-for p in a b c; do
+for p in a b c d e f g h i; do
 	line=$(grep -E "^\*\*Owner answer:\*\* \($p\) " "$TMP/answers.txt" | head -1)
 	if [ -z "$line" ]; then
 		bad 1 "no '**Owner answer:** ($p) …' line"
 		continue
 	fi
 	grep -qE '\*"[^"]+"\*' <<<"$line" || bad 1 "the ($p) answer quotes no owner words (*\"…\"*)"
-	grep -qE 'sked "[^"]+\?"' <<<"$line" || bad 1 "the ($p) answer does not quote the question asked"
+done
+for p in a b c f g; do
+	grep -qE 'sked "[^"]+\?"' <<<"$(grep -E "^\*\*Owner answer:\*\* \($p\) " "$TMP/answers.txt")" || bad 1 "the ($p) answer does not quote the question asked"
 done
 # The owner's literal words (2026-12-03), each on its own decision's line.
 pin() {
@@ -97,9 +106,20 @@ pin() {
 pin a "I'm not sure… it's hard to give you specific guidelines about what I want because it's by feel. I don't want the same message every time. I don't want it to feel spammy and verbose, like if there's a fancy note every single play it'll never be interesting. If it's always the same note it'll feel repetitive. But if it's randomly delayed so it happens every X plays regardless of what happens in the play, it'll feel contrived. Honestly if it requires an LLM to decided what's worth showing and when, I would save to know the probable cost"
 pin b "Rules first, LLM later (Recommended)"
 pin c "Show them"
-grep -qF "Where should a pitch type's season results show, and what makes one appear?" <<<"$(grep -E '^\*\*Owner answer:\*\* \(a\) ' "$TMP/answers.txt")" || bad 1 "the (a) answer does not quote its question word for word"
-grep -qF "how should BT decide what's worth showing and when?" <<<"$(grep -E '^\*\*Owner answer:\*\* \(b\) ' "$TMP/answers.txt")" || bad 1 "the (b) answer does not quote its question word for word"
-grep -qF "With Hide Scores on, should a game from an earlier season show these callouts?" <<<"$(grep -E '^\*\*Owner answer:\*\* \(c\) ' "$TMP/answers.txt")" || bad 1 "the (c) answer does not quote its question word for word"
+pin d "Plays only (Recommended)"
+pin e "I want to see how this would work in practice - is it possible to apply this to real data as an example?"
+pin f "I think I would be interested to see something called out once or twice per inning as long as there’s decent variety in the types of callouts. But I would rather ensure the callouts are genuinely interesting over making them common, and I expect that will require an LLM"
+pin g "I think the LLM system could be optimized by having it run at specific triggers (game start, new player enters the game, every 3rd inning, or similar) and it creates a mapping of the facts to situations which would make them interesting. That way LLM doesn’t have to constantly run."
+pin h "Haiku 5.5 (Recommended)"
+pin i "Yes, broaden the kinds (Recommended)"
+q() {
+	grep -qF "$2" <<<"$(grep -E "^\*\*Owner answer:\*\* \($1\) " "$TMP/answers.txt")" || bad 1 "the ($1) answer does not quote its question word for word"
+}
+q a "Where should a pitch type's season results show, and what makes one appear?"
+q b "how should BT decide what's worth showing and when?"
+q c "With Hide Scores on, should a game from an earlier season show these callouts?"
+q f "do you ratify game-rooms amendment A12 as drawn?"
+q g "should S231 redesign A12 around an LLM now?"
 
 # --- Check 2: the amendment, its frames and rules ------------------------------------------------------
 ROOMS=""
@@ -120,42 +140,57 @@ else
 	done
 	fr=$(section "$AR" Frames)
 	for r in live plays box; do
-		grep -qF "\`$r-pitchtype-" <<<"$fr" && ROOMS="$ROOMS $r"
+		grep -qF "\`$r-callout-" <<<"$fr" && ROOMS="$ROOMS $r"
 	done
 	# The rooms AC 1 settled: Live's matchup and an opened play in Plays, no Box room (2026-12-03).
 	[ "$ROOMS" = " live plays" ] || bad 2 "## Frames draws rooms '${ROOMS# }', not Live and Plays only"
-	for r in $ROOMS; do
-		for s in callout none; do
-			for w in mobile medium desktop; do
-				f="$r-pitchtype-$s-$w.png"
-				[ -f "$RD/$f" ] || bad 2 "frame $f is missing"
-				grep -qxF "$f" <<<"$(frames_at "$AR" "$w")" || bad 2 "## Frames has no \`$f\` row paired with $w"
-			done
+	need() {
+		[ -f "$RD/$1" ] || bad 2 "frame $1 is missing"
+		grep -qxF "$1" <<<"$(frames_at "$AR" "$2")" || bad 2 "## Frames has no \`$1\` row paired with $2"
+	}
+	for r in live plays; do
+		for s in shown none; do
+			for w in mobile medium desktop; do need "$r-callout-$s-$w.png" "$w"; done
 		done
-		# The earlier-season frame is Plays' only: an earlier season's game is final and has no Live room (owner, A12's
-		# open question 1, 2026-12-03: "Plays only (Recommended)").
-		states="hidden earlier"
-		[ "$r" = live ] && states="hidden"
-		for s in $states; do
-			f="$r-pitchtype-$s-mobile.png"
-			[ -f "$RD/$f" ] || bad 2 "frame $f is missing"
-			grep -qxF "$f" <<<"$(frames_at "$AR" mobile)" || bad 2 "## Frames has no \`$f\` row paired with mobile"
-		done
+		need "$r-callout-hidden-mobile.png" mobile
 	done
+	# The earlier-season frame is Plays' only (owner, A12's open question 1, 2026-12-03: "Plays only (Recommended)").
+	need plays-callout-earlier-mobile.png mobile
+	grep -qE '`live-callout-earlier-' <<<"$fr" && bad 2 "## Frames draws a Live earlier-season frame, which answer (d) rules out"
+	# A frame per new kind (answer (i)): a streak and a batter-vs-pitcher history in Live, a situational split in Plays.
+	for f in live-callout-streak-mobile.png live-callout-history-mobile.png plays-callout-split-mobile.png; do need "$f" mobile; done
 	for f in $(own_frames "$RD" "$AR"); do
 		grep -qF "\`$f\`" <<<"$fr" || bad 2 "$f is not listed in ## Frames"
 	done
-	for l in "Notability score" "The bar" Wording "Sample floor" Fields Numbers "Before the game" "Earlier seasons" "Hide Scores"; do
+	for l in Triggers "The call" "The mapping" Situations Budget Order Variety Wording "Same answer everywhere" Fallback Cost Kinds "Sample floor" Fields Numbers "Before the game" "Earlier seasons" "Hide Scores"; do
 		[ -n "$(rule "$AR" "$l")" ] || bad 2 "## Rules has no '- **$l:**' bullet"
 	done
-	ns=$(rule "$AR" "Notability score")
-	grep -qiE 'put-?away' <<<"$ns" && grep -qiE 'best|worst' <<<"$ns" || bad 2 "Notability score: does not score the put-away pitch and the batter's best or worst pitch type"
-	grep -qiE 'LLM' <<<"$ns" || bad 2 "Notability score: does not say an LLM picker can replace the scorer later (option (b))"
-	br=$(rule "$AR" "The bar")
-	grep -qiE 'rises' <<<"$br" && grep -qiE 'falls' <<<"$br" && grep -qiE 'reset' <<<"$br" || bad 2 "The bar: does not say how it rises after a callout, falls back and resets"
-	grep -qiE 'no fixed|never (on )?a (fixed|timer)|not on a (fixed|timer)' <<<"$br" || bad 2 "The bar: does not say a callout never comes on a fixed timing"
+	tr=$(rule "$AR" Triggers)
+	grep -qF '*"I think the LLM system could be optimized by having it run at specific triggers (game start, new player enters the game, every 3rd inning, or similar)' <<<"$tr" || bad 2 "Triggers: does not quote the owner's triggers (answer (g))"
+	grep -qiE 'game start' <<<"$tr" && grep -qiE 'enters' <<<"$tr" && grep -qiE '(3rd|third) inning' <<<"$tr" && grep -qiE 'once per finished game' <<<"$tr" || bad 2 "Triggers: does not give Live's game start, a player entering and every third inning, and Plays' once per finished game"
+	tc=$(rule "$AR" "The call")
+	grep -qiE 'context' <<<"$tc" && grep -qiE 'candidate facts' <<<"$tc" && grep -qiE 'budget' <<<"$tc" && grep -qiE 'already (mapped|shown)' <<<"$tc" || bad 2 "The call: does not say it receives the context, the candidate facts, what is already mapped or shown and the budget"
+	tm=$(rule "$AR" "The mapping")
+	for k in factId situation priority sentence; do grep -qF "\`$k\`" <<<"$tm" || bad 2 "The mapping: does not name the field \`$k\`"; done
+	grep -qiE 'schema' <<<"$tm" || bad 2 "The mapping: does not say the output is schema-checked"
+	grep -qiE 'no situation reads the score|never reads? the score|reads no score' <<<"$(rule "$AR" Situations)" || bad 2 "Situations: does not say no situation reads the score"
+	bu=$(rule "$AR" Budget)
+	grep -qF '*"once or twice per inning' <<<"$bu" || bad 2 "Budget: does not quote the owner's \"once or twice per inning\""
+	grep -qiE 'one per plate appearance' <<<"$bu" && grep -qiE 'never the same fact twice in a game' <<<"$bu" || bad 2 "Budget: does not give at most one per plate appearance and never the same fact twice in a game"
+	grep -qiE 'priority' <<<"$(rule "$AR" Order)" || bad 2 "Order: does not order candidates by priority"
+	grep -qiE 'kind' <<<"$(rule "$AR" Variety)" && grep -qiE 'in a row' <<<"$(rule "$AR" Variety)" || bad 2 "Variety: does not limit the same kind in a row"
 	wd=$(rule "$AR" Wording)
 	grep -qiE 'template' <<<"$wd" && grep -qiE 'never the same phrasing twice in a game' <<<"$wd" || bad 2 "Wording: does not give a template set, never the same phrasing twice in a game"
+	grep -qiE 'BT fills|filled by BT|fills? (in )?the numbers' <<<"$wd" && grep -qiE 'digit' <<<"$wd" || bad 2 "Wording: does not say BT fills the numbers and a sentence with a digit of its own is refused"
+	sa=$(rule "$AR" "Same answer everywhere")
+	grep -qiE 'pure function' <<<"$sa" && grep -qiE 'every device' <<<"$sa" || bad 2 "Same answer everywhere: does not make Live a pure function, the same on every device"
+	fb=$(rule "$AR" Fallback)
+	grep -qiE 'rules-only' <<<"$fb" && grep -qiE 'fail' <<<"$fb" && grep -qiE 'slow|time' <<<"$fb" || bad 2 "Fallback: does not give the rules-only mapping for a failed or slow call"
+	co=$(rule "$AR" Cost)
+	grep -qF 'Claude Haiku 5.5' <<<"$co" && grep -qF 'claude-haiku-5-5' <<<"$co" || bad 2 "Cost: does not name the model, Claude Haiku 5.5 (claude-haiku-5-5)"
+	grep -qE '\$[0-9.]+[^.]* a game' <<<"$co" && grep -qE '\$[0-9,.]+[^.]* (a|per) season' <<<"$co" || bad 2 "Cost: does not give the cost a game and a season"
+	ki=$(rule "$AR" Kinds)
+	for k in "streak" "batter-vs-pitcher" "situational split" "later stor"; do grep -qiF "$k" <<<"$ki" || bad 2 "Kinds: does not name '$k'"; done
 	grep -qE '\b25 PA\b' <<<"$(rule "$AR" "Sample floor")" || bad 2 "Sample floor: does not set 25 PA"
 	fd=$(rule "$AR" Fields)
 	grep -qE 'battingAverage|slugging|whiffRate|strikeoutRate|putAwayRate|hardHitRate|usage' <<<"$fd" || bad 2 "Fields: names none of S230's rates (PitchTypeRates)"
@@ -166,7 +201,7 @@ else
 	grep -qF 'before-game' <<<"$bg" && grep -qiE 'none of|never' <<<"$bg" || bad 2 "Before the game: does not say a current-season callout's numbers (before-game) include none of the game's result"
 	es=$(rule "$AR" "Earlier seasons")
 	grep -qF 'full-season' <<<"$es" && grep -qiE 'notice' <<<"$es" && grep -qiE 'only' <<<"$es" || bad 2 "Earlier seasons: does not say the notice shows for full-season answers only"
-	# The notice's words as AC 1 settled them.
+	grep -qiE 'Plays only|Plays room only|only in Plays' <<<"$es" || bad 2 "Earlier seasons: does not say the notice is Plays only (answer (d))"
 	grep -qF '"{season} stats are full-season totals, so certain stats may be iffy."' <<<"$es" || bad 2 "Earlier seasons: does not give the notice's words, \"{season} stats are full-season totals, so certain stats may be iffy.\""
 	hs=$(rule "$AR" "Hide Scores")
 	grep -qF 'A3' <<<"$hs" || bad 2 "Hide Scores: does not say how game-rooms A3's Hide Scores applies"
@@ -181,6 +216,9 @@ else
 	cs=$(section "$AR" Components)
 	grep -qiE 'callout' <<<"$cs" && grep -qiE 'component' <<<"$cs" || bad 3 "## Components does not name the callout's component"
 	grep -qiE 'instance' <<<"$cs" || bad 3 "## Components does not say the callout is placed as instances"
+	for k in "Put-away" "Versus type" "Streak" "Batter vs pitcher" "Situational split" "Season notice"; do
+		grep -qF "Kind=$k" <<<"$cs" || bad 3 "## Components does not name the callout's Kind=$k variant"
+	done
 	for c in play-row pitch-view pitch-accordion-row; do
 		grep -qF "$c" <<<"$cs" || bad 3 "## Components does not name A9's $c"
 	done
