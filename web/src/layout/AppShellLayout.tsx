@@ -115,11 +115,13 @@ function LiveStrip()
  * header's burger: the shell draws A17's notice in its place (S193, `UpdatedNotice`; A20 keeps A17's
  * notice there, its Interpretation), which a tap turns into the change
  * log over the game page (`ChangelogModal`). Pressing the burger there while the notice shows does the same
- * (`changelogFromPointer`, the one function both call): the notice ends and the change log opens in its modal,
- * and the drawer stays closed for that press (owner, 2026-12-01, asked what should happen when a fan opens the
- * menu on a phone or tablet game page while the after-update notice shows, offered "Notice ends, version link
- * highlighted (Recommended)" and "Leave the notice alone": "Notice ends, changelog opens in modal"; that the
- * drawer stays closed is the coordinator's reading). The next press opens the drawer as on any page. Both are the same `pointer`, so moving between a game page
+ * (`changelogFromPointer`, the one function both call): the notice ends and the change log opens in its modal
+ * (owner, 2026-12-01, asked what should happen when a fan opens the menu on a phone or tablet game page while
+ * the after-update notice shows, offered "Notice ends, version link highlighted (Recommended)" and "Leave the
+ * notice alone": "Notice ends, changelog opens in modal"), and the drawer opens behind it, its version link not
+ * highlighted (owner, 2026-12-03, asked whether the drawer should stay closed for that press: "Open both", "The
+ * changelog modal and the drawer behind it"). Escape then closes the modal alone, and closing it gives focus to
+ * the drawer, which stays open. Both are the same `pointer`, so moving between a game page
  * and another page hands the rest of its 10 seconds over either way (A17, "Moving between pages"), as
  * does turning a tablet to the desktop layout, where the rail's pointer takes over. Whether the modal is
  * open is the shell's state, not the notice's, so it stays open when the notice ends (A6's box coming
@@ -163,8 +165,9 @@ export function AppShellLayout({
 	const [drawerHighlight, setDrawerHighlight] = useState(false);
 	const [footer, setFooter] = useState<FooterMode>("plain");
 	const [changelogOpen, setChangelogOpen] = useState(false);
-	// The menu button when it opened the change log (S285), so the modal gives focus back to it; null when the notice did.
-	const [changelogOpener, setChangelogOpener] = useState<HTMLElement | null>(null);
+	// The drawer's `<nav>` while the drawer is mounted: where the change log modal gives focus back when it closes
+	// over the open drawer (S285, the menu button opening both), so focus never lands behind the drawer.
+	const [drawerNav, setDrawerNav] = useState<HTMLElement | null>(null);
 	// Mounted from its first opening on, so its close transition still runs after it closes.
 	const [changelogUsed, setChangelogUsed] = useState(false);
 	const [ChangelogModal, setChangelogModal] = useState(loadChangelogModal);
@@ -183,11 +186,10 @@ export function AppShellLayout({
 	// The after-update moment taken on a game page: it ends and the change log opens over the game, the one way
 	// both A17's notice (`UpdatedNotice`'s tap) and the burger there take it (S193; S285, owner: "Notice ends,
 	// changelog opens in modal").
-	const changelogFromPointer = (opener: HTMLElement | null = null) =>
+	const changelogFromPointer = () =>
 	{
 		if (!pointer) return;
 		pointer.end();
-		setChangelogOpener(opener);
 		openChangelog();
 	};
 	// However the drawer closes (the burger, a link, the overlay, Escape), its link's highlight goes with it.
@@ -196,21 +198,21 @@ export function AppShellLayout({
 		setDrawerHighlight(false);
 		close();
 	};
-	const onBurger = (burger?: HTMLElement) =>
+	const onBurger = () =>
 	{
 		if (opened)
 		{
 			closeDrawer();
 			return;
 		}
-		// On a game page A17's notice holds the moment: the burger takes it as the notice's tap does, and opens the
-		// change log rather than the drawer (the coordinator's reading of the owner's answer); the next tap opens the drawer.
+		// On a game page A17's notice holds the moment: the burger takes it as the notice's tap does, opening the
+		// change log in its modal, and opens the drawer behind it as well (owner, 2026-12-03: "Open both"). The
+		// version link isn't highlighted there: the modal is already showing what it would point at (the agent's reading).
 		if (pointer && gameRoute)
 		{
-			changelogFromPointer(burger ?? null);
-			return;
+			changelogFromPointer();
 		}
-		if (pointer)
+		else if (pointer)
 		{
 			setDrawerHighlight(true);
 			pointer.end();
@@ -243,6 +245,9 @@ export function AppShellLayout({
 					<Drawer
 						opened={opened}
 						onClose={closeDrawer}
+						// Mantine's Escape listener is the window's, so with the change log's modal open over the drawer
+						// one press would close both: the modal takes it alone, the next press closes the drawer.
+						closeOnEscape={!changelogOpen}
 						size={RAIL_WIDTH}
 						padding={0}
 						withCloseButton={false}
@@ -254,8 +259,10 @@ export function AppShellLayout({
 							},
 						}}
 					>
-						<nav aria-label="Main" style={{
+						{/* Focusable by script only (tabIndex -1), for the change log modal to hand focus back to. */}
+						<nav ref={setDrawerNav} tabIndex={-1} aria-label="Main" style={{
 							height: "100%",
+							outline: "none",
 						}}>
 							<NavRail key={drawerOpenings} onNavigate={closeDrawer} highlight={drawerHighlight} />
 						</nav>
@@ -282,7 +289,7 @@ export function AppShellLayout({
 					{changelogUsed ? (
 						<ChangelogLoadBoundary onFail={changelogFailed}>
 							<Suspense fallback={null}>
-								<ChangelogModal opened={changelogOpen} onClose={() => setChangelogOpen(false)} variant={variant} returnTo={changelogOpener} />
+								<ChangelogModal opened={changelogOpen} onClose={() => setChangelogOpen(false)} variant={variant} returnTo={opened ? drawerNav : null} />
 							</Suspense>
 						</ChangelogLoadBoundary>
 					) : null}

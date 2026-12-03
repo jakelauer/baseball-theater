@@ -589,7 +589,7 @@ describe("the menu button on a game page while the notice shows (S285 AC 2; owne
 	// The drawer is the dialog holding the menu's foot; the change log's modal is the one holding `changelog-modal`.
 	const navigation = () => screen.queryAllByRole("dialog").find((d) => within(d).queryByTestId("menu-foot")) ?? null;
 
-	it("S285 AC 2 game pointer: medium: the modal the menu button opened gives focus back to the menu button when it closes, not to the game's Back link", async () =>
+	it("S285 AC 2 game pointer: medium: closing the modal the menu button opened leaves the drawer open behind it and gives focus to the drawer, not to the game's Back link", async () =>
 	{
 		serve();
 		updatedLoad();
@@ -599,12 +599,17 @@ describe("the menu button on a game page while the notice shows (S285 AC 2; owne
 		burger().focus();
 		fireEvent.click(burger());
 		settle();
-		fireEvent.keyDown(await screen.findByTestId("changelog-modal"), {
+		// Opened together, the modal on top takes focus, not the drawer under it.
+		await waitFor(() => expect(screen.getByTestId("changelog-modal").closest("[role=dialog]")).toContainElement(document.activeElement as HTMLElement));
+		fireEvent.keyDown(screen.getByTestId("changelog-modal"), {
 			key: "Escape",
 		});
 		settle();
 		await waitFor(() => expect(modal()).toBeNull());
-		await waitFor(() => expect(document.activeElement).toBe(burger()));
+		// One Escape closes the modal on top, not the drawer under it as well (past the drawer's close transition).
+		settle();
+		expect(navigation()).not.toBeNull();
+		await waitFor(() => expect(navigation()).toContainElement(document.activeElement as HTMLElement));
 	});
 
 	it("S285 AC 2 game pointer: mobile: after the notice's tap opened and closed the change log, the menu button opens the drawer", async () =>
@@ -625,7 +630,7 @@ describe("the menu button on a game page while the notice shows (S285 AC 2; owne
 
 	for (const [variant, width] of [["mobile", WIDTHS.mobile], ["medium", WIDTHS.medium]] as const)
 	{
-		it(`S285 AC 2 game pointer: ${variant}: pressing the menu button ends the notice and opens the change log in its modal, not the drawer; the next press opens the drawer, nothing highlighted`, async () =>
+		it(`S285 AC 2 game pointer: ${variant}: pressing the menu button ends the notice and opens the change log in its modal and the drawer behind it, its version link not highlighted`, async () =>
 		{
 			serve();
 			updatedLoad();
@@ -635,19 +640,27 @@ describe("the menu button on a game page while the notice shows (S285 AC 2; owne
 			expect(notice()).not.toBeNull();
 			fireEvent.click(burger());
 			settle();
-			expect(await screen.findByTestId("changelog-modal")).toBeInTheDocument();
-			expect(navigation()).toBeNull();
+			const shown = await screen.findByTestId("changelog-modal");
 			expect(notice()).toBeNull();
-			// The modal closed, the next press is the menu's.
-			fireEvent.keyDown(screen.getByTestId("changelog-modal"), {
+			const drawer = navigation();
+			expect(drawer).not.toBeNull();
+			expect(within(drawer!).getByTestId("version-line")).not.toHaveAttribute("data-highlighted");
+			// The modal sits above the drawer, whatever order their portals were added in.
+			const layer = (el: Element) => Number(getComputedStyle(el.closest(".mantine-Modal-root, .mantine-Drawer-root")!).getPropertyValue("--mb-z-index"));
+			expect(layer(shown)).toBeGreaterThan(layer(drawer!));
+			// One Escape closes the modal and leaves the drawer; the next closes the drawer, as on any page.
+			fireEvent.keyDown(shown, {
 				key: "Escape",
 			});
 			settle();
 			await waitFor(() => expect(modal()).toBeNull());
-			fireEvent.click(burger());
-			await waitFor(() => expect(navigation()).not.toBeNull());
-			const drawer = navigation()!;
-			expect(within(drawer).getByTestId("version-line")).not.toHaveAttribute("data-highlighted");
+			settle();
+			expect(navigation()).not.toBeNull();
+			fireEvent.keyDown(navigation()!, {
+				key: "Escape",
+			});
+			settle();
+			await waitFor(() => expect(navigation()).toBeNull());
 		});
 	}
 });

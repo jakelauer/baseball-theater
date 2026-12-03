@@ -130,8 +130,7 @@ export function AppHeader({
 	/** Whether the header shows the wordmark: not on desktop, where the rail shows it. */
 	wordmark: boolean;
 	drawerOpened: boolean;
-	/** Given the menu button pressed, so the shell can give focus back to it (S285). */
-	onBurger: (burger: HTMLElement) => void;
+	onBurger: () => void;
 	/** The after-update pointer (S135), aimed at the burger on mobile and medium, where the menu is behind it (A9). */
 	pointer?: AfterUpdate | null;
 })
@@ -151,7 +150,7 @@ export function AppHeader({
 			<Group gap="md" wrap="nowrap">
 				{burger ? (
 					<AfterUpdatePointer pointer={pointer} position="bottom-start" offset={1}>
-						<Burger opened={drawerOpened} onClick={(event) => onBurger(event.currentTarget)} size="sm" aria-label="Open navigation" />
+						<Burger opened={drawerOpened} onClick={onBurger} size="sm" aria-label="Open navigation" />
 					</AfterUpdatePointer>
 				) : null}
 				{wordmark ? <HomeLink /> : null}
