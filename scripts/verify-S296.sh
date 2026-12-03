@@ -31,14 +31,14 @@ check 1 "AC 1: S296's text carries **Owner answer:** (a) to (e), each naming its
 check 2 "AC 2: docs/v3/ARCHITECTURE.md holds '### ADR-031', its Status line accepted and quoting AC 1(b)'s answer, naming baseball-theater-savant, --frozen-lockfile, ci.yml, deploy.yml, design-capture.yml, copy-baseball-data.yml, preview-cleanup.yml, turbo.json, build-inputs.ts, wrangler.jsonc and the stub"
 check 3 "AC 3: with the package at ADR-031's path its test command exits 0, its source calls no global fetch( and it has a README naming its test command and drift scan; without it 'SKIPPED: private package tests (no package)' (a failure under BT_SAVANT_REQUIRE_PACKAGE=1)"
 check 4 "AC 4: no non-test file under functions/src/, packages/, web/src/, tools/, e2e/ or scripts/ (graders aside) names baseballsavant.mlb.com/gf, /gf?game_pk, site-core/images/fields, parseSavantGameFeedResponse, mapSavantGameFeed, SavantGameFeedResponse or savantGameFeedUrl; packages/mlb-api/src/savant.ts, functions/src/mappers/savant.ts and the recordings AC 1(e) moves are gone, each deleted in the story's own diff; the projected game file stays"
-check 5 "AC 5: exactly one non-test file under functions/src/ imports @bt/savant (the adapter); the stub answers null and says why; the adapter logs which it composed; fixture-823823.test.ts and the 'S296 AC 5' tests pass; in a temporary worktree without the package, pnpm install --frozen-lockfile exits 0, the link is the stub, @bt/functions typecheck and the S296 tests pass"
+check 5 "AC 5: exactly one non-test file under functions/src/ imports @bt/savant (the adapter); the stub answers null and says why; the adapter logs which it composed; fixture-823823.test.ts still byte-compares the regenerated game-823823.json and plays-823823.json with the committed files and passes, and the 'S296 AC 5' tests pass; in a temporary worktree without the package, pnpm install --frozen-lockfile exits 0, the link is the stub, @bt/functions typecheck and the S296 tests pass"
 check 6 "AC 6: the 'S296 AC 6' tests pass (every request through the fake package carries BT_USER_AGENT); mlb-request-table.ts keeps fetchSavantGameFeed and fetchVenueField rows; user-agent-law.test.ts passes"
-check 7 "AC 7: no file under web/, packages/, e2e/ or tools/ names @bt/savant; no package.json but functions/ (and the root) names it; the data-classification manifest labels the adapter; with the package present, a web build names no @bt/savant"
+check 7 "AC 7: no file under web/, packages/, e2e/ or tools/ imports @bt/savant; no package.json but functions/ (and the root) names it as a dependency; the data-classification manifest labels the adapter; with the package present, a web build names no @bt/savant"
 check 8 "AC 8: docs/v3/SAVANT-DATA.md names baseball-theater-savant and ADR-031 for where Savant's requests and readings live; comments:stale against the base lists no symbol in a changed file outside COMMENTS_STILL_TRUE"
 check 9 "AC 9: no coverage floor in functions/vitest.config.ts or packages/mlb-api/vitest.config.ts is lowered"
 check 11 "AC 11: no file under fixtures/ or functions/src/test/ is or parses Savant's percentile, exit-velocity or bat-tracking files; SAVANT-DATA.md says the cross-check lives in the private repository; with the package present it holds a test named 'S296 AC 11', defines no PERCENTILE_CLOSENESS_TOLERANCE of its own and its README records the five files"
 check 12 "AC 12: S296's snapshot records Status done"
-check 13 "S296 changed no file outside its fence (its /goal path list, plus creating scripts/verify-S296.sh and changelog.d/S296.md) and nothing else under scripts/ or test/"
+check 13 "S296 changed no file outside its fence (its /goal path list, plus creating scripts/verify-S296.sh and changelog.d/S296.md) and nothing under scripts/ or the top-level test/ but creating scripts/verify-S296.sh (functions/src/test/ lies inside the fence's functions/src/)"
 
 # The commit S296's own changes start from: `git merge-base origin/stage HEAD` when this grader was written.
 BASE=c819b9ed11e5d8c6901b3802d674302d985ea1dd
@@ -217,7 +217,13 @@ fi
 adapter_src="$(cat $(grep -E "^$ADAPTER_DIR/" <<<"$importers") 2>/dev/null)"
 grep -qE 'console\.(info|log|warn)' <<<"$adapter_src" || bad 5 "the adapter does not log which it composed"
 file_passed 5 src/services/fixture-823823.test.ts
-grep -qF 'savant' functions/src/services/fixture-823823.test.ts 2>/dev/null || bad 5 "fixture-823823.test.ts no longer says how the savant projection is regenerated"
+# S2's regeneration proof keeps its meaning (AC 5): the test still byte-compares both regenerated files with the committed
+# ones, every field included, and the committed game file still holds the savant projection (check 4), so the regeneration
+# must write it. The compare is pinned as S2 wrote it; file_passed above fails a skipped or failing test.
+REGEN=functions/src/services/fixture-823823.test.ts
+grep -qF 'for (const file of ["game-823823.json", "plays-823823.json"])' "$REGEN" 2>/dev/null || bad 5 "$REGEN no longer loops over game-823823.json and plays-823823.json"
+grep -qF 'expect(readFileSync(path.join(out, file), "utf8"), file).toBe(readFileSync(path.join(FIXTURES, file), "utf8"));' "$REGEN" 2>/dev/null || bad 5 "$REGEN no longer byte-compares each regenerated file with the committed one"
+grep -qF 'await recordNormalized(' "$REGEN" 2>/dev/null || bad 5 "$REGEN no longer regenerates through recordNormalized"
 run_tagged 5 "S296 AC 5"
 # The public path: a temporary worktree of this tree (HEAD plus uncommitted and untracked changes) with the package
 # made unavailable (BT_SAVANT_DIR naming an empty directory), installed offline from the store.
@@ -250,11 +256,18 @@ done
 file_passed 6 src/adapters/http/user-agent-law.test.ts
 
 # --- Check 7: AC 7: only functions imports it ---
-h="$(grep -rlF -- "$PKG_NAME" web packages e2e tools --exclude-dir=node_modules --exclude-dir=dist --exclude-dir=coverage 2>/dev/null)"
-[ -z "$h" ] || bad 7 "files outside functions name $PKG_NAME: $(tr '\n' ' ' <<<"$h")"
+# AC 7 bars importing it or naming it as a dependency, not mentioning it (a port's comment in packages/ports may name it).
+h="$(grep -rlE "(from|import|require\()[[:space:]]*\(?[[:space:]]*[\"']$PKG_NAME(/[^\"']*)?[\"']" web packages e2e tools \
+	--include='*.ts' --include='*.tsx' --include='*.js' --include='*.jsx' --include='*.mjs' --include='*.cjs' \
+	--exclude-dir=node_modules --exclude-dir=dist --exclude-dir=coverage 2>/dev/null)"
+[ -z "$h" ] || bad 7 "files outside functions import $PKG_NAME: $(tr '\n' ' ' <<<"$h")"
 while IFS= read -r pj; do
 	case "$pj" in package.json | functions/package.json | "$STUB_DIR/package.json") continue ;; esac
-	grep -qF -- "\"$PKG_NAME\"" "$pj" && bad 7 "$pj names $PKG_NAME"
+	node -e '
+		const p = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+		const fields = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies", "bundleDependencies", "bundledDependencies"];
+		process.exit(fields.some((f) => Array.isArray(p[f]) ? p[f].includes(process.argv[2]) : p[f] && Object.prototype.hasOwnProperty.call(p[f], process.argv[2])) ? 1 : 0);
+	' "$pj" "$PKG_NAME" 2>/dev/null || bad 7 "$pj names $PKG_NAME as a dependency"
 done < <(git ls-files '*package.json'; git ls-files --others --exclude-standard '*package.json')
 grep -qF 'adapters/savant/' functions/src/services/data-classification.ts 2>/dev/null || bad 7 "the data-classification manifest does not label $ADAPTER_DIR/"
 if [ -n "$has_pkg" ]; then
