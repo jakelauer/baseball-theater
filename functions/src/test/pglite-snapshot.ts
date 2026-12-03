@@ -5,12 +5,13 @@
  * "yes, add those two to the same tooling pull request"). Loading took ~0.2 s against ~0.9–1.6 s for a
  * migration on a loaded machine.
  *
- * The file is keyed by a hash of the migrations folder and the installed PGlite and drizzle-orm, so a
- * changed migration or an upgrade builds a new one, and lives in the temp folder, shared by every
- * worktree with the same migrations. It is written to a temporary name and renamed, so a run in
- * another worktree never reads half of it. `migratedPglite` still runs the migrator after loading,
- * so even a stale snapshot ends fully migrated. The workerd tests' server (`pglite-server.ts`) is
- * unaffected: its process never sets the variable.
+ * The file is keyed by a hash of the migrations folder, the installed PGlite and drizzle-orm and the
+ * time zone (`snapshotKey`), so a changed migration, an upgrade or a run in another zone builds a new
+ * one, and lives in the temp folder, shared by every worktree with the same migrations. It is written
+ * to a temporary name and renamed, so a run in another worktree never reads half of it.
+ * `migratedPglite` still runs the migrator after loading, so even a stale snapshot ends fully
+ * migrated. The workerd tests' server (`pglite-server.ts`) is unaffected: its process never sets the
+ * variable.
  */
 import { createHash } from "node:crypto";
 import {
@@ -55,13 +56,21 @@ function installed(name: string): string
 }
 
 /**
- * The hash naming the snapshot: every file under `folder` (path and bytes, in a fixed order) and the installed PGlite
- * (which writes the data directory) and drizzle-orm (whose migrator records what ran).
+ * The hash naming the snapshot: every file under `folder` (path and bytes, in a fixed order), the installed PGlite
+ * (which writes the data directory) and drizzle-orm (whose migrator records what ran), and the process's time zone.
+ * PGlite's initdb writes a zone into the data directory (`TimeZone`, `log_timezone`), picked by probing the process's
+ * clock across many dates, so a snapshot built in one zone gave a run in another (`TZ=UTC` on a Mac set to Pacific
+ * time) databases unlike a new PGlite (#942). The key hashes the IANA zone the process resolves, since zones with this
+ * year's offsets in common can still differ in that probe (Los Angeles is `Etc/GMT+8` to PGlite, Vancouver
+ * `Etc/GMT+7`), and this year's offsets on 1 January and 1 July, which change with the year or the time zone data.
  */
 export function snapshotKey(folder: string = MIGRATIONS_FOLDER): string
 {
 	const hash = createHash("sha256");
 	hash.update(`pglite ${installed("@electric-sql/pglite")}\ndrizzle-orm ${installed("drizzle-orm")}\n`);
+	const year = new Date().getFullYear();
+	hash.update(`zone ${Intl.DateTimeFormat().resolvedOptions().timeZone}\n`);
+	hash.update(`utc offsets ${new Date(year, 0, 1).getTimezoneOffset()} ${new Date(year, 6, 1).getTimezoneOffset()}\n`);
 	const files = (readdirSync(folder, {
 		recursive: true,
 		withFileTypes: true,
