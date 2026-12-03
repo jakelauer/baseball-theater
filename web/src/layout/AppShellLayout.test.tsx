@@ -369,7 +369,9 @@ describe("game route", () =>
 
 	for (const how of ["the notice's tap", "the menu button"] as const)
 	{
-		it(`S285 AC 2 game pointer: mobile game route, ${how}: the moment ends exactly once and the change log's modal opens`, async () =>
+		// The menu button opens the drawer behind the modal; the notice's tap opens the modal alone (owner, 2026-12-03:
+		// "Open both").
+		it(`S285 AC 2 game pointer: mobile game route, ${how}: the moment ends exactly once and the change log's modal opens${how === "the menu button" ? ", the drawer behind it" : ", the drawer stays closed"}`, async () =>
 		{
 			const end = vi.fn();
 			renderShell("/game/745001", WIDTHS.mobile, "plain", {
@@ -389,7 +391,7 @@ describe("game route", () =>
 			}
 			expect(end).toHaveBeenCalledTimes(1);
 			expect(await screen.findByTestId("changelog-modal")).toBeInTheDocument();
-			expect(screen.queryAllByRole("dialog").filter((d) => within(d).queryByTestId("menu-foot"))).toEqual([]);
+			expect(screen.queryAllByRole("dialog").filter((d) => within(d).queryByTestId("menu-foot"))).toHaveLength(how === "the menu button" ? 1 : 0);
 		});
 	}
 

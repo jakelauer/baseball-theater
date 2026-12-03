@@ -17,6 +17,15 @@
 # (`currently_entitled_tiers` names only what a member is entitled to now). Once the owner answers, check 2
 # pins the literal words, and once the owner ratifies, check 5 pins the go-ahead (rule 7: the grader may
 # change before the shipping commit).
+# The owner answered on 2026-12-03 (through /pending; each answer is the label of the option chosen):
+# Benefit *"Membership by what they gave (Recommended)"*, Superfan *"No, membership only (Recommended)"*,
+# Unlink *"Both go (Recommended)"* (the three (a) lines), Claim once *"Yes, kept for good (Recommended)"*
+# ((b)) and Snapshot *"Yes, snapshot first (Recommended)"* ((c)). Check 2 pins those words; check 3 pins
+# what they make the frames say: the Found state's words from the chosen option ("Thanks for backing
+# Baseball Theater on Patreon" and "Your membership is on us until"), its old tier beside the total (the
+# Snapshot option: "the Found state shows the old tier as well as the total"), and A3's "Manage on Patreon"
+# and "Unlink Patreon" repealed and its linked and not-linked frames overridden (the Unlink option: "A11
+# overrides A3's linked and not-linked frames").
 # Frame names: settings-patreon-<state>-<mobile|desktop>.png, one per AC 3 state: offer (signed in, not yet
 # linked), looking (back from Patreon while BT looks), found (a former or current backer found), none (no
 # pledge found), failed (refused or failed, with a retry) and claimed (already claimed).
@@ -28,10 +37,10 @@ cd "$(dirname "$0")/.."
 source "$(dirname "$0")/lib/checks.sh"
 
 check 1 "AC 1: S258's text carries a **Patreon API check:** line naming the identity and identity.memberships scopes, patron_status, currently_entitled_tiers, lifetime support (campaign_lifetime_support_cents), pledge_relationship_start, the creator's /api/oauth2/v2/members/{id}, whether a former backer's membership is listed, and a docs.patreon.com URL with the date read"
-check 2 "AC 2: S258's text carries an **Owner answer:** line for each of (a) the benefit, its words and A3's Unlink / Manage on Patreon, (b) whether a claim outlives a deleted account (ADR-028), and (c) whether BT snapshots BT's campaign members before the tiers retire, each naming its question and quoting the owner"
-check 3 "AC 3: a standings-search-settings amendment headed '(S258)' draws settings-patreon-<state>-<mobile|desktop> for every state (offer, looking, found, none, failed, claimed), each exported and listed with its width (and every own frame listed), says what of A3 it overrides or repeals, and its ## Rules give each state (Failed with a way to try again) and what a screen reader reads for each"
+check 2 "AC 2: S258's text carries an **Owner answer:** line for each of (a) the benefit, its words and A3's Unlink / Manage on Patreon, (b) whether a claim outlives a deleted account (ADR-028), and (c) whether BT snapshots BT's campaign members before the tiers retire, each naming its question and quoting the owner, with the owner's 2026-12-03 words: (a) 'Membership by what they gave (Recommended)', 'No, membership only (Recommended)', 'Both go (Recommended)'; (b) 'Yes, kept for good (Recommended)'; (c) 'Yes, snapshot first (Recommended)'"
+check 3 "AC 3: a standings-search-settings amendment headed '(S258)' draws settings-patreon-<state>-<mobile|desktop> for every state (offer, looking, found, none, failed, claimed), each exported and listed with its width (and every own frame listed), says what of A3 it overrides or repeals (A3's linked and not-linked frames overridden, 'Manage on Patreon' and 'Unlink Patreon' repealed), and its ## Rules give each state (Failed with a way to try again; Found saying 'Thanks for backing Baseball Theater on Patreon' and 'Your membership is on us until', with the old tier and the total) and what a screen reader reads for each"
 check 4 "AC 4: the amendment's ## Components name the Patreon block as one component set whose variants cover the states, placed as instances; it names BT's Figma file, links its section's node, and says the live file is never evidence of what is ratified"
-check 5 "AC 5: the amendment is ratified (Ratified by, a dated Date, a quoted Go-ahead in ## Ratification), no longer calls itself a draft, answers every open question in quotes, its ## Manifest hashes exactly its own PNGs, and S258's text carries a **Ratified:** line quoting the same go-ahead"
+check 5 "AC 5: the amendment is ratified (Ratified by, a dated Date, a quoted Go-ahead in ## Ratification), no longer calls itself a draft, answers every open question in quotes, its ## Manifest hashes exactly its own PNGs, and S258's text carries a **Ratified:** line quoting the same go-ahead; both quote the owner's 2026-12-03 words 'It's fine for now. I'll change the design a bit later' and 'Yes, ratify now' (the Go-ahead)"
 check 6 "AC 6: FEATURES' Patreon connection row quotes every owner quote of AC 2 (a)-(c)"
 check 7 "AC 7: S258's snapshot records Status done (story_snapshot_status)"
 check 8 "no sealed standings-search-settings file changed: RATIFIED.md, DESIGN.md and their PNGs, the other amendments and the PNGs their manifests seal"
@@ -106,6 +115,15 @@ done
 grep -qiE 'Unlink' <<<"$(grep -E '^\*\*Owner answer:\*\* \(a\) ' "$TMP/answers.txt")" || bad 2 "the (a) answers do not settle whether A3's Unlink Patreon and Manage on Patreon go"
 grep -qF 'ADR-028' <<<"$(grep -E '^\*\*Owner answer:\*\* \(b\) ' "$TMP/answers.txt")" || bad 2 "the (b) answer does not name ADR-028's deletion rule"
 grep -qiE 'snapshot' <<<"$(grep -E '^\*\*Owner answer:\*\* \(c\) ' "$TMP/answers.txt")" || bad 2 "the (c) answer does not settle the snapshot"
+# The owner's literal words (2026-12-03), each the label of the option chosen, on its own decision's lines.
+pin() {
+	grep -qF "*\"$2\"*" <<<"$(grep -E "^\*\*Owner answer:\*\* \($1\) " "$TMP/answers.txt")" || bad 2 "the ($1) answers do not quote the owner's *\"$2\"*"
+}
+pin a "Membership by what they gave (Recommended)"
+pin a "No, membership only (Recommended)"
+pin a "Both go (Recommended)"
+pin b "Yes, kept for good (Recommended)"
+pin c "Yes, snapshot first (Recommended)"
 
 # --- Check 3: the amendment ---------------------------------------------------------------------------
 if [ -z "$A" ]; then
@@ -115,6 +133,13 @@ else
 		grep -qE "^\*\*$l:\*\*" "$A" || bad 3 "$A has no **$l:** line"
 	done
 	grep -qF 'A3' <<<"$(grep -E '^\*\*(Overrides|Repeals):\*\*' "$A")" || bad 3 "$A does not say which of A3's frames and words it overrides or repeals"
+	# The Unlink answer, *"Both go (Recommended)"*: "A11 overrides A3's linked and not-linked frames".
+	for f in settings-patreon-linked-mobile settings-patreon-unlinked-mobile; do
+		grep -qF "$f" <<<"$(grep -E '^\*\*Overrides:\*\*' "$A")" || bad 3 "**Overrides:** does not name A3's $f"
+	done
+	for w in "Manage on Patreon" "Unlink Patreon"; do
+		grep -qF "$w" <<<"$(grep -E '^\*\*Repeals:\*\*' "$A")" || bad 3 "**Repeals:** does not repeal A3's \"$w\""
+	done
 	for h in Frames Rules Components Decisions "Open questions" Ratification Manifest; do
 		grep -qx "## $h" "$A" || bad 3 "$A has no ## $h"
 	done
@@ -132,6 +157,13 @@ else
 		[ -n "$(rule "$A" "$l")" ] || bad 3 "## Rules has no '- **$l:**' bullet"
 	done
 	grep -qiE 'try again' <<<"$(rule "$A" Failed)" || bad 3 "Failed: gives no way to try again"
+	# The Benefit answer's words, and the Snapshot answer's "the old tier as well as the total".
+	found=$(rule "$A" Found)
+	for w in "Thanks for backing Baseball Theater on Patreon" "Your membership is on us until"; do
+		grep -qF "$w" <<<"$found" || bad 3 "Found: does not say \"$w\""
+	done
+	grep -qiE 'tier' <<<"$found" || bad 3 "Found: does not show the backer's old tier"
+	grep -qiE 'in all|lifetime|total' <<<"$found" || bad 3 "Found: does not show the total they gave"
 	sr=$(rule "$A" "Screen reader")
 	for l in Offer Looking Found "None found" Failed "Already claimed"; do
 		grep -qF "$l" <<<"$sr" || bad 3 "Screen reader: does not say what is read for $l"
@@ -163,6 +195,15 @@ else
 	[ -n "$ratl" ] || bad 5 "no '**Ratified:**' line in S258's text"
 	[ -n "$go" ] && { grep -qF "*\"$go\"*" <<<"$ratl" || bad 5 "the **Ratified:** line does not quote the go-ahead *\"$go\"*"; }
 	grep -qiE 'Draft, not ratified|awaiting ratification|\*\*Draft' "$A" && bad 5 "$A still calls itself a draft"
+	# The owner's ratification, 2026-12-03 (through the coordinator's question): asked to ratify A11, answered in
+	# Other *"It's fine for now. I'll change the design a bit later"*; asked to confirm ratifying A11 as drawn now,
+	# with later changes as a new amendment, chose *"Yes, ratify now"*. Both are quoted in ## Ratification and on
+	# the **Ratified:** line; the second is the Go-ahead.
+	[ "$go" = "Yes, ratify now" ] || bad 5 "the Go-ahead is not the owner's \"Yes, ratify now\""
+	for w in "Yes, ratify now" "It's fine for now. I'll change the design a bit later"; do
+		grep -qF "\"$w\"" <<<"$rat" || bad 5 "## Ratification does not quote the owner's \"$w\""
+		grep -qF "*\"$w\"*" <<<"$ratl" || bad 5 "the **Ratified:** line does not quote the owner's *\"$w\"*"
+	done
 	oq=$(section "$A" "Open questions" | sed '/^[[:space:]]*$/d')
 	if [ -n "$oq" ] && [ "$oq" != "None." ]; then
 		while IFS= read -r q; do

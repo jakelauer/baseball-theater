@@ -84,3 +84,51 @@ test("S193: on a game page at a phone width the notice opens the change log over
 	await page.goBack();
 	await expect(page).toHaveURL(new RegExp(`${SCOREBOARD}$`));
 });
+
+test("S285 AC 2: on a game page with the notice showing, the menu button ends it and opens the change log in its modal with the drawer behind it; Escape closes the modal alone", async ({ page }, testInfo) =>
+{
+	// The menu button shows on game pages at mobile and medium (A20 answer (b)); desktop has the rail and no notice.
+	test.skip(testInfo.project.name === "desktop", "the app's top bar shows on game pages at mobile and medium only");
+	await page.route(/\/api\/v1\/releases(\?|$)/, (route) => route.fulfill({
+		status: 200,
+		contentType: "application/json",
+		body: JSON.stringify({
+			current: RELEASES[0],
+			releases: RELEASES,
+		}),
+	}));
+	await page.goto(SCOREBOARD);
+	await page.locator("a[href=\"/game/745001\"]").click();
+	await expect(page).toHaveURL(GAME);
+	await showUpdated(page);
+
+	// One press: the notice ends, the modal opens, and the drawer opens under it (owner, 2026-12-03: "Open both").
+	await page.getByRole("banner").getByRole("button", {
+		name: "Open navigation",
+	}).click();
+	const modal = page.getByTestId("changelog-modal");
+	await expect(modal.getByText("A fix in v3.2.0")).toBeAttached();
+	await expect(page.getByTestId("after-update-notice")).toHaveCount(0);
+	const drawer = page.getByRole("dialog").filter({
+		has: page.getByTestId("menu-foot"),
+	});
+	await expect(drawer).toBeVisible();
+	// The modal is on top: its ✕ takes a real click (Playwright refuses one another layer would intercept).
+	await expect(modal.getByRole("button", {
+		name: "Close the change log",
+	})).toBeVisible();
+	await modal.getByRole("button", {
+		name: "Close the change log",
+	}).click({
+		trial: true,
+	});
+
+	// Escape closes the modal alone; focus lands in the drawer, which stays; the next Escape closes it.
+	await page.keyboard.press("Escape");
+	await expect(modal).toHaveCount(0);
+	await expect(page).toHaveURL(GAME);
+	await expect(drawer).toBeVisible();
+	await expect.poll(() => drawer.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+	await page.keyboard.press("Escape");
+	await expect(drawer).toHaveCount(0);
+});

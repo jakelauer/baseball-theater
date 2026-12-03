@@ -1,4 +1,4 @@
-import { Modal } from "@mantine/core";
+import { Modal, getDefaultZIndex } from "@mantine/core";
 import { useReducedMotion } from "@mantine/hooks";
 import { useEffect, useRef } from "react";
 import type { LayoutVariant } from "../layout/variant.js";
@@ -38,8 +38,9 @@ function onModalEntry(): boolean
  * shell, not the notice, holds whether it is open. Focus can't go back to the notice that opened it (it
  * has gone), so on closing it goes to the page's first control, the game top bar's back link (`<main>`'s
  * first link or button), rather than being dropped to the document. Opened from the app header's menu
- * button instead (S285; owner: "Notice ends, changelog opens in modal"), it gives focus back to that button
- * (`returnTo`) while it is still in the document, so a second Enter doesn't leave the game page.
+ * button instead (S285; owner: "Notice ends, changelog opens in modal", then "Open both", the drawer opening
+ * behind it), it gives focus to the drawer (`returnTo`) while that is still in the document, and it sits one
+ * layer above the drawer (`zIndex`), whichever of their portals was added to the page first.
  *
  * This module, the change log page with it, is loaded only when the modal first opens (`AppShellLayout`
  * lazy-loads it), so neither is in the entry chunk, as `routes.tsx` keeps the page out (S110).
@@ -50,7 +51,7 @@ export function ChangelogModal({
 	opened: boolean;
 	onClose: () => void;
 	variant: LayoutVariant;
-	/** What opened it, when focus can go back there (the menu button); null for the notice, which has gone. */
+	/** Where focus goes when it closes (the drawer the menu button opened behind it); null for the notice, which has gone. */
 	returnTo?: HTMLElement | null;
 })
 {
@@ -94,6 +95,8 @@ export function ChangelogModal({
 			onClose={dismiss}
 			withCloseButton={false}
 			returnFocus={false}
+			// One above the drawer's layer (both default to Mantine's "modal" layer), so it covers the drawer the menu button opens behind it.
+			zIndex={getDefaultZIndex("modal") + 1}
 			onExitTransitionEnd={() =>
 			{
 				if (returnTo?.isConnected) returnTo.focus();
