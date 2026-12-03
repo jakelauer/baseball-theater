@@ -140,6 +140,10 @@ describe("the migrated PGlite snapshot", () =>
 			const utc = snapshotKey();
 			expect(utc).not.toBe(pacific);
 			expect(snapshotKey()).toBe(utc);
+			// The same UTC offsets on 1 January and 1 July as Los Angeles, yet a new PGlite gives it `Etc/GMT+7`, not
+			// `Etc/GMT+8`: initdb probes the zone's history, so the offsets alone don't name the zone PGlite picks.
+			process.env.TZ = "America/Vancouver";
+			expect(snapshotKey()).not.toBe(pacific);
 		}
 		finally
 		{
