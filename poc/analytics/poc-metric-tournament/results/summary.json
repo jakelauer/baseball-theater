@@ -1,0 +1,147 @@
+{
+ "batter": {
+  "n_candidates_generated": 210,
+  "n_scored": 161,
+  "expected_by_chance_at_p05": 8.1,
+  "n_p05_explore": 32,
+  "n_bh_pass": 20,
+  "n_selected": 14,
+  "selected": [
+   "swing | batter ahead",
+   "called strike per take | batter ahead",
+   "hard hit | breaking",
+   "bat speed | all",
+   "bat speed | batter ahead",
+   "bat speed | batter behind",
+   "bat speed | two strikes",
+   "bat speed | heart",
+   "bat speed | edge",
+   "bat speed | fastballs",
+   "bat speed | breaking",
+   "bat speed | fastballs 95+",
+   "bat speed | opposite hand",
+   "exit velocity 90th percentile | all"
+  ],
+  "same_sign_survivors": [
+   "called strike per take | batter ahead",
+   "bat speed | all",
+   "bat speed | batter ahead",
+   "bat speed | batter behind",
+   "bat speed | two strikes",
+   "bat speed | heart",
+   "bat speed | edge",
+   "bat speed | fastballs",
+   "bat speed | breaking",
+   "bat speed | fastballs 95+",
+   "bat speed | opposite hand",
+   "exit velocity 90th percentile | all"
+  ],
+  "pooled_later_seasons": {
+   "swing | batter ahead": [
+    -0.0484937927765109,
+    -0.19146289224617855,
+    0.09087088136146439
+   ],
+   "called strike per take | batter ahead": [
+    -0.02847962225303768,
+    -0.14523787273243294,
+    0.10815552067731185
+   ],
+   "hard hit | breaking": [
+    -0.09120757276885057,
+    -0.2124861492977065,
+    0.0255222180157013
+   ],
+   "bat speed | all": [
+    0.0663547290256686,
+    -0.08667099323090617,
+    0.20678785172653608
+   ],
+   "bat speed | batter ahead": [
+    0.04200543018579032,
+    -0.10072525069453192,
+    0.17809812451062526
+   ],
+   "bat speed | batter behind": [
+    0.08465122692806462,
+    -0.07147980711142998,
+    0.2366468364911253
+   ],
+   "bat speed | two strikes": [
+    0.0950732396155168,
+    -0.05398243924823406,
+    0.23439555593746134
+   ],
+   "bat speed | heart": [
+    0.0792533137879763,
+    -0.06943144189795354,
+    0.21024803258669575
+   ],
+   "bat speed | edge": [
+    0.04831095792203787,
+    -0.09658005285203354,
+    0.1945729648785111
+   ],
+   "bat speed | fastballs": [
+    0.08194676956459349,
+    -0.06623741847663772,
+    0.2204256810946316
+   ],
+   "bat speed | breaking": [
+    0.060111032027874566,
+    -0.08324788139532882,
+    0.1966259887957588
+   ],
+   "bat speed | fastballs 95+": [
+    0.1008269918574075,
+    -0.05809849489424728,
+    0.22317574452455605
+   ],
+   "bat speed | opposite hand": [
+    0.08173939077393966,
+    -0.07095076511791037,
+    0.23021777937852794
+   ],
+   "exit velocity 90th percentile | all": [
+    0.10081946863477044,
+    -0.046034701559643704,
+    0.23462386305441194
+   ]
+  },
+  "competitor_fit": {
+   "explore": {
+    "n": 240,
+    "r2_in_sample": 0.34109366607397573
+   },
+   "validate": {
+    "n": 225,
+    "r2_in_sample": 0.31946250111259333
+   }
+  },
+  "final": null,
+  "have_2026": false
+ },
+ "pitcher": {
+  "n_candidates_generated": 210,
+  "n_scored": 158,
+  "expected_by_chance_at_p05": 7.9,
+  "n_p05_explore": 9,
+  "n_bh_pass": 0,
+  "n_selected": 0,
+  "selected": [],
+  "same_sign_survivors": [],
+  "pooled_later_seasons": {},
+  "competitor_fit": {
+   "explore": {
+    "n": 164,
+    "r2_in_sample": 0.22175417967783329
+   },
+   "validate": {
+    "n": 160,
+    "r2_in_sample": 0.21978773040121524
+   }
+  },
+  "final": null,
+  "have_2026": false
+ }
+}

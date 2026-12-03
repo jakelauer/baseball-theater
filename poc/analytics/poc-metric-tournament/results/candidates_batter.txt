@@ -1,0 +1,210 @@
+swing | all
+swing | first pitch
+swing | batter ahead
+swing | batter behind
+swing | two strikes
+swing | heart
+swing | edge
+swing | chase
+swing | waste
+swing | fastballs
+swing | breaking
+swing | offspeed
+swing | fastballs 95+
+swing | same hand
+swing | opposite hand
+whiff per swing | all
+whiff per swing | first pitch
+whiff per swing | batter ahead
+whiff per swing | batter behind
+whiff per swing | two strikes
+whiff per swing | heart
+whiff per swing | edge
+whiff per swing | chase
+whiff per swing | waste
+whiff per swing | fastballs
+whiff per swing | breaking
+whiff per swing | offspeed
+whiff per swing | fastballs 95+
+whiff per swing | same hand
+whiff per swing | opposite hand
+foul per swing | all
+foul per swing | first pitch
+foul per swing | batter ahead
+foul per swing | batter behind
+foul per swing | two strikes
+foul per swing | heart
+foul per swing | edge
+foul per swing | chase
+foul per swing | waste
+foul per swing | fastballs
+foul per swing | breaking
+foul per swing | offspeed
+foul per swing | fastballs 95+
+foul per swing | same hand
+foul per swing | opposite hand
+called strike per take | all
+called strike per take | first pitch
+called strike per take | batter ahead
+called strike per take | batter behind
+called strike per take | two strikes
+called strike per take | heart
+called strike per take | edge
+called strike per take | chase
+called strike per take | waste
+called strike per take | fastballs
+called strike per take | breaking
+called strike per take | offspeed
+called strike per take | fastballs 95+
+called strike per take | same hand
+called strike per take | opposite hand
+hard hit | all
+hard hit | first pitch
+hard hit | batter ahead
+hard hit | batter behind
+hard hit | two strikes
+hard hit | heart
+hard hit | edge
+hard hit | chase
+hard hit | waste
+hard hit | fastballs
+hard hit | breaking
+hard hit | offspeed
+hard hit | fastballs 95+
+hard hit | same hand
+hard hit | opposite hand
+sweet spot | all
+sweet spot | first pitch
+sweet spot | batter ahead
+sweet spot | batter behind
+sweet spot | two strikes
+sweet spot | heart
+sweet spot | edge
+sweet spot | chase
+sweet spot | waste
+sweet spot | fastballs
+sweet spot | breaking
+sweet spot | offspeed
+sweet spot | fastballs 95+
+sweet spot | same hand
+sweet spot | opposite hand
+barrel-like | all
+barrel-like | first pitch
+barrel-like | batter ahead
+barrel-like | batter behind
+barrel-like | two strikes
+barrel-like | heart
+barrel-like | edge
+barrel-like | chase
+barrel-like | waste
+barrel-like | fastballs
+barrel-like | breaking
+barrel-like | offspeed
+barrel-like | fastballs 95+
+barrel-like | same hand
+barrel-like | opposite hand
+pulled air ball | all
+pulled air ball | first pitch
+pulled air ball | batter ahead
+pulled air ball | batter behind
+pulled air ball | two strikes
+pulled air ball | heart
+pulled air ball | edge
+pulled air ball | chase
+pulled air ball | waste
+pulled air ball | fastballs
+pulled air ball | breaking
+pulled air ball | offspeed
+pulled air ball | fastballs 95+
+pulled air ball | same hand
+pulled air ball | opposite hand
+ground ball | all
+ground ball | first pitch
+ground ball | batter ahead
+ground ball | batter behind
+ground ball | two strikes
+ground ball | heart
+ground ball | edge
+ground ball | chase
+ground ball | waste
+ground ball | fastballs
+ground ball | breaking
+ground ball | offspeed
+ground ball | fastballs 95+
+ground ball | same hand
+ground ball | opposite hand
+exit velocity | all
+exit velocity | first pitch
+exit velocity | batter ahead
+exit velocity | batter behind
+exit velocity | two strikes
+exit velocity | heart
+exit velocity | edge
+exit velocity | chase
+exit velocity | waste
+exit velocity | fastballs
+exit velocity | breaking
+exit velocity | offspeed
+exit velocity | fastballs 95+
+exit velocity | same hand
+exit velocity | opposite hand
+launch angle | all
+launch angle | first pitch
+launch angle | batter ahead
+launch angle | batter behind
+launch angle | two strikes
+launch angle | heart
+launch angle | edge
+launch angle | chase
+launch angle | waste
+launch angle | fastballs
+launch angle | breaking
+launch angle | offspeed
+launch angle | fastballs 95+
+launch angle | same hand
+launch angle | opposite hand
+bat speed | all
+bat speed | first pitch
+bat speed | batter ahead
+bat speed | batter behind
+bat speed | two strikes
+bat speed | heart
+bat speed | edge
+bat speed | chase
+bat speed | fastballs
+bat speed | breaking
+bat speed | offspeed
+bat speed | fastballs 95+
+bat speed | same hand
+bat speed | opposite hand
+swing length | all
+swing length | first pitch
+swing length | batter ahead
+swing length | batter behind
+swing length | two strikes
+swing length | heart
+swing length | edge
+swing length | chase
+swing length | fastballs
+swing length | breaking
+swing length | offspeed
+swing length | fastballs 95+
+swing length | same hand
+swing length | opposite hand
+pitch speed | all
+pitch speed | fastballs
+pitch speed | breaking
+pitch speed | offspeed
+swing | two strikes minus other
+whiff per swing | two strikes minus other
+foul per swing | two strikes minus other
+swing | heart minus chase
+whiff per swing | fastballs minus breaking
+whiff per swing | fastballs minus offspeed
+swing | first pitch minus other
+hard hit | fastballs minus breaking
+exit velocity | same hand minus opposite hand
+whiff per swing | same hand minus opposite hand
+exit velocity spread | all
+launch angle spread | all
+exit velocity 90th percentile | all
