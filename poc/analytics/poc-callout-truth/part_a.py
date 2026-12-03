@@ -15,7 +15,7 @@ EV = "/home/user/baseball-theater/.claude/worktrees/poc-war-research/poc/war/dat
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
 W = {"BB": .69, "HBP": .72, "1B": .89, "2B": 1.27, "3B": 1.62, "HR": 2.10}
 cols = ["season", "gid", "date", "site", "top_bot", "batter", "pitcher", "bathand", "pithand", "pa", "ev",
-        "li", "br2_pre", "br3_pre"]
+        "li", "br1_pre", "br2_pre", "br3_pre", "score_v", "score_h", "outs_pre"]
 frames = []
 for y in range(1998, 2026):
     d = pd.read_parquet(f"{EV}{y}.parquet", columns=cols)
@@ -30,9 +30,11 @@ df["side"] = side
 df["home"] = (df.top_bot == 1).astype(int)
 df["risp"] = (df.br2_pre.notna() | df.br3_pre.notna())
 df["hilev"] = df.li >= 1.5
+df["any_on"] = (df.br1_pre.notna() | df.risp).astype(np.int8)
+df["lead"] = np.where(df.top_bot == 1, df.score_h - df.score_v, df.score_v - df.score_h).astype(np.int16)  # batting team's lead
 for c in ["batter", "pitcher", "site", "gid"]: df[c] = df[c].astype("category").cat.codes.astype(np.int32)
 df["ph"] = (df.pithand == "L").astype(np.int8); df["bs"] = (df.side == "L").astype(np.int8)
-df = df.drop(columns=["ev", "br2_pre", "br3_pre", "bathand", "pithand", "pa", "top_bot"])
+df = df.drop(columns=["br1_pre", "score_v", "score_h", "ev", "br2_pre", "br3_pre", "bathand", "pithand", "pa", "top_bot"])
 print("PAs", len(df), flush=True)
 
 # ---- baseline: who is batting, who is pitching, which hands (earlier days only) ----
@@ -147,6 +149,7 @@ def run(TAG):
 
 
 run("registered")
+df["r_registered"] = df.r.to_numpy()
 # ---- adversarial self-check (added after seeing the first run; not pre-registered) ----
 # A simpler explanation for "personal splits carry": the registered baseline only remembers
 # this season and last, and knows no parks. Give it career memory and a park term, rebuild
@@ -158,6 +161,9 @@ ba = ols(Xa[fit], df.r.to_numpy()[fit]); print("tough baseline coefs", np.round(
 df["r"] = df.r.to_numpy() - Xa @ ba; df.loc[~use, "r"] = 0.0
 mse1_held = float(np.mean(df.r[held] ** 2)); print("held MSE tough baseline", mse1_held, flush=True)
 run("tough")
+df["look"] = df.groupby(["gid", "pitcher", "batter"], observed=True).cumcount().to_numpy() + 1
+df.rename(columns={"r": "r_tough"})[["season", "date", "gid", "batter", "pitcher", "home", "woba", "r_registered", "r_tough", "look", "bs", "risp", "any_on", "lead", "outs_pre"]].to_parquet(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "retro_pa_residuals.parquet"))
 res = pd.DataFrame(rows)
 prim = res[res.p.notna()].copy(); prim["bh_pass"] = np.concatenate([bh(g.p.to_numpy(), .10) for _, g in prim.groupby("baseline", sort=False)]); res = res.merge(prim[["baseline", "feature", "bh_pass"]], on=["baseline", "feature"], how="left")
 res.to_csv(os.path.join(OUT, "part_a.csv"), index=False)

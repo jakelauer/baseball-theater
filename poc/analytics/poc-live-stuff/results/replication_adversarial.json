@@ -1,0 +1,176 @@
+{
+ "0 replication as registered (tough baseline)": {
+  "gap": {
+   "gap_pts": 35.6,
+   "lo": 29.7,
+   "hi": 41.6,
+   "n": 690287
+  },
+  "carry": {
+   "slope": 0.0654,
+   "lo": 0.0557,
+   "hi": 0.0747,
+   "n": 690287
+  }
+ },
+ "1 plus base state, outs and score controls": {
+  "gap": {
+   "gap_pts": 25.4,
+   "lo": 19.4,
+   "hi": 31.4,
+   "n": 690287
+  },
+  "carry": {
+   "slope": 0.0445,
+   "lo": 0.0348,
+   "hi": 0.054,
+   "n": 690287
+  }
+ },
+ "1b only plate appearances with the bases empty": {
+  "gap": {
+   "gap_pts": 24.6,
+   "lo": 17.3,
+   "hi": 31.7,
+   "n": 395082
+  }
+ },
+ "2 feature from earlier same-side batters only (>=5 such)": {
+  "gap": {
+   "gap_pts": 31.6,
+   "lo": 25.0,
+   "hi": 37.0,
+   "n": 607047
+  },
+  "carry": {
+   "slope": 0.0457,
+   "lo": 0.038,
+   "hi": 0.0531,
+   "n": 607047
+  }
+ },
+ "2 feature from earlier other-side batters only (>=5 such)": {
+  "gap": {
+   "gap_pts": 17.8,
+   "lo": 11.1,
+   "hi": 24.7,
+   "n": 475198
+  },
+  "carry": {
+   "slope": 0.0275,
+   "lo": 0.0191,
+   "hi": 0.0364,
+   "n": 475198
+  }
+ },
+ "3 placebo: his previous outing's results instead of today's": {
+  "gap": {
+   "gap_pts": 4.5,
+   "lo": -1.8,
+   "hi": 10.5,
+   "n": 682649
+  },
+  "carry": {
+   "slope": 0.0091,
+   "lo": -0.0018,
+   "hi": 0.02,
+   "n": 682649
+  }
+ },
+ "4 only batters seeing him for the first time today": {
+  "gap": {
+   "gap_pts": 32.4,
+   "lo": -2.4,
+   "hi": 69.6,
+   "n": 11772
+  },
+  "carry": {
+   "slope": 0.0577,
+   "lo": -0.0004,
+   "hi": 0.1252,
+   "n": 11772
+  }
+ },
+ "5 era 2015-2019": {
+  "gap_pts": 37.6,
+  "lo": 29.7,
+  "hi": 45.2,
+  "n": 361058
+ },
+ "5 era 2021-2022": {
+  "gap_pts": 31.4,
+  "lo": 19.4,
+  "hi": 44.0,
+  "n": 128352
+ },
+ "5 era 2023-2025": {
+  "gap_pts": 33.0,
+  "lo": 22.6,
+  "hi": 44.1,
+  "n": 200877
+ },
+ "7 teammate placebo: earlier same-team pitchers' results today, reliever's plate appearances": {
+  "gap": {
+   "gap_pts": 24.7,
+   "lo": 18.3,
+   "hi": 30.3,
+   "n": 714237
+  },
+  "carry": {
+   "slope": 0.0581,
+   "lo": 0.0464,
+   "hi": 0.0686,
+   "n": 714237
+  }
+ },
+ "7b teammate placebo with base state, outs and score controls": {
+  "gap": {
+   "gap_pts": 17.3,
+   "lo": 11.0,
+   "hi": 22.7,
+   "n": 714237
+  },
+  "carry": {
+   "slope": 0.0398,
+   "lo": 0.0283,
+   "hi": 0.0502,
+   "n": 714237
+  }
+ },
+ "8 own results so far today, with oracle pitcher and batter season levels + state controls": {
+  "gap": {
+   "gap_pts": 25.3,
+   "lo": 19.3,
+   "hi": 31.3,
+   "n": 690287
+  },
+  "carry": {
+   "slope": 0.0445,
+   "lo": 0.0348,
+   "hi": 0.0539,
+   "n": 690287
+  }
+ },
+ "8b teammate placebo with the same oracle controls": {
+  "gap": {
+   "gap_pts": 17.0,
+   "lo": 10.7,
+   "hi": 22.5,
+   "n": 714237
+  },
+  "carry": {
+   "slope": 0.0391,
+   "lo": 0.0276,
+   "hi": 0.0494,
+   "n": 714237
+  }
+ },
+ "8c other-side placebo with the same oracle controls": {
+  "gap": {
+   "gap_pts": 10.3,
+   "lo": 3.9,
+   "hi": 16.7,
+   "n": 690287
+  }
+ }
+}
