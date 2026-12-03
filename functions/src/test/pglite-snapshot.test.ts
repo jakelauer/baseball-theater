@@ -1,7 +1,7 @@
 /**
  * The migrated-PGlite snapshot the functions tests copy per file (pglite-snapshot.ts): each copy is
  * isolated and fully migrated, a stale snapshot still ends migrated, and the key changes with the
- * migrations.
+ * migrations and the time zone.
  */
 import {
 	mkdtempSync, rmSync, writeFileSync,
@@ -125,6 +125,27 @@ describe("the migrated PGlite snapshot", () =>
 			recursive: true,
 			force: true,
 		});
+	});
+
+	// PGlite's initdb writes the process's time zone into the data directory (`TimeZone`, `log_timezone`), so a snapshot
+	// built in one zone loaded by a run in another gave every database that zone, unlike a new PGlite (#942).
+	it("is keyed by the time zone, so a run in another zone builds its own (#942)", () =>
+	{
+		const zone = process.env.TZ;
+		try
+		{
+			process.env.TZ = "America/Los_Angeles";
+			const pacific = snapshotKey();
+			process.env.TZ = "UTC";
+			const utc = snapshotKey();
+			expect(utc).not.toBe(pacific);
+			expect(snapshotKey()).toBe(utc);
+		}
+		finally
+		{
+			if (zone === undefined) delete process.env.TZ;
+			else process.env.TZ = zone;
+		}
 	});
 
 	it("hands the existing snapshot's path to the workers without rebuilding it", async () =>
