@@ -30,11 +30,14 @@ Two numbers per fact kind. The **carry rate** is how much of the fact's face val
 | **Times through the order** (league) | n/a | **13 points on the 2nd look, 21 on the 3rd** (19, 24) | **Expect.** The strongest fact here |
 | Starter's own third-time-through history | 0.02 to 0.06 | 3 points (−7, 13) | **Describe only.** The penalty is the league's, not his |
 | Visiting batter's history at this park | 0.04 (0.02, 0.06) | 4 points (−1, 9) | **Describe only** |
-PART_B_ROWS
+| Pitch-type matchup (his results by pitch group × this pitcher's mix) | −0.18 on 2025; +0.22 on 2026 (−0.09, 0.54) | 2 points on 2025 (−7, 11); 10 on 2026 (−1, 21) | **Not established.** Sign flips between seasons; describe only for now |
+| **Pitcher's fastball speed today against his norm** | n/a (about 5 to 9 points of wOBA per mph) | **16 points on 2025 (1, 31); 31 on 2026 (12, 47)** | **Expect**, with a caveat: narrowly missed the correction on 2025 (p 0.055), clear on 2026 (p 0.0004) |
+| **Pitcher's whiff rate today against his norm** | n/a | 11 points on 2025 (−8, 28); **23 on 2026 (6, 39)** | Promising: clear on 2026 (p 0.006), not on 2025 |
+| Batter's last 25 batted balls: exit velocity against his norm | n/a | −3 points on 2025 (−15, 9); 4 on 2026 (−9, 17) | **Describe only.** "He's seeing it well" does not carry even measured on contact |
 
 Brackets are 95% intervals from a bootstrap over game days.
 
-**What it means for callouts.** The facts fans are shown most often (history against this pitcher, hot streaks, clutch splits) carry between 0 and 5% of their face value. They are true as history and nearly empty as a reason to expect anything. The facts that do carry are less glamorous: the third time through the order, the pitcher's own platoon split, and (Part B) PART_B_SENTENCE That is the first version of the trust-label table proposed in `PLAN.md` section 9 and `proposals/P04`.
+**What it means for callouts.** The facts fans are shown most often (history against this pitcher, hot streaks, clutch splits) carry between 0 and 5% of their face value. They are true as history and nearly empty as a reason to expect anything. The facts that do carry are less glamorous: the third time through the order, the pitcher's own platoon split, and (Part B) how the pitcher's fastball and swing-and-miss look today against his own norm. That is the first version of the trust-label table proposed in `PLAN.md` section 9 and `proposals/P04`.
 
 ## Method
 
@@ -46,7 +49,7 @@ Brackets are 95% intervals from a bootstrap over game days.
 
 **The tougher baseline (the adversarial self-check).** After the first run, every "personal split" passed. A simpler explanation was available: the registered baseline remembers only two seasons and knows no parks, so any long-memory feature picks up players it under-rates. The check gives the baseline career memory for batter and pitcher and a park term, rebuilds every fact from the new residuals and re-scores. Runners-in-scoring-position, home and away, and most of the batter platoon split disappear. The pitcher's platoon split and times through the order survive. Both runs are in `results/part_a.csv`.
 
-**Multiple comparisons.** Benjamini-Hochberg at 10% across the gap tests, within each baseline. Under the registered baseline 11 of 17 pass; under the tougher one, 6 (four of them the pitcher platoon and times-through-the-order rows).
+**Multiple comparisons.** Benjamini-Hochberg at 10% across the gap tests, within each baseline. Under the registered baseline 10 of 17 pass; under the tougher one, 6 (four of them the pitcher platoon and times-through-the-order rows).
 
 ## Part A details
 
@@ -56,7 +59,14 @@ Brackets are 95% intervals from a bootstrap over game days.
 - Times through the order: starters only; second look 13.0 points (10.7, 15.1), third or later 21.4 (18.7, 24.0) against the first look, after the baseline. A starter's own history of third-look results adds nothing.
 - Pitcher platoon split: per unit of raw split, 0.15 against left-handed batters (0.11, 0.19) and 0.13 against right-handed (0.10, 0.15), as a true split.
 
-PART_B_DETAILS
+## Part B details
+
+- Pitch data: 2023 is history, 2024 is the fit season, 2025 the validation season (163,855 eligible plate appearances for the matchup feature), 2026 the confirmation season (182,539 plate appearances from 2,429 games fetched from MLB's Stats API for this test; 166,186 eligible).
+- **Pitch-type matchup.** The feature is the batter's earlier run value per pitch against fastballs, breaking balls and offspeed pitches, weighted by this pitcher's earlier mix against this batter side, minus the batter's overall. Run value per pitch is a table learned on 2023-2024 (the average change in run expectancy by count and what happened), so both data sources can carry it. On the fit season no shrinkage constant gave a positive relationship. 2025: gap 2.2 points (−6.8, 11.2). 2026: 9.8 (−1.4, 21.1), p 0.09. Two seasons, two signs for the carry rate. At the level of three pitch groups this fact does not reliably say anything; a finer version (by pitch type and location, with more seasons of history) is its own idea card, not a rescue of this one.
+- **Fastball speed today.** His four-seam and sinker speed earlier in this game minus his season norm before today, for plate appearances after his first 15 pitches. Slower than his norm means better for hitters: 5.2 points of wOBA per mph on 2025 (0.8, 9.7), 8.5 on 2026 (3.8, 12.4). Top against bottom tenth: 15.6 points on 2025 (1.1, 31.1), 30.8 on 2026 (12.1, 46.6). Across all 21 pre-registered gap tests on validation data, this one's p of 0.055 did not clear the 10% false-discovery rule; on the confirmation season it is p 0.0004. Read strictly, the pre-registration's first gate was missed by a hair and the second was passed clearly. It should be frozen and scored again on 2027 before it is graded A.
+- **Whiff rate today.** Whiffs per swing earlier in this game (10 or more swings) minus his norm. 2025: slope clear (−0.057 per unit; −0.094, −0.023) but the gap between tenths was not (10.9; −8.4, 27.8). 2026: 22.5 points (6.3, 39.4), p 0.006.
+- **Batter's recent exit velocity.** Nothing in either season.
+- The baseline's level is off by about 5 points in 2025 and 2026 because it uses last season's league average, as a live product would have to. Gaps between tenths are unaffected.
 
 ## Departures from the pre-registration
 

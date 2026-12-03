@@ -1,6 +1,6 @@
 # The analysis machine: a plan
 
-Research and planning, 3 December 2026. Nothing here is wired into the product, and nothing here is a story. Proposals are in `proposals/`, the three proofs of concept that were run are in `poc-*/`, and the one-page version is `SUMMARY.md`.
+Research and planning, 3 December 2026. Nothing here is wired into the product, and nothing here is a story. Proposals are in `proposals/` (ranked in its `README.md`), the proofs of concept that were run are in `poc-*/`, the idea ledger is `LEDGER.md`, and the pre-registrations are in `prereg/`. The one-page summary for listening was returned to the coordinator as text: the harness refused a sub-agent's write of `SUMMARY.md`, so that file is the coordinator's to place.
 
 > The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at 20 Sunset Rd., Newark, DE 19711.
 
@@ -68,8 +68,8 @@ Read before planning; none of it is redone here.
 
 | Source | What it adds | Coverage | Rights, as read | Status |
 | ------ | ------------ | -------- | --------------- | ------ |
-| **MLB Stats API game feeds** | Every pitch (type, speed, location, movement, spin), every batted ball (speed, angle, distance), every play, runners, substitutions, umpires, weather, ABS reviews | Plays since 1901 in BT; pitch tracking from about 2008; batted-ball tracking from 2015 `[memory]`; 2026 fetched here | MLB's terms forbid automated collection and non-personal use as written; the owner chose to go ahead "as BT does with MLB's own feeds", with an honest User-Agent, ADR-002's cadence and no evasion `[read: SAVANT-DATA.md]` | **BT already holds it.** The lake is an export of BT's own store, not a second scrape |
-| **MLB Stats API, other levels** | The same feed for Triple-A (pitch and batted-ball tracking in recent seasons `[memory]`), other minors, spring, winter leagues, international | To be measured (proposal P11) | Same exposure as above | Not held. Biggest single way to "maximise data": about 5 times the games per year |
+| **MLB Stats API game feeds** | Every pitch (type, speed, location, movement, spin), every batted ball (speed, angle, distance), every play, runners, substitutions, umpires, weather, ABS reviews | Plays since 1901 in BT; in the probe's samples pitch tracking is partial in 2008 and complete by 2012, and exit velocity is present by 2016; 2026 fetched here | MLB's terms forbid automated collection and non-personal use as written; the owner chose to go ahead "as BT does with MLB's own feeds", with an honest User-Agent, ADR-002's cadence and no evasion `[read: SAVANT-DATA.md]` | **BT already holds it.** The lake is an export of BT's own store, not a second scrape |
+| **MLB Stats API, other levels** | The same feed for the minors, spring, winter leagues, international | Probed in small this run (`poc-coverage-probe/RESULT.md`, two games per level-season): Triple-A had full pitch and batted-ball tracking in every sampled game from 2022 on (about 2,230 games a season); Double-A and High-A none; Single-A about half | Same exposure as above | Not held. Triple-A alone would roughly double BT's tracked pitches for 2022 on; all levels are about four times the majors' games |
 | **MLB Stats API, other endpoints** | Transactions and injured-list moves, rosters by date, draft, player biographical data, standings, umpire assignments | Decades `[memory]` | Same | Partly held |
 | **Retrosheet** | Play-by-play back to the 1910s, pitch sequences for recent decades, lineups, fielders, umpires, game logs | 1998-2025 on the lab machine; far earlier available | Free for any use, including commercial, if the notice above appears prominently `[read: retrosheet.org/notice.txt, 2026-12-03]` | Used. Best-licensed source in the census |
 | **Chadwick register** | The id crosswalk between MLB, Retrosheet, Baseball-Reference and FanGraphs ids | All players | Open Data Commons Attribution License; updated about weekly `[read: github.com/chadwickbureau/register, 2026-12-03]` | BT already ingests it |
@@ -347,9 +347,42 @@ Only the Lead commits to the lab's branch and only the owner turns a finding int
 
 ## 12. What this run found (the machine in miniature)
 
-Three proofs of concept were pre-registered (`prereg/`), run on 1998-2025 and 2023-2025 data, and confirmed on the 2026 season fetched from MLB's Stats API. Full write-ups: `poc-callout-truth/RESULT.md`, `poc-metric-tournament/RESULT.md`, `poc-live-stuff/RESULT.md`. The headline table is in `SUMMARY.md`; the results section of each write-up is the authority.
+Three proofs of concept were pre-registered (`prereg/`, five files, each committed before its test data was read), run on 1998-2025 and 2023-2025 data, and confirmed on the 2026 season fetched from MLB's Stats API (2,429 games). Full write-ups: `poc-callout-truth/RESULT.md`, `poc-metric-tournament/RESULT.md`, `poc-live-stuff/RESULT.md`, and the small data probe `poc-coverage-probe/RESULT.md`. Each write-up is the authority for its numbers. Gaps are in points of wOBA between the top and bottom tenth of plate appearances; brackets are 95% intervals.
 
-RESULTS_PLACEHOLDER
+### 12.1 What held and what did not
+
+| # | Claim | Test | Result on data it had not seen | Grade |
+| - | ----- | ---- | ------------------------------ | ----- |
+| 1 | Batter-vs-pitcher history, hot and cold streaks and clutch splits tell you what happens next | 1.8 million held-out plate appearances, 2015-2025 | Carry 2%, 1% and −1% of face value. Dead as forecasts | X |
+| 2 | Runners-in-scoring-position and home/away splits are personal traits | Same, then a tougher baseline | Gone once the baseline has career memory and a park term | X |
+| 3 | Times through the order | Same | 21 points of wOBA by the third look (19, 24); 13 in 2023-2025 | C |
+| 4 | A pitcher's own platoon split is real; a batter's mostly is not | Same | Pitcher: carry 12 to 16%, 15 to 20 points between tenths. Batter: 3 to 8% | C |
+| 5 | The pitcher's fastball speed today, against his norm | 2025, then 2026 | 16 points (1, 31), then 31 (12, 47) | C+ (missed the correction narrowly on 2025; clear on 2026) |
+| 6 | How a pitcher has fared so far today predicts the rest of his outing | Pre-registered replication, 690,287 held-out plate appearances | 36 points (30, 41); 21 (14, 29) in close games with every control; 20 (10, 31) rebuilt with no model | B |
+| 7 | It is his strikeouts so far today, not his hits allowed | Pre-registered for 2026 | 24 points (6, 40); placebo −4. Hits and walks: 4 to 6, intervals include zero | B |
+| 8 | A fitted five-part "stuff index" | Pre-registered for 2026 | 7 points (−7, 24). **Failed** | X |
+| 9 | Pitch-type matchup (his results by pitch group × this pitcher's mix) | 2025, then 2026 | 2 points, then 10 (−1, 21); carry changes sign. Not established | D |
+| 10 | Some of 420 generated season measures add to the public numbers for next season | Three season pairs, confirm on 2025 → 2026 | Pitchers: none (9 "significant" where chance gives 8). Hitters: bat speed and 90th-percentile exit velocity keep their sign; error cut 1.6%, interval includes zero | C; nothing new |
+
+Grades are capped at B because the adversary in this run was the same agent as the analyst.
+
+### 12.2 What the run taught about the machine itself
+
+- **The harness earns its keep on the first day.** Every personal split "passed" until the tougher baseline was run. Sweet-spot rate had the tournament's three strongest results and was noise. The loudest lead is usually the wrong one.
+- **The adversary earns more.** The same-day finding was re-read four times: too big by 40% (base state and score), then "really the lineup, not the pitcher" (a placebo with its own blowout bias), then "barely there" (a rebuild that only kept long starts, which is a survivorship trap), and finally about 20 points, mostly the pitcher's strikeouts. An analyst who stopped at any earlier step would have published something false.
+- **Pre-registration bites both ways.** The stuff index was the run's planned headline and it failed; the write-up says so. The strikeout version was found afterwards, registered while 2026 was still downloading, and passed.
+- **A frozen season is a strong judge even at small scale.** One season of pitch data gives intervals of about plus or minus 15 points of wOBA on an in-game effect. That is enough to kill and confirm effects of 20 points and not enough for 5. Pooling seasons, or Retrosheet's 27, is how small effects are settled.
+- **Counting matters.** 420 candidates, 41 nominally significant, 16 expected by chance, 4 survivors, none new.
+
+### 12.3 A first trust-label table for callouts
+
+From these results, for the callout engine's fact kinds (section 9):
+
+| Label | Fact kinds |
+| ----- | ---------- |
+| `expect` | Times through the order; the pitcher's fastball speed today against his norm; his strikeouts so far today against his norm; the pitcher's platoon split (shrunk); the league platoon effect |
+| `describe` | Batter-vs-pitcher history; hot and cold streaks; a batter's own platoon, home/away and runners-in-scoring-position splits; clutch; a visiting batter's history at this park; how the pitcher did in his last outing; hits allowed so far today; a batter's recent exit velocity |
+| not yet known | Pitch-type matchups (three-group version inconclusive); whiff rate today (one clear season of two); everything in lanes this run did not reach |
 
 ---
 
@@ -375,7 +408,7 @@ Nothing in phases 1-2 needs a new vendor or a fan-visible change.
 - **D2. Which repository holds the lab?** Public (as this branch is) for everything built on the Stats API and Retrosheet, with Savant-dependent lanes in the private Savant repository; or the whole lab private.
 - **D3. May callouts carry a trust label,** so facts with no carry are worded as history and never as a forecast? This changes the fact pack and the template rules in the callout stories.
 - **D4. A lab budget.** Lean (about $150 a season), standard (about $450), or heavy ($1,500 or more); and whether it sits inside the $100-a-month AI cap or beside it.
-- **D5. The minors.** Ingest Triple-A (and below) game feeds: about five times the games, the same terms exposure as MLB's feeds, and the only route to development and call-up questions.
+- **D5. The minors.** Ingest Triple-A game feeds from 2022 on: about 2,230 fully tracked games a season, roughly 12 hours of polite fetching for five seasons, the same terms exposure as MLB's feeds, and the only route to development and call-up questions. The lower levels showed little or no tracking in the probe.
 - **D6. Outside competitors.** Whether any licensed source (betting lines as a forecasting competitor, salaries) is worth buying. The plan assumes none.
 - **D7. What "better" is for,** per lane: fan understanding in the moment (callouts), player evaluation (pages), or credit (WAR). The same finding is worded and tested differently for each; the earlier study's rulings on WAR stand unless the owner changes them.
 
@@ -383,7 +416,7 @@ Nothing in phases 1-2 needs a new vendor or a fan-visible change.
 
 ## 15. Risks, stated plainly
 
-- **Most ideas fail, and that is the product working.** In this run's tournament, the pitchers' batch produced 9 "significant" candidates out of 158 where chance gives 8, and none survived. A machine that reports that honestly is worth more than one that finds something every week.
+- **Most ideas fail, and that is the product working.** In this run's tournament, the pitchers' batch produced 9 "significant" candidates out of 158 where chance gives 8, and none survived; the run's own planned headline (the stuff index) failed its test. A machine that reports that honestly is worth more than one that finds something every week.
 - **Public numbers are already good.** At season level there is little room above expected-contact stats plus strikeouts and walks. The machine's edge is more likely in the places public sites do not go: in-game state, the truth value of the facts fans are shown, credit between teammates, and anything needing every game since 1901 in one store.
 - **Terms.** MLB's terms as written forbid what BT already does; the owner has accepted that exposure for the product. The lake adds no new requests if it is exported from BT's store. The minors would add requests.
 - **One model grading its own work.** This run's weakness. The standing design separates analyst and adversary, and makes the unplayed season the final judge, which no model can game.

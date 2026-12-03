@@ -1,0 +1,262 @@
+[
+ {
+  "level": "MLB",
+  "season": 2008,
+  "final_games": 2428,
+  "sampled": 2,
+  "pitches": 503,
+  "speed": 226,
+  "location": 226,
+  "spin": 226,
+  "in_play": 100,
+  "exit_velocity": 0,
+  "kb": [
+   490,
+   563
+  ],
+  "speed_share": 0.45,
+  "location_share": 0.45,
+  "spin_share": 0.45,
+  "exit_velocity_share": 0.0
+ },
+ {
+  "level": "MLB",
+  "season": 2012,
+  "final_games": 2430,
+  "sampled": 2,
+  "pitches": 540,
+  "speed": 540,
+  "location": 540,
+  "spin": 540,
+  "in_play": 106,
+  "exit_velocity": 0,
+  "kb": [
+   681,
+   657
+  ],
+  "speed_share": 1.0,
+  "location_share": 1.0,
+  "spin_share": 1.0,
+  "exit_velocity_share": 0.0
+ },
+ {
+  "level": "MLB",
+  "season": 2016,
+  "final_games": 2428,
+  "sampled": 2,
+  "pitches": 636,
+  "speed": 636,
+  "location": 636,
+  "spin": 636,
+  "in_play": 99,
+  "exit_velocity": 89,
+  "kb": [
+   745,
+   724
+  ],
+  "speed_share": 1.0,
+  "location_share": 1.0,
+  "spin_share": 1.0,
+  "exit_velocity_share": 0.9
+ },
+ {
+  "level": "MLB",
+  "season": 2021,
+  "final_games": 2429,
+  "sampled": 2,
+  "pitches": 575,
+  "speed": 575,
+  "location": 575,
+  "spin": 575,
+  "in_play": 85,
+  "exit_velocity": 84,
+  "kb": [
+   912,
+   644
+  ],
+  "speed_share": 1.0,
+  "location_share": 1.0,
+  "spin_share": 1.0,
+  "exit_velocity_share": 0.99
+ },
+ {
+  "level": "Triple-A",
+  "season": 2019,
+  "final_games": 3040,
+  "sampled": 2,
+  "pitches": 627,
+  "speed": 0,
+  "location": 0,
+  "spin": 0,
+  "in_play": 75,
+  "exit_velocity": 0,
+  "kb": [
+   578,
+   617
+  ],
+  "speed_share": 0.0,
+  "location_share": 0.0,
+  "spin_share": 0.0,
+  "exit_velocity_share": 0.0
+ },
+ {
+  "level": "Triple-A",
+  "season": 2022,
+  "final_games": 2237,
+  "sampled": 2,
+  "pitches": 597,
+  "speed": 597,
+  "location": 597,
+  "spin": 597,
+  "in_play": 99,
+  "exit_velocity": 99,
+  "kb": [
+   868,
+   858
+  ],
+  "speed_share": 1.0,
+  "location_share": 1.0,
+  "spin_share": 1.0,
+  "exit_velocity_share": 1.0
+ },
+ {
+  "level": "Triple-A",
+  "season": 2024,
+  "final_games": 2232,
+  "sampled": 2,
+  "pitches": 585,
+  "speed": 585,
+  "location": 585,
+  "spin": 585,
+  "in_play": 101,
+  "exit_velocity": 101,
+  "kb": [
+   844,
+   801
+  ],
+  "speed_share": 1.0,
+  "location_share": 1.0,
+  "spin_share": 1.0,
+  "exit_velocity_share": 1.0
+ },
+ {
+  "level": "Triple-A",
+  "season": 2026,
+  "final_games": 2223,
+  "sampled": 2,
+  "pitches": 692,
+  "speed": 692,
+  "location": 692,
+  "spin": 692,
+  "in_play": 138,
+  "exit_velocity": 138,
+  "kb": [
+   888,
+   994
+  ],
+  "speed_share": 1.0,
+  "location_share": 1.0,
+  "spin_share": 1.0,
+  "exit_velocity_share": 1.0
+ },
+ {
+  "level": "Double-A",
+  "season": 2022,
+  "final_games": 2050,
+  "sampled": 2,
+  "pitches": 602,
+  "speed": 0,
+  "location": 0,
+  "spin": 0,
+  "in_play": 110,
+  "exit_velocity": 0,
+  "kb": [
+   634,
+   602
+  ],
+  "speed_share": 0.0,
+  "location_share": 0.0,
+  "spin_share": 0.0,
+  "exit_velocity_share": 0.0
+ },
+ {
+  "level": "Double-A",
+  "season": 2026,
+  "final_games": 2048,
+  "sampled": 2,
+  "pitches": 645,
+  "speed": 0,
+  "location": 0,
+  "spin": 0,
+  "in_play": 94,
+  "exit_velocity": 0,
+  "kb": [
+   580,
+   635
+  ],
+  "speed_share": 0.0,
+  "location_share": 0.0,
+  "spin_share": 0.0,
+  "exit_velocity_share": 0.0
+ },
+ {
+  "level": "High-A",
+  "season": 2026,
+  "final_games": 1952,
+  "sampled": 2,
+  "pitches": 738,
+  "speed": 0,
+  "location": 0,
+  "spin": 0,
+  "in_play": 113,
+  "exit_velocity": 0,
+  "kb": [
+   703,
+   634
+  ],
+  "speed_share": 0.0,
+  "location_share": 0.0,
+  "spin_share": 0.0,
+  "exit_velocity_share": 0.0
+ },
+ {
+  "level": "Single-A",
+  "season": 2022,
+  "final_games": 1956,
+  "sampled": 2,
+  "pitches": 670,
+  "speed": 342,
+  "location": 342,
+  "spin": 342,
+  "in_play": 101,
+  "exit_velocity": 57,
+  "kb": [
+   921,
+   681
+  ],
+  "speed_share": 0.51,
+  "location_share": 0.51,
+  "spin_share": 0.51,
+  "exit_velocity_share": 0.56
+ },
+ {
+  "level": "Single-A",
+  "season": 2026,
+  "final_games": 1954,
+  "sampled": 2,
+  "pitches": 587,
+  "speed": 317,
+  "location": 317,
+  "spin": 317,
+  "in_play": 89,
+  "exit_velocity": 41,
+  "kb": [
+   868,
+   550
+  ],
+  "speed_share": 0.54,
+  "location_share": 0.54,
+  "spin_share": 0.54,
+  "exit_velocity_share": 0.46
+ }
+]

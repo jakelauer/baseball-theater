@@ -18,13 +18,16 @@ The lab's running list of ideas: what was claimed, what it must beat, how it wou
 | T6 | Context | A pitcher's own platoon split is real | Same | Carry 12 to 16%; gap 15 to 20 points, held out | C (two baselines; own adversary only) |
 | T7 | In-game | Times through the order | Same | 13 points (2nd look), 21 (3rd), held out; shrinking to 9 and 13 in 2023-2025 | C |
 | T8 | In-game | A starter has his own third-time penalty | League penalty | Nothing | X |
-| T9 | Pitch physics | Pitch-type matchup (his results by pitch group × this pitcher's mix) | Same baseline | see `poc-callout-truth/RESULT.md` | see result |
-| T10 | In-game | Pitcher's fastball speed and whiffs today against his norm | Pitch count, look, results so far | see `poc-live-stuff/RESULT.md` | see result |
+| T9 | Pitch physics | Pitch-type matchup (his results by pitch group × this pitcher's mix) | Same baseline | 2 points on 2025, 10 on 2026 (−1, 21); carry changes sign | D (not established) |
+| T10 | In-game | Pitcher's fastball speed today against his norm | Same baseline | 16 points on 2025, 31 on 2026 (12, 47) | C+ |
+| T10b | In-game | Pitcher's whiff rate today against his norm | Same baseline | 11 on 2025 (−8, 28), 23 on 2026 (6, 39) | C |
+| T10c | In-game | A fitted five-part stuff index beats pitch count, look and results so far | That set | 7 points on 2026 (−7, 24): failed its pre-registered test | X |
 | T11 | In-game | Results so far today predict the rest of his outing | Batters faced, look, role | 36 points held out (pre-registered); 21 in close games with all controls | B− (pre-registered pass; post-hoc sizing) |
-| T12 | In-game | It is his strikeouts today, not his hits allowed | Same | 17 points (11, 24) post hoc; pre-registered for 2026 | see result |
+| T12 | In-game | It is his strikeouts today, not his hits allowed | Same | 17 points (11, 24) post hoc on Retrosheet; pre-registered for 2026 and passed: 24 (6, 40), placebo −4 | B |
 | T13 | In-game | His previous outing predicts today | Same | 5 points (−2, 11) | X |
-| T14 | Contact | Batter's last 25 batted balls: exit velocity against his norm | Same baseline | see result | see result |
-| T15 | Swing and contact | 210 generated hitter measures add to next season beyond wOBA, xwOBA, K, BB, age | That set | see `poc-metric-tournament/RESULT.md` | see result |
+| T14 | Contact | Batter's last 25 batted balls: exit velocity against his norm | Same baseline | −3 on 2025, 4 on 2026; nothing | X |
+| T15 | Swing and contact | 210 generated hitter measures add to next season beyond wOBA, xwOBA, K, BB, age | That set | Bat speed and 90th-percentile exit velocity keep their sign in three pairs (partial r about 0.1); error cut 1.6%, interval includes zero | C; not new |
+| T17 | Swing and contact | Two-strike contact adds to next season (the earlier study's unchecked finding) | That set | Partial r −0.06, p 0.38 | X at season level |
 | T16 | Pitch physics | 210 generated pitcher measures add to next season | That set plus fastball speed | 9 of 158 at p < 0.05 where chance gives 8; none survive | X as a batch |
 
 ## Proposed, by lane
@@ -131,7 +134,9 @@ Each is one line here; an idea becomes a full card (hypothesis, data, test, kill
 
 | ID | Claim | Data | Competitor | Test |
 | -- | ----- | ---- | ---------- | ---- |
-| L1 | "Is he missing bats today" as a live meter (T12) | F | Pitch count | Pre-registered on 2026 |
+| L1 | "Is he missing bats today" as a live meter (T12): passed on 2026; next, freeze for 2027 | F | Pitch count | 2027 frozen |
+| L5 | Exit velocity allowed on fastballs predicts a pitcher's next season beyond expected wOBA (post-hoc lead from the tournament: same sign in three pairs) | F | Public set | 2026 → 2027 frozen |
+| L6 | A stuff index with weights fitted on three seasons (the fair retry of T10c) | F | Speed alone; strikeouts alone | 2027 frozen |
 | L2 | A lineup's day: hitters collectively doing better than expected against a team today keep doing so against its relievers (the teammate placebo showed 6 points in close games; unresolved) | R, F | Other-side placebo | Its own pre-registered test |
 | L3 | Batters adjust within a game: second-look results against a pitch they whiffed on in the first look | F | League second-look gain | Whiff rate on that pitch type, look 2 against look 1 |
 | L4 | Catcher changes mid-game change called-strike rates at once | F | Pitcher's norm | Within-game before and after |

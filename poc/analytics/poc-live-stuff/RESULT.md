@@ -22,9 +22,14 @@ Two questions, two answers.
 - **It is the strikeouts, not the hits** (post hoc, `replicate_components.py`). Splitting his day into strikeouts, walks and damage on contact, in the clean cut: strikeouts so far today, measured against his own strikeout rate and each batter's, separate the top and bottom tenth by **17 points (11, 24)**; walks by 4 (−2, 10); damage on contact by 6 (−1, 13). The other side's strikeouts today (the umpire and weather placebo) show 3 (−4, 10). A pitcher who has given up five hits tells you almost nothing about the next batter. A pitcher who is not missing bats today tells you something.
 - It is stable across eras (38 points in 2015-2019, 31 in 2021-2022, 33 in 2023-2025, before the state controls).
 
-**2. Today's stuff (speed, whiffs, strikes, contact allowed, against his own norm).** STUFF_SUMMARY
+**2. Today's stuff (speed, whiffs, strikes, contact allowed, against his own norm).** Mixed, and the pre-registered headline **failed**.
 
-**For the product.** A callout of the form "he has been hit hard today, and pitchers in that spot keep getting hit a little" is an `expect` fact with a small, honest size (about 10 points of wOBA at the extremes, in close games). "He got shelled last time out" is a `describe` fact. STUFF_PRODUCT
+- The pre-registered test was a five-part "stuff index" with weights fitted on 2024. On 2026 the gap between its top and bottom tenths was 7 points (−7, 24), and adding it did not reliably cut error (−65 parts per million; −255, +115). **Killed, as registered.** The 2024 fit put its weight on exit velocity allowed and whiffs and almost none on speed; on 2026 it was speed that carried. Five weights from one season was too many.
+- The simple, single measures, pre-registered separately in the callout truth test, did hold on 2026: fastball speed today, 31 points between tenths (12, 47); whiff rate today, 23 points (6, 39).
+- **Strikeouts so far today**, pre-registered for 2026 after being found on Retrosheet: **passed.** 24 points between tenths (6, 40), p 0.009; walks 13 (−4, 30); the other side's strikeouts (placebo) −4 (−23, 15). The same test gives 23 on 2024 and 25 on 2025.
+- Results so far today (the box-score version) showed again on 2026: 18 points (4, 31), with the other side's placebo at −4 (−19, 12). That is its third data set.
+
+**For the product.** A callout of the form "he has been hit hard today, and pitchers in that spot keep getting hit a little" is an `expect` fact with a small, honest size (about 10 points of wOBA at the extremes, in close games). "He got shelled last time out" is a `describe` fact. "His fastball is down a mile and a half from his norm" and "he has two strikeouts through twelve batters against a usual four" are `expect` facts on this evidence; a blended stuff score is not ready.
 
 ## 1. Results so far today
 
@@ -95,7 +100,31 @@ From memory, published studies of pitchers "cruising" or "getting hit" through t
 
 ## 2. Today's stuff
 
-STUFF_DETAILS
+### The stuff index (pre-registered; failed)
+
+- Plate appearances against a pitcher who has thrown at least 15 pitches today and has a norm from earlier days: 86,700 in 2024 (fit), 86,512 in 2025, 86,776 in 2026.
+- Fitted effects per standard deviation of each feature, 2024, in points of wOBA: fastball speed −0.3, whiffs per swing −3.9, called strikes plus whiffs −1.5, balls +2.2, exit velocity allowed +4.4.
+
+| Season | Stuff index, top minus bottom tenth | M1 against M0 error | Results so far today | Other side's results (placebo) | Fastball speed alone |
+| ------ | ----------------------------------- | ------------------- | -------------------- | ------------------------------ | -------------------- |
+| 2025 (not clean) | 14.8 (−0.3, 28.4) | −133 ppm (−293, +32) | 24.9 (9.9, 37.7) | −1.5 (−15.9, 17.9) | 10.3 (−4.2, 27.3) |
+| **2026 (the test)** | **7.4 (−6.5, 23.7)** | **−65 ppm (−255, +115)** | 17.8 (3.7, 31.2) | −3.9 (−18.7, 11.9) | 25.0 (7.7, 39.8) |
+
+Gaps are in points of wOBA, signed so that positive means hitters did better where the measure said the pitcher looked worse. Pass needed the 2026 index interval to exclude zero and M1 to beat M0. Neither happened.
+
+**Why it failed, as far as this run can tell.** The index is a weighted sum whose weights came from one season. The single features are noisy within a game (a dozen swings, three or four balls in play), their fitted weights were unstable, and the one with the largest 2024 weight (exit velocity allowed, on about three batted balls) is mostly chance. The lesson for the machine is the pre-registration's own: one season is too little to fit five weights, and a simpler rule fixed in advance (speed alone, or strikeouts alone) would have passed.
+
+### Strikeouts so far today (pre-registered for 2026; passed)
+
+`prereg/poc-live-strikeouts.md`, `live_strikeouts.py`. Unit: plate appearances against a pitcher who has faced nine or more batters today. Feature: strikeouts so far minus what his own rate and each batter's rate predict, divided by (batters + 10). Competitor: batters faced, look, role, and both players' prior strikeout rates.
+
+| Season | Strikeouts short of expectation | Walks above expectation | Placebo: other side's strikeouts short |
+| ------ | ------------------------------- | ----------------------- | -------------------------------------- |
+| 2024 (in sample) | 23.2 (8.7, 37.6) | 14.3 (−1.8, 33.4) | −12.7 (−29.9, 4.5) |
+| 2025 (in sample) | 25.1 (8.1, 41.7) | 30.1 (12.9, 48.3) | 6.4 (−12.7, 27.1) |
+| **2026 (the test)** | **23.6 (5.9, 39.9)**, p 0.009 | 12.8 (−4.4, 30.0) | −3.9 (−22.8, 14.8) |
+
+The pre-registration said a true 17-point effect would pass about two times in three. It passed. Walks were significant in 2025 and not in 2024, 2026 or on Retrosheet; treat walks as unsettled rather than null.
 
 ## Departures from the pre-registrations
 
@@ -112,6 +141,7 @@ STUFF_DETAILS
 ## Next
 
 - An independent adversary rebuilds the replication from raw Retrosheet.
-- Pre-register the strikeout version on its own (it was found post hoc here) and score it on 2027.
+- Freeze "strikeouts so far today" and "fastball speed today" as they stand and score them on 2027.
+- A stuff index with weights fitted on three seasons (2024-2026), frozen, for 2027: the fair second attempt.
 - Freeze both features in March 2027 and score them on the 2027 season.
 - The manager question (proposal P10): do managers already act on this, and does pulling a pitcher on these signs beat pulling him on pitch count?

@@ -44,5 +44,28 @@
    "p": 0.5395593818703593,
    "n": 60803
   }
+ },
+ "2026": {
+  "strikeouts short of expectation (headline)": {
+   "gap_pts": 23.6,
+   "lo": 5.9,
+   "hi": 39.9,
+   "p": 0.00903814526028605,
+   "n": 65771
+  },
+  "walks above expectation": {
+   "gap_pts": 12.8,
+   "lo": -4.4,
+   "hi": 30.0,
+   "p": 0.15928513596260752,
+   "n": 65771
+  },
+  "placebo: other side's strikeouts short": {
+   "gap_pts": -3.9,
+   "lo": -22.8,
+   "hi": 14.8,
+   "p": 0.6877763807603647,
+   "n": 60216
+  }
  }
 }
