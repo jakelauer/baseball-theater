@@ -162,7 +162,7 @@ df["r"] = df.r.to_numpy() - Xa @ ba; df.loc[~use, "r"] = 0.0
 mse1_held = float(np.mean(df.r[held] ** 2)); print("held MSE tough baseline", mse1_held, flush=True)
 run("tough")
 df["look"] = df.groupby(["gid", "pitcher", "batter"], observed=True).cumcount().to_numpy() + 1
-df.rename(columns={"r": "r_tough"})[["season", "date", "gid", "batter", "pitcher", "home", "woba", "r_registered", "r_tough", "look", "bs", "risp", "any_on", "lead", "outs_pre"]].to_parquet(
+df.rename(columns={"r": "r_tough"})[["season", "date", "gid", "batter", "pitcher", "home", "woba", "k", "r_registered", "r_tough", "look", "bs", "risp", "any_on", "lead", "outs_pre"]].to_parquet(
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "retro_pa_residuals.parquet"))
 res = pd.DataFrame(rows)
 prim = res[res.p.notna()].copy(); prim["bh_pass"] = np.concatenate([bh(g.p.to_numpy(), .10) for _, g in prim.groupby("baseline", sort=False)]); res = res.merge(prim[["baseline", "feature", "bh_pass"]], on=["baseline", "feature"], how="left")

@@ -19,6 +19,7 @@ Two questions, two answers.
   - "Oracle" controls (each pitcher's and batter's full-season level, leaving this game out) change nothing: 25 points. So it is not the baseline mis-rating players.
   - A **teammate placebo** (do the earlier pitchers on his own team predict a reliever's results against the same lineup?) at first looked almost as large (17 points), which would have meant "it is the lineup's day, not the pitcher's". That placebo was itself inflated by blowouts, when position players and mop-up arms pitch. In close games (within three runs) with established pitchers and every control: **his own results so far, 21 points (14, 29); teammates' results, 6 points (−2, 14).**
 - Best reading: of a 21-point gap in clean conditions, about 6 is shared by everyone facing that lineup that day, and about **15 is the pitcher's own day**. The carry rate is about 0.04: a pitcher who has been 250 points of wOBA worse than expected through his first dozen batters should be expected to be about 10 points worse than his norm from here on.
+- **It is the strikeouts, not the hits** (post hoc, `replicate_components.py`). Splitting his day into strikeouts, walks and damage on contact, in the clean cut: strikeouts so far today, measured against his own strikeout rate and each batter's, separate the top and bottom tenth by **17 points (11, 24)**; walks by 4 (−2, 10); damage on contact by 6 (−1, 13). The other side's strikeouts today (the umpire and weather placebo) show 3 (−4, 10). A pitcher who has given up five hits tells you almost nothing about the next batter. A pitcher who is not missing bats today tells you something.
 - It is stable across eras (38 points in 2015-2019, 31 in 2021-2022, 33 in 2023-2025, before the state controls).
 
 **2. Today's stuff (speed, whiffs, strikes, contact allowed, against his own norm).** STUFF_SUMMARY
@@ -53,6 +54,17 @@ Two questions, two answers.
 | *Post hoc:* **close games, established pitchers, all controls: own results** | **21.4 (14.0, 28.7)** | 0.040 (0.028, 0.052) |
 | *Post hoc:* close games, established relievers, all controls: teammate placebo | 6.0 (−1.5, 14.0) | 0.025 (0.008, 0.044) |
 
+**Which part of his day carries** (post hoc; close games, established pitchers, state and oracle controls; 528,050 unseen plate appearances):
+
+| Part of his day so far | Effect per standard deviation, points of wOBA | Gap between tenths (95% interval) |
+| ---------------------- | --------------------------------------------- | --------------------------------- |
+| Strikeouts, against his own and the batters' rates | −6.0 | 17.4 (11.4, 24.1) |
+| Walks and hit batters | +0.7 | 4.0 (−1.8, 10.4) |
+| Damage on contact | +1.1 | 5.8 (−0.6, 12.6) |
+| Placebo: the other side's strikeouts today |  | 3.2 (−3.7, 10.2) |
+
+(The walks and contact gaps are from the version measured against league rates; the per-deviation effects are from the joint model with own norms.) The tenths differ by about 13 points of strikeout rate below expectation and 17 above.
+
 In the top and bottom tenths the pitchers had been, on average, 258 points worse and 224 points better than expected so far that day.
 
 ### What nearly went wrong
@@ -82,6 +94,6 @@ STUFF_DETAILS
 ## Next
 
 - An independent adversary rebuilds the replication from raw Retrosheet.
-- Split "results so far" into its strikeout-and-walk part and its contact part; the first should carry more if this is command, the second if it is luck.
+- Pre-register the strikeout version on its own (it was found post hoc here) and score it on 2027.
 - Freeze both features in March 2027 and score them on the 2027 season.
 - The manager question (proposal P10): do managers already act on this, and does pulling a pitcher on these signs beat pulling him on pitch count?
