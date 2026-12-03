@@ -17,7 +17,9 @@
 # checklist item 41), not by a 0-pixel match with a sealed PNG. The go-ahead's literal words (AC 4) are pinned once the
 # owner ratifies. S231's pre-PR review then found check 3 passed with one '<node> <sha>' line, so (shown red first on a
 # copy of A12 cut from 49 proof lines to 12, which the earlier check passed) it now recomputes each page's digest and
-# frame count from the listed lines.
+# frame count from the listed lines. Its change review then passed a self-consistent cut (15 lines, the table edited to
+# match), so (shown red first on that cut, in a throwaway worktree) check 3 also ties the lines to the reach
+# paragraph's frame count and to sealed A11's reach table.
 # Contract: frame note 00, "Verify-script contract". No network. No writes outside /tmp. Does its own checking (never
 # `pnpm verify`). Every match reads a here-string or a file (`grep -q … <<<"$x"`), never `… | grep -q`: under pipefail an
 # early-exiting grep -q gives the writer SIGPIPE, so a present match could report as missing.
@@ -218,6 +220,31 @@ else
 		done <<<"$rows"
 		total=$(grep -c . "$TMP/proof.txt")
 		[ "$counted" = "$total" ] || bad 3 "## Components has $total proof lines but its digest table's pages hold $counted of them"
+		# The proof pinned to the prose and to sealed A11 (S231's change review: a self-consistent cut to 15 lines, its
+		# table rows edited to match, passed the checks above): the reach paragraph's frame count equals the proof's
+		# lines; every frame in A11's reach table but A9's live-newpitch-* (they place the pitch row, not play-row) has
+		# its A11 line here, the same node and hash; and a proof line not in A11's table is one of A11's own
+		# plays-savant-away-only-* frames, drawn after A11 measured its reach.
+		rn=$(grep -E '^\*\*The reach:\*\*' <<<"$cs" | grep -oE '[0-9]+ frames; no other page' | grep -oE '^[0-9]+')
+		[ -n "$rn" ] && [ "$rn" = "$total" ] || bad 3 "## Components' reach paragraph counts ${rn:-no} frames, not the proof's $total lines"
+		grep -E '^\| `[0-9]+:[0-9]+` \| `[^`]+` \| [^|]+ \| `[0-9a-f]{64}` \|$' "$RD/A11.md" |
+			sed -E 's/^\| `([0-9:]+)` \| `([^`]+)` \| [^|]+ \| `([0-9a-f]+)` \|$/\1 \3 \2/' >"$TMP/a11.txt"
+		[ -s "$TMP/a11.txt" ] || bad 3 "A11's reach table could not be read"
+		while read -r node sha name; do
+			case "$name" in live-newpitch-*) continue ;; esac
+			grep -qE "^$node $sha  " "$TMP/proof.txt" || bad 3 "A11's $name ($node) has no proof line with A11's hash"
+		done <"$TMP/a11.txt"
+		while IFS= read -r line; do
+			node=${line%% *}
+			rest=${line#* }
+			sha=${rest%%  *}
+			name=$(awk -F'  ' '{print $2}' <<<"$line")
+			grep -qE "^$node $sha " "$TMP/a11.txt" && continue
+			case "$name" in
+				plays-savant-away-only-*) ;;
+				*) bad 3 "the proof line for $name ($node) is neither in A11's reach table nor one of A11's own frames" ;;
+			esac
+		done <"$TMP/proof.txt"
 	fi
 fi
 
