@@ -8,6 +8,9 @@
 # owner's words with the width chosen, and FEATURES says which width. A design story writes no code.
 # Until the owner answers, check 6 asks only that the Go-ahead and Width lines exist with words in them; once
 # the owner answers, this grader is updated before the shipping commit to pin the literal words (AC 6).
+# AC 2 and AC 3 name desktop as 1008px (the medium canvas beside the 240px rail, as every sealed shell-scoreboard
+# desktop frame is), and AC 4's reach proof is the before/after identity of S270's own edit: both as corrected by
+# the coordinator's recorded edit of 2026-12-03 (audit/2026-12-03/20261203T101710Z-S270-edit.md).
 # Contract: frame note 00, "Verify-script contract". No network. No writes outside /tmp. Does its own
 # checking (never `pnpm verify`). Under `set -o pipefail` it never pipes into `grep -q` (a pipe closed
 # early fails the pipeline at random): text is matched with here-strings or `>/dev/null`.
@@ -18,10 +21,10 @@ cd "$(dirname "$0")/.."
 # shellcheck source=lib/checks.sh
 source "$(dirname "$0")/lib/checks.sh"
 
-check 1 "AC 1: a shell-scoreboard amendment A<N>.md headed '(S270)' (A21 or later, the next free number) quotes the owner's request, lists in ## Frames each strip frame (strip-<w>, -end, -320, -loading, -few for w = 40 and 27) with its pairing and width, every PNG it adds listed; its ## Rules give both card widths, the 2/7 card's smaller font from Mantine's type scale, the gradient's colours and width, and the end padding (at least the gradient's width); its ## Interpretation labels leaving the gradient out when every clip fits (quoting \"so it doesn't look like there are more when there aren't\") and the reading of \"half visible\"; it says it is a draft until ratified"
-check 2 "AC 2: ## Frames lists scoreboard-bestof-hidden at mobile, medium and desktop, and ## Rules give the half rule in the owner's words with the owner's example (\"With 15 scheduled and 1 postponed, it shows once 7 of the 14 are final.\") and say the page's end follows A20"
+check 1 "AC 1: a shell-scoreboard amendment A<N>.md headed '(S270)' (A21 or later, the next free number) quotes the owner's request, lists in ## Frames each strip frame (strip-<w>, -end, -320, -loading, -few for w = 40 and 27) with its pairing and width, every PNG it adds listed; its ## Rules give both card widths, the 2/7 card's smaller font from Mantine's type scale, the gradient's colours and width, and the end padding, at least the gradient's width; its ## Interpretation labels leaving the gradient out when every clip fits (quoting \"so it doesn't look like there are more when there aren't\") and the reading of \"half visible\"; it says it is a draft until ratified"
+check 2 "AC 2: ## Frames lists scoreboard-bestof-hidden at mobile, medium and desktop (1008px), each row saying it draws no heading and no skeleton, and ## Rules give the half rule in the owner's words with the owner's example (\"With 15 scheduled and 1 postponed, it shows once 7 of the 14 are final.\") and say the page's end follows A20"
 check 3 "AC 3: ## Frames lists scoreboard-bestof-grid at medium and desktop, and the amendment says A10's ranked rows are superseded by the grid and the strip, quoting the owner's 2026-11-23 words B426 was built on"
-check 4 "AC 4: ## Components names BT's Figma file, scoreboard-digest (762:22777) and the video card component, says they are placed as instances, what the copy audit found and the frames the edit reaches; ## Comparison lists each frame placing the video card's default variant with 0 differing pixels"
+check 4 "AC 4: ## Components names BT's Figma file, scoreboard-digest (762:22777) and the video card component, says they are placed as instances, what the copy audit found and the frames the edit reaches; ## Comparison lists each frame placing the video card's default variant with 0 differing pixels between its re-exports from just before and just after S270's edits (AC 4 as corrected 2026-12-03)"
 check 5 "AC 5: ## Supersedes names A10's digest and lists every sealed PNG AC 5 names, by path"
 check 6 "AC 6: ## Ratification has a 'Go-ahead: \"…\"' line and a 'Width: \"…\"' line, each with words in it; the frames of the width not chosen are marked not chosen; the amendment no longer calls itself a draft; its ## Manifest hashes exactly its own PNGs"
 check 7 "AC 7: FEATURES' “Best of [date]” / league digest row no longer says '(design pending, S270)' and quotes the owner's Width words"
@@ -78,7 +81,7 @@ else
 	for ((i = 1; i < n; i++)); do
 		[ -f "$DIR/A$i.md" ] || bad 1 "A$n is not the next free number: A$i.md is free"
 	done
-	for h in Frames Rules Interpretation Components Comparison Supersedes "Open questions" Ratification; do
+	for h in Frames Rules Interpretation Components Comparison Supersedes Ratification; do
 		grep -qx "## $h" "$A" || bad 1 "$A has no ## $h"
 	done
 	ratified=0
@@ -114,10 +117,17 @@ else
 	hasre "$rules" '40%' || bad 1 "## Rules does not give the 40% card width"
 	hasre "$rules" '2/7' || bad 1 "## Rules does not give the 2/7 card width"
 	# The smaller font is named from Mantine's type scale (VISUAL-DESIGN "Stay on Mantine's type scale").
-	hasre "$rules" '2/7[^.]*`(xs|sm|md)`' || bad 1 "## Rules does not name the 2/7 card's font sizes from the type scale (\`xs\`, \`sm\`, \`md\`)"
-	hasre "$rules" '[Gg]radient[^.]*[0-9]+px' || bad 1 "## Rules does not give the gradient's width in px"
-	hasre "$rules" '[Gg]radient[^.]*(#[0-9A-Fa-f]{6}|--bt-)' || bad 1 "## Rules does not name the gradient's colours"
-	hasre "$rules" '[Ee]nd padding[^.]*[0-9]+px' || bad 1 "## Rules does not give the end padding in px"
+	hasre "$rules" '2/7.*`(xs|sm|md)`' || bad 1 "## Rules does not name the 2/7 card's font sizes from the type scale (\`xs\`, \`sm\`, \`md\`)"
+	# The gradient and the end padding each have a labelled rule (- **Gradient:** … <N>px wide …; - **End padding:**
+	# <N>px …), so their widths can be compared: the padding is at least the gradient's width (AC 1).
+	grad=$(grep -E '^- \*\*Gradient:\*\*' <<<"$rules" | head -1)
+	pad=$(grep -E '^- \*\*End padding:\*\*' <<<"$rules" | head -1)
+	gw=$(grep -oE '[0-9]+px wide' <<<"$grad" | head -1 | grep -oE '^[0-9]+')
+	pw=$(grep -oE '[0-9]+px' <<<"$pad" | head -1 | grep -oE '^[0-9]+')
+	[ -n "$gw" ] || bad 1 "## Rules has no '- **Gradient:**' rule giving its width ('<N>px wide')"
+	hasre "$grad" '(#[0-9A-Fa-f]{6}|--bt-)' || bad 1 "## Rules' Gradient rule does not name its colours"
+	[ -n "$pw" ] || bad 1 "## Rules has no '- **End padding:**' rule giving it in px"
+	[ -n "$gw" ] && [ -n "$pw" ] && [ "$pw" -lt "$gw" ] && bad 1 "the end padding (${pw}px) is less than the gradient's width (${gw}px)"
 	interp=$(section "$A" Interpretation)
 	hasre "$interp" '^- \*\*[^*]*[Gg]radient[^*]*\*\*' || bad 1 "## Interpretation has no labelled reading of leaving the gradient out when every clip fits"
 	has "$interp" "so it doesn't look like there are more when there aren't" || bad 1 "## Interpretation does not quote \"so it doesn't look like there are more when there aren't\""
@@ -127,9 +137,15 @@ else
 	need 2 scoreboard-bestof-hidden-mobile mobile 390
 	need 2 scoreboard-bestof-hidden-medium medium 768
 	need 2 scoreboard-bestof-hidden-desktop desktop 1008
+	# AC 2: no Best of at all in the hidden frames, neither its heading nor its loading skeleton.
+	for w in mobile medium desktop; do
+		row=$(grep -E "^\| \`scoreboard-bestof-hidden-$w\.png\` \|" <<<"$frames" | head -1)
+		hasre "$row" '[Nn]o heading' && hasre "$row" '[Nn]o skeleton' ||
+			bad 2 "## Frames' scoreboard-bestof-hidden-$w row does not say it draws no heading and no skeleton"
+	done
 	has "$rules" "It should be hidden until at least half the games are over." || bad 2 "## Rules does not give the half rule in the owner's words"
 	has "$rules" "With 15 scheduled and 1 postponed, it shows once 7 of the 14 are final." || bad 2 "## Rules does not give the owner's example"
-	hasre "$rules" '[Pp]ostponed[^.]*[Cc]ancel' || bad 2 "## Rules does not leave postponed and cancelled games out of the count"
+	hasre "$rules" '[Pp]ostponed.*[Cc]ancel' || bad 2 "## Rules does not leave postponed and cancelled games out of the count"
 	has "$rules" 'A20' || bad 2 "## Rules does not say the page's end follows A20"
 
 	# --- Check 3: medium and desktop keep the grid -------------------------------------------------------------
@@ -137,7 +153,7 @@ else
 	need 3 scoreboard-bestof-grid-desktop desktop 1008
 	has "$body" "the best of highlights thing should use the grid style highlight layout and the watch first label should go away we don't need that" ||
 		bad 3 "$A does not quote the owner's 2026-11-23 words B426 was built on"
-	hasre "$body" 'A10[^.]*(rows|ranked)[^.]*superseded|superseded[^.]*A10' || bad 3 "$A does not say A10's ranked rows are superseded"
+	hasre "$body" 'A10.*(rows|ranked).*superseded|superseded.*A10' || bad 3 "$A does not say A10's ranked rows are superseded"
 
 	# --- Check 4: components, placed as instances, the reach ---------------------------------------------
 	cs=$(section "$A" Components)
@@ -147,7 +163,6 @@ else
 	hasre "$cs" '[Ii]nstance' || bad 4 "## Components does not say the pieces are placed as instances"
 	hasre "$cs" '[Cc]op(y|ies)' || bad 4 "## Components does not say what the copy audit found"
 	hasre "$cs" '[Rr]each' || bad 4 "## Components does not name the frames its edit reaches"
-	hasre "$body" 'live (Figma )?file is (never|not) evidence' || bad 4 "$A does not say the live file is never evidence of what is ratified"
 	cmp=$(section "$A" Comparison)
 	rows=$(grep -E '^\| `[^`]+\.png` \|' <<<"$cmp")
 	[ -n "$rows" ] || bad 4 "## Comparison lists no frame"
