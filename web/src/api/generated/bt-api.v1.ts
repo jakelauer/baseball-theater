@@ -183,7 +183,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** BT's own percentile rankings (S237) for each asked player that has any, for the served season (the current one once its first ranking is written, else the one before): per metric (exit velocity, max exit velocity, hard-hit %, barrel % by MLB's published rule, strikeout %, walk %, whiff %, chase % and bat speed for batters; four-seam speed and spin, curveball spin, extension, strikeout %, walk %, whiff %, chase %, exit velocity and hard-hit % allowed for pitchers), its label, side and pool rule, BT's value and a percentile from 1 to 100 among the pool (qualified players: 2.1 plate appearances or 1.25 batters faced per team game). The figures are BT's own, ranked from the games BT stores rather than fetched from Baseball Savant, so they may differ slightly from Savant's (`source: "bt"`). A player with none is left out. Cacheable for a day: rankings change at most daily. */
+        /** BT's own percentile rankings (S237) for each asked player that has any, for the served season (the current one once its first ranking is written, else the one before): per metric (exit velocity, max exit velocity, hard-hit %, barrel % by MLB's published rule, strikeout %, walk %, whiff %, chase % and bat speed for batters; four-seam speed and spin, curveball spin, extension, strikeout %, walk %, whiff %, chase %, exit velocity and hard-hit % allowed for pitchers), its label, side and pool rule, BT's value and a percentile from 1 to 100 among the metric's pool (`pool`). The figures are BT's own, ranked from the games BT stores rather than fetched from Baseball Savant, so they may differ slightly from Savant's (`source: "bt"`). A player with none is left out. Cacheable for a day: rankings change at most daily. */
         get: operations["getPlayerPercentiles"];
         put?: never;
         post?: never;
@@ -992,7 +992,7 @@ export interface components {
         PlayerPercentileResponse: {
             label: string;
             metric: string;
-            /** @description 1 to 100: the share of the pool ranked below the player, 0 shown as 1. */
+            /** @description 1 to 100: the share of the rest of the pool (every other player in it) ranked below the player, 0 shown as 1. */
             percentile: number;
             /** @description Who the metric ranks, in words (its pool's rule). */
             pool: string;

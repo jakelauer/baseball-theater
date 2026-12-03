@@ -65,7 +65,7 @@
  *   it records how far the target's own pass has walked the games it holds. Nor are BT's own player facts
  *   (`player_game_facts`, `player_facts_games` and `player_facts_sweep`, S233), following `venue_fields`' and
  *   `player_register_files`' precedent: the target's own cron rebuilds them from the games it holds. Nor are BT's results
-  *   by pitch type (`player_game_pitch_type_facts`, `game_pitch_type_totals`, `player_pitch_type_results` and
+ *   by pitch type (`player_game_pitch_type_facts`, `game_pitch_type_totals`, `player_pitch_type_results` and
  *   `player_pitch_type_aggregations`, S230), for the same reason: the target's cron extracts and totals them from the
  *   games it holds. Nor are BT's percentile rankings (`player_percentiles` and `player_percentile_rankings`, S237): the
  *   target's cron ranks them from its own facts. A game's mark of owed late asks

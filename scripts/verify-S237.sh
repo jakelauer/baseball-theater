@@ -144,9 +144,11 @@ else
 	grep -qE 'UPDATE player_percentile_rankings' <<<"$rank_fn" || bad 3 "the ranking's state row is not a compare-and-set UPDATE"
 	grep -qE '[0-9]\.[0-9]|\b2\.1\b|\b1\.25\b' <<<"$rank_fn" && bad 3 "the ranking statement writes a pool line itself rather than reading it from the table"
 fi
-# No TypeScript copy of the formula: no percent rank computed outside the statement in non-test code.
-grep -rnE '\(pool(Size)? - 1\)|/ \(count - 1\)' packages functions/src --include='*.ts' 2>/dev/null | grep -vE '\.test\.ts:' | grep -qv "$REPOS" \
-	&& bad 3 "a TypeScript copy of the percent-rank formula exists"
+# No TypeScript copy of the formula: no percent rank computed outside the statement in non-test code. Captured first,
+# then tested: a `grep -q` at the end of the pipe would close it at its first match, and under `pipefail` the writers'
+# SIGPIPE (141) would read as "no match" and pass broken code.
+copies="$(grep -rnE '\(pool(Size)? - 1\)|/ \(count - 1\)' packages functions/src --include='*.ts' 2>/dev/null | grep -vE '\.test\.ts:' | grep -vF "$REPOS:")"
+[ -n "$copies" ] && bad 3 "a TypeScript copy of the percent-rank formula exists: $(head -3 <<<"$copies" | tr '\n' ' ')"
 grep -qE 'class InMemoryPlayerPercentileRepository' "$MEM" || bad 3 "no InMemoryPlayerPercentileRepository"
 grep -qE 'class PostgresPlayerPercentileRepository' "$REPOS" || bad 3 "no PostgresPlayerPercentileRepository"
 grep -qE 'export interface PlayerPercentileRepository\b' "$PORTS/repositories.ts" || bad 3 "packages/ports has no PlayerPercentileRepository"
@@ -162,16 +164,18 @@ run_tagged 4 functions "S237 AC 3"
 story_own_diff S237 "$BASE" --name-only --diff-filter=A -- fixtures/ >"$TMP/fx" 2>/dev/null
 git ls-files --others --exclude-standard -- fixtures/ >>"$TMP/fx"
 grep -iqE 'savant|percentile|bat-track|exit-velocity|stats-season' "$TMP/fx" && bad 5 "S237 commits a Savant or MLB recording: $(grep -iE 'savant|percentile|bat-track|exit-velocity|stats-season' "$TMP/fx" | tr '\n' ' ')"
-story_own_diff S237 "$BASE" -- functions/src packages 2>/dev/null | grep -E '^\+' | grep -qiE 'baseballsavant|percentile-rankings\?|\.csv\b' \
-	&& bad 5 "S237 adds code that reads a Savant CSV or fetches from Savant"
-defs PERCENTILE_CLOSENESS_TOLERANCE | grep -qE 'export const PERCENTILE_CLOSENESS_TOLERANCE = [1-5];' || bad 5 "no PERCENTILE_CLOSENESS_TOLERANCE of at most 5 points"
+# Captured first, then tested (as check 3's copies): the story's diff is hundreds of KB, so a `grep -q` ending the pipe
+# would SIGPIPE its writers and pass a match found early.
+added="$(story_own_diff S237 "$BASE" -- functions/src packages 2>/dev/null | grep -E '^\+')"
+grep -qiE 'baseballsavant|percentile-rankings\?|\.csv\b' <<<"$added" && bad 5 "S237 adds code that reads a Savant CSV or fetches from Savant"
+grep -qE 'export const PERCENTILE_CLOSENESS_TOLERANCE = [1-5];' <<<"$(defs PERCENTILE_CLOSENESS_TOLERANCE)" || bad 5 "no PERCENTILE_CLOSENESS_TOLERANCE of at most 5 points"
 
 # --- Check 6: AC 5: cost, counted ---
 for c in PERCENTILE_RANK_MAX_ROWS_READ PERCENTILE_RANK_STATEMENTS_PER_RUN PERCENTILE_CHECK_MAX_ROWS_READ; do
-	defs "$c" | grep -qE "export const $c\b" || bad 6 "no named constant $c"
+	grep -qE "export const $c\b" <<<"$(defs "$c")" || bad 6 "no named constant $c"
 done
-defs PERCENTILE_RANK_STATEMENTS_PER_RUN | grep -qE '= 3;' || bad 6 "PERCENTILE_RANK_STATEMENTS_PER_RUN is not 3"
-defs PERCENTILE_CHECK_MAX_ROWS_READ | grep -qE '= 2 \+ 2;' || bad 6 "PERCENTILE_CHECK_MAX_ROWS_READ is not 2 + 2"
+grep -qE '= 3;' <<<"$(defs PERCENTILE_RANK_STATEMENTS_PER_RUN)" || bad 6 "PERCENTILE_RANK_STATEMENTS_PER_RUN is not 3"
+grep -qE '= 2 \+ 2;' <<<"$(defs PERCENTILE_CHECK_MAX_ROWS_READ)" || bad 6 "PERCENTILE_CHECK_MAX_ROWS_READ is not 2 + 2"
 grep -qE 'const [A-Z_]*TIMEOUT_MS = ' functions/src/services/player-percentiles.test.ts 2>/dev/null || bad 6 "the generated-database tests carry no named timeout constant"
 run_tagged 6 functions "S237 AC 5"
 run_tagged 6 functions "S237 AC 5: at 2,430 games"
@@ -206,12 +210,12 @@ run_tagged 7 functions "S237 AC 6"
 CLS=functions/src/services/data-classification.ts
 for k in InMemoryPlayerPercentileRepository PostgresPlayerPercentileRepository player_percentiles player_percentile_rankings; do
 	grep -qE "^\s*$k: \{" "$CLS" || bad 8 "$CLS does not label $k"
-	awk -v k="$k" '$0 ~ "^[[:space:]]*" k ": [{]" {f=1} f && /kind:/ {print; exit}' "$CLS" | grep -qF 'kind: "none"' || bad 8 "$CLS does not label $k kind \"none\""
+	grep -qF 'kind: "none"' <<<"$(awk -v k="$k" '$0 ~ "^[[:space:]]*" k ": [{]" {f=1} f && /kind:/ {print; exit}' "$CLS")" || bad 8 "$CLS does not label $k kind \"none\""
 done
 COPY=functions/src/services/baseball-copy.ts
 for t in player_percentiles player_percentile_rankings; do
 	grep -qE "^\s*$t: \"neverCopied\"," "$COPY" || bad 8 "COPY_RULES does not give $t neverCopied"
-	awk '/export const NEVER_COPIED_WHY/,/;$/' "$COPY" | grep -qF "$t" || bad 8 "NEVER_COPIED_WHY does not name $t"
+	grep -qF "$t" <<<"$(awk '/export const NEVER_COPIED_WHY/,/;$/' "$COPY")" || bad 8 "NEVER_COPIED_WHY does not name $t"
 	grep -qF "$t" functions/src/services/baseball-copy.test.ts || bad 8 "baseball-copy.test.ts does not list $t"
 done
 grep -qE 'seedPlayerPercentiles\(' functions/src/services/seed.ts || bad 8 "seed.ts does not rank (seedPlayerPercentiles)"

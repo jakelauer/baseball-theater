@@ -268,7 +268,7 @@ export interface PlayerPercentileResponse {
 	pool: string;
 	/** BT's value of the metric for the season (a percentage, an average or a maximum). */
 	value: number;
-	/** 1 to 100: the share of the pool ranked below the player, 0 shown as 1. */
+	/** 1 to 100: the share of the rest of the pool (every other player in it) ranked below the player, 0 shown as 1. */
 	percentile: number;
 	/** Always `"bt"`: BT ranks players itself, so a figure may differ slightly from Savant's. */
 	source: "bt";

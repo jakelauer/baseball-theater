@@ -39,6 +39,16 @@ describe("PERCENTILE_METRICS (S237 AC 1)", () =>
 		expect(percentileMetric("nope")).toBeUndefined();
 	});
 
+	it("S237 AC 1: a ratio metric's minimum counts its own divisor (at least 1), so the ranking statement never divides by zero", () =>
+	{
+		for (const metric of PERCENTILE_METRICS)
+		{
+			if (metric.value.kind !== "ratio") continue;
+			expect(metric.minimum.count, metric.id).toBe(metric.value.count);
+			expect(metric.minimum.atLeast, metric.id).toBeGreaterThanOrEqual(1);
+		}
+	});
+
 	it("S237 AC 1: lower is better for a batter's strikeout, whiff and chase rates and for every rate a pitcher allows", () =>
 	{
 		const lower = PERCENTILE_METRICS.filter((metric) => metric.direction === "lower").map((metric) => metric.id);

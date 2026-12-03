@@ -53,14 +53,22 @@ const migrated = migrate(db as Parameters<typeof migrate>[0], {
 	migrationsFolder: fileURLToPath(new URL("./migrations", import.meta.url)),
 });
 
-/** Every table the migrations create, emptied between cases. */
-const TABLES = ["schedule_days", "game_states", "schedule_months", "game_rechecks", "owed_edge_purges", "games", "game_projections", "replay_artifacts", "venue_fields", "identity_links", "entitlements", "users", "account_settings", "deletion_log", "player_ids", "player_register_files", "clip_engagement", "extras_repair", "player_game_facts", "player_facts_games", "player_facts_sweep", "player_percentiles", "player_percentile_rankings"];
+/** Every table the migrations create, emptied between cases (the test below holds the list to the migrated database). */
+const TABLES = ["schedule_days", "game_states", "schedule_months", "game_rechecks", "owed_edge_purges", "games", "game_projections", "replay_artifacts", "venue_fields", "identity_links", "entitlements", "tier_overrides", "users", "account_settings", "deletion_log", "player_ids", "player_register_files", "clip_engagement", "extras_repair", "player_game_facts", "player_facts_games", "player_facts_sweep", "player_game_pitch_type_facts", "game_pitch_type_totals", "player_pitch_type_results", "player_pitch_type_aggregations", "player_percentiles", "player_percentile_rankings"];
 
 /** Empties every table, after the migrations have run. */
 function emptied(): Promise<unknown>
 {
 	return migrated.then(() => db.execute(sql.raw(`TRUNCATE ${TABLES.join(", ")} RESTART IDENTITY CASCADE`)));
 }
+
+it("TABLES names every table the migrations create, so each case starts from empty tables", async () =>
+{
+	await migrated;
+	// drizzle's own journal lives in the `drizzle` schema, so `public` holds only the migrations' tables.
+	const { rows } = await db.execute(sql`SELECT tablename FROM pg_tables WHERE schemaname = 'public'`) as unknown as { rows: { tablename: string }[] };
+	expect(rows.map((row) => row.tablename).sort()).toEqual([...TABLES].sort());
+});
 
 /** `repo` with every method held until `ready` settles. */
 function gated<T extends object>(repo: T, ready: Promise<unknown>): T

@@ -17,7 +17,7 @@ describe("isBarrelByMlbRule (S237 AC 1a)", () =>
 		[100, 24, true], [100, 33, true],
 		[108, 15.9, false], [108, 16, true], [108, 41.5, true], [108, 41.6, false],
 		[116, 8, true], [116, 50, true],
-		[120, 7.9, false], [120, 50.1, false],
+		[120, 7.9, false], [120, 8, true], [120, 50, true], [120, 50.1, false],
 	];
 
 	it.each(CASES)("S237 AC 1a: %s mph at %s° is a barrel: %s", (speed, angle, barrel) =>

@@ -74,7 +74,11 @@ export type PercentileMetric = {
 	/** `higher`: a larger value ranks higher; `lower`: a smaller one does (a batter's strikeouts, a pitcher's walks allowed). */
 	direction: "higher" | "lower";
 	pool: PercentilePool;
-	/** The metric's own floor: a player ranks on it only with at least `atLeast` of `count` (BT's rule). */
+	/**
+	 * The metric's own floor: a player ranks on it only with at least `atLeast` of `count` (BT's rule). For a ratio,
+	 * `count` is the value's own divisor and `atLeast` at least 1, so the ranking statement never divides by zero
+	 * (`percentiles.test.ts` holds every entry to it).
+	 */
 	minimum: { count: PercentileFactField;
 		atLeast: number; };
 };

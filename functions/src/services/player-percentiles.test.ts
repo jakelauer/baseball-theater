@@ -1,6 +1,7 @@
 /**
  * S237: BT's own percentile rankings. The ranking statement on PGlite with the committed migration, on generated facts
- * (AC 2: ties, rounding, pools, an inverted metric, minimums, a traded player, races and a second ranking); the cron step
+ * (AC 2: ties, rounding, pools, an inverted metric, minimums, a traded player, which games count as team games, both
+ * qualified lines exactly with each side kept to its own pools, races and a second ranking); the cron step
  * on a fake clock through S233's real gate (AC 3); and the counted cost at a realistic season with the year before
  * stored at the same size (AC 5). The in-memory double never ranks (no TypeScript copy of the formula), so the ranking
  * runs on PGlite only; the repository contract holds both adapters to the rest.
@@ -10,7 +11,7 @@
  * CONFLICT` meeting a row another transaction changes waits for it, then re-reads its `WHERE` on the committed row).
  */
 import type { PlayerGameFacts } from "@bt/domain";
-import { PLAYER_FACTS_EXTRACTOR_VERSION } from "@bt/domain";
+import { PERCENTILE_METRICS, PLAYER_FACTS_EXTRACTOR_VERSION } from "@bt/domain";
 import type {
 	PlayerFactsRepository, PlayerPercentileRepository, PlayerPercentileRow,
 } from "@bt/ports";
@@ -114,10 +115,11 @@ function player(playerId: number, teamId: number, fields: Partial<PlayerGameFact
 	};
 }
 
-/** Extracts game `gamePk` of 2026 between `home` and `away` holding `facts`, at `at` (a final regular-season game unless `statusCode` says). */
+/** Extracts game `gamePk` of 2026 between `home` and `away` holding `facts`, at `at` (a final regular-season game unless `statusCode` or `gameType` says). */
 async function extract(playerFacts: PlayerFactsRepository, gamePk: number, home: number, away: number, facts: PlayerGameFacts[], at: number, options: {
 	version?: number;
 	statusCode?: string;
+	gameType?: string;
 	season?: number;
 } = {}): Promise<void>
 {
@@ -126,7 +128,7 @@ async function extract(playerFacts: PlayerFactsRepository, gamePk: number, home:
 		gamePk,
 		season,
 		officialDate: `${season}-07-0${gamePk % 9 + 1}`,
-		gameType: "R",
+		gameType: options.gameType ?? "R",
 		homeTeamId: home,
 		awayTeamId: away,
 		statusCode: options.statusCode ?? "F",
@@ -282,6 +284,72 @@ describe("the ranking statement on PGlite (S237 AC 2)", () =>
 		await rank(s.percentiles);
 		// 502 (7 plate appearances) qualifies only because the cancelled game isn't counted (4 games would ask 8.4).
 		expect(Object.keys(await ranked("batter_strikeout_rate"))).toEqual(["502", "503"]);
+	});
+
+	it("S237 AC 2: a team game is a regular-season game played to the end: one over O counts, a spring game doesn't", async () =>
+	{
+		const s = await stores();
+		// Two team games (F and O, both regular season; the spring game aside): the line is 2.1 × 2 = 4.2 plate appearances.
+		// Counting only F would ask 2.1 (1003 in); counting the spring game would ask 6.3 (no one).
+		await extract(s.playerFacts, 21, 1, 2, [player(1001, 1, {
+			plateAppearances: 5,
+			strikeouts: 1,
+		}), player(1002, 1, {
+			plateAppearances: 5,
+			strikeouts: 2,
+		}), player(1003, 1, {
+			plateAppearances: 3,
+		})], T0);
+		await extract(s.playerFacts, 22, 1, 2, [], T0, {
+			statusCode: "O",
+		});
+		await extract(s.playerFacts, 23, 1, 2, [], T0, {
+			gameType: "S",
+		});
+		await rank(s.percentiles);
+		expect(Object.keys(await ranked("batter_strikeout_rate"))).toEqual(["1001", "1002"]);
+	});
+
+	it("S237 AC 2: the qualified lines exactly: a batter at 2.1 and a pitcher at 1.25 per team game rank, one plate appearance under doesn't, and neither side enters the other's pool", async () =>
+	{
+		const s = await stores();
+		// Twenty team games: the lines are 2.1 × 20 = 42 and 1.25 × 20 = 25, both whole. Game 1 holds every player's season
+		// (a season is summed over games); games 2–20 hold no facts.
+		await extract(s.playerFacts, 1, 1, 2, [
+			player(901, 1, {
+				plateAppearances: 42,
+				strikeouts: 1,
+			}),
+			player(902, 1, {
+				plateAppearances: 50,
+				strikeouts: 2,
+			}),
+			player(903, 1, {
+				plateAppearances: 41,
+			}),
+			player(911, 1, {
+				plateAppearances: 25,
+				strikeouts: 5,
+			}, "pitcher"),
+			// Over the batters' line too, so a pitcher let into the batter pool would show there.
+			player(912, 1, {
+				plateAppearances: 42,
+				strikeouts: 12,
+			}, "pitcher"),
+			player(913, 1, {
+				plateAppearances: 24,
+			}, "pitcher"),
+		], T0);
+		for (let gamePk = 2; gamePk <= 20; gamePk++) await extract(s.playerFacts, gamePk, 1, 2, [], T0);
+		await rank(s.percentiles);
+		expect(await ranked("batter_strikeout_rate")).toEqual({
+			901: [2.380952, 100],
+			902: [4, 1],
+		});
+		expect(await ranked("pitcher_strikeout_rate")).toEqual({
+			911: [20, 1],
+			912: [28.571429, 100],
+		});
 	});
 
 	it("S237 AC 2: two ranking statements from one gate reading: the second writes nothing, its state row unchanged", async () =>
@@ -517,10 +585,13 @@ describe("cost, counted (S237 AC 5)", () =>
 	const TODAY = "2026-09-30";
 
 	/**
-	 * The timeout of each test here that builds a generated database (B874's pattern: one database a test). Measured with
-	 * the runner's four cores held busy (as the Deploy job's full run holds them): the realistic season's test took 3.4 s
-	 * and each idle size's 0.5 s, so 30 s is over three times the slowest, and above `functions`' 20 s default, which none
-	 * reached. Nothing here asserts on time.
+	 * The timeout of each test here that builds a generated database (B874's pattern: one database a test). Measured on an
+	 * 18-core development machine once the realistic season's batters qualified (S237's review, about twice the rows
+	 * stored): that test took 1.3 s alone, 1.6 to 2.1 s with every core held busy and 1.5 s in the `functions` unit's
+	 * full parallel coverage run; each idle size's 0.15 to 0.25 s. Before that change it took 3.4 s with a four-core
+	 * runner's cores held busy (as the Deploy job's full run holds them). 30 s stays over four times the slowest of these
+	 * even if that runner takes twice as long now, and above `functions`' 20 s default, which none reached. Nothing here
+	 * asserts on time.
 	 */
 	const GENERATED_TEST_TIMEOUT_MS = 30_000;
 
@@ -528,8 +599,11 @@ describe("cost, counted (S237 AC 5)", () =>
 	 * A generated database: `dates` dates up to today in 2026 and the same dates a year earlier in 2025 (13 and 14 games a
 	 * date alternately, S233 AC 6's shape: 2,430 games a season over 180 dates), every game final, regular season and
 	 * extracted, each between two of 30 teams (about 162 games a team). With `rowsPerGame` 30, each team's game holds 10 of its 35 batters and 5
-	 * of its 15 pitchers (1,500 players), their counts varied by player and game; with 2, one batter a side. The sweep
-	 * has finished a pass, then `ANALYZE`.
+	 * of its 15 pitchers (1,500 players), their counts varied by player and game; with 2, one batter a side. A batter is
+	 * in about 46 of his team's 162 games, so his 7 to 9 plate appearances and 12 to 14 tracked swings a game put about
+	 * two thirds of the batters over the qualified line (340.2) and about a third over the bat-tracking line (599.4), and
+	 * every metric's pool fills at the full size, with players on both sides of each line. The sweep has finished a pass,
+	 * then `ANALYZE`.
 	 */
 	async function generated(dates: number, rowsPerGame: 30 | 2): Promise<{ games: number;
 		factRows: number; }>
@@ -551,8 +625,9 @@ describe("cost, counted (S237 AC 5)", () =>
 		await run(sql.raw(`INSERT INTO player_game_facts (season, game_pk, player_id, role, team_id, plate_appearances, strikeouts, walks, batted_balls, launch_speed_sum,
 				launch_speed_max, hard_hit_balls, barrels, pitches, swings, whiffs, zone_pitches, out_of_zone_pitches, chases, tracked_swings, bat_speed_sum,
 				four_seam_pitches, four_seam_speed_sum, four_seam_spin_pitches, four_seam_spin_sum, curveball_spin_pitches, curveball_spin_sum, extension_pitches, extension_sum)
-			SELECT g.season, g.game_pk, p.id, p.role, t.team, 4 + p.id % 2, (g.game_pk + p.id) % 3, (g.game_pk + p.id) % 2, 2 + p.id % 2, (2 + p.id % 2) * (80 + p.id % 17),
-				90 + p.id % 23, p.id % 3, p.id % 2, 16 + p.id % 5, 8 + p.id % 3, (g.game_pk + p.id) % 4, 16, 7, (g.game_pk + p.id) % 3, 6, 6 * (65 + p.id % 13),
+			SELECT g.season, g.game_pk, p.id, p.role, t.team, CASE WHEN p.role = 'batter' THEN 7 + p.id % 3 ELSE 4 + p.id % 2 END, (g.game_pk + p.id) % 3, (g.game_pk + p.id) % 2,
+				2 + p.id % 2, (2 + p.id % 2) * (80 + p.id % 17),
+				90 + p.id % 23, p.id % 3, p.id % 2, 16 + p.id % 5, 14 + p.id % 3, (g.game_pk + p.id) % 4, 16, 7, (g.game_pk + p.id) % 3, 12 + p.id % 3, (12 + p.id % 3) * (65 + p.id % 13),
 				4 + p.id % 3, (4 + p.id % 3) * (90 + p.id % 9), 4, 4 * (2200 + p.id % 300), 2, 2 * (2500 + p.id % 200), 16, 16 * (6 + (p.id % 10) / 10.0)
 			FROM gen_games g, LATERAL (VALUES (g.home), (g.away)) t(team),
 				LATERAL (SELECT t.team * 100 + (g.game_pk * 3 + b) % 35 AS id, 'batter' AS role FROM generate_series(0, ${batters - 1}) b
@@ -607,6 +682,8 @@ describe("cost, counted (S237 AC 5)", () =>
 			read: null,
 		})).written).toBe(true);
 		const stored = await count("SELECT count(*)::integer AS n FROM player_percentiles WHERE season = 2026");
+		// Every metric's pool filled (qualified batters and bat speed among them), so the measured cost covers them all.
+		expect(await count("SELECT count(DISTINCT metric)::integer AS n FROM player_percentiles WHERE season = 2026")).toBe(PERCENTILE_METRICS.length);
 		expect(await count("SELECT count(*)::integer AS n FROM player_percentiles WHERE season = 2025")).toBeGreaterThan(0);
 		expect(stored).toBeGreaterThan(0);
 		await run(sql`UPDATE player_facts_games SET extracted_at = ${iso(NOW.getTime() + HOUR)} WHERE game_pk = 26000101`);
@@ -672,7 +749,13 @@ describe("cost, counted (S237 AC 5)", () =>
 			expect(gate).toBeLessThanOrEqual(FACTS_BATCH_GATE_MAX_ROWS_READ);
 			expect(check + gate).toBeLessThanOrEqual(PERCENTILE_CHECK_MAX_ROWS_READ + FACTS_BATCH_GATE_MAX_ROWS_READ);
 			idleReads.set(dates, check + gate);
-			if (dates === 360 && idleReads.has(180)) expect(check + gate, "the same rows at 4,860 games as at 2,430").toBe(idleReads.get(180));
+			// The 2,430 test runs first in this file; a 4,860 run without its reading fails rather than skipping the comparison
+			// (so this test run alone by name fails).
+			if (dates === 360)
+			{
+				expect(idleReads.get(180), "the 2,430-game test ran first and recorded its reads").toBeDefined();
+				expect(check + gate, "the same rows at 4,860 games as at 2,430").toBe(idleReads.get(180));
+			}
 		}, GENERATED_TEST_TIMEOUT_MS);
 	}
 });
