@@ -7,6 +7,7 @@ import sys, os, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
 import numpy as np, pandas as pd
 import pitches
+from pa_baseline import pa_with_baseline
 from harness import prior_cum, window_before_day, ols, decile_gap, slope_boot, bh
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results")
@@ -24,29 +25,8 @@ P["key"] = np.where(P.cls == "inplay", "ip_" + P.event.fillna("x"), P.cls.fillna
 P = P.merge(T, on=["balls", "strikes", "key"], how="left").sort_values("o").reset_index(drop=True)
 P["rv"] = P.rv.fillna(0.0)
 
-pa = P[P.is_pa].copy()
-# ---- baseline, as in Part A ----
-lg = pa.groupby("season").woba.mean(); pa["lg"] = pa.season.map(lg.shift(1))
-def skill(key):
-    s, n = prior_cum(pa, [key, "season"], "woba")
-    tot = pa.groupby([key, "season"]).woba.agg(["sum", "count"]).reset_index(); tot["season"] += 1
-    m = pa[[key, "season"]].merge(tot, on=[key, "season"], how="left").fillna(0.0)
-    return lambda K: (s + .6 * m["sum"].to_numpy() + K * pa.lg.to_numpy()) / (n + .6 * m["count"].to_numpy() + K)
-bsk, psk = skill("batter"), skill("pitcher")
+pa, bmeta = pa_with_baseline(P); bK, pK, beta = bmeta["bK"], bmeta["pK"], np.array(bmeta["beta"])
 fit = (pa.season == 2024).to_numpy(); val = (pa.season == 2025).to_numpy(); conf = (pa.season == 2026).to_numpy()
-y = pa.woba.to_numpy(); cell = ((pa.stand == "L") * 2 + (pa.p_throws == "L")).to_numpy()
-def design(bK, pK):
-    l = pa.lg.to_numpy()
-    return np.column_stack([np.ones(len(pa)), bsk(bK) - l, psk(pK) - l, cell == 1, cell == 2, cell == 3, pa.bat_home.to_numpy()]).astype(float)
-best = None
-for bK in (100, 200, 300, 500):
-    for pK in (100, 200, 300, 500):
-        X = design(bK, pK); b = ols(X[fit], y[fit]); m = np.mean((y[fit] - X[fit] @ b) ** 2)
-        if best is None or m < best[0]: best = (m, bK, pK, b)
-_, bK, pK, beta = best
-# 2026's league level is unknown before the season: use last season's mean, as a live product would.
-pa["base"] = design(bK, pK) @ beta + (pa.lg.to_numpy() - lg[2023])
-pa["r"] = y - pa.base; pa.loc[pa.season == 2023, "r"] = 0.0
 r = pa.r.to_numpy(); days = pa.date.to_numpy()
 print("baseline", bK, pK, np.round(beta, 3), {s: round(float(np.mean(r[(pa.season == s).to_numpy()] ** 2)), 5) for s in seasons[1:]},
       {s: round(float(np.mean(r[(pa.season == s).to_numpy()])), 4) for s in seasons[1:]}, flush=True)
