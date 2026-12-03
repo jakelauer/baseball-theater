@@ -5,12 +5,17 @@
 # the earlier-season notice's words and place, and Hide Scores for an earlier season's totals), then draws a game-rooms
 # amendment headed "(S231)" (AC 2) whose callout is one Figma component placed on A9's and A10's components (AC 3),
 # ratified in the owner's words (AC 4). A design story writes no code.
-# Frame names are the grader's reading (AC 2 names none): `<room>-pitchtype-<state>-<width>.png`, <room> one of
-# live, plays, box (the surfaces AC 1 may choose), <state> `callout` (a trigger fires), `none` (the same moment, no
-# trigger), `hidden` (Hide Scores on) and `earlier` (an earlier season's game, under the notice). The rooms drawn are
-# read from the amendment's frames until the owner answers; then this grader is updated before the shipping commit
-# (CLAUDE.md, rule 7) to pin the chosen rooms, the owner's literal answer, the notice's words and the Hide Scores rule
-# for an earlier season's totals (AC 2), and the go-ahead's literal words (AC 4).
+# Frame names are the grader's reading (AC 2 names none): `<room>-pitchtype-<state>-<width>.png`, <room> live or
+# plays, <state> `callout` (a callout clears the bar), `none` (the same moment, none clears it), `hidden` (Hide Scores
+# on) and `earlier` (an earlier season's game, under the notice).
+# The owner answered AC 1 on 2026-12-03 (S231's **Owner answer:** lines (a)-(c)): his words by feel ("I don't want the
+# same message every time"), "Rules first, LLM later (Recommended)" (a notability score with a rising bar, varied
+# wording never repeated in a game, no fixed timing) and "Show them" (an earlier season's callouts under Hide Scores).
+# So, updated before the shipping commit (CLAUDE.md, rule 7), check 1 pins those words, check 2 pins the rooms (Live
+# and Plays, no Box), the score, bar and wording rules, the 25 PA floor, the notice's words and Hide Scores' answer, and
+# check 3 proves a shared component's reach by S231's own before/after exports, as reworded AC 3 says (LOOP §7
+# checklist item 41), not by a 0-pixel match with a sealed PNG. The go-ahead's literal words (AC 4) are pinned once the
+# owner ratifies.
 # Contract: frame note 00, "Verify-script contract". No network. No writes outside /tmp. Does its own checking (never
 # `pnpm verify`). Every match reads a here-string or a file (`grep -q … <<<"$x"`), never `… | grep -q`: under pipefail an
 # early-exiting grep -q gives the writer SIGPIPE, so a present match could report as missing.
@@ -21,9 +26,9 @@ cd "$(dirname "$0")/.."
 # shellcheck source=lib/checks.sh
 source "$(dirname "$0")/lib/checks.sh"
 
-check 1 "AC 1: S231's text carries an **Owner answer:** line that quotes the question asked and the owner's words (*\"…\"*), and settles the surfaces (Live, Plays, Box or a player view), the triggers, the repeat limit, the sample floor (PA), the earlier-season notice and Hide Scores"
-check 2 "AC 2: a game-rooms amendment A<N>.md headed '(S231)', N above every amendment number at S231's base, draws for each chosen room <room>-pitchtype-callout and -none at mobile, medium and desktop and -hidden and -earlier at mobile at least, each exported and listed with its width (and every own frame listed); its ## Rules give the triggers, the repeat limit, the sample floor, the S230 fields each callout shows, how each number is written (.211, 24%), the current season's numbers from before the game, the earlier-season notice (full-season only) and Hide Scores (A3, and A8 for the Box room); a Box room drawing is S207's build as its base (A8, the pitching table)"
-check 3 "AC 3: ## Components names the callout as one component (or a component set whose variants cover its kinds) placed as instances, the frames drawn on A9's play-row, pitch-view and pitch-accordion-row with A10's 'Savant video' property, BT's Figma file and its section's node, says the live file is never evidence of what is ratified, and, if it edits a shared component, lists every frame placing it (A10's twelve plays-savant-* frames among them) with the 0-pixel re-export proof"
+check 1 "AC 1: S231's text carries **Owner answer:** lines (a)-(c), each quoting its question and the owner's 2026-12-03 words (*\"…\"*): (a) his answer by feel, (b) \"Rules first, LLM later (Recommended)\", (c) \"Show them\""
+check 2 "AC 2: a game-rooms amendment A<N>.md headed '(S231)', N above every amendment number at S231's base, draws Live and Plays (no Box) as <room>-pitchtype-callout and -none at mobile, medium and desktop and -hidden and -earlier at mobile at least, each exported and listed with its width (and every own frame listed); its ## Rules give the notability score, the bar (rises after a callout, falls back, resets each game), the wording (a template set, never the same phrasing twice in a game), the 25 PA floor, the S230 fields each callout shows, how each number is written (.211, 24%), the current season's numbers from before the game, the earlier-season notice in its chosen words (full-season only) and Hide Scores (A3; an earlier season's callouts still show)"
+check 3 "AC 3: ## Components names the callout as one component (or a component set whose variants cover its kinds) placed as instances, the frames drawn on A9's play-row, pitch-view and pitch-accordion-row with A10's 'Savant video' property, BT's Figma file and its section's node, says the live file is never evidence of what is ratified, and, if it edits a shared component, lists every frame placing it (A10's twelve plays-savant-* frames among them) and proves the reach by the same frames' exports before and after its own edit, byte-identical, each as a '<node id> <SHA-256>' line"
 check 4 "AC 4: the amendment's ## Ratification has 'Ratified by:', 'Date: YYYY-MM-DD' and a quoted 'Go-ahead: \"…\"' line, it no longer calls itself a draft, every open question is answered in quotes, and its ## Manifest hashes exactly its own PNGs"
 check 5 "AC 5: S231's snapshot records Status done (story_snapshot_status)"
 check 6 "no sealed game-rooms file changed: RATIFIED.md, DESIGN.md and the PNGs RATIFIED.md seals, the other amendments and the PNGs their manifests seal"
@@ -66,21 +71,28 @@ RD="docs/v3/visual/game-rooms/amendments"
 # The amendment in $RD headed "(S231)", or nothing.
 AR=$(grep -lE '^# A[0-9]+ .*\(S231\)$' "$RD"/A[0-9]*.md 2>/dev/null | head -1)
 
-# --- Check 1: AC 1's owner answer --------------------------------------------------------------------
+# --- Check 1: AC 1's owner answers ------------------------------------------------------------------
 node scripts/backlog-vault/text-records.ts newest S231 >"$TMP/story.md" 2>/dev/null || bad 1 "no text record for S231"
-ans=$(grep -E '^\*\*Owner answer:\*\*' "$TMP/story.md")
-if [ -z "$ans" ]; then
-	bad 1 "no '**Owner answer:**' line in S231's text"
-else
-	grep -qE '\*"[^"]+"\*' <<<"$ans" || bad 1 "the Owner answer quotes no owner words (*\"…\"*)"
-	grep -qiE 'asked' <<<"$ans" && grep -qE '\?' <<<"$ans" || bad 1 "the Owner answer does not quote the question asked"
-	grep -qiE 'Live|Plays|Box|player view' <<<"$ans" || bad 1 "the Owner answer does not name a surface (Live, Plays, Box or a player view)"
-	grep -qiE 'trigger|put-?away|strikeout|first time|best|worst' <<<"$ans" || bad 1 "the Owner answer does not settle what makes a callout appear"
-	grep -qiE 'once|repeat|per batter|per game|per pitch type' <<<"$ans" || bad 1 "the Owner answer does not settle how often a callout may repeat"
-	grep -qE '[0-9]+ ?PA|plate appearances' <<<"$ans" || bad 1 "the Owner answer does not settle the sample floor (PA)"
-	grep -qiE 'notice|iffy' <<<"$ans" || bad 1 "the Owner answer does not settle the earlier-season notice"
-	grep -qiE 'Hide Scores' <<<"$ans" || bad 1 "the Owner answer does not settle what Hide Scores does to an earlier season's totals"
-fi
+grep -E '^\*\*Owner answer:\*\*' "$TMP/story.md" >"$TMP/answers.txt"
+for p in a b c; do
+	line=$(grep -E "^\*\*Owner answer:\*\* \($p\) " "$TMP/answers.txt" | head -1)
+	if [ -z "$line" ]; then
+		bad 1 "no '**Owner answer:** ($p) …' line"
+		continue
+	fi
+	grep -qE '\*"[^"]+"\*' <<<"$line" || bad 1 "the ($p) answer quotes no owner words (*\"…\"*)"
+	grep -qE 'sked "[^"]+\?"' <<<"$line" || bad 1 "the ($p) answer does not quote the question asked"
+done
+# The owner's literal words (2026-12-03), each on its own decision's line.
+pin() {
+	grep -qF "*\"$2\"*" <<<"$(grep -E "^\*\*Owner answer:\*\* \($1\) " "$TMP/answers.txt")" || bad 1 "the ($1) answer does not quote the owner's \"$2\""
+}
+pin a "I'm not sure… it's hard to give you specific guidelines about what I want because it's by feel. I don't want the same message every time. I don't want it to feel spammy and verbose, like if there's a fancy note every single play it'll never be interesting. If it's always the same note it'll feel repetitive. But if it's randomly delayed so it happens every X plays regardless of what happens in the play, it'll feel contrived. Honestly if it requires an LLM to decided what's worth showing and when, I would save to know the probable cost"
+pin b "Rules first, LLM later (Recommended)"
+pin c "Show them"
+grep -qF "Where should a pitch type's season results show, and what makes one appear?" <<<"$(grep -E '^\*\*Owner answer:\*\* \(a\) ' "$TMP/answers.txt")" || bad 1 "the (a) answer does not quote its question word for word"
+grep -qF "how should BT decide what's worth showing and when?" <<<"$(grep -E '^\*\*Owner answer:\*\* \(b\) ' "$TMP/answers.txt")" || bad 1 "the (b) answer does not quote its question word for word"
+grep -qF "With Hide Scores on, should a game from an earlier season show these callouts?" <<<"$(grep -E '^\*\*Owner answer:\*\* \(c\) ' "$TMP/answers.txt")" || bad 1 "the (c) answer does not quote its question word for word"
 
 # --- Check 2: the amendment, its frames and rules ------------------------------------------------------
 ROOMS=""
@@ -103,7 +115,8 @@ else
 	for r in live plays box; do
 		grep -qF "\`$r-pitchtype-" <<<"$fr" && ROOMS="$ROOMS $r"
 	done
-	[ -n "$ROOMS" ] || bad 2 "## Frames draws no room (no <live|plays|box>-pitchtype-* frame)"
+	# The rooms AC 1 settled: Live's matchup and an opened play in Plays, no Box room (2026-12-03).
+	[ "$ROOMS" = " live plays" ] || bad 2 "## Frames draws rooms '${ROOMS# }', not Live and Plays only"
 	for r in $ROOMS; do
 		for s in callout none; do
 			for w in mobile medium desktop; do
@@ -121,11 +134,18 @@ else
 	for f in $(own_frames "$RD" "$AR"); do
 		grep -qF "\`$f\`" <<<"$fr" || bad 2 "$f is not listed in ## Frames"
 	done
-	for l in Triggers Repeat "Sample floor" Fields Numbers "Before the game" "Earlier seasons" "Hide Scores"; do
+	for l in "Notability score" "The bar" Wording "Sample floor" Fields Numbers "Before the game" "Earlier seasons" "Hide Scores"; do
 		[ -n "$(rule "$AR" "$l")" ] || bad 2 "## Rules has no '- **$l:**' bullet"
 	done
-	grep -qiE 'once|per batter|per game|per pitch type' <<<"$(rule "$AR" Repeat)" || bad 2 "Repeat: does not give a repeat limit a test can check"
-	grep -qE '[0-9]+ ?PA' <<<"$(rule "$AR" "Sample floor")" || bad 2 "Sample floor: does not give a floor in PA"
+	ns=$(rule "$AR" "Notability score")
+	grep -qiE 'put-?away' <<<"$ns" && grep -qiE 'best|worst' <<<"$ns" || bad 2 "Notability score: does not score the put-away pitch and the batter's best or worst pitch type"
+	grep -qiE 'LLM' <<<"$ns" || bad 2 "Notability score: does not say an LLM picker can replace the scorer later (option (b))"
+	br=$(rule "$AR" "The bar")
+	grep -qiE 'rises' <<<"$br" && grep -qiE 'falls' <<<"$br" && grep -qiE 'reset' <<<"$br" || bad 2 "The bar: does not say how it rises after a callout, falls back and resets"
+	grep -qiE 'no fixed|never (on )?a (fixed|timer)|not on a (fixed|timer)' <<<"$br" || bad 2 "The bar: does not say a callout never comes on a fixed timing"
+	wd=$(rule "$AR" Wording)
+	grep -qiE 'template' <<<"$wd" && grep -qiE 'never the same phrasing twice in a game' <<<"$wd" || bad 2 "Wording: does not give a template set, never the same phrasing twice in a game"
+	grep -qE '\b25 PA\b' <<<"$(rule "$AR" "Sample floor")" || bad 2 "Sample floor: does not set 25 PA"
 	fd=$(rule "$AR" Fields)
 	grep -qE 'battingAverage|slugging|whiffRate|strikeoutRate|putAwayRate|hardHitRate|usage' <<<"$fd" || bad 2 "Fields: names none of S230's rates (PitchTypeRates)"
 	grep -qE 'plateAppearances' <<<"$fd" || bad 2 "Fields: does not name the count the floor reads (plateAppearances)"
@@ -135,17 +155,12 @@ else
 	grep -qF 'before-game' <<<"$bg" && grep -qiE 'none of|never' <<<"$bg" || bad 2 "Before the game: does not say a current-season callout's numbers (before-game) include none of the game's result"
 	es=$(rule "$AR" "Earlier seasons")
 	grep -qF 'full-season' <<<"$es" && grep -qiE 'notice' <<<"$es" && grep -qiE 'only' <<<"$es" || bad 2 "Earlier seasons: does not say the notice shows for full-season answers only"
+	# The notice's words as AC 1 settled them.
+	grep -qF '"{season} stats are full-season totals, so certain stats may be iffy."' <<<"$es" || bad 2 "Earlier seasons: does not give the notice's words, \"{season} stats are full-season totals, so certain stats may be iffy.\""
 	hs=$(rule "$AR" "Hide Scores")
 	grep -qF 'A3' <<<"$hs" || bad 2 "Hide Scores: does not say how game-rooms A3's Hide Scores applies"
 	grep -qiE 'put-?away|strikeout' <<<"$hs" || bad 2 "Hide Scores: does not say what happens to a callout that reveals a result (a strikeout's put-away pitch)"
-	grep -qiE 'full-season|earlier season' <<<"$hs" || bad 2 "Hide Scores: does not say what happens to an earlier season's full totals"
-	if [[ " $ROOMS " == *" box "* ]]; then
-		grep -qF 'A8' <<<"$hs" || bad 2 "Hide Scores: draws the Box room but does not say how A8 applies"
-		bx=$(rule "$AR" "Box room")
-		[ -n "$bx" ] || bad 2 "## Rules has no '- **Box room:**' bullet though it draws the Box room"
-		grep -qF 'S207' <<<"$bx" && grep -qF 'A8' <<<"$bx" && grep -qiE 'pitching table' <<<"$bx" ||
-			bad 2 "Box room: does not draw S207's build (the pitching table) as its base, A8 recording no ratified frame of it"
-	fi
+	grep -qiE 'full-season|earlier season' <<<"$hs" && grep -qF '*"Show them"*' <<<"$hs" || bad 2 "Hide Scores: does not say an earlier season's callouts still show, quoting the owner's *\"Show them\"*"
 fi
 
 # --- Check 3: components ---------------------------------------------------------------------------------
@@ -171,7 +186,10 @@ else
 				grep -qF "plays-savant-$s-$w" <<<"$cs" || bad 3 "## Components edits a shared component but does not list A10's plays-savant-$s-$w"
 			done
 		done
-		grep -qiE '0 pixels' <<<"$cs" || bad 3 "## Components edits a shared component but gives no 0-pixel re-export proof of its reach"
+		# Reach by S231's own before/after exports (AC 3 as reworded; LOOP §7 checklist item 41), never a sealed-PNG match.
+		grep -qiE 'before' <<<"$cs" && grep -qiE 'after' <<<"$cs" && grep -qiE 'byte-identical' <<<"$cs" ||
+			bad 3 "## Components edits a shared component but gives no before/after byte-identical proof of its reach"
+		grep -qE '[0-9]+:[0-9]+ [0-9a-f]{64}' <<<"$cs" || bad 3 "## Components gives no '<node id> <SHA-256>' line for the frames it proves"
 	fi
 fi
 
