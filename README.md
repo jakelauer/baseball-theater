@@ -94,7 +94,22 @@ pnpm mlb:backfill --from 2024-03-20 --to 2024-11-02      # any range, both dates
   day. Days with games not yet settled (today's, say) are checked again on every run. Each extra source's
   failure streaks and give-up dates are kept in `.backfill/<host>--<database>.json` (git-ignored), so a resumed
   run doesn't re-probe a source it gave up, and a different database starts fresh. To ask a given-up source again
-  (or if the command says the file is unreadable), delete that file: every source's streak starts over.
+  (or if the command says the file is unreadable), delete that file: every source's streak starts over (and the days a
+  `--remap` run has finished are forgotten, so the next one fetches its whole range again).
+- **Re-mapping stored games (`--remap`).** A game already stored as final is otherwise never asked again, so a
+  change to how BT reads MLB's feed (S292: the pitch clock's automatic balls and strikes) never reaches it. With
+  `--remap` (`pnpm mlb:backfill --remap --from 2025-01-01`), each final game already stored in the range is fetched
+  again: its live feed only, one request per game at the same pace, with no schedule request for a stored, settled
+  day and no videos, play metrics, GraphQL content, uniforms, rule settings or player of the game asked.
+  A `--remap` write keeps the stored extras as they are (highlights and recap, play metrics, video links, uniforms,
+  rule settings, player of the game, Savant figures) and replaces only what the feed maps, through the same version-guarded write, so a
+  game the feed maps as before is not rewritten, and one that changes gets a new version (and its stored facts are
+  extracted again). The days a re-map has finished are kept in the resume file under the re-map's version, so a
+  stopped re-map run resumes at the first day not re-mapped, and running it again asks MLB nothing; a game whose feed
+  fails keeps what is stored and its day is re-mapped on the next run. So does a game whose feed is not final, or has no
+  plays where the stored game has some (the reason is logged): it is fetched again on every run, with the rest of its
+  day's stored games, one request each. Over the two seasons the app keeps (about
+  4,900 games) that is about an hour and a half.
 - **Which database.** It writes the database `BT_DATABASE_URL` names, else the local Docker Postgres (as
   `pnpm db:seed` does), and migrates it first. It refuses production: any host that isn't local is refused
   unless `NEON_API_KEY` and `NEON_PROJECT_ID` show it is a Neon branch other than the default (production)

@@ -408,6 +408,8 @@ export interface components {
             };
             /** @description The runs that scored during the at-bat rather than on its result (S266), in their order within it; absent (never `[]`) when there were none, and on games stored before S266 until they are ingested again. */
             actions?: components["schemas"]["AtBatAction"][];
+            /** @description The at-bat's automatic balls and strikes (S292;  {@link  AutomaticCall } ), in MLB's order; absent (never `[]`) when there were none, so a game with none hashes as before, and on games stored before S292 until they are fetched again (the backfill's `--remap`), whose pitches are counted from pitches alone until then. */
+            automaticCalls?: components["schemas"]["AutomaticCall"][];
             /** @description The challenge made during the at-bat (S95); absent when there was none, and on older recordings. */
             challenge?: components["schemas"]["AtBatChallenge"];
             count: {
@@ -491,6 +493,28 @@ export interface components {
             leadChange: boolean;
             scoring: boolean;
             strikeout: boolean;
+        };
+        /** @description A ball or strike MLB called without a pitch (S292): the pitch clock's and the batter timeout's automatic calls, sent as a play event between the pitches (`type: "no_pitch"`, `isPitch: false`) with its call (`details.isStrike` or `details.isBall`) and the count after it. MLB's automatic strikes (`A`, `AB`, `AC`) and balls (`V`, `VB`, `VC`, `VP`, `VS`) all carry one of the two flags; a `no_pitch` event with neither (`N`, "No Pitch") is not one. Which events count is decided once, by `isAutomaticCall` in `functions/src/mappers/live.ts`. Kept so each pitch is counted at the count in force when it was thrown (`twoStrikePitches` in `pitch-type-facts.ts`; owner, 2026-12-01: "All pitches should be counted as thrown at the count that is actually active at the time in the game."). */
+        AutomaticCall: {
+            /** @description MLB's call code (`AB`, `VP`, …), or "" when it sent none. */
+            call: string;
+            /** @description The count after the call, as MLB reports it. */
+            count: {
+                balls: number;
+                outs: number;
+                strikes: number;
+            };
+            /** @description MLB's words for the call (`Automatic Strike - Batter Timeout Violation`), or "" when it sent none. */
+            description: string;
+            /** @description The event's place among the at-bat's play events (MLB's `index`), pitches included. */
+            index: number;
+            /**
+             * @description Whether MLB called a ball or a strike.
+             * @enum {string}
+             */
+            kind: "ball" | "strike";
+            /** @description How many of the at-bat's pitches came before it. A stored pitch carries no MLB `index` (adding one would change every stored game's hash), so this is what places the call among `pitches` in MLB's order. */
+            pitchesBefore: number;
         };
         /** @description One batter's line in the box score (S2; the ratified Box frames' columns). */
         BoxscoreBatter: {
