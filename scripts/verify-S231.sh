@@ -5,9 +5,10 @@
 # the earlier-season notice's words and place, and Hide Scores for an earlier season's totals), then draws a game-rooms
 # amendment headed "(S231)" (AC 2) whose callout is one Figma component placed on A9's and A10's components (AC 3),
 # ratified in the owner's words (AC 4). A design story writes no code.
-# Frame names are the grader's reading (AC 2 names none): `<room>-pitchtype-<state>-<width>.png`, <room> live or
-# plays, <state> `callout` (a callout clears the bar), `none` (the same moment, none clears it), `hidden` (Hide Scores
-# on) and `earlier` (an earlier season's game, under the notice).
+# Frame names are the grader's reading (AC 2 names none): `<room>-callout-<state>-<width>.png`, <room> live or plays,
+# <state> `shown` (a callout fires), `none` (the same moment, none fires), `hidden` (Hide Scores on) and `earlier` (an
+# earlier season's game under the notice, Plays only), plus `live-callout-streak`, `live-callout-history` and
+# `plays-callout-split` at mobile; the first draft's `<room>-pitchtype-<state>` names are superseded (see below).
 # The owner answered AC 1 on 2026-12-03 (S231's **Owner answer:** lines (a)-(c)): his words by feel ("I don't want the
 # same message every time"), "Rules first, LLM later (Recommended)" (a notability score with a rising bar, varied
 # wording never repeated in a game, no fixed timing) and "Show them" (an earlier season's callouts under Hide Scores).
@@ -41,7 +42,7 @@ cd "$(dirname "$0")/.."
 source "$(dirname "$0")/lib/checks.sh"
 
 check 1 "AC 1: S231's text carries **Owner answer:** lines (a)-(i) quoting the owner's 2026-12-03 words (*\"…\"*), (a)-(c) and (f)-(g) each with its question: (a) his answer by feel, (b) \"Rules first, LLM later (Recommended)\", (c) \"Show them\", (d) \"Plays only (Recommended)\", (e) the real-data ask, (f) once or twice per inning, (g) the triggers and mapping, (h) \"Haiku 5.5 (Recommended)\", (i) \"Yes, broaden the kinds (Recommended)\""
-check 2 "AC 2: a game-rooms amendment A<N>.md headed '(S231)', N above every amendment number at S231's base, draws Live and Plays (no Box) as <room>-callout-shown and -none at mobile, medium and desktop, <room>-callout-hidden at mobile, plays-callout-earlier at mobile (Plays only, answer (d)) and a frame per new kind (live-callout-streak, live-callout-history, plays-callout-split at mobile), each exported and listed with its width (and every own frame listed); its ## Rules give the triggers (the owner's words), the call, the mapping (factId, situation, priority, sentence; schema-checked), situations that read no score, the budget (the owner's \"once or twice per inning\", one per plate appearance, never the same fact twice), the order, variety across kinds, the wording (BT fills numbers; a template set; never the same phrasing twice in a game), the same answer everywhere (a pure function; Plays once per finished game), the rules-only fallback, the cost (Claude Haiku 5.5, per game and per season), the kinds (streak, batter-vs-pitcher, situational split from later stories), the 25 PA floor, the S230 fields, how numbers are written (.211, 24%), before-game numbers, the earlier-season notice in its words (full-season, Plays only) and Hide Scores (A3; *\"Show them\"*)"
+check 2 "AC 2: a game-rooms amendment A<N>.md headed '(S231)', N above every amendment number at S231's base, draws Live and Plays (no Box) as <room>-callout-shown and -none at mobile, medium and desktop, <room>-callout-hidden at mobile, plays-callout-earlier at mobile (Plays only, answer (d)) and a frame per new kind (live-callout-streak, live-callout-history, plays-callout-split at mobile), each exported and listed with its width (and every own frame listed); its ## Rules give the triggers (the owner's words), the call (the context, the players in scope, the candidate facts, the situation vocabulary, the budget), the mapping (factId, situation, priority, sentence; schema-checked), situations that read no score, the budget (the owner's \"once or twice per inning\", one per plate appearance, never the same fact twice), the order, variety across kinds, the wording (BT fills numbers; a template set; never the same phrasing twice in a game), the same answer everywhere (a pure function; Plays once per finished game), the rules-only fallback, the cost (Claude Haiku 5.5, calls and tokens a game, per game and per season), the kinds (streak, batter-vs-pitcher, situational split from later stories), the 25 PA floor, the S230 fields, how numbers are written (.211, 24%), before-game numbers, the earlier-season notice in its words (full-season, Plays only) and Hide Scores (A3; *\"Show them\"*)"
 check 3 "AC 3: ## Components names the callout as one component (or a component set whose variants cover its kinds) placed as instances with a variant per kind (Put-away, Versus type, Streak, Batter vs pitcher, Situational split, Season notice), the frames drawn on A9's play-row, pitch-view and pitch-accordion-row with A10's 'Savant video' property, BT's Figma file and its section's node, says the live file is never evidence of what is ratified, and, if it edits a shared component, lists every frame placing it (A10's twelve plays-savant-* frames among them) and proves the reach by the same frames' exports before and after its own edit, byte-identical: a '<node id> <SHA-256>  <frame>  <page>' line each, and per page a digest row (before equal to after) whose frame count and digest the lines reproduce"
 check 4 "AC 4: the amendment's ## Ratification has 'Ratified by:', 'Date: YYYY-MM-DD' and a quoted 'Go-ahead: \"…\"' line, it no longer calls itself a draft, every open question is answered in quotes, and its ## Manifest hashes exactly its own PNGs"
 check 5 "AC 5: S231's snapshot records Status done (story_snapshot_status)"
@@ -170,6 +171,9 @@ else
 	grep -qiE 'game start' <<<"$tr" && grep -qiE 'enters' <<<"$tr" && grep -qiE '(3rd|third) inning' <<<"$tr" && grep -qiE 'once per finished game' <<<"$tr" || bad 2 "Triggers: does not give Live's game start, a player entering and every third inning, and Plays' once per finished game"
 	tc=$(rule "$AR" "The call")
 	grep -qiE 'context' <<<"$tc" && grep -qiE 'candidate facts' <<<"$tc" && grep -qiE 'budget' <<<"$tc" && grep -qiE 'already (mapped|shown)' <<<"$tc" || bad 2 "The call: does not say it receives the context, the candidate facts, what is already mapped or shown and the budget"
+	# AC 2 names these too (S231's fix round 1, pre-PR item 9): "the players in scope" and "the situation vocabulary".
+	grep -qiE 'players in scope' <<<"$tc" || bad 2 "The call: does not say it receives the players in scope"
+	grep -qiE 'vocabulary' <<<"$tc" || bad 2 "The call: does not say it receives the situation vocabulary"
 	tm=$(rule "$AR" "The mapping")
 	for k in factId situation priority sentence; do grep -qF "\`$k\`" <<<"$tm" || bad 2 "The mapping: does not name the field \`$k\`"; done
 	grep -qiE 'schema' <<<"$tm" || bad 2 "The mapping: does not say the output is schema-checked"
@@ -189,6 +193,9 @@ else
 	co=$(rule "$AR" Cost)
 	grep -qF 'Claude Haiku 5.5' <<<"$co" && grep -qF 'claude-haiku-5-5' <<<"$co" || bad 2 "Cost: does not name the model, Claude Haiku 5.5 (claude-haiku-5-5)"
 	grep -qE '\$[0-9.]+[^.]* a game' <<<"$co" && grep -qE '\$[0-9,.]+[^.]* (a|per) season' <<<"$co" || bad 2 "Cost: does not give the cost a game and a season"
+	# AC 2: "calls and tokens per game" (S231's fix round 1, pre-PR item 9).
+	grep -qiE '[0-9]+ (to [0-9]+ )?calls a game' <<<"$co" || bad 2 "Cost: does not give the calls a game"
+	grep -qiE 'tokens' <<<"$co" || bad 2 "Cost: does not give the tokens a game"
 	ki=$(rule "$AR" Kinds)
 	for k in "streak" "batter-vs-pitcher" "situational split" "later stor"; do grep -qiF "$k" <<<"$ki" || bad 2 "Kinds: does not name '$k'"; done
 	grep -qE '\b25 PA\b' <<<"$(rule "$AR" "Sample floor")" || bad 2 "Sample floor: does not set 25 PA"
