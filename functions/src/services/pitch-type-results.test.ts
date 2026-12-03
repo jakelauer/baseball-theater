@@ -2233,7 +2233,8 @@ describe.each(ADAPTERS)("the extractor version's raise on %s (S230 AC 2)", (_lab
 			rest: false,
 		});
 		await stores.playerFacts.finishPass(1, iso(t - DAY));
-		expect(PLAYER_FACTS_EXTRACTOR_VERSION).toBe(2);
+		// Any version past 1 (S230 raised it to 2, S237 to 3): the game was stored before the raise either way.
+		expect(PLAYER_FACTS_EXTRACTOR_VERSION).toBeGreaterThanOrEqual(2);
 		expect(await stores.playerFacts.pitchTypeFactsOf(501)).toEqual([]);
 		// The season's state row from a pass before the raise, and a game listed today with no row: the today step's check
 		// is due through the whole new pass, so only the sweep's guard holds it back (S230 review, T4).
@@ -2271,13 +2272,13 @@ describe.each(ADAPTERS)("the extractor version's raise on %s (S230 AC 2)", (_lab
 			});
 			const sweep = await stores.playerFacts.sweep();
 			if ((await stores.playerFacts.pitchTypeFactsOf(501)).length > 0) extracted = true;
-			if (sweep?.passExtractorVersion === 2 && sweep.passesFinished >= 1) break;
+			if (sweep?.passExtractorVersion === PLAYER_FACTS_EXTRACTOR_VERSION && sweep.passesFinished >= 1) break;
 			// Until the new pass ends, the gate holds the daily pass back.
 			expect((await step(stores, at + 1000)).ran, `run at ${iso(at)}`).toBe("none");
 		}
 		expect(extracted).toBe(true);
 		expect(await stores.playerFacts.pitchTypeFactsOf(501)).toHaveLength(playerGamePitchTypeFacts(game).length);
-		expect((await stores.playerFacts.gameRecord(501))?.extractorVersion).toBe(2);
+		expect((await stores.playerFacts.gameRecord(501))?.extractorVersion).toBe(PLAYER_FACTS_EXTRACTOR_VERSION);
 		expect((await step(stores, at + MINUTE)).ran).toBe("daily");
 	});
 });

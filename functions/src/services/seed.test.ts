@@ -16,10 +16,11 @@ import { migratedPglite } from "../adapters/postgres/migrate.js";
 import type { PostgresDb } from "../adapters/postgres/repos.js";
 import {
 	PostgresGameProjectionRepository, PostgresGameStateRepository, PostgresGameRepository, PostgresPitchTypeResultsRepository, PostgresPlayerFactsRepository,
-	PostgresScheduleRepository,
+	PostgresPlayerPercentileRepository, PostgresScheduleRepository,
 } from "../adapters/postgres/repos.js";
 import { readGamePitchTypes, runPitchTypeResults } from "./pitch-type-results.js";
 import { factsBatchDue } from "./player-facts.js";
+import { readPlayerPercentiles } from "./player-percentiles.js";
 import { seedFromFixtures } from "./seed.js";
 
 const TABLES = ["schedule_days", "games", "game_projections"] as const;
@@ -129,6 +130,44 @@ describe("seedFromFixtures (S51)", () =>
 		// Seeding again compares and sets the state row, as the cron does, and keeps the rows.
 		await seedFromFixtures(deps, nodeFixtureFiles(FIXTURES_ROOT));
 		expect(await pitchTypes.gameTotals(823823)).not.toBeNull();
+	});
+
+	it("S237 AC 7: ranks the seeded season directly after the facts, without the gate, so local dev has percentiles; seeding again keeps them", async () =>
+	{
+		const { db } = await migratedPglite();
+		const percentiles = new PostgresPlayerPercentileRepository(db);
+		const playerFacts = new PostgresPlayerFactsRepository(db);
+		const deps = {
+			mlb: new FixtureMlbStatsClient(),
+			schedules: new PostgresScheduleRepository(db),
+			games: new PostgresGameRepository(db),
+			projections: new PostgresGameProjectionRepository(db),
+			gameStates: new PostgresGameStateRepository(db),
+			playerFacts,
+			percentiles,
+		};
+		const now = new Date("2026-10-01T16:00:00.000Z");
+		const days = await seedFromFixtures(deps, nodeFixtureFiles(FIXTURES_ROOT), now);
+		const season = Number([...days].sort().at(-1)!.slice(0, 4));
+		const state = await percentiles.state(season);
+		expect(state).toMatchObject({
+			season,
+			rankedAt: now.toISOString(),
+			watermark: (await playerFacts.gateReading(season, now.toISOString())).newestExtractedAt,
+		});
+		// 823823's Pete Crow-Armstrong hit a ball 111.5 mph: ranked on max exit velocity among every batter with a batted ball.
+		const answer = await readPlayerPercentiles(percentiles, [691718], now);
+		expect(answer.season).toBe(season);
+		expect(answer.players[0]?.percentiles.find((entry) => entry.metric === "batter_exit_velocity_max")).toMatchObject({
+			value: 111.5,
+			source: "bt",
+		});
+		const ranked = async () => Number((await db.execute(sql`SELECT count(*)::int AS n FROM player_percentiles`) as unknown as { rows: { n: number }[] }).rows[0]!.n);
+		const before = await ranked();
+		expect(before).toBeGreaterThan(0);
+		await seedFromFixtures(deps, nodeFixtureFiles(FIXTURES_ROOT), new Date(now.getTime() + 60_000));
+		expect(await ranked()).toBe(before);
+		expect((await readPlayerPercentiles(percentiles, [691718], now)).players).toEqual(answer.players);
 	});
 
 	/** A migrated PGlite's seed dependencies. */

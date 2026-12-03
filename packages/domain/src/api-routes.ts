@@ -259,6 +259,39 @@ export interface GamePitchTypesResponse {
 	players: PitchTypePlayerResponse[];
 }
 
+/** One of a player's percentiles (S237 AC 6): the metric (a `PERCENTILE_METRICS` id) with its label, side and pool rule, BT's value of it and the percentile, 1 to 100. */
+export interface PlayerPercentileResponse {
+	metric: string;
+	label: string;
+	side: PlayerFactsRole;
+	/** Who the metric ranks, in words (its pool's rule). */
+	pool: string;
+	/** BT's value of the metric for the season (a percentage, an average or a maximum). */
+	value: number;
+	/** 1 to 100: the share of the rest of the pool (every other player in it) ranked below the player, 0 shown as 1. */
+	percentile: number;
+	/** Always `"bt"`: BT ranks players itself, so a figure may differ slightly from Savant's. */
+	source: "bt";
+}
+
+/** A player's percentiles (S237 AC 6), by metric id. */
+export interface PlayerPercentilesEntry {
+	personId: number;
+	percentiles: PlayerPercentileResponse[];
+}
+
+/**
+ * The answer of `GET /api/v1/players/percentiles?personIds=…` (S237 AC 6): BT's own percentile rankings for the served
+ * season (`servedSeason` over the newest ranked season), each asked player that has any, by ascending id; a player with
+ * none is left out.
+ */
+export interface PlayerPercentilesResponse {
+	/** Always `"bt"`: the figures are BT's own, computed from the games it stores, so they may differ slightly from Savant's. */
+	source: "bt";
+	season: number;
+	players: PlayerPercentilesEntry[];
+}
+
 /**
  * The range of Postgres's `integer` (`int4`), the type of the columns that hold MLB ids (`game_pk`, `person_id`,
  * `venue_id`, the team ids): an id outside it can't be stored, and Postgres rejects it even as a value to compare with,
@@ -445,6 +478,7 @@ export interface ApiResponseTypes {
 	ReleasesResponse: ReleasesResponse;
 	PlayerProfilesResponse: PlayerProfilesResponse;
 	GamePitchTypesResponse: GamePitchTypesResponse;
+	PlayerPercentilesResponse: PlayerPercentilesResponse;
 	TierOverrideResponse: TierOverrideResponse;
 	TierOverrideSetResponse: TierOverrideSetResponse;
 	NoContentResponse: NoContentResponse;
@@ -480,6 +514,7 @@ export const ApiRoutes = {
 	"POST /api/v1/sign-in": "SignInResponse",
 	"GET /api/v1/releases": "ReleasesResponse",
 	"GET /api/v1/players/profiles": "PlayerProfilesResponse",
+	"GET /api/v1/players/percentiles": "PlayerPercentilesResponse",
 	"POST /api/v1/clips/:mediaId/views": "NoContentResponse",
 } as const satisfies Record<string, keyof ApiResponseTypes>;
 

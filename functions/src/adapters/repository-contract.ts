@@ -35,7 +35,7 @@ import {
 import type {
 	ClipEngagementRepository, ClipEngagementRow, ExtrasRepairRepository,
 	GameProjectionRepository, GameRepository, GameStateRepository, OwedEdgePurge, OwedEdgePurgeRepository, PersonalDataStore, PlayerFactsRepository,
-	PlayerFactsWrite, PlayerIdRepository, PlayerIdRow,
+	PlayerFactsWrite, PlayerIdRepository, PlayerIdRow, PlayerPercentileRepository, PlayerPercentileRow,
 	ScheduleRepository, UserRepository, VenueField, VenueFieldRepository,
 } from "@bt/ports";
 import { playerFactsDueQuery } from "../services/player-facts.js";
@@ -1708,6 +1708,7 @@ export function factsRow(playerId: number, pitches: number, role: PlayerGameFact
 		launchSpeedSum: 0,
 		launchSpeedMax: null,
 		hardHitBalls: 0,
+		barrels: 0,
 		pitches,
 		swings: 0,
 		whiffs: 0,
@@ -2041,6 +2042,31 @@ export function describePlayerFactsContract(label: string, create: () => PlayerF
 			});
 		});
 
+		it("S237 AC 1a: barrels join the change comparison: a re-extraction whose only difference is the barrel count moves extractedAt, one storing the same count leaves it", async () =>
+		{
+			const { playerFacts } = create();
+			const at = (minutes: number) => new Date(Date.parse(T) + minutes * 60_000).toISOString();
+			const barrels = (count: number): PlayerGameFacts => ({
+				...factsRow(1, 4),
+				barrels: count,
+			});
+			await playerFacts.replaceGameFacts(write(1, [barrels(1)], {
+				at: at(0),
+			}));
+			expect(await playerFacts.factsOf(71)).toEqual([barrels(1)]);
+			// The same count again (a newer game version): stored as it was, extractedAt kept.
+			expect(await playerFacts.replaceGameFacts(write(2, [barrels(1)], {
+				at: at(1),
+			}))).toBe(true);
+			expect((await playerFacts.gameRecord(71))?.extractedAt).toBe(at(0));
+			// Only the barrel count differs: it moves, and the new count is stored.
+			expect(await playerFacts.replaceGameFacts(write(3, [barrels(2)], {
+				at: at(2),
+			}))).toBe(true);
+			expect((await playerFacts.gameRecord(71))?.extractedAt).toBe(at(2));
+			expect(await playerFacts.factsOf(71)).toEqual([barrels(2)]);
+		});
+
 		it("S233 AC 4: an instant that isn't a toISOString one is refused, writing nothing", async () =>
 		{
 			const stores = create();
@@ -2110,6 +2136,138 @@ export function describePlayerFactsContract(label: string, create: () => PlayerF
 				extractedVersion: 3,
 				extractorVersion: 1,
 				triedAt: later,
+			});
+		});
+	});
+}
+
+/** The stores the percentile contract (S237) composes: the facts it ranks, the rankings, and a double's staged ranking. */
+export type PlayerPercentileStores = {
+	playerFacts: PlayerFactsRepository;
+	percentiles: PlayerPercentileRepository;
+	/**
+	 * The in-memory double never ranks (no TypeScript copy of the formula, S237 AC 2): it stages the rows a ranking of
+	 * `season` writes. Absent for Postgres, whose statement ranks the stored facts itself.
+	 */
+	stage?: (season: number, rows: Omit<PlayerPercentileRow, "season">[]) => void;
+};
+
+/**
+ * Case (S237 AC 6–7): BT's own percentile rankings, for any `PlayerPercentileRepository` adapter. A ranking replaces the
+ * season's rows and its state row together, or neither: only when its state row's compare-and-set (or a season's first
+ * insert) wins. The route's reads: the newest ranked season, and the asked ids' rows, each once, an id past
+ * `PERSON_ID_MAX` (2147483648) answering no row rather than failing. Two batters' max exit velocities (a pool of every
+ * batter with a batted ball) rank them 1 and 100; with one left the pool ranks no one, and both rows are deleted.
+ */
+export function describePlayerPercentileContract(label: string, create: () => PlayerPercentileStores): void
+{
+	describe(`${label} — player percentile contract (S237)`, () =>
+	{
+		const T = "2026-07-10T16:00:00.000Z";
+		const LATER = "2026-07-11T16:00:00.000Z";
+		const batter = (playerId: number, launchSpeedMax: number | null): PlayerGameFacts => ({
+			...factsRow(playerId, 4),
+			battedBalls: launchSpeedMax === null ? 0 : 1,
+			launchSpeedSum: launchSpeedMax ?? 0,
+			launchSpeedMax,
+		});
+		const extract = (playerFacts: PlayerFactsRepository, version: number, facts: PlayerGameFacts[], at: string) => playerFacts.replaceGameFacts({
+			gamePk: 81,
+			season: 2026,
+			officialDate: "2026-07-09",
+			gameType: "R",
+			homeTeamId: 147,
+			awayTeamId: 111,
+			statusCode: "F",
+			version,
+			extractorVersion: 1,
+			at,
+			facts,
+			pitchTypeFacts: [],
+			rest: false,
+		});
+		const RANKED: Omit<PlayerPercentileRow, "season">[] = [{
+			personId: 1,
+			metric: "batter_exit_velocity_max",
+			value: 100,
+			percentile: 1,
+		}, {
+			personId: 2,
+			metric: "batter_exit_velocity_max",
+			value: 110,
+			percentile: 100,
+		}];
+
+		it("S237 AC 7: a ranking replaces the season's rows and its state row together, only when its compare-and-set wins; S237 AC 6: the route's reads", async () =>
+		{
+			const {
+				playerFacts, percentiles, stage,
+			} = create();
+			expect(await percentiles.newestSeason()).toBeNull();
+			await extract(playerFacts, 1, [batter(1, 100), batter(2, 110)], T);
+			stage?.(2026, RANKED);
+			expect(await percentiles.check(2026)).toEqual({
+				newestFactsSeason: 2026,
+				states: [],
+			});
+			expect(await percentiles.rank({
+				season: 2026,
+				watermark: T,
+				at: T,
+				read: null,
+			})).toEqual({
+				written: true,
+				rows: 2,
+				removed: 0,
+			});
+			const state = {
+				season: 2026,
+				watermark: T,
+				rankedAt: T,
+			};
+			expect(await percentiles.state(2026)).toEqual(state);
+			expect((await percentiles.check(2026)).states).toEqual([state]);
+			// A second first-ranking, or one from a stale reading: nothing changes, the state row included.
+			for (const read of [null, {
+				...state,
+				rankedAt: LATER,
+			}])
+			{
+				expect((await percentiles.rank({
+					season: 2026,
+					watermark: LATER,
+					at: LATER,
+					read,
+				})).written).toBe(false);
+			}
+			expect(await percentiles.state(2026)).toEqual(state);
+			// The route's reads: the newest season; each asked id once, by id; an id past PERSON_ID_MAX is no row.
+			expect(await percentiles.newestSeason()).toBe(2026);
+			const rows = RANKED.map((row) => ({
+				season: 2026,
+				...row,
+			}));
+			expect(await percentiles.percentilesOf(2026, [2, 1, 2, 2147483648])).toEqual(rows);
+			expect(await percentiles.percentilesOf(2026, [2147483648])).toEqual([]);
+			expect(await percentiles.percentilesOf(2025, [1, 2])).toEqual([]);
+			// The facts change (player 1 no longer has a batted ball): a pool of one ranks no one, so both rows are deleted.
+			await extract(playerFacts, 2, [batter(1, null), batter(2, 110)], LATER);
+			stage?.(2026, []);
+			expect(await percentiles.rank({
+				season: 2026,
+				watermark: LATER,
+				at: LATER,
+				read: state,
+			})).toEqual({
+				written: true,
+				rows: 0,
+				removed: 2,
+			});
+			expect(await percentiles.percentilesOf(2026, [1, 2])).toEqual([]);
+			expect(await percentiles.state(2026)).toEqual({
+				season: 2026,
+				watermark: LATER,
+				rankedAt: LATER,
 			});
 		});
 	});

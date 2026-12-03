@@ -14,7 +14,7 @@ import {
 	describeClipEngagementContract, describeGameActionsContract, describeGameHighlightContract,
 	describeExtrasRepairContract, describeGameRecheckContract, describeGameStateContract,
 	describeLateAsksMarkContract, describeOwedEdgePurgeContract,
-	describePersonalDataStoreContract, describePlayerFactsContract, describePlayerIdContract, describeServedBaseContract,
+	describePersonalDataStoreContract, describePlayerFactsContract, describePlayerIdContract, describePlayerPercentileContract, describeServedBaseContract,
 } from "../repository-contract.js";
 import { contractGame, describeStorageContract } from "../storage-contract.js";
 import {
@@ -28,6 +28,7 @@ import {
 	InMemoryMailer,
 	InMemoryPlayerFactsRepository,
 	InMemoryPlayerIdRepository,
+	InMemoryPlayerPercentileRepository,
 	InMemoryReplayArtifactRepository,
 	InMemorySettingsRepository,
 	InMemoryUserRepository,
@@ -137,6 +138,19 @@ describeExtrasRepairContract("InMemoryExtrasRepairRepository", () =>
 		repair: new InMemoryExtrasRepairRepository(games, gameStates),
 	};
 }, contractGame);
+
+// S237 AC 6–7: BT's own percentile rankings; the double never ranks, so the contract stages what the statement ranks.
+describePlayerPercentileContract("InMemoryPlayerPercentileRepository", () =>
+{
+	const { schedules, gameStates } = memoryScheduleStores();
+	const playerFacts = new InMemoryPlayerFactsRepository(new InMemoryGameRepository(gameStates), gameStates, schedules);
+	const percentiles = new InMemoryPlayerPercentileRepository(playerFacts);
+	return {
+		playerFacts,
+		percentiles,
+		stage: (season, rows) => percentiles.stageRanking(season, rows),
+	};
+});
 
 // S233 AC 4: BT's own player facts, the same cases the Postgres adapter runs on PGlite.
 describePlayerFactsContract("InMemoryPlayerFactsRepository", () =>

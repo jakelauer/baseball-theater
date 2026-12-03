@@ -80,3 +80,38 @@ export function isHardHit(pitch: Pick<PitchEvent, "details" | "hitData">): boole
 {
 	return isBattedBall(pitch) && pitch.hitData!.launchSpeed >= HARD_HIT_MIN_MPH;
 }
+
+/**
+ * The launch-angle range a barrel needs at the exit velocities MLB's glossary names (https://www.mlb.com/glossary/statcast/barrel,
+ * read 2026-11-28): `[mph, lowest angle, highest angle]`, 26–30° at 98 mph, 25–31° at 99, 24–33° at 100 and 8–50° at 116.
+ */
+const BARREL_RANGES: readonly (readonly [number, number, number])[] = [[98, 26, 30], [99, 25, 31], [100, 24, 33], [116, 8, 50]];
+
+/**
+ * Whether a batted ball is a barrel by MLB's published rule (S237 AC 1a; owner, 2026-11-28, asked whether BT's percentiles
+ * should include barrel rate computed by that rule: "Yes, by MLB's rule (Recommended)"): an exit velocity of at least 98 mph
+ * and a launch angle inside the range {@link BARREL_RANGES} gives for it. The glossary states exact bounds only at 98, 99,
+ * 100 and 116 mph; between them BT moves both bounds linearly (from 100 to 116 mph the lower from 24° to 8° and the upper
+ * from 33° to 50°, about 2.1° of range a mph, inside the glossary's "two to three"), and keeps 8–50° above 116 mph. That
+ * interpolation is BT's reading, not MLB's, and SAVANT-DATA says so. A missing or non-finite speed or angle is no barrel.
+ * This is not S103's stored `isBarrel`, which is Savant's own flag: the one definition BT's barrel counts use.
+ */
+export function isBarrelByMlbRule(launchSpeed: number | null | undefined, launchAngle: number | null | undefined): boolean
+{
+	if (typeof launchSpeed !== "number" || typeof launchAngle !== "number" || !Number.isFinite(launchSpeed) || !Number.isFinite(launchAngle)) return false;
+	const first = BARREL_RANGES[0]!;
+	if (launchSpeed < first[0]) return false;
+	let low = BARREL_RANGES.at(-1)![1];
+	let high = BARREL_RANGES.at(-1)![2];
+	for (let i = 1; i < BARREL_RANGES.length; i++)
+	{
+		const [fromMph, fromLow, fromHigh] = BARREL_RANGES[i - 1]!;
+		const [toMph, toLow, toHigh] = BARREL_RANGES[i]!;
+		if (launchSpeed > toMph) continue;
+		const along = (launchSpeed - fromMph) / (toMph - fromMph);
+		low = fromLow + along * (toLow - fromLow);
+		high = fromHigh + along * (toHigh - fromHigh);
+		break;
+	}
+	return launchAngle >= low && launchAngle <= high;
+}
