@@ -320,7 +320,7 @@ export const DATA_CLASSIFICATION = {
 		},
 		patreon_snapshot: {
 			kind: "none",
-			why: "one row: the Patreon members snapshot read's paging cursor (Patreon's opaque page token), when it completed and how many members it kept (completed_at, member_count), until when a 429 asked BT to wait (not_before) and the status that refused it (refused_status), S298; counts and times, no member's data",
+			why: "one row: the Patreon members snapshot read's paging cursor (Patreon's opaque page token), when it completed and how many members it kept (completed_at, member_count), until when a 429 asked BT to wait (not_before), and the status that refused it (refused_status) with a digest of the credentials it refused (refused_fingerprint: 16 hex characters of SHA-256 over the campaign id and token, neither recoverable from it), S298; counts, times and that digest, no member's data",
 		},
 	},
 	/** Typed as every key of `UserProfile`, so adding a field without a label doesn't compile either. */

@@ -16,6 +16,11 @@ export interface PatreonMembersPage
 	/** Every member on the page, as the snapshot would keep them; the job drops those who never paid (S298 AC 1(b)). */
 	members: PatreonSnapshotMember[];
 	next: string | null;
+	/**
+	 * Members on the page whose `user` is null (a Patreon account gone), which the snapshot can't key and so leaves out;
+	 * the job logs the count. A member with no `user` relationship at all is unreadable instead (the request asks for it).
+	 */
+	skipped: number;
 }
 
 /**
@@ -29,7 +34,10 @@ export interface PatreonMembersLater
 	retryAfterSeconds: number | null;
 }
 
-/** Patreon refused the creator's token or the campaign (401 or 403): the job stops and asks nothing more. */
+/**
+ * Patreon refused the read: a 401 or 403 (the token) or a 404 (a wrong campaign id). The job stops
+ * and asks nothing more until the token or the campaign id changes ({@link PatreonCampaignMembers.credentialsFingerprint}).
+ */
 export interface PatreonMembersRefused
 {
 	kind: "refused";
@@ -48,12 +56,18 @@ export interface PatreonCampaignMembers
 {
 	/** The page at `cursor` (null for the first). */
 	readPage(cursor: string | null): Promise<PatreonMembersAnswer>;
+	/**
+	 * An opaque digest of the credentials it reads with (the token and the campaign id), never either value, so a
+	 * refusal recorded under one pair stops the job only until the owner sets another.
+	 */
+	credentialsFingerprint(): Promise<string>;
 }
 
 /**
  * Where the snapshot's read stands (S298 AC 5): the paging cursor to ask next (null before the first page), when
  * the read completed and how many members were kept then (both null until then), the time before which a 429 asked
- * BT not to ask again (null when none), and the status that refused the read (401 or 403; null when none).
+ * BT not to ask again (null when none), and the status that refused the read (401, 403 or 404; null when none) with the
+ * fingerprint of the credentials it refused (`PatreonCampaignMembers.credentialsFingerprint`; null when none).
  */
 export interface PatreonSnapshotProgress
 {
@@ -62,6 +76,7 @@ export interface PatreonSnapshotProgress
 	memberCount: number | null;
 	notBefore: string | null;
 	refusedStatus: number | null;
+	refusedFingerprint: string | null;
 }
 
 /**
@@ -88,12 +103,15 @@ export interface PatreonSnapshotRepository
 	/** Deletes every row first read before `line` (an ISO time, `patreonSnapshotAgeOutLine`) in one statement; how many. */
 	deleteReadBefore(line: string): Promise<number>;
 	progress(): Promise<PatreonSnapshotProgress>;
-	/** Stores the cursor to ask next, clearing any 429 wait. */
+	/** Stores the cursor to ask next, clearing any 429 wait and any refusal (the credentials now read). */
 	advance(cursor: string): Promise<void>;
-	/** Marks the read complete at `at`, counting the members kept then; returns that count. */
+	/** Marks the read complete at `at`, counting the members kept then and clearing any wait or refusal; returns that count. */
 	complete(at: string): Promise<number>;
 	/** Asks the job not to read before `notBefore` (a 429's wait). */
 	waitUntil(notBefore: string): Promise<void>;
-	/** Records the status that refused the read; true only for the first refusal stored, so it is logged once. */
-	refuse(status: number): Promise<boolean>;
+	/**
+	 * Records the status that refused the read under the credentials' `fingerprint`; true only when it is stored, that
+	 * is, when no refusal is stored for that fingerprint already, so it is logged once for each pair of credentials.
+	 */
+	refuse(status: number, fingerprint: string): Promise<boolean>;
 }

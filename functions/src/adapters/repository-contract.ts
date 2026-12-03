@@ -2365,6 +2365,7 @@ export function describePatreonSnapshotContract(label: string, create: () => Pat
 				memberCount: null,
 				notBefore: null,
 				refusedStatus: null,
+				refusedFingerprint: null,
 			});
 			await repo.waitUntil(later(30_000));
 			expect((await repo.progress()).notBefore).toBe(later(30_000));
@@ -2381,13 +2382,40 @@ export function describePatreonSnapshotContract(label: string, create: () => Pat
 				memberCount: 2,
 				notBefore: null,
 				refusedStatus: null,
+				refusedFingerprint: null,
 			});
 			// The completion record outlives the rows it counted.
 			expect(await repo.deleteReadBefore(later(60_000))).toBe(2);
 			expect((await repo.progress()).memberCount).toBe(2);
-			expect(await repo.refuse(401)).toBe(true);
-			expect(await repo.refuse(403)).toBe(false);
-			expect((await repo.progress()).refusedStatus).toBe(401);
+		});
+
+		it("S298 AC 5: a refusal is recorded once per credentials, a new pair's refusal replaces it, and a page or the completion clears it", async () =>
+		{
+			const repo = create();
+			expect(await repo.refuse(401, "fingerprint-a")).toBe(true);
+			expect(await repo.refuse(403, "fingerprint-a")).toBe(false);
+			expect(await repo.progress()).toMatchObject({
+				refusedStatus: 401,
+				refusedFingerprint: "fingerprint-a",
+			});
+			expect(await repo.refuse(404, "fingerprint-b")).toBe(true);
+			expect(await repo.progress()).toMatchObject({
+				refusedStatus: 404,
+				refusedFingerprint: "fingerprint-b",
+			});
+			await repo.advance("cursor-2");
+			expect(await repo.progress()).toMatchObject({
+				cursor: "cursor-2",
+				refusedStatus: null,
+				refusedFingerprint: null,
+			});
+			expect(await repo.refuse(401, "fingerprint-b")).toBe(true);
+			await repo.complete(T);
+			expect(await repo.progress()).toMatchObject({
+				completedAt: T,
+				refusedStatus: null,
+				refusedFingerprint: null,
+			});
 		});
 
 		it("S298 AC 5: a first write of any kind makes the progress record", async () =>
@@ -2399,7 +2427,7 @@ export function describePatreonSnapshotContract(label: string, create: () => Pat
 				memberCount: 0,
 			});
 			const refused = create();
-			expect(await refused.refuse(403)).toBe(true);
+			expect(await refused.refuse(403, "fingerprint-a")).toBe(true);
 			expect((await refused.progress()).refusedStatus).toBe(403);
 		});
 	});

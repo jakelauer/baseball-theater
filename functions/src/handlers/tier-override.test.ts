@@ -13,7 +13,7 @@ import {
 } from "../adapters/fixtures/auth.js";
 import { FixtureMlbStatsClient } from "../adapters/fixtures/mlb.js";
 import {
-	InMemoryGameProjectionRepository, InMemoryGameRepository, InMemorySettingsRepository, memoryScheduleStores,
+	InMemoryGameProjectionRepository, InMemoryGameRepository, InMemoryPatreonSnapshotRepository, InMemorySettingsRepository, memoryScheduleStores,
 } from "../adapters/memory/repos.js";
 import type { AuthDeps } from "../services/accounts.js";
 import { signIn } from "../services/accounts.js";
@@ -42,6 +42,7 @@ async function harness(allowed: boolean)
 		account: createDevAccountData({
 			users: auth.users,
 			settings,
+			patreonSnapshot: new InMemoryPatreonSnapshotRepository(),
 		}),
 	};
 	const { token, session } = await signIn(auth, {

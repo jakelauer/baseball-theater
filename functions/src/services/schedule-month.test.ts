@@ -22,7 +22,7 @@ import { createDevAccountData, createDevAuth } from "../adapters/fixtures/auth.j
 import { FixtureMlbStatsClient } from "../adapters/fixtures/mlb.js";
 import { HttpMlbStatsClient } from "../adapters/http/mlb.js";
 import {
-	InMemoryGameProjectionRepository, InMemoryGameRepository, InMemorySettingsRepository, memoryScheduleStores,
+	InMemoryGameProjectionRepository, InMemoryGameRepository, InMemoryPatreonSnapshotRepository, InMemorySettingsRepository, memoryScheduleStores,
 } from "../adapters/memory/repos.js";
 import {
 	PostgresGameProjectionRepository, PostgresGameStateRepository, PostgresGameRepository, PostgresScheduleRepository,
@@ -146,6 +146,7 @@ function api(repos: Repos, mlb: MlbStatsClient = new CountingClient(), start: Da
 		account: createDevAccountData({
 			users: auth.users,
 			settings,
+			patreonSnapshot: new InMemoryPatreonSnapshotRepository(),
 		}),
 	};
 	return {

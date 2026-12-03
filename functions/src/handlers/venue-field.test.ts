@@ -10,7 +10,7 @@ import {
 import { createDevAccountData, createDevAuth } from "../adapters/fixtures/auth.js";
 import { FIXTURES_ROOT, FixtureMlbStatsClient } from "../adapters/fixtures/mlb.js";
 import {
-	InMemoryGameProjectionRepository, InMemoryGameRepository, InMemorySettingsRepository, InMemoryVenueFieldRepository, memoryScheduleStores,
+	InMemoryGameProjectionRepository, InMemoryGameRepository, InMemoryPatreonSnapshotRepository, InMemorySettingsRepository, InMemoryVenueFieldRepository, memoryScheduleStores,
 } from "../adapters/memory/repos.js";
 import type { ApiContext } from "./api.js";
 import { handleApiRequest } from "./api.js";
@@ -40,6 +40,7 @@ function api(answer?: () => Promise<string | null>)
 		account: createDevAccountData({
 			users: auth.users,
 			settings,
+			patreonSnapshot: new InMemoryPatreonSnapshotRepository(),
 		}),
 	};
 	return {

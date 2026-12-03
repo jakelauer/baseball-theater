@@ -8,7 +8,7 @@ import {
 } from "vitest";
 import { createDevAccountData, createDevAuth } from "../adapters/fixtures/auth.js";
 import { FixtureMlbStatsClient } from "../adapters/fixtures/mlb.js";
-import { InMemorySettingsRepository } from "../adapters/memory/repos.js";
+import { InMemoryPatreonSnapshotRepository, InMemorySettingsRepository } from "../adapters/memory/repos.js";
 import { getDayDigest } from "../services/digest.js";
 import type { IngestDeps } from "../services/ingest.js";
 import { ingestGame, storeSchedule } from "../services/ingest.js";
@@ -32,6 +32,7 @@ function api(ingest: IngestDeps)
 		account: createDevAccountData({
 			users: auth.users,
 			settings,
+			patreonSnapshot: new InMemoryPatreonSnapshotRepository(),
 		}),
 	};
 	return async (path: string) =>

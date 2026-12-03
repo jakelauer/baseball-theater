@@ -46,8 +46,9 @@ async function patreonUserIdOf(users: UserRepository, uid: string): Promise<stri
  * The download store exports its records, not its files (see `ExportStore`).
  *
  * The Patreon snapshot (S298 AC 7) is keyed by Patreon user id, not uid: it reaches a user's row through the id their
- * account holds, so it is listed before the users store, which deletion runs last (`account-deletion.ts`), while that
- * id can still be read. A user with no Patreon user id has nothing there.
+ * account holds, so it relies on every deletion, the account's and a restore's re-deletion, running the users store
+ * last (`deleteFromStores`, `account-deletion.ts`), whatever this list's order, while that id can still be read. A
+ * user with no Patreon user id has nothing there.
  */
 export function personalDataStores(deps: PersonalDataDeps): PersonalDataStore[]
 {

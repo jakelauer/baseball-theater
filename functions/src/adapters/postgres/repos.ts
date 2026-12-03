@@ -76,7 +76,7 @@ import type {
 	VenueFieldRepository,
 } from "@bt/ports";
 import {
-	and, asc, between, eq, inArray, isNull, lt, sql,
+	and, asc, between, eq, inArray, lt, sql,
 } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
@@ -2423,7 +2423,8 @@ function patreonSnapshotRow(row: typeof patreonMembers.$inferSelect): PatreonSna
  * `patreon_members` and `patreon_snapshot` (S298 AC 4–6): the Patreon members snapshot. Each method is one statement:
  * a page's members are one upsert that keeps each row's first `read_at`; `take` is one `DELETE … RETURNING`, so S259
  * can take a row inside its claim's transaction; the age-out is one delete by the read-time index; the progress row
- * is made by its first write (`INSERT … ON CONFLICT (id) DO UPDATE`).
+ * is made by its first write (`INSERT … ON CONFLICT (id) DO UPDATE`). A refusal is stored with the fingerprint of the
+ * credentials it refused, and a page or the completion clears it, so a corrected token reads again.
  */
 export class PostgresPatreonSnapshotRepository implements PatreonSnapshotRepository
 {
@@ -2482,6 +2483,7 @@ export class PostgresPatreonSnapshotRepository implements PatreonSnapshotReposit
 			memberCount: row?.memberCount ?? null,
 			notBefore: row?.notBefore ?? null,
 			refusedStatus: row?.refusedStatus ?? null,
+			refusedFingerprint: row?.refusedFingerprint ?? null,
 		};
 	}
 
@@ -2495,6 +2497,8 @@ export class PostgresPatreonSnapshotRepository implements PatreonSnapshotReposit
 			set: {
 				cursor,
 				notBefore: null,
+				refusedStatus: null,
+				refusedFingerprint: null,
 			},
 		});
 	}
@@ -2513,6 +2517,8 @@ export class PostgresPatreonSnapshotRepository implements PatreonSnapshotReposit
 				completedAt: at,
 				memberCount: count,
 				notBefore: null,
+				refusedStatus: null,
+				refusedFingerprint: null,
 			},
 		}).returning({
 			memberCount: patreonSnapshot.memberCount,
@@ -2533,18 +2539,21 @@ export class PostgresPatreonSnapshotRepository implements PatreonSnapshotReposit
 		});
 	}
 
-	async refuse(status: number): Promise<boolean>
+	async refuse(status: number, fingerprint: string): Promise<boolean>
 	{
-		// Stored only where none is: the first refusal returns its row, a later one none, so it is logged once.
+		// Stored only where no refusal of these credentials is (`IS DISTINCT FROM`, so a null stored one counts as
+		// another): the first refusal under a fingerprint returns its row, a later one none, so it is logged once each.
 		const stored = await this.db.insert(patreonSnapshot).values({
 			id: 1,
 			refusedStatus: status,
+			refusedFingerprint: fingerprint,
 		}).onConflictDoUpdate({
 			target: patreonSnapshot.id,
 			set: {
 				refusedStatus: status,
+				refusedFingerprint: fingerprint,
 			},
-			setWhere: isNull(patreonSnapshot.refusedStatus),
+			setWhere: sql`${patreonSnapshot.refusedFingerprint} IS DISTINCT FROM ${fingerprint}`,
 		}).returning({
 			id: patreonSnapshot.id,
 		});

@@ -1,5 +1,5 @@
 {
-	"id": "dd615cb0-9652-425e-a3dc-5be50d1fff81",
+	"id": "11846424-55ca-48ed-b4ee-3a2827002927",
 	"prevId": "9ff1028b-b767-4231-9679-85e5a04dcde3",
 	"version": "7",
 	"dialect": "postgresql",
@@ -802,6 +802,12 @@
 				"refused_status": {
 					"name": "refused_status",
 					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"refused_fingerprint": {
+					"name": "refused_fingerprint",
+					"type": "text",
 					"primaryKey": false,
 					"notNull": false
 				}

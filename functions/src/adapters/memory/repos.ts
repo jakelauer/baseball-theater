@@ -1932,6 +1932,7 @@ export class InMemoryPatreonSnapshotRepository implements PatreonSnapshotReposit
 		memberCount: null,
 		notBefore: null,
 		refusedStatus: null,
+		refusedFingerprint: null,
 	};
 
 	async upsertMembers(members: readonly PatreonSnapshotMember[], readAt: string): Promise<void>
@@ -1985,6 +1986,8 @@ export class InMemoryPatreonSnapshotRepository implements PatreonSnapshotReposit
 			...this.state,
 			cursor,
 			notBefore: null,
+			refusedStatus: null,
+			refusedFingerprint: null,
 		};
 	}
 
@@ -1995,6 +1998,8 @@ export class InMemoryPatreonSnapshotRepository implements PatreonSnapshotReposit
 			completedAt: at,
 			memberCount: this.rows.size,
 			notBefore: null,
+			refusedStatus: null,
+			refusedFingerprint: null,
 		};
 		return this.rows.size;
 	}
@@ -2007,12 +2012,13 @@ export class InMemoryPatreonSnapshotRepository implements PatreonSnapshotReposit
 		};
 	}
 
-	async refuse(status: number): Promise<boolean>
+	async refuse(status: number, fingerprint: string): Promise<boolean>
 	{
-		if (this.state.refusedStatus !== null) return false;
+		if (this.state.refusedFingerprint === fingerprint) return false;
 		this.state = {
 			...this.state,
 			refusedStatus: status,
+			refusedFingerprint: fingerprint,
 		};
 		return true;
 	}

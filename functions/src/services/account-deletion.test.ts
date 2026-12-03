@@ -61,6 +61,7 @@ async function seeded()
 		deps: createDevAccountData({
 			users,
 			settings: new InMemorySettingsRepository(),
+			patreonSnapshot: new InMemoryPatreonSnapshotRepository(),
 		}),
 	};
 }
@@ -170,6 +171,37 @@ describe("the Patreon members snapshot in the download and the deletion (S298)",
 		expect(await deleteAccount(deps, sessionOf("fan-1"), {
 			phrase: ACCOUNT_DELETION_PHRASE,
 		})).toBeNull();
+		expect(await patreonSnapshot.find("patreon-hand-written-1")).toBeNull();
+		expect(await patreonSnapshot.find("not-a-bt-user")).not.toBeNull();
+		expect(await users.getByUid("fan-1")).toBeNull();
+	});
+
+	it("S298 AC 7: reapplyDeletions after a restore deletes the restored member's snapshot row, while the users store still holds the id", async () =>
+	{
+		const users = new InMemoryUserRepository();
+		const fan = {
+			...user("fan-1"),
+			patreonUserId: "patreon-hand-written-1",
+		};
+		await users.upsert(fan);
+		await users.linkIdentity("dev", "fan-1", "fan-1");
+		const patreonSnapshot = new InMemoryPatreonSnapshotRepository();
+		const rows = [handWrittenPatreonMember("patreon-hand-written-1"), handWrittenPatreonMember("not-a-bt-user")];
+		await patreonSnapshot.upsertMembers(rows, "2026-12-03T00:00:00.000Z");
+		const deps = createDevAccountData({
+			users,
+			settings: new InMemorySettingsRepository(),
+			patreonSnapshot,
+		});
+		expect(await deleteAccount(deps, sessionOf("fan-1"), {
+			phrase: ACCOUNT_DELETION_PHRASE,
+		})).toBeNull();
+
+		// A backup from before the deletion is restored: the account, its Patreon user id and its snapshot row.
+		await users.upsert(fan);
+		await users.linkIdentity("dev", "fan-1", "fan-1");
+		await patreonSnapshot.upsertMembers([rows[0]!], "2026-12-03T00:00:00.000Z");
+		expect(await reapplyDeletions(deps)).toBe(1);
 		expect(await patreonSnapshot.find("patreon-hand-written-1")).toBeNull();
 		expect(await patreonSnapshot.find("not-a-bt-user")).not.toBeNull();
 		expect(await users.getByUid("fan-1")).toBeNull();

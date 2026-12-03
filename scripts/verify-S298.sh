@@ -27,8 +27,8 @@ check 5 "AC 5: worker.ts runs a cron scope with job \"patreon-snapshot\"; PATREO
 check 6 "AC 6: one domain function decides when a row has aged out (from PATREON_SNAPSHOT_RETENTION_DAYS); the migration indexes the members table's read time; tests 'S298 AC 6' pass"
 check 7 "AC 7: the manifest labels the new tables and adapters (members table personal, deleted by the registered 'BT database: Patreon members snapshot' store); the members table has no COPY_RULES entry and is in baseball-copy.test.ts's PERSONAL_TABLES list, the state table is neverCopied and named in NEVER_COPIED_WHY; ADR-028's inventory has the row and a dated line quoting 'Yes, snapshot first (Recommended)'; tests 'S298 AC 7' pass (download, deletion, copy)"
 check 8 "AC 8: the story's own added names in WorkerEnv and wrangler.jsonc are only PATREON_CREATOR_TOKEN and PATREON_CAMPAIGN_ID"
-check 9 "AC 9: ApiRoutes is unchanged, and no non-test file outside the repository, the job, the stores and the manifest names the new tables or the snapshot repository in the story's own added lines"
-check 10 "AC 10: the port, adapter, repository, job and domain function carry comments naming why (the owner's answer or S258's check); no coverage floor the story touches is lowered"
+check 9 "AC 9: ApiRoutes is unchanged, and no non-test file outside the repository, the job, the stores and the manifest names the new tables (patreon_members, patreon_snapshot, patreonMembers, patreonSnapshot) or, outside those and the files that compose it, the snapshot repository (PatreonSnapshotRepository and its adapters) in the story's own added lines"
+check 10 "AC 10: the port, adapter, repository, job and domain function carry comments naming why (the owner's answer or S258's check); no coverage floor the story touches is lowered, and packages/domain's floors sit at its measured coverage rounded down"
 check 11 "AC 11: S298's snapshot records Status done (story_snapshot_status)"
 check 12 "S298 changed no file outside its fence (packages/domain/, packages/ports/, functions/src/, functions/vitest.config.ts, wrangler.jsonc, docs/v3/ARCHITECTURE.md, changelog.d/S298.md, plus creating scripts/verify-S298.sh) and nothing else under scripts/ or test/"
 
@@ -138,7 +138,9 @@ grep -qE 'export interface PatreonCampaignMembers\b' "$PORT_FILE" 2>/dev/null ||
 grep -qE 'export class HttpPatreonCampaignMembers implements PatreonCampaignMembers' "$ADAPTER" 2>/dev/null || bad 3 "no HttpPatreonCampaignMembers in $ADAPTER"
 grep -qE 'export class FixturePatreonCampaignMembers implements PatreonCampaignMembers' "$FIXTURE" 2>/dev/null || bad 3 "no FixturePatreonCampaignMembers in $FIXTURE"
 cols="$(added "$SCHEMA"; grep -E '^\s' <<<"$m")"
-grep -qiE '(text|integer|jsonb|boolean)\("[a-z_]*(email|name|address|note)[a-z_]*"|"[a-z_]*(email|name|address|note)[a-z_]*" (text|integer|jsonb|boolean)' <<<"$cols" \
+# Any column builder or SQL column type (varchar, timestamp, uuid, … as well as text and integer; the S298 pre-PR review:
+# the first version named four types, so `"email" varchar` passed).
+grep -qiE '[a-z]+\("[a-z_]*(email|name|address|note)[a-z_]*"|"[a-z_]*(email|name|address|note)[a-z_]*" [a-z]' <<<"$cols" \
 	&& bad 3 "the story's schema or migration adds an email, name, address or note column"
 run_tagged 3 functions "S298 AC 3"
 
@@ -215,7 +217,8 @@ grep -qE '2026-12-03.*\*"Yes, snapshot first \(Recommended\)"\*' <<<"$(awk '/^\*
 run_tagged 7 functions "S298 AC 7"
 
 # --- Check 8: AC 8: the secrets are the owner's ---
-env_added="$(added functions/src/worker-app.ts | grep -oE '^\+[[:space:]]+[A-Z][A-Z0-9_]+\?:' | sed -E 's/^\+[[:space:]]+//; s/\?:$//' | sort -u)"
+# Required names too (`X: string;`), not only optional ones (the S298 pre-PR review).
+env_added="$(added functions/src/worker-app.ts | grep -oE '^\+[[:space:]]+[A-Z][A-Z0-9_]+\??:' | sed -E 's/^\+[[:space:]]+//; s/\??:$//' | sort -u)"
 wr_added="$(added wrangler.jsonc | grep -oE '\b(PATREON|BT|LOGTO)_[A-Z0-9_]+\b' | sort -u)"
 [ "$env_added" = "$(printf 'PATREON_CAMPAIGN_ID\nPATREON_CREATOR_TOKEN')" ] || bad 8 "WorkerEnv's added names are not exactly PATREON_CREATOR_TOKEN and PATREON_CAMPAIGN_ID: $(tr '\n' ' ' <<<"$env_added")"
 extra="$(grep -vxE 'PATREON_CREATOR_TOKEN|PATREON_CAMPAIGN_ID' <<<"$wr_added" | grep -v '^$')"
@@ -225,10 +228,29 @@ grep -qE '"PATREON_(CREATOR_TOKEN|CAMPAIGN_ID)"[[:space:]]*:' <<<"$wr_lines" && 
 
 # --- Check 9: AC 9: nothing else reads or serves it ---
 [ -z "$(story_own_changed_files S298 "$BASE" packages/domain/src/api-routes.ts)" ] || bad 9 "S298 changed ApiRoutes (packages/domain/src/api-routes.ts)"
-readers="$(story_own_diff S298 "$BASE" -- functions/src packages 2>/dev/null | awk '/^\+\+\+ b\//{file=substr($0,7)} /^\+[^+]/ && /patreon_members|patreon_snapshot\b|patreonMembers\b|patreonSnapshotState\b/{print file}' | sort -u)"
-allowed='^(functions/src/adapters/postgres/(schema|repos|repos\.contract\.test)\.ts|functions/src/adapters/postgres/migrations/|functions/src/adapters/memory/repos\.ts|functions/src/services/(data-classification|baseball-copy|baseball-copy\.test|personal-data|patreon-snapshot)\.ts|functions/src/adapters/(repository|storage)-contract\.ts)'
-bad_readers="$(grep -vE "$allowed" <<<"$readers" | grep -vE '\.test\.ts$|^$')"
-[ -n "$bad_readers" ] && bad 9 "files outside the repository, job and stores name the snapshot's tables: $(tr '\n' ' ' <<<"$bad_readers")"
+# The tables (SQL names and Drizzle objects) and the repository's names, each between non-identifier characters (awk
+# has no `\b`: the S298 pre-PR review found the first pattern never matched). Each hit is tagged: a table name may
+# appear only in the repository, migrations, schema, job, stores, manifest and copy rule; a repository name also in the
+# files that compose it (the Worker's, the local server's and test harness's, `db:reapply-deletions`, the dev account
+# factory) and the port that declares it, which build and hand it on but read no table (the change review of round 1:
+# allowing those files every name let `worker-app.ts` read `patreonMembers`). `patreonSnapshot` is both the progress
+# table's Drizzle object and the composition's name for the store (a `PersonalDataDeps` key), so it counts as the
+# table only where something is read off it (`patreonSnapshot.…`) or it is handed to a query (`from(`, `insert(`,
+# `update(`, `delete(`, `into(`).
+NOT_ID='([^A-Za-z0-9_]|$)'
+readers="$(story_own_diff S298 "$BASE" -- functions/src packages 2>/dev/null | awk -v e="$NOT_ID" '
+	/^\+\+\+ b\// {file=substr($0,7); next}
+	/^\+[^+]/ && $0 ~ "(^|[^A-Za-z0-9_])(patreon_members|patreon_snapshot|patreonMembers)" e {print "table\t" file}
+	/^\+[^+]/ && $0 ~ "((from|insert|update|delete|into)[(][[:space:]]*patreonSnapshot|(^|[^A-Za-z0-9_])patreonSnapshot[.])" {print "table\t" file}
+	/^\+[^+]/ && $0 ~ "(^|[^A-Za-z0-9_])(Postgres|InMemory)?PatreonSnapshotRepository" e {print "repository\t" file}
+' | sort -u)"
+core='^(functions/src/adapters/postgres/(schema|repos|repos\.contract\.test)\.ts|functions/src/adapters/postgres/migrations/|functions/src/adapters/memory/repos\.ts|functions/src/services/(data-classification|baseball-copy|baseball-copy\.test|personal-data|patreon-snapshot)\.ts|functions/src/adapters/(repository|storage)-contract\.ts)'
+composes='^(functions/src/(worker-app|adapters/fixtures/auth|scripts/db-reapply-deletions|handlers/fixture-request|handlers/account-harness)\.ts|packages/ports/src/(patreon|index)\.ts)'
+bad_readers="$( {
+	awk -F'\t' '$1 == "table" {print $2}' <<<"$readers" | grep -vE "$core"
+	awk -F'\t' '$1 == "repository" {print $2}' <<<"$readers" | grep -vE "$core" | grep -vE "$composes"
+} | grep -vE '\.test\.ts$|^$' | sort -u)"
+[ -n "$bad_readers" ] && bad 9 "files outside the repository, job and stores name the snapshot's tables (or, outside its composition, its repository): $(tr '\n' ' ' <<<"$bad_readers")"
 
 # --- Check 10: AC 10: comments and coverage ---
 for f in "$PORT_FILE" "$ADAPTER" "$FIXTURE" "$SVC" "$DOMAIN_FILE"; do
@@ -251,6 +273,21 @@ for cfg in functions/vitest.config.ts packages/domain/vitest.config.ts packages/
 		[ -n "$old" ] && [ -n "$new" ] && awk -v o="$old" -v n="$new" 'BEGIN{exit !(n < o)}' && bad 10 "$cfg lowers $k from $old to $new"
 	done
 done
+# Raised where they rose (rule 21; the S298 pre-PR review): packages/domain, which holds S298's rules, is measured and
+# each of its floors must sit at least at the measured total rounded down. (The functions floors are measured by
+# `pnpm verify`'s sharded run, too heavy here; packages/ports has none, being types only.)
+DCOV="$TMP/domain-coverage"
+(cd packages/domain && pnpm exec vitest run --coverage.enabled --coverage.reporter=json-summary --coverage.reportsDirectory="$DCOV" \
+	--coverage.thresholds.lines=0 --coverage.thresholds.functions=0 --coverage.thresholds.branches=0 --coverage.thresholds.statements=0 >"$TMP/domain-coverage.log" 2>&1) || true
+if [ ! -f "$DCOV/coverage-summary.json" ]; then
+	bad 10 "packages/domain's coverage could not be measured: $(tail -3 "$TMP/domain-coverage.log")"
+else
+	for k in lines statements functions branches; do
+		floor="$(grep -E "^\s*$k:" packages/domain/vitest.config.ts | grep -oE '[0-9.]+' | head -1)"
+		measured="$(node -e 'console.log(require(process.argv[1]).total[process.argv[2]].pct)' "$DCOV/coverage-summary.json" "$k")"
+		awk -v f="$floor" -v m="$measured" 'BEGIN{exit !(f < int(m))}' && bad 10 "packages/domain's $k floor $floor sits under its measured $measured rounded down (rule 21: raise it)"
+	done
+fi
 
 # --- Check 11: Status done ---
 [ "$(story_snapshot_status S298)" = "done" ] || bad 11 "S298's snapshot does not record Status done"

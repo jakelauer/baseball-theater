@@ -21,7 +21,8 @@ import { createDevAccountData, createDevAuth } from "../adapters/fixtures/auth.j
 import { FixtureMlbStatsClient } from "../adapters/fixtures/mlb.js";
 import type { InMemoryGameStateRepository, InMemoryScheduleRepository } from "../adapters/memory/repos.js";
 import {
-	InMemoryGameProjectionRepository, InMemoryGameRepository, InMemoryPitchTypeResultsRepository, InMemoryPlayerFactsRepository, InMemorySettingsRepository, memoryScheduleStores,
+	InMemoryGameProjectionRepository, InMemoryGameRepository, InMemoryPatreonSnapshotRepository, InMemoryPitchTypeResultsRepository, InMemoryPlayerFactsRepository,
+	InMemorySettingsRepository, memoryScheduleStores,
 } from "../adapters/memory/repos.js";
 import { migratedPglite } from "../adapters/postgres/migrate.js";
 import type { PostgresDb } from "../adapters/postgres/repos.js";
@@ -228,6 +229,7 @@ async function stores(today: string, open: () => Promise<Stores>)
 				account: createDevAccountData({
 					users: auth.users,
 					settings,
+					patreonSnapshot: new InMemoryPatreonSnapshotRepository(),
 				}),
 			};
 		},

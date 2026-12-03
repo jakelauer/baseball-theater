@@ -72,11 +72,13 @@ export function isPatreonSnapshotAgedOut(readAt: string, now: Date): boolean
 
 /**
  * Whether the snapshot keeps a member (S298 AC 1(b)): only one who ever paid, that is, with lifetime support above 0
- * or a tier they are entitled to at the read. Owner, 2026-12-03, asked whether to keep every member or only those who
- * ever paid (a free follower has no backer level to recognise, and keeping them keeps personal data with no use,
- * ADR-028): *"Only those who paid (Recommended)"*.
+ * (`campaign_lifetime_support_cents`, *"`0` if never paid"*) or an entitled tier that costs something (`amount_cents`
+ * above 0). Owner, 2026-12-03, asked whether to keep every member or only those who ever paid (`campaign_lifetime_support_cents`
+ * above 0 or an entitled tier; a free follower has no backer level to recognise, and keeping them keeps personal data
+ * with no use, ADR-028): *"Only those who paid (Recommended)"*. So a member on a paid tier not charged yet (a free
+ * trial) is kept, and a free follower, on a free tier or none with nothing paid, is not.
  */
 export function patreonMemberEverPaid(member: Pick<PatreonSnapshotMember, "campaignLifetimeSupportCents" | "tiers">): boolean
 {
-	return member.campaignLifetimeSupportCents > 0 || member.tiers.length > 0;
+	return member.campaignLifetimeSupportCents > 0 || member.tiers.some((tier) => tier.amountCents > 0);
 }

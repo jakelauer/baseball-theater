@@ -66,8 +66,8 @@ export default {
 	 * one game's 4 MLB requests a tick, a marked game first, 2 statements a tick once its walk has ended), and the player-facts
 	 * step (S233, `extractDuePlayerFacts`: one statement when nothing is due), and the pitch-type-results step (S230,
 	 * `runPitchTypeResults`: two statements when nothing is due), and the ranking step (S237, `runPlayerPercentiles`: two
-	 * statements when nothing is due), and the Patreon members snapshot (S298, `runPatreonSnapshot`: one statement when its read
-	 * can't run or is complete). Each runs in its own
+	 * statements when nothing is due), and the Patreon members snapshot (S298, `runPatreonSnapshot`: one statement when the creator's
+	 * token isn't set, two (the age-out and the progress read) when it is and the read is complete or can't run). Each runs in its own
 	 * `waitUntil` and its own database scope, so one that rejects (and is logged by the runtime)
 	 * doesn't stop the others. A preview's
 	 * `crons: []` (`wrangler.jsonc`) means previews never run either.

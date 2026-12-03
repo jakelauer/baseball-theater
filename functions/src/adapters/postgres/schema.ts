@@ -562,10 +562,13 @@ export const patreonMembers = pgTable("patreon_members", {
 }, (t) => [index("patreon_members_read_at").on(t.readAt)]);
 
 /**
- * The snapshot read's progress (S298 AC 5): one row (`id` 1, held to it by a CHECK), made by the first page. The cursor
- * to ask next, the completion record (`completed_at` and `member_count`, how many members were kept then), the time
- * before which a 429 asked BT not to ask (`not_before`), and the 401 or 403 that stopped the read (`refused_status`).
- * It outlives every member's row and holds no personal data: counts, times and a cursor.
+ * The snapshot read's progress (S298 AC 5): one row (`id` 1, held to it by a CHECK), made by its first write (a page's
+ * cursor, a 429's wait, a refusal or the completion). The cursor to ask next, the completion record (`completed_at` and
+ * `member_count`, how many members were kept then), the time before which a 429 asked BT not to ask (`not_before`), and
+ * the 401, 403 or 404 that stopped the read (`refused_status`) with a digest of the credentials it refused (`refused_fingerprint`:
+ * 16 hex characters of SHA-256 over the campaign id and token, neither recoverable from it), so a corrected token or
+ * campaign id reads again. It outlives every member's row and holds no personal data: counts, times, a cursor and that
+ * digest.
  */
 export const patreonSnapshot = pgTable("patreon_snapshot", {
 	id: integer("id").primaryKey(),
@@ -574,4 +577,5 @@ export const patreonSnapshot = pgTable("patreon_snapshot", {
 	memberCount: integer("member_count"),
 	notBefore: text("not_before"),
 	refusedStatus: integer("refused_status"),
+	refusedFingerprint: text("refused_fingerprint"),
 }, (t) => [check("patreon_snapshot_one_row", sql`${t.id} = 1`)]);

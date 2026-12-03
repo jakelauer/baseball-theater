@@ -5,6 +5,7 @@
 import {
 	describe, expect, it,
 } from "vitest";
+import { BT_USER_AGENT } from "../http/user-agent.js";
 import {
 	HttpPatreonCampaignMembers, parsePatreonMembersPage, PATREON_MEMBERS_PAGE_SIZE, patreonMembersUrl,
 } from "./campaign-members.js";
@@ -122,9 +123,11 @@ describe("HttpPatreonCampaignMembers (S298 AC 3)", () =>
 		const answer = await new HttpPatreonCampaignMembers("token-hand-written", "campaign-hand-written", stand.fetch).readPage(null);
 		expect(stand.requests).toHaveLength(1);
 		expect(new Headers(stand.requests[0]!.init?.headers).get("Authorization")).toBe("Bearer token-hand-written");
+		expect(new Headers(stand.requests[0]!.init?.headers).get("User-Agent")).toBe(BT_USER_AGENT);
 		expect(answer).toEqual({
 			kind: "page",
 			next: "cursor-2",
+			skipped: 0,
 			members: [
 				{
 					patreonUserId: "user-1",
@@ -162,6 +165,7 @@ describe("HttpPatreonCampaignMembers (S298 AC 3)", () =>
 		})).toEqual({
 			members: [],
 			next: null,
+			skipped: 0,
 		});
 		expect(parsePatreonMembersPage({
 			data: [],
@@ -203,6 +207,71 @@ describe("HttpPatreonCampaignMembers (S298 AC 3)", () =>
 		expect(() => parsePatreonMembersPage({
 			data: ["not a member"],
 		})).toThrow(/not an object/);
+		// A user that is neither a reference nor null: the answer isn't what BT asked for.
+		expect(() => parsePatreonMembersPage({
+			data: [{
+				id: "m",
+				type: "member",
+				relationships: {
+					user: {
+						data: "user-hand-written",
+					},
+				},
+			}],
+		})).toThrow(/names no user/);
+	});
+
+	it("S298 AC 3: a member whose user is null is skipped and counted; one with no user relationship still throws", () =>
+	{
+		const gone = (id: string) => ({
+			id,
+			type: "member",
+			attributes: {
+				campaign_lifetime_support_cents: 500,
+			},
+			relationships: {
+				user: {
+					data: null,
+				},
+			},
+		});
+		const parsed = parsePatreonMembersPage({
+			data: [gone("member-gone-hand-written-1"), handWrittenPage.data[0], gone("member-gone-hand-written-2")],
+			included: handWrittenPage.included,
+		});
+		expect(parsed.members.map((member) => member.patreonUserId)).toEqual(["user-1"]);
+		expect(parsed.skipped).toBe(2);
+		// No user relationship at all means include=user wasn't honoured: skipping every member would complete the
+		// snapshot with nothing kept, so it stays unreadable.
+		expect(() => parsePatreonMembersPage({
+			data: [{
+				...gone("m"),
+				relationships: {},
+			}],
+		})).toThrow(/names no user/);
+	});
+
+	it("S298 AC 3: a 200 whose body isn't JSON throws 'not JSON', quoting none of it", async () =>
+	{
+		const body = '<html>"patreon-hand-written-1","cents":<6020},{"i"';
+		const error = await new HttpPatreonCampaignMembers("t", "c", standIn(() => new Response(body, {
+			status: 200,
+		})).fetch).readPage(null).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(Error);
+		expect((error as Error).message).toBe("Patreon's members answer is unreadable: not JSON");
+		expect((error as Error).cause).toBeUndefined();
+	});
+
+	it("S298 AC 5: the credentials fingerprint changes with the token or the campaign id and holds neither", async () =>
+	{
+		const print = (token: string, campaign: string) => new HttpPatreonCampaignMembers(token, campaign).credentialsFingerprint();
+		const base = await print("token-hand-written", "campaign-hand-written");
+		expect(base).toMatch(/^[0-9a-f]{16}$/);
+		expect(await print("token-hand-written", "campaign-hand-written")).toBe(base);
+		expect(await print("token-hand-written-2", "campaign-hand-written")).not.toBe(base);
+		expect(await print("token-hand-written", "campaign-hand-written-2")).not.toBe(base);
+		expect(base).not.toContain("token");
+		expect(base).not.toContain("campaign");
 	});
 
 	it.each([
@@ -213,6 +282,11 @@ describe("HttpPatreonCampaignMembers (S298 AC 3)", () =>
 		[403, {
 			kind: "refused",
 			status: 403,
+		}],
+		// A wrong campaign id: refused, so the job stops until the values change.
+		[404, {
+			kind: "refused",
+			status: 404,
 		}],
 		[502, {
 			kind: "later",
@@ -231,6 +305,25 @@ describe("HttpPatreonCampaignMembers (S298 AC 3)", () =>
 	it("S298 AC 5: a 429 answers later with the body's retry_after_seconds, else a Retry-After header, else none", async () =>
 	{
 		const read = (response: Response) => new HttpPatreonCampaignMembers("t", "c", standIn(() => response).fetch).readPage(null);
+		const wait = async (body: unknown) => ((await read(Response.json(body, {
+			status: 429,
+		}))) as { retryAfterSeconds: number | null }).retryAfterSeconds;
+		// Inside the first error, where Patreon's errors carry it.
+		expect(await wait({
+			errors: [{
+				retry_after_seconds: 45,
+			}],
+		})).toBe(45);
+		// A numeric string is the same wait; a negative or a word is none.
+		expect(await wait({
+			retry_after_seconds: "30",
+		})).toBe(30);
+		expect(await wait({
+			retry_after_seconds: -5,
+		})).toBeNull();
+		expect(await wait({
+			retry_after_seconds: "soon",
+		})).toBeNull();
 		expect(await read(Response.json({
 			retry_after_seconds: 42,
 		}, {
@@ -259,10 +352,22 @@ describe("HttpPatreonCampaignMembers (S298 AC 3)", () =>
 		});
 	});
 
-	it("S298 AC 3: another failing status throws, so the job's tick ends without a write", async () =>
+	it.each([400, 408, 422])("S298 AC 5: a %i (a request BT got wrong, or a timeout) throws, so a corrected request reads again on a later tick", async (status) =>
 	{
-		await expect(new HttpPatreonCampaignMembers("t", "c", standIn(() => new Response("", {
-			status: 404,
-		})).fetch).readPage(null)).rejects.toThrow(/404/);
+		const stand = standIn(() => new Response("hand-written body", {
+			status,
+		}));
+		const error = await new HttpPatreonCampaignMembers("t", "c", stand.fetch).readPage(null).catch((e: unknown) => e);
+		expect((error as Error).message).toBe(`Patreon answered the members read ${status}`);
+		// The status rides on the error, so the job can name it without the message (S298 change review).
+		expect((error as { status?: unknown }).status).toBe(status);
+		expect(stand.requests).toHaveLength(1);
+	});
+
+	it("S298 AC 3: another status that isn't a page (a redirect not followed) throws, so the job's tick ends without a write", async () =>
+	{
+		await expect(new HttpPatreonCampaignMembers("t", "c", standIn(() => new Response(null, {
+			status: 304,
+		})).fetch).readPage(null)).rejects.toThrow(/304/);
 	});
 });

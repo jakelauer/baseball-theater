@@ -13,7 +13,7 @@ import { FixtureMlbStatsClient } from "../adapters/fixtures/mlb.js";
 import { searchHighlightsRequest } from "../adapters/http/mlb.js";
 import { ROUTE_DESCRIPTIONS } from "../services/openapi.js";
 import {
-	InMemoryGameProjectionRepository, InMemoryGameRepository, InMemorySettingsRepository, memoryScheduleStores,
+	InMemoryGameProjectionRepository, InMemoryGameRepository, InMemoryPatreonSnapshotRepository, InMemorySettingsRepository, memoryScheduleStores,
 } from "../adapters/memory/repos.js";
 import { handleApiRequest } from "./api.js";
 
@@ -34,6 +34,7 @@ async function get(path: string, mlb: MlbStatsClient = new FixtureMlbStatsClient
 		account: createDevAccountData({
 			users: auth.users,
 			settings,
+			patreonSnapshot: new InMemoryPatreonSnapshotRepository(),
 		}),
 	});
 }

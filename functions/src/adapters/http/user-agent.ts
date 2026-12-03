@@ -9,7 +9,7 @@
  */
 
 /**
- * BT's User-Agent on every MLB and Savant request: the product's name and where MLB can read what BT is, in the usual
+ * BT's User-Agent on every MLB and Savant request, and on the Patreon members read (S298): the product's name and where MLB can read what BT is, in the usual
  * `Product (+URL)` form. A legal research note the owner read on 2026-11-28 advised that BT, reading pages and APIs
  * open to anyone, identify itself honestly and never get around a block; the owner, the same day:
  * "I want to do all your suggestions except redrawing the fields (which I'll do but not yet)."

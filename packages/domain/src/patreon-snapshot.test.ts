@@ -13,23 +13,25 @@ describe("the Patreon members snapshot's rules (S298)", () =>
 	});
 
 	// Hand-written members, named as such: never a real member's data.
+	// Kept when they ever paid (lifetime support above 0) or are entitled to a paid tier (an amount above 0), the owner's
+	// "Only those who paid" as the question defined it; a free follower on a free tier with nothing paid is dropped.
 	it.each([
-		["never paid, no tier: a free follower", 0, 0, false],
-		["paid once, no tier now: a former backer", 500, 0, true],
-		["a tier now, nothing paid yet", 0, 1, true],
-		["a tier and support", 6000, 1, true],
-		["one cent", 1, 0, true],
-	])("S298 AC 1(b): %s", (_case, cents, tierCount, kept) =>
+		["never paid, no tier: a free follower", 0, null, false],
+		["a free tier only, never paid", 0, 0, false],
+		["a paid tier, nothing charged yet (a free trial)", 0, 500, true],
+		["paid once, no tier now: a former backer", 500, null, true],
+		["a free tier, paid before", 500, 0, true],
+		["a tier and support", 6000, 500, true],
+		["one cent", 1, null, true],
+	])("S298 AC 1(b): %s", (_case, cents, tierCents, kept) =>
 	{
 		expect(patreonMemberEverPaid({
 			campaignLifetimeSupportCents: cents,
-			tiers: Array.from({
-				length: tierCount,
-			}, (_, i) => ({
-				id: `tier-${i}`,
-				title: `Hand-written tier ${i}`,
-				amountCents: 500,
-			})),
+			tiers: tierCents === null ? [] : [{
+				id: "tier-hand-written",
+				title: "Hand-written tier",
+				amountCents: tierCents,
+			}],
 		})).toBe(kept);
 	});
 

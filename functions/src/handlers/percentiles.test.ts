@@ -12,7 +12,8 @@ import {
 import { createDevAccountData, createDevAuth } from "../adapters/fixtures/auth.js";
 import { FixtureMlbStatsClient } from "../adapters/fixtures/mlb.js";
 import {
-	InMemoryGameProjectionRepository, InMemoryGameRepository, InMemoryPlayerPercentileRepository, InMemorySettingsRepository, memoryScheduleStores,
+	InMemoryGameProjectionRepository, InMemoryGameRepository, InMemoryPatreonSnapshotRepository, InMemoryPlayerPercentileRepository, InMemorySettingsRepository,
+	memoryScheduleStores,
 } from "../adapters/memory/repos.js";
 import { handleApiRequest } from "./api.js";
 import type { ApiContext } from "./api.js";
@@ -57,6 +58,7 @@ function appContext(now: string, percentiles?: InMemoryPlayerPercentileRepositor
 		account: createDevAccountData({
 			users: auth.users,
 			settings,
+			patreonSnapshot: new InMemoryPatreonSnapshotRepository(),
 		}),
 	};
 }
