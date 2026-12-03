@@ -161,7 +161,9 @@ done
 # --- Check 4: AC 4: stored facts re-extracted ---
 pf="$DOMAIN/player-facts.ts"
 grep -qE '^export const PLAYER_FACTS_EXTRACTOR_VERSION = 4;' "$pf" || bad 4 "PLAYER_FACTS_EXTRACTOR_VERSION is not raised to 4"
-awk '/^\/\*\*/{c=""} {c=c $0 "\n"} /^export const PLAYER_FACTS_EXTRACTOR_VERSION/{print c; exit}' "$pf" | grep -qF 'S292' || bad 4 "PLAYER_FACTS_EXTRACTOR_VERSION's comment does not name S292"
+# Captured first, then tested (checklist item 38: a `grep -q` ending a pipe under pipefail can fail at random).
+pfc="$(awk '/^\/\*\*/{c=""} {c=c $0 "\n"} /^export const PLAYER_FACTS_EXTRACTOR_VERSION/{print c; exit}' "$pf")"
+grep -qF 'S292' <<<"$pfc" || bad 4 "PLAYER_FACTS_EXTRACTOR_VERSION's comment does not name S292"
 run_tagged 4 functions "S292 AC 4"
 
 # --- Check 5: AC 5: older kept games re-mapped through the backfill ---

@@ -402,3 +402,129 @@ describe("pitchTypeRates (S230 AC 6)", () =>
 		}]);
 	});
 });
+
+/** An automatic ball or strike (S292) with MLB's code, placed after `pitchesBefore` pitches, and the count after it. */
+function automatic(call: string, kind: "ball" | "strike", pitchesBefore: number, b: number, s: number): NonNullable<AtBat["automaticCalls"]>[number]
+{
+	return {
+		index: pitchesBefore,
+		pitchesBefore,
+		call,
+		description: kind === "strike" ? "Automatic Strike" : "Automatic Ball",
+		kind,
+		count: {
+			balls: b,
+			strikes: s,
+			outs: 0,
+		},
+	};
+}
+
+describe("each pitch at the count in force, automatic calls included (S292 AC 2)", () =>
+{
+	it("S292 AC 2: the owner's example: called strike 0–1, automatic strike (AC) 0–2, a foul 0–2, a swinging strikeout 0–3", () =>
+	{
+		const rows = playerGamePitchTypeFacts({
+			plays: [{
+				...atBat("strikeout", [pitch("C", "FF", 0, 1), pitch("F", "SL", 0, 2), pitch("S", "CU", 0, 3)]),
+				automaticCalls: [automatic("AC", "strike", 1, 0, 2)],
+			}],
+		});
+		// The foul was thrown at 0–2: a two-strike pitch for its type.
+		expect(batter(rows, "SL")).toEqual(counts({
+			pitches: 1,
+			swings: 1,
+			twoStrikePitches: 1,
+		}));
+		// The strikeout pitch was thrown at 0–2 and decided the strikeout: a two-strike pitch and a put-away.
+		expect(batter(rows, "CU")).toEqual(counts({
+			pitches: 1,
+			swings: 1,
+			whiffs: 1,
+			twoStrikePitches: 1,
+			putAways: 1,
+			plateAppearances: 1,
+			atBats: 1,
+			strikeouts: 1,
+		}));
+	});
+
+	it("S292 AC 2: with an automatic ball: called strike 0–1, swinging strike 0–2, automatic ball (VP) 1–2, a foul 1–2, a swinging strikeout 1–3", () =>
+	{
+		const rows = playerGamePitchTypeFacts({
+			plays: [{
+				...atBat("strikeout", [pitch("C", "FF", 0, 1), pitch("S", "FF", 0, 2), pitch("F", "SL", 1, 2), pitch("S", "CU", 1, 3)]),
+				automaticCalls: [automatic("VP", "ball", 2, 1, 2)],
+			}],
+		});
+		expect(batter(rows, "SL")).toEqual(counts({
+			pitches: 1,
+			swings: 1,
+			twoStrikePitches: 1,
+		}));
+		expect(batter(rows, "CU")).toEqual(counts({
+			pitches: 1,
+			swings: 1,
+			whiffs: 1,
+			twoStrikePitches: 1,
+			putAways: 1,
+			plateAppearances: 1,
+			atBats: 1,
+			strikeouts: 1,
+		}));
+	});
+
+	it("S292 AC 2: S230's check applies after an automatic call: a pitch whose reported count its call can't reach from the call's is unknown", () =>
+	{
+		// 0–1, an automatic strike 0–2, then a foul reported 1–2: 0–2 and a foul give 0–2, so the foul's count before it is
+		// unknown and it is no two-strike pitch.
+		const rows = playerGamePitchTypeFacts({
+			plays: [{
+				...atBat("strikeout", [pitch("C", "FF", 0, 1), pitch("F", "SL", 1, 2)], false),
+				automaticCalls: [automatic("AC", "strike", 1, 0, 2)],
+			}],
+		});
+		expect(batter(rows, "SL")).toEqual(counts({
+			pitches: 1,
+			swings: 1,
+		}));
+	});
+
+	it("S292 AC 2: automatic calls before the first pitch and two in a row are each counted in MLB's order", () =>
+	{
+		// An automatic ball (VP) 1–0 before any pitch, a called strike 1–1, then two calls in a row, an automatic strike (AC)
+		// 1–2 and an automatic ball (VS) 2–2 (listed out of order here; MLB's index orders them), then a foul 2–2: thrown with
+		// two strikes.
+		const rows = playerGamePitchTypeFacts({
+			plays: [{
+				...atBat("strikeout", [pitch("C", "FF", 1, 1), pitch("F", "SL", 2, 2)], false),
+				automaticCalls: [automatic("VS", "ball", 1, 2, 2), automatic("VP", "ball", 0, 1, 0), automatic("AC", "strike", 1, 1, 2)].map((call, i) => ({
+					...call,
+					index: [4, 0, 2][i]!,
+				})),
+			}],
+		});
+		expect(batter(rows, "FF").twoStrikePitches).toBe(0);
+		expect(batter(rows, "SL")).toEqual(counts({
+			pitches: 1,
+			swings: 1,
+			twoStrikePitches: 1,
+		}));
+	});
+
+	it("S292 AC 2: an automatic strike after the last pitch changes nothing for the pitches (823823's at-bat 2)", () =>
+	{
+		const pitches = [pitch("C", "FF", 0, 1), pitch("B", "SL", 1, 1), pitch("B", "SL", 2, 1), pitch("C", "FF", 2, 2)];
+		const without = playerGamePitchTypeFacts({
+			plays: [atBat("strikeout", pitches)],
+		});
+		const withCall = playerGamePitchTypeFacts({
+			plays: [{
+				...atBat("strikeout", pitches),
+				automaticCalls: [automatic("AB", "strike", 4, 2, 3)],
+			}],
+		});
+		expect(withCall).toEqual(without);
+		expect(batter(withCall, PITCH_TYPE_NONE).strikeouts).toBe(1);
+	});
+});

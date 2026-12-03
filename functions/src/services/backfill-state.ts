@@ -1,5 +1,6 @@
 /**
- * The backfill's resume file (S122 AC 8): each extra source's counted stretches, kept per target
+ * The backfill's resume file (S122 AC 8): each extra source's counted stretches (and, since S292, the days a re-map has
+ * finished, under its version), kept per target
  * database in a git-ignored folder (`.backfill/` at the repo root by default), so a resumed run
  * doesn't re-probe a source it gave up and a different database starts fresh. The file is
  * named by the database's host and name only — never its connection string, which carries a
@@ -152,6 +153,19 @@ function parseState(file: string, text: string): BackfillState
 	const state: BackfillState = {
 		sources: {},
 	};
+	// S292: the re-map's finished days, checked like the streaks: a version (a whole number) and a list of real dates.
+	const remap = (saved as { remap?: unknown }).remap;
+	if (remap !== undefined)
+	{
+		if (typeof remap !== "object" || remap === null || Array.isArray(remap)) return fail("remap is not an object");
+		const { version, days } = remap as Record<string, unknown>;
+		if (!Number.isInteger(version) || (version as number) < 1) return fail("remap.version is not a whole number");
+		if (!Array.isArray(days) || days.some((day) => typeof day !== "string" || !isCalendarDate(day))) return fail("remap.days is not a list of dates");
+		state.remap = {
+			version: version as number,
+			days: days as string[],
+		};
+	}
 	for (const [source, streak] of Object.entries(sources))
 	{
 		if (!(EXTRA_SOURCES as readonly string[]).includes(source)) return fail(`unknown source ${source}`);

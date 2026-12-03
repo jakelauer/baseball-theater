@@ -45,6 +45,19 @@
  * continues or touches an earlier run's counted days joins their streak; a run over dates that
  * don't (a newer range, or an older one) counts a streak of its own, so it can give a source up
  * again without continuing an unrelated streak.
+ *
+ * **Re-map** (S292, `deps.remap`, the command's `--remap`; owner, 2026-12-01: "I thought we planned to recover all of the
+ * change events over time historically"): a game stored as final is otherwise never asked again, so a mapper change
+ * (S292's automatic balls and strikes) never reaches the games BT already holds. With it, each final game already stored
+ * on a day not yet re-mapped is fetched again, its live feed only ({@link remapGame}: no extra source is asked, so no
+ * give-up streak is counted, and no player of the game), mapped by the current mapper, and written over the stored game
+ * with every stored extra kept, through `ingestGame`'s version-guarded write (ADR-022): a game the feed now maps
+ * differently gets a new version (and S233's sweep re-extracts it, its version being newer than its extracted one), a
+ * game it maps the same is not rewritten. The pace is the command's (one feed request per stored final game, none for a
+ * stored, settled schedule day). The days a re-map has finished are kept in the resume state under
+ * {@link BACKFILL_REMAP_VERSION}, so a stopped run resumes at the first day not re-mapped and a second run asks nothing;
+ * a day where a stored game's feed failed is not kept (its stored game stays as it was, the failure is logged), so the
+ * next run asks again. Raising the constant re-maps every day once more after a later mapper change.
  */
 import type {
 	GameGraphContent, GamePlayMetrics, GameRuleSetting, GameSnapshot, GameUniforms, ScheduleDay, SourceStreak, Unversioned,
@@ -57,6 +70,7 @@ import type {
 	GameEditorial, GameProjectionRepository, GameRepository, GameStateRepository, MlbGameSources, ScheduleRepository,
 } from "@bt/ports";
 import { assembleGame } from "../mappers/game-extras.js";
+import { LIVE_FEED_FIELDS } from "../mappers/live.js";
 import { withGameRuleSettings } from "../mappers/rule-settings.js";
 import { withGameUniforms } from "../mappers/uniforms.js";
 import { readJoinedScheduleDay, scheduleDayWindowMode } from "./game-state.js";
@@ -64,7 +78,7 @@ import {
 	askGameRuleSettings, askGameUniforms, withAskedPlayerOfTheGame,
 } from "./player-of-the-game.js";
 import {
-	ingestGame, repairProjection, storeSchedule,
+	ingestGame, repairProjection, storeSchedule, unversionedGame,
 } from "./ingest.js";
 
 /** The extra sources a game is hydrated from beside its live feed, each given up on its own. */
@@ -72,9 +86,21 @@ export const EXTRA_SOURCES = ["content", "playMetrics", "graphContent", "uniform
 /** One of {@link EXTRA_SOURCES}: the key each source's counted stretches are kept under in {@link BackfillState}. */
 export type ExtraSource = (typeof EXTRA_SOURCES)[number];
 
-/** What a resumed run needs that the database doesn't hold: each extra source's counted stretches. */
+/**
+ * The re-map's version (S292): the days a `--remap` run has finished are kept under it ({@link BackfillState}'s
+ * `remap`), so a later mapper change that stored games need re-mapping for raises it, and every day is re-mapped once
+ * more. 1 since S292 (the at-bats' automatic balls and strikes).
+ */
+export const BACKFILL_REMAP_VERSION = 1;
+
+/**
+ * What a resumed run needs that the database doesn't hold: each extra source's counted stretches, and (S292) the days
+ * a re-map has finished, under the {@link BACKFILL_REMAP_VERSION} they were re-mapped at (absent until a re-map runs).
+ */
 export type BackfillState = {
 	sources: Partial<Record<ExtraSource, SourceStreak>>;
+	remap?: { version: number;
+		days: string[]; };
 };
 
 /** Where {@link BackfillState} is kept between runs (a file per database, `backfill-state.ts`). */
@@ -104,6 +130,8 @@ export type BackfillDeps = {
 	log?: (line: string) => void;
 	/** Stops the walk before the next day; the day in progress finishes first. */
 	signal?: AbortSignal;
+	/** S292: re-map each final game already stored on a day not yet re-mapped (the module comment's **Re-map**). */
+	remap?: boolean;
 };
 
 /** What a run did, for the command's summary and the tests: counts, days left, sources given up. */
@@ -116,6 +144,8 @@ export type BackfillResult = {
 	gamesStored: number;
 	/** Projections repaired from their stored snapshot. */
 	repaired: number;
+	/** S292: stored games a re-map rewrote (their feed now maps differently); counted in `gamesStored` too. */
+	remapped: number;
 	/** Days left incomplete, for the next run: unsettled games, or a schedule or feed MLB didn't serve. */
 	incomplete: string[];
 	/** Each given-up source and the newest day it was given up at (it is skipped on that day and every older one). */
@@ -164,7 +194,13 @@ function failureReason(error: unknown): string
 type GameOutcome =
 	| { kind: "unchanged" | "repaired" }
 	| { kind: "feedFailed";
-		reason: string; }
+		reason: string;
+		/** S292: the feed of a stored game being re-mapped, so its day isn't kept as re-mapped. */
+		remap?: true; }
+	| { kind: "remapped";
+		game: Unversioned<GameSnapshot>;
+		feedTime?: string;
+		repaired: boolean; }
 	| { kind: "fetched";
 		game: Unversioned<GameSnapshot>;
 		/** The feed's own time (S150 AC 2), handed to the game-state switch beside the game. */
@@ -172,14 +208,56 @@ type GameOutcome =
 		answered: Partial<Record<ExtraSource, boolean>>; };
 
 /**
- * Fetches one final game: from the store when it is already there and final (repairing its
- * projection if it fell behind), else from MLB, asking each extra source not given up for `day`.
+ * S292: one stored final game re-mapped. Its projection is repaired first if it fell behind (as a skipped stored final's
+ * is), then its live feed alone is fetched (`fetchGameFeed`) and laid over the stored game: every field the feed maps is
+ * the feed's ({@link LIVE_FEED_FIELDS}), and everything else (highlights and recap, play metrics, video play refs and related articles, uniforms,
+ * rule settings, player of the game, Savant data, `suspendedAt`, `windowMode`) is the stored game's, as stored. Not
+ * `assembleGame` (with no editorial it gives `highlights: []`) nor `keepStoredExtras` alone (it keeps only some extras).
+ * The caller writes the result through `ingestGame`, so a game the feed maps as before is not rewritten. A failed feed
+ * leaves the stored game as it is.
  */
-async function fetchGame(deps: BackfillDeps, gamePk: number, asking: Record<ExtraSource, boolean>, fetchedAt: string, windowMode: ScheduleDay["windowMode"]): Promise<GameOutcome>
+async function remapGame(deps: BackfillDeps, stored: GameSnapshot, fetchedAt: string): Promise<GameOutcome>
+{
+	const repaired = await repairProjection(deps, stored);
+	let feed;
+	try
+	{
+		feed = await deps.mlb.fetchGameFeed(stored.gamePk);
+	}
+	catch (error)
+	{
+		return {
+			kind: "feedFailed",
+			reason: failureReason(error),
+			remap: true,
+		};
+	}
+	const mapped = Object.fromEntries(LIVE_FEED_FIELDS.map((field) => [field, feed.game[field]])) as Pick<GameSnapshot, (typeof LIVE_FEED_FIELDS)[number]>;
+	return {
+		kind: "remapped",
+		game: {
+			...unversionedGame(stored),
+			...mapped,
+			fetchedAt,
+		},
+		...feed.feedTime !== undefined && {
+			feedTime: feed.feedTime,
+		},
+		repaired,
+	};
+}
+
+/**
+ * Fetches one final game: from the store when it is already there and final (repairing its
+ * projection if it fell behind; with `remap`, S292, fetched again by {@link remapGame}), else from MLB, asking each
+ * extra source not given up for `day`.
+ */
+async function fetchGame(deps: BackfillDeps, gamePk: number, asking: Record<ExtraSource, boolean>, fetchedAt: string, windowMode: ScheduleDay["windowMode"], remap: boolean): Promise<GameOutcome>
 {
 	const stored = await deps.games.getByPk(gamePk);
 	if (stored && isFinalStatus(normalizeStatusCode(stored.status.codedGameState)))
 	{
+		if (remap) return remapGame(deps, stored, fetchedAt);
 		return {
 			kind: await repairProjection(deps, stored) ? "repaired" : "unchanged",
 		};
@@ -254,6 +332,7 @@ export async function runBackfill(deps: BackfillDeps, range: { from: string;
 		alreadyComplete: 0,
 		gamesStored: 0,
 		repaired: 0,
+		remapped: 0,
 		incomplete: [],
 		givenUp: {},
 		stopped: false,
@@ -263,6 +342,9 @@ export async function runBackfill(deps: BackfillDeps, range: { from: string;
 		const givenUpAt = sourceGivenUpAt(state.sources[source]);
 		if (givenUpAt) result.givenUp[source] = givenUpAt;
 	}
+
+	// S292: the days a re-map at this version has finished; another version's are re-mapped again.
+	const remapped = new Set(state.remap?.version === BACKFILL_REMAP_VERSION ? state.remap.days : []);
 
 	for (const day of backfillDays(range.from, range.to))
 	{
@@ -323,7 +405,8 @@ export async function runBackfill(deps: BackfillDeps, range: { from: string;
 		const asking = Object.fromEntries(EXTRA_SOURCES.map((source) => [source, !isSourceGivenUp(state.sources[source], day)])) as Record<ExtraSource, boolean>;
 		const finals = scheduleDay.games.filter((game) => isFinalSummary(game) || fetchedFinals.has(game.gamePk));
 		const windowMode = scheduleDay.windowMode;
-		const outcomes = await Promise.all(finals.map((game) => fetchGame(deps, game.gamePk, asking, now.toISOString(), windowMode)));
+		const remapDay = deps.remap === true && !remapped.has(day);
+		const outcomes = await Promise.all(finals.map((game) => fetchGame(deps, game.gamePk, asking, now.toISOString(), windowMode, remapDay)));
 
 		let repaired = 0;
 		for (const [index, outcome] of outcomes.entries())
@@ -333,8 +416,8 @@ export async function runBackfill(deps: BackfillDeps, range: { from: string;
 				complete = false;
 				log(`${day}: game ${finals[index]!.gamePk}'s live feed failed (${outcome.reason}); left for the next run`);
 			}
-			if (outcome.kind === "repaired") repaired++;
-			if (outcome.kind === "fetched") askedMlb = true;
+			if (outcome.kind === "repaired" || (outcome.kind === "remapped" && outcome.repaired)) repaired++;
+			if (outcome.kind === "fetched" || outcome.kind === "remapped") askedMlb = true;
 		}
 		result.repaired += repaired;
 		let stateChanged = false;
@@ -363,11 +446,27 @@ export async function runBackfill(deps: BackfillDeps, range: { from: string;
 		if (stateChanged) await deps.state.save(state);
 
 		let stored = 0;
+		let rewritten = 0;
 		for (const outcome of outcomes)
 		{
 			if (outcome.kind === "fetched" && (await ingestGame(writes, outcome.game, outcome.feedTime)).changed) stored++;
+			// S292: through the same version-guarded write, so a re-map that changes nothing writes nothing.
+			if (outcome.kind === "remapped" && (await ingestGame(writes, outcome.game, outcome.feedTime)).changed) rewritten++;
 		}
+		stored += rewritten;
 		result.gamesStored += stored;
+		result.remapped += rewritten;
+		// S292: kept once the day's re-mapped games are written, so a stop before then re-maps the day on resume; a day
+		// whose stored game's feed failed is left for the next run.
+		if (remapDay && !outcomes.some((outcome) => outcome.kind === "feedFailed" && outcome.remap))
+		{
+			remapped.add(day);
+			state.remap = {
+				version: BACKFILL_REMAP_VERSION,
+				days: [...remapped].sort(),
+			};
+			await deps.state.save(state);
+		}
 		// Judged once the day's games are written, since a feed's final can settle a game's state (S150).
 		if (askedMlb)
 		{
@@ -382,7 +481,7 @@ export async function runBackfill(deps: BackfillDeps, range: { from: string;
 			continue;
 		}
 		const givenUp = Object.keys(result.givenUp);
-		log(`${day}: ${finals.length} final, ${stored} stored${repaired > 0 ? `, ${repaired} repaired` : ""}${complete ? "" : ", incomplete (checked again next run)"}${givenUp.length > 0 ? `; given up: ${givenUp.join(", ")}` : ""}`);
+		log(`${day}: ${finals.length} final, ${stored} stored${rewritten > 0 ? ` (${rewritten} re-mapped)` : ""}${repaired > 0 ? `, ${repaired} repaired` : ""}${complete ? "" : ", incomplete (checked again next run)"}${givenUp.length > 0 ? `; given up: ${givenUp.join(", ")}` : ""}`);
 	}
 	return result;
 }
