@@ -6,7 +6,7 @@
 import { createDevAccountData, createDevAuth } from "../adapters/fixtures/auth.js";
 import { FixtureMlbStatsClient } from "../adapters/fixtures/mlb.js";
 import {
-	InMemoryGameProjectionRepository, InMemoryGameRepository, InMemorySettingsRepository, memoryScheduleStores,
+	InMemoryGameProjectionRepository, InMemoryGameRepository, InMemoryPatreonSnapshotRepository, InMemorySettingsRepository, memoryScheduleStores,
 } from "../adapters/memory/repos.js";
 import type { ApiContext } from "./api.js";
 import { handleApiRequest } from "./api.js";
@@ -31,6 +31,7 @@ export function fixtureGet(path: string, extra: Pick<ApiContext, "usage" | "vers
 		account: createDevAccountData({
 			users: auth.users,
 			settings,
+			patreonSnapshot: new InMemoryPatreonSnapshotRepository(),
 		}),
 		...extra,
 	});

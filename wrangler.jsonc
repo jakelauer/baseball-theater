@@ -159,6 +159,9 @@
 		// custom domain) by the machine-to-machine app whose ID and secret are Worker secrets.
 		// Every production deploy registers the app's sign-in and sign-out addresses from
 		// BT_APP_ORIGIN (`pnpm deploy:logto`), so the cutover moves them too.
+		// S298: PATREON_CREATOR_TOKEN and PATREON_CAMPAIGN_ID are Worker secrets the owner sets here alone with
+		// `wrangler secret put`, never vars and never set by an agent; with both set, the cron reads BT's Patreon
+		// campaign members once (the `patreon-snapshot` job), and the owner may delete the token once it has completed.
 		"production": {
 			"name": "baseball-theater-production",
 			"workers_dev": false,

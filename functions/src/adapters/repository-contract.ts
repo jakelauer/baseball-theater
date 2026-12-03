@@ -20,13 +20,14 @@
  * field repository's keep rule (S105): a later ask that got no drawing never replaces a kept one. Case (r) is the clip
  * engagement repository's counting (S174): one row per key, raised by one per record, two at once ending at 2.
  * Case (t) is the game repository's keeping of an at-bat's actions (S266): written by `upsert` or `upsertMany`, they
- * read back as written.
+ * read back as written. Case (u) is the Patreon members snapshot's store (S298): keyed by Patreon user id, a take that
+ * reads and deletes once, an upsert that keeps the first read time, the age-out's delete and the read's progress.
  */
 import {
 	beforeEach, describe, expect, it,
 } from "vitest";
 import type {
-	AtBat, AtBatAction, GameSnapshot, GameStateRow, PlayerGameFacts, PlayerGamePitchTypeFacts, ScheduleDay, StoredScheduleDay, UserProfile,
+	AtBat, AtBatAction, GameSnapshot, GameStateRow, PatreonSnapshotMember, PlayerGameFacts, PlayerGamePitchTypeFacts, ScheduleDay, StoredScheduleDay, UserProfile,
 } from "@bt/domain";
 import {
 	emptyPitchTypeCounts, entitlementsForTier, EXTRAS_REPAIR_LEASE_MS, GAME_RECHECK_CLAIM_LEASE_MS, LATE_ASKS_CLAIM_LEASE_MS, PLAYER_FACTS_EXTRACTOR_VERSION, projectGame,
@@ -34,7 +35,8 @@ import {
 } from "@bt/domain";
 import type {
 	ClipEngagementRepository, ClipEngagementRow, ExtrasRepairRepository,
-	GameProjectionRepository, GameRepository, GameStateRepository, OwedEdgePurge, OwedEdgePurgeRepository, PersonalDataStore, PlayerFactsRepository,
+	GameProjectionRepository, GameRepository, GameStateRepository, OwedEdgePurge, OwedEdgePurgeRepository, PatreonSnapshotRepository, PersonalDataStore,
+	PlayerFactsRepository,
 	PlayerFactsWrite, PlayerIdRepository, PlayerIdRow, PlayerPercentileRepository, PlayerPercentileRow,
 	ScheduleRepository, UserRepository, VenueField, VenueFieldRepository,
 } from "@bt/ports";
@@ -2269,6 +2271,164 @@ export function describePlayerPercentileContract(label: string, create: () => Pl
 				watermark: LATER,
 				rankedAt: LATER,
 			});
+		});
+	});
+}
+
+/**
+ * A hand-written snapshot member (never a real member's data): `id` names it, and its figures are made up.
+ * Exported for the job's and the personal-data store's tests, which write the same shape.
+ */
+export function handWrittenPatreonMember(id: string, cents = 6000): PatreonSnapshotMember
+{
+	return {
+		patreonUserId: id,
+		tiers: [{
+			id: "tier-hand-written",
+			title: "Hand-written tier",
+			amountCents: 500,
+		}],
+		patronStatus: "former_patron",
+		campaignLifetimeSupportCents: cents,
+		pledgeRelationshipStart: "2020-04-01T00:00:00.000Z",
+	};
+}
+
+/** Case (u): the Patreon members snapshot's store (S298 AC 4–6), the same answers from every adapter. */
+export function describePatreonSnapshotContract(label: string, create: () => PatreonSnapshotRepository): void
+{
+	describe(`${label} — Patreon snapshot contract (S298)`, () =>
+	{
+		const T = "2026-12-03T12:00:00.000Z";
+		const later = (ms: number) => new Date(Date.parse(T) + ms).toISOString();
+
+		it("S298 AC 4: a row written is found; a take answers it and a second take answers none; another member's row is untouched", async () =>
+		{
+			const repo = create();
+			await repo.upsertMembers([handWrittenPatreonMember("p-1"), handWrittenPatreonMember("p-2", 1200)], T);
+			const first = {
+				...handWrittenPatreonMember("p-1"),
+				readAt: T,
+			};
+			expect(await repo.find("p-1")).toEqual(first);
+			expect(await repo.find("nobody")).toBeNull();
+			expect(await repo.take("p-1")).toEqual(first);
+			expect(await repo.take("p-1")).toBeNull();
+			expect(await repo.find("p-1")).toBeNull();
+			expect(await repo.find("p-2")).toEqual({
+				...handWrittenPatreonMember("p-2", 1200),
+				readAt: T,
+			});
+			expect(await repo.take("nobody")).toBeNull();
+		});
+
+		it("S298 AC 5: a page written again changes nothing, its rows' read time included; a changed member keeps its first read time", async () =>
+		{
+			const repo = create();
+			const page = [handWrittenPatreonMember("p-1"), handWrittenPatreonMember("p-2")];
+			await repo.upsertMembers(page, T);
+			await repo.upsertMembers(page, later(60_000));
+			for (const member of page)
+			{
+				expect(await repo.find(member.patreonUserId)).toEqual({
+					...member,
+					readAt: T,
+				});
+			}
+			await repo.upsertMembers([handWrittenPatreonMember("p-1", 9000)], later(120_000));
+			expect(await repo.find("p-1")).toEqual({
+				...handWrittenPatreonMember("p-1", 9000),
+				readAt: T,
+			});
+			await repo.upsertMembers([], later(180_000));
+		});
+
+		it("S298 AC 6: deleteReadBefore deletes only rows first read before the line and counts them", async () =>
+		{
+			const repo = create();
+			await repo.upsertMembers([handWrittenPatreonMember("old")], T);
+			await repo.upsertMembers([handWrittenPatreonMember("line")], later(1000));
+			await repo.upsertMembers([handWrittenPatreonMember("new")], later(2000));
+			expect(await repo.deleteReadBefore(later(1000))).toBe(1);
+			expect(await repo.find("old")).toBeNull();
+			expect(await repo.find("line")).not.toBeNull();
+			expect(await repo.find("new")).not.toBeNull();
+			expect(await repo.deleteReadBefore(later(1000))).toBe(0);
+		});
+
+		it("S298 AC 5: the read's progress starts empty, moves its cursor, waits, completes with a count and records one refusal", async () =>
+		{
+			const repo = create();
+			expect(await repo.progress()).toEqual({
+				cursor: null,
+				completedAt: null,
+				memberCount: null,
+				notBefore: null,
+				refusedStatus: null,
+				refusedFingerprint: null,
+			});
+			await repo.waitUntil(later(30_000));
+			expect((await repo.progress()).notBefore).toBe(later(30_000));
+			await repo.advance("cursor-2");
+			expect(await repo.progress()).toMatchObject({
+				cursor: "cursor-2",
+				notBefore: null,
+			});
+			await repo.upsertMembers([handWrittenPatreonMember("p-1"), handWrittenPatreonMember("p-2")], T);
+			expect(await repo.complete(later(60_000))).toBe(2);
+			expect(await repo.progress()).toEqual({
+				cursor: "cursor-2",
+				completedAt: later(60_000),
+				memberCount: 2,
+				notBefore: null,
+				refusedStatus: null,
+				refusedFingerprint: null,
+			});
+			// The completion record outlives the rows it counted.
+			expect(await repo.deleteReadBefore(later(60_000))).toBe(2);
+			expect((await repo.progress()).memberCount).toBe(2);
+		});
+
+		it("S298 AC 5: a refusal is recorded once per credentials, a new pair's refusal replaces it, and a page or the completion clears it", async () =>
+		{
+			const repo = create();
+			expect(await repo.refuse(401, "fingerprint-a")).toBe(true);
+			expect(await repo.refuse(403, "fingerprint-a")).toBe(false);
+			expect(await repo.progress()).toMatchObject({
+				refusedStatus: 401,
+				refusedFingerprint: "fingerprint-a",
+			});
+			expect(await repo.refuse(404, "fingerprint-b")).toBe(true);
+			expect(await repo.progress()).toMatchObject({
+				refusedStatus: 404,
+				refusedFingerprint: "fingerprint-b",
+			});
+			await repo.advance("cursor-2");
+			expect(await repo.progress()).toMatchObject({
+				cursor: "cursor-2",
+				refusedStatus: null,
+				refusedFingerprint: null,
+			});
+			expect(await repo.refuse(401, "fingerprint-b")).toBe(true);
+			await repo.complete(T);
+			expect(await repo.progress()).toMatchObject({
+				completedAt: T,
+				refusedStatus: null,
+				refusedFingerprint: null,
+			});
+		});
+
+		it("S298 AC 5: a first write of any kind makes the progress record", async () =>
+		{
+			const completed = create();
+			expect(await completed.complete(T)).toBe(0);
+			expect(await completed.progress()).toMatchObject({
+				completedAt: T,
+				memberCount: 0,
+			});
+			const refused = create();
+			expect(await refused.refuse(403, "fingerprint-a")).toBe(true);
+			expect((await refused.progress()).refusedStatus).toBe(403);
 		});
 	});
 }

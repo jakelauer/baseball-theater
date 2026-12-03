@@ -7,13 +7,14 @@
  * restore: entries are only ever added. Like `pnpm db:migrate`, only the deploy workflow runs it
  * against a hosted database; agents never do. Running it again changes nothing.
  *
- * The registry here is the Postgres stores (users and their identity links, settings); the
+ * The registry here is the Postgres stores (users and their identity links, settings, and the
+ * Patreon members snapshot, S298, whose row a restore brings back with the account); the
  * download store and mailer are still in-memory until their R2 and Cloudflare Email adapters
  * land (S114 AC 6), so they hold nothing to re-delete yet.
  */
 import { openPostgres } from "../adapters/postgres/connect.js";
 import {
-	PostgresDeletionLog, PostgresSettingsRepository, PostgresUserRepository,
+	PostgresDeletionLog, PostgresPatreonSnapshotRepository, PostgresSettingsRepository, PostgresUserRepository,
 } from "../adapters/postgres/repos.js";
 import { createDevAccountData } from "../adapters/fixtures/auth.js";
 import { reapplyDeletions } from "../services/account-deletion.js";
@@ -31,6 +32,7 @@ try
 	const account = createDevAccountData({
 		users: new PostgresUserRepository(db),
 		settings: new PostgresSettingsRepository(db),
+		patreonSnapshot: new PostgresPatreonSnapshotRepository(db),
 	}, undefined, new PostgresDeletionLog(db));
 	const count = await reapplyDeletions(account);
 	console.log(`[db:reapply-deletions] ${host}: re-applied ${count} logged deletion(s)`);

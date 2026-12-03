@@ -108,7 +108,9 @@ export function createDevAuth(secrets: SecretsProvider = DEV_SECRETS, users: Use
  * `stores` plus in-memory downloads and mailer (returned as their concrete
  * classes, so tests can read what was sent), the dev identity admin and an
  * deletion log (in-memory unless the caller brings one; the Worker passes Postgres, S51).
- * `secrets` supplies the app origin for email links.
+ * `secrets` supplies the app origin for email links. The Patreon members snapshot (S298) is the caller's to bring (the
+ * Worker and `db:reapply-deletions` pass Postgres, tests the in-memory one), with no default, so a
+ * composition that forgets it fails to type-check rather than deleting from an empty double.
  */
 export function createDevAccountData(
 	stores: Omit<PersonalDataDeps, "downloads" | "mailer">,
