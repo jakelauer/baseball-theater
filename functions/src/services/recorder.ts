@@ -17,10 +17,6 @@
  * Neither path reaches the network on its own: the raw path fetches only
  * through the injected implementation, so a stubbed response records offline.
  *
- * Baseball Savant's answers are recorded apart (`recordSavant`, ADR-031, S296):
- * only through the private Savant package, into its own checkout's recordings,
- * never `fixtures/`; without the package it records nothing and says so.
- *
  * Every request names BT (S254): each recording call (`recordEndpoints`, and so
  * `recordRaw` and `recordStandingsDay`; `recordSearch`) builds its fetch through
  * `withBtUserAgent`, so it says `User-Agent: BT_USER_AGENT`, and the normalized path's
@@ -41,14 +37,13 @@ import type {
 import { wholeFetchedGame } from "@bt/domain";
 import type { StandingsResponse } from "@bt/mlb-api";
 import { parseSearchResponse, parseStandingsResponse } from "@bt/mlb-api";
-import type { MlbStatsClient, SavantPackage } from "@bt/ports";
+import type { MlbStatsClient } from "@bt/ports";
 import {
-	finalStandingsUrl, gameRuleSettingsUrl, gameUniformsUrl, graphContentRequest, playMetricsUrl, playerOfTheGameUrl, searchHighlightsRequest, seasonsUrl,
+	finalStandingsUrl, gameRuleSettingsUrl, gameUniformsUrl, graphContentRequest, playMetricsUrl, playerOfTheGameUrl, savantGameFeedUrl, searchHighlightsRequest, seasonsUrl,
 	springStandingsUrl, standingsUrl, worldSeriesUrl,
 } from "../adapters/http/mlb.js";
 import { withBtUserAgent } from "../adapters/http/user-agent.js";
 import { searchFixtureName } from "../adapters/fixtures/fixture-client.js";
-import { composedSavant } from "../adapters/savant/savant.js";
 import { mapStandings } from "../mappers/standings.js";
 
 const DEFAULT_BASE_URL = "https://statsapi.mlb.com";
@@ -79,8 +74,7 @@ export interface RawEndpoint {
 /**
  * The `fixtures/raw/<endpoint>-<key>.json` names consumed by
  * `packages/mlb-api/src/coverage.test.ts`. Re-recording keeps that gate and
- * the S22 prerequisite regenerable instead of orphaning them. Savant's game feed
- * is not among them: the private Savant package records it ({@link recordSavant}, ADR-031).
+ * the S22 prerequisite regenerable instead of orphaning them.
  */
 export function rawEndpoints(
 	target: RecorderTarget,
@@ -115,6 +109,11 @@ export function rawEndpoints(
 			// MLB's player of the game (S99), an mlb.com app feed: the URL the HTTP client asks.
 			name: `potg-${gamePk}`,
 			url: playerOfTheGameUrl(gamePk),
+		},
+		{
+			// Baseball Savant's per-pitch game feed (S103), on Savant's own host: the URL the HTTP client asks.
+			name: `savant-gf-${gamePk}`,
+			url: savantGameFeedUrl(gamePk),
 		},
 		{
 			// The uniforms each team wore (S101): the URL the HTTP client asks.
@@ -275,45 +274,6 @@ export async function recordEndpoints(
 		written.push(`${endpoint.name}.json`);
 	}
 	return written;
-}
-
-/** What {@link recordSavant} did: the recordings it wrote (paths), or why it wrote none. */
-export type SavantRecorded = { written: string[];
-	line: string; };
-
-/**
- * Baseball Savant's answers for one game (S103), recorded only through the composed Savant package (ADR-031, S296) and
- * only into its own checkout's recordings folder (`savantRecordingsDir`), never BT's `fixtures/`: the package sends its
- * request through a fetch built here with `withBtUserAgent`, so it names BT and a refusal throws after its one request
- * (law L19). Without the package (the stub), nothing is asked or written, and `line` says so in one line.
- */
-export async function recordSavant(gamePk: number, options: Pick<RawRecorderOptions, "fetchImpl"> & { savant?: SavantPackage } = {}): Promise<SavantRecorded>
-{
-	const savant = options.savant ?? composedSavant;
-	const dir = savant.savantRecordingsDir();
-	if (savant.SAVANT_PACKAGE === "stub" || dir === null)
-	{
-		return {
-			written: [],
-			line: "skipped Savant: no private Savant package (ADR-031), so nothing was asked or recorded",
-		};
-	}
-	const doFetch = withBtUserAgent(options.fetchImpl ?? ((input, init) => fetch(input, init)));
-	const recordings = await savant.recordSavantGame(doFetch, gamePk);
-	await mkdir(dir, {
-		recursive: true,
-	});
-	const written: string[] = [];
-	for (const recording of recordings)
-	{
-		const file = path.join(dir, path.basename(recording.name));
-		await writeFile(file, recording.text);
-		written.push(file);
-	}
-	return {
-		written,
-		line: `recorded Savant into the private package's checkout: ${written.join(", ")}`,
-	};
 }
 
 /**

@@ -40,7 +40,7 @@ export const RETAINED_ALLOWED: readonly string[] = ["InMemoryDeletionLog", "Post
  * `UserProfile` field and every adapter directory is labeled here; the test
  * beside this file discovers each of them from source and fails on any that is
  * missing. S50 adds the Postgres tables and columns in the same change that
- * creates them, and S296 the Savant package's adapter directory (ADR-031).
+ * creates them.
  */
 export const DATA_CLASSIFICATION = {
 	/** Classes in `functions/src/adapters/memory/repos.ts`. */
@@ -403,11 +403,6 @@ export const DATA_CLASSIFICATION = {
 		patreon: {
 			kind: "personal",
 			deletedBy: PATREON_SNAPSHOT_STORE,
-		},
-		// S296 (ADR-031): `functions/src/adapters/savant/`, the one adapter composing the private Savant package (or its stub).
-		savant: {
-			kind: "none",
-			why: "Baseball Savant's public per-pitch figures and ballpark field drawings, asked through the private Savant package (ADR-031) or its stub, which asks nothing; requests carry no user data and it keeps nothing itself",
 		},
 	},
 } satisfies Record<string, Record<string, DataLabel>>;

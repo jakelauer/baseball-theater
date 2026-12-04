@@ -139,31 +139,8 @@ jobs:
                   node-version-file: ".nvmrc"
                   cache: pnpm
 
-            # ADR-031 rule 7 (S296): the private Savant package, cloned at the pin before the install so its
-            # link script composes it. A push to stage or main requires it and fails without it (the
-            # SAVANT_DEPLOY_KEY secret missing, the clone failing), so a change that breaks the package's fit
-            # shows on stage; a pull request composes it when the secret is given (this repository's own
-            # branches) and runs the public path, the stub, otherwise (a fork's), saying which in the summary.
-            # The key reaches only this step, through env, and is never printed.
-            - name: Fetch the private Savant package (ADR-031)
-              env:
-                  SAVANT_DEPLOY_KEY: ${{ secrets.SAVANT_DEPLOY_KEY }}
-                  MODE: ${{ github.event_name == 'pull_request' && '--optional' || '--require' }}
-              run: node functions/src/scripts/savant-fetch.ts fetch "$MODE"
-
-            # The fetch removes the deploy key's file itself; this step, which runs whatever failed, removes it again.
-            - name: Remove the Savant deploy key's file
-              if: always()
-              run: rm -f "$RUNNER_TEMP/savant-deploy-key"
-
             - name: Install
               run: pnpm install --frozen-lockfile
-
-            # Which package the install composed (functions/.savant-ref); a push fails unless it is the pin.
-            - name: Which Savant package was composed (ADR-031)
-              env:
-                  MODE: ${{ github.event_name == 'pull_request' && '--optional' || '--require' }}
-              run: node functions/src/scripts/savant-fetch.ts check "$MODE"
 
             # S152 AC 3: a pull request reuses what an unchanged package already passed, from its
             # own last run or else stage's newest (each run saves under a key of its own, which

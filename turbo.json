@@ -61,29 +61,13 @@
 			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/functions/src/deploy/vite-plugin.ts"],
 			"outputs": []
 		},
-		// The private Savant package (ADR-031, S296) is linked into functions from outside this repository
-		// (functions/.savant), so none of its files can be an input: the git-ignored functions/.savant-ref the
-		// install's link script writes (`stub`, or the package's commit, `-dirty-<hash>` when edited) stands for
-		// it, named outright since $TURBO_DEFAULT$ leaves git-ignored files out. So composing another package,
-		// or the stub, reruns functions' lint, typecheck and tests instead of replaying a result of the other.
-		"@bt/functions#lint": {
-			"dependsOn": ["^typecheck"],
-			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/tools/eslint-rules/**", "$TURBO_ROOT$/functions/.savant-ref"],
-			"outputs": []
-		},
-		"@bt/functions#typecheck": {
-			"dependsOn": ["^typecheck"],
-			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/functions/.savant-ref"],
-			"outputs": []
-		},
 		// functions' tests read the fixtures, the API spec, wrangler.jsonc, the release notes, the
 		// workflows and the preview script, (S146) web/vite.config.ts's text and the root package.json's
-		// scripts, .prettierrc (the committed spec is formatted with it), and (S296) the Savant ref above.
+		// scripts, and .prettierrc (the committed spec is formatted with it).
 		"@bt/functions#test": {
 			"dependsOn": ["^typecheck"],
 			"inputs": [
 				"$TURBO_DEFAULT$",
-				"$TURBO_ROOT$/functions/.savant-ref",
 				"$TURBO_ROOT$/fixtures/**",
 				"$TURBO_ROOT$/openapi/**",
 				"$TURBO_ROOT$/wrangler.jsonc",

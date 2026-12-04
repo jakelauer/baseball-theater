@@ -37,7 +37,6 @@ import {
 import { PoliteFetch } from "../../services/polite-fetch.js";
 import type { Clock } from "../../services/polite-fetch.js";
 import { recordEndpoints, recordSearch } from "../../services/recorder.js";
-import { fakeSavant } from "../../test/fake-savant.js";
 import {
 	REQUEST_METHODS, sendRow, sentBy,
 } from "../../test/mlb-request-table.js";
@@ -640,17 +639,13 @@ describe("law L19: a refusal is never retried or rerouted (S262 AC 3)", () =>
 		vi.spyOn(console, "warn").mockImplementation(() => undefined);
 		for (const [name, row] of Object.entries(REQUEST_METHODS))
 		{
-			// Savant's two rows are driven as composed with a fake Savant package (ADR-031, S296 AC 6), which sends
-			// through the client's fetch as the private package does.
 			const plain = sentBy(404);
 			await sendRow(row, new HttpMlbStatsClient({
 				fetchImpl: plain.fetchImpl,
-				savant: fakeSavant(),
 			}));
 			const refused = sentBy(status);
 			await sendRow(row, new HttpMlbStatsClient({
 				fetchImpl: refused.fetchImpl,
-				savant: fakeSavant(),
 			}));
 			expectNoRetry(refused.sent, plain.sent, `${name} ${status}`);
 		}

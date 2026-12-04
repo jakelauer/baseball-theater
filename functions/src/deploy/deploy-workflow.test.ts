@@ -487,7 +487,7 @@ describe("deploy.yml build inputs (S146 AC 3)", () =>
 			chmodSync(join(bin, "curl"), 0o755);
 			chmodSync(join(bin, "sleep"), 0o755);
 			const recordPath = join(temp, "last-deploy", "build-inputs.json");
-			const recordText = (commit: string, covers: string, format = "bt-build-inputs/3") => JSON.stringify({
+			const recordText = (commit: string, covers: string, format = "bt-build-inputs/2") => JSON.stringify({
 				format,
 				commit,
 				release: "",
@@ -496,7 +496,6 @@ describe("deploy.yml build inputs (S146 AC 3)", () =>
 				files: {
 					"file.txt": "0".repeat(40),
 				},
-				savant: "stub",
 			});
 			/** Runs the step for `sha` against a served marker and a record, returning its deploy output. */
 			const decideFor = (sha: string, marker: string, record: string | undefined, force: boolean) =>
@@ -556,7 +555,7 @@ describe("deploy.yml build inputs (S146 AC 3)", () =>
 		expect(list[check]).toMatch(/REOPENED: \$\{\{ github\.event\.action == 'reopened' \}\}/);
 		expect(list[check]).toMatch(/if \[ "\$REOPENED" = true \]; then\n[^\n]*\n\s+build=true\n/);
 		// The record is trusted only while its Worker serves the commit it names (finding 8: a cancelled run may have deployed another).
-		expect(list[check]).toMatch(/node functions\/src\/deploy\/build-inputs\.ts check "\$record" --served "\$served" --savant stub\)"; then/);
+		expect(list[check]).toMatch(/node functions\/src\/deploy\/build-inputs\.ts check "\$record" --served "\$served"\)"; then/);
 		expect(list[check]).toContain("origin=\"$(node functions/src/deploy/build-inputs.ts get \"$record\" origin)\" && [[ \"$origin\" =~ ^https://[a-z0-9-]+(\\.[a-z0-9-]+)*\\.workers\\.dev$ ]]; then\n");
 		expect(list[check]).toMatch(/marker="\$\(curl -fsS --retry 3 --max-time 10 "\$origin\/bt-commit\.txt" \| head -c 100 \| tr -d '\[:space:\]'\)"/);
 		expect(list[stepIndex(list, /name: Build the web app\n/)]).toMatch(/run: \|\n\s+pnpm --filter @bt\/web run build\n\s+echo "\$BT_COMMIT" >web\/dist\/bt-commit\.txt\n/);

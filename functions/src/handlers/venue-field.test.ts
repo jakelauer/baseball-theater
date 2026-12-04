@@ -1,13 +1,14 @@
 /**
  * S105 AC 4–5: `GET /api/v1/venues/:venueId/field.svg` serves only the drawing ingest kept: SVG with a long-lived
- * `Cache-Control`, 404 (`no-store`) for a venue with none, and never a call to Savant from the request. Savant's answer
- * is a hand-written drawing here: its recorded drawings live with the private Savant package (ADR-031, S296).
+ * `Cache-Control`, 404 (`no-store`) for a venue with none, and never a call to Savant from the request.
  */
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import {
 	afterEach, describe, expect, it, vi,
 } from "vitest";
 import { createDevAccountData, createDevAuth } from "../adapters/fixtures/auth.js";
-import { FixtureMlbStatsClient } from "../adapters/fixtures/mlb.js";
+import { FIXTURES_ROOT, FixtureMlbStatsClient } from "../adapters/fixtures/mlb.js";
 import {
 	InMemoryGameProjectionRepository, InMemoryGameRepository, InMemoryPatreonSnapshotRepository, InMemorySettingsRepository, InMemoryVenueFieldRepository, memoryScheduleStores,
 } from "../adapters/memory/repos.js";
@@ -15,15 +16,14 @@ import type { ApiContext } from "./api.js";
 import { handleApiRequest } from "./api.js";
 import { PAST_EDGE_TTL_S, VENUE_FIELD_CACHE_CONTROL } from "./cache-control.js";
 
-/** A hand-written drawing Savant answers for 4169 (loanDepot park) in these tests, one the sanitizer keeps as it is. */
-const DRAWN = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 250 250\"><path id=\"grass\" d=\"M125,214.2l-83.5-102z\"/></svg>";
+const recording = (venueId: number) => readFileSync(path.join(FIXTURES_ROOT, "raw", `savant-field-${venueId}.svg`), "utf8");
 
-/** An API over fresh in-memory stores and the fixtures, with a counted `fetchVenueField` answering {@link DRAWN}; `answer` replaces it. */
-function api(answer: () => Promise<string | null> = async () => DRAWN)
+/** An API over fresh in-memory stores and the fixtures, with a counted `fetchVenueField`; `answer` replaces Savant's. */
+function api(answer?: () => Promise<string | null>)
 {
 	const mlb = new FixtureMlbStatsClient();
 	const fetchVenueField = vi.spyOn(mlb, "fetchVenueField");
-	fetchVenueField.mockImplementation(answer);
+	if (answer) fetchVenueField.mockImplementation(answer);
 	const venueFields = new InMemoryVenueFieldRepository();
 	const auth = createDevAuth();
 	const settings = new InMemorySettingsRepository();
@@ -76,7 +76,7 @@ describe("GET /api/v1/venues/:venueId/field.svg (S105)", () =>
 			expect(response.headers.get("Cache-Control")).toMatch(/^public, max-age=86400,/);
 			expect(response.headers.get("Content-Security-Policy")).toBe("default-src 'none'; style-src 'unsafe-inline'");
 			expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
-			expect(await response.text()).toBe(DRAWN);
+			expect(await response.text()).toBe(recording(4169));
 		}
 		expect(fetchVenueField).toHaveBeenCalledTimes(1);
 	});

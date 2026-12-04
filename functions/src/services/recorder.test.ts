@@ -39,10 +39,7 @@ import {
 import { BT_USER_AGENT } from "../adapters/http/user-agent.js";
 import { mapStandings } from "../mappers/standings.js";
 import {
-	fakeGameFeedUrl, fakeSavant, SILENT_SAVANT,
-} from "../test/fake-savant.js";
-import {
-	rawEndpoints, recordEndpoints, recordNormalized, recordRaw, recordSavant, recordSearch, recordStandingsDay, seasonEndpoints, standingsDayEndpoints,
+	rawEndpoints, recordEndpoints, recordNormalized, recordRaw, recordSearch, recordStandingsDay, seasonEndpoints, standingsDayEndpoints,
 } from "./recorder.js";
 
 const FIXTURES = path.resolve(
@@ -198,7 +195,6 @@ describe("fixture recorder", () =>
 	afterEach(() =>
 	{
 		vi.unstubAllGlobals();
-		vi.restoreAllMocks();
 	});
 
 	it("raw path writes verbatim upstream bytes through the injected fetch", async () =>
@@ -227,9 +223,9 @@ describe("fixture recorder", () =>
 			},
 		);
 
-		// The twelve names packages/mlb-api/src/coverage.test.ts consumes (play metrics since S93, GraphQL content since S94,
-		// player of the game since S99, uniforms since S101, rule settings since S100, the players' cross-references,
-		// people-xref, since S209). Savant's game feed (S103) is recorded apart, through the private package (recordSavant).
+		// The thirteen names packages/mlb-api/src/coverage.test.ts consumes (play metrics since S93, GraphQL content since S94,
+		// player of the game since S99, uniforms since S101, rule settings since S100, Savant's game feed since S103, the
+		// players' cross-references, people-xref, since S209).
 		expect(written).toEqual([
 			`schedule-${DATE}.json`,
 			`live-${GAME_PK}.json`,
@@ -237,6 +233,7 @@ describe("fixture recorder", () =>
 			`timestamps-${GAME_PK}.json`,
 			`playmetrics-${GAME_PK}.json`,
 			`potg-${GAME_PK}.json`,
+			`savant-gf-${GAME_PK}.json`,
 			`uniforms-${GAME_PK}.json`,
 			`rulesettings-${GAME_PK}.json`,
 			`graphql-content-${GAME_PK}.json`,
@@ -244,9 +241,8 @@ describe("fixture recorder", () =>
 			`people-${GAME_PK}.json`,
 			`people-xref-${GAME_PK}.json`,
 		]);
-		expect(seen).toHaveLength(12);
-		expect(seen.filter((url) => url.includes("baseballsavant"))).toEqual([]);
-		expect(await readdir(path.join(out, "raw"))).toHaveLength(12);
+		expect(seen).toHaveLength(13);
+		expect(await readdir(path.join(out, "raw"))).toHaveLength(13);
 
 		// Byte-exact: not re-stringified through JSON.parse.
 		const onDisk = await readFile(path.join(out, "raw", `live-${GAME_PK}.json`), "utf8");
@@ -434,71 +430,17 @@ describe("fixture recorder", () =>
 		expect(mapped).toEqual(await readFixture("standings-1950-07-04.json"));
 	});
 
-	it("S103: a failed recording names the status and the URL asked, not the Stats API, so a failure says which service", async () =>
+	it("S103: a failed recording names the status and the URL asked, not the Stats API, so a Savant failure says Savant", async () =>
 	{
-		const out = await mkdtemp(path.join(tmpdir(), "bt-play-metrics-down-"));
+		const out = await mkdtemp(path.join(tmpdir(), "bt-savant-down-"));
 		await expect(recordEndpoints([{
-			name: "playmetrics-1",
-			url: "https://bdfed.stitch.mlbinfra.com/bdfed/playMetrics/1",
+			name: "savant-gf-1",
+			url: "https://baseballsavant.mlb.com/gf?game_pk=1",
 		}], out, {
 			fetchImpl: (async () => new Response("down", {
 				status: 503,
 			})) as unknown as typeof fetch,
-		})).rejects.toThrow(/^HTTP 503 for https:\/\/bdfed\.stitch\.mlbinfra\.com\/bdfed\/playMetrics\/1$/);
-	});
-
-	it("S296 AC 6: Savant is recorded only through the package, named, into the package's own recordings, never fixtures/; a failure names the URL and asks once", async () =>
-	{
-		vi.spyOn(console, "warn").mockImplementation(() => undefined);
-		const dir = await mkdtemp(path.join(tmpdir(), "bt-savant-recordings-"));
-		const seen: { url: string;
-			agent: string | null; }[] = [];
-		const recorded = await recordSavant(823823, {
-			savant: fakeSavant({
-				recordingsDir: dir,
-			}),
-			fetchImpl: (async (input: string, init?: RequestInit) =>
-			{
-				seen.push({
-					url: String(input),
-					agent: new Headers(init?.headers).get("user-agent"),
-				});
-				return new Response("{\"verbatim\": true}");
-			}) as unknown as typeof fetch,
-		});
-		expect(recorded.written).toEqual([path.join(dir, "savant-gf-823823.json")]);
-		expect(await readFile(path.join(dir, "savant-gf-823823.json"), "utf8")).toBe("{\"verbatim\": true}");
-		expect(seen).toEqual([{
-			url: fakeGameFeedUrl(823823),
-			agent: BT_USER_AGENT,
-		}]);
-		let asked = 0;
-		await expect(recordSavant(1, {
-			savant: fakeSavant({
-				recordingsDir: dir,
-			}),
-			fetchImpl: (async () =>
-			{
-				asked++;
-				return new Response("refused", {
-					status: 403,
-				});
-			}) as unknown as typeof fetch,
-		})).rejects.toThrow(`HTTP 403 for ${fakeGameFeedUrl(1)}`);
-		expect(asked).toBe(1);
-	});
-
-	it("S296 AC 6: without the package (the stub) the recorder asks Savant nothing, writes nothing and says so in one line", async () =>
-	{
-		const globalFetch = vi.fn();
-		vi.stubGlobal("fetch", globalFetch);
-		const recorded = await recordSavant(823823, {
-			savant: SILENT_SAVANT,
-		});
-		expect(recorded.written).toEqual([]);
-		expect(recorded.line).toMatch(/^skipped Savant: no private Savant package/);
-		expect(recorded.line.split("\n")).toHaveLength(1);
-		expect(globalFetch).not.toHaveBeenCalled();
+		})).rejects.toThrow(/^HTTP 503 for https:\/\/baseballsavant\.mlb\.com\/gf\?game_pk=1$/);
 	});
 
 	it("S155: a day's answer that isn't JSON fails loudly and leaves the mapped file as it was", async () =>
