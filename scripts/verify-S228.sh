@@ -16,10 +16,10 @@ cd "$(dirname "$0")/.."
 # shellcheck source=lib/checks.sh
 source "$(dirname "$0")/lib/checks.sh"
 
-check 1 "AC 1: the story's **Measured:** note lists every non-test domain module (never index.ts) the sampled commits changed, each with its functions and web counts in the original tree and the copy, both medians (which match the rows), and the 30 commits sampled; the measuring script under scripts/backlog-vault/ exists"
+check 1 "AC 1: the story's **Measured:** note lists every non-test domain module (never index.ts) the sampled commits changed, each with its functions and web counts in the original tree and the copy, both medians (which match the rows), and the 30 commits sampled, exactly the last 30 non-merge commits on origin/stage (at BASE) touching packages/domain/src/; the measuring script under scripts/backlog-vault/ exists"
 check 2 "AC 2: the copy's median reach is at most half the original tree's, or a **Decision:** line quotes the owner choosing to convert"
-check 3 "AC 3: packages/domain/package.json exports every non-test module of packages/domain/src/ as @bt/domain/<module>, types and import pointing at its source; packages/domain/src/index.ts is removed (or kept with the commit body naming why)"
-check 4 "AC 4: no source file (*.ts, *.tsx, *.js, *.mjs) outside packages/domain/ imports bare @bt/domain, and ESLint reports no-restricted-imports on a bare import in a fixture inside functions/src/"
+check 3 "AC 3: packages/domain/package.json exports every non-test module of packages/domain/src/ as @bt/domain/<module>, types and import pointing at its source; packages/domain/src/index.ts is removed (or kept with the commit body naming why and its header naming the consumer, baseball-theater-savant)"
+check 4 "AC 4: no source file (*.ts, *.tsx, *.js, *.mjs) outside packages/domain/ imports, mocks or loads bare @bt/domain or the kept barrel (@bt/domain/index); ESLint reports no-restricted-imports on each in a fixture inside functions/src/; and data-classification.test.ts, which reads packages/domain/src/types.ts from disk, value-imports @bt/domain/types, so a types.ts change selects it"
 check 5 "AC 5: HOT_FILES in claims.ts and run-backlog's step 3.2 no longer name packages/domain/src/index.ts and step 3.2 says what replaced it (S228); claims.test.ts follows (its 'S228 AC 5' test passes)"
 check 6 "AC 6: the **Measured:** note holds each module's after counts, each no higher than the copy predicted"
 check 7 "AC 7: CLAUDE.md's Code style section says to import domain by subpath and why (a change reaches only the tests that import what changed)"
@@ -99,6 +99,20 @@ else
 		[ -f "$m" ] || continue # a module a later commit deleted can't be measured in either tree
 		grep -qxF "$(basename "$m")" "$TMP/listed" || bad 1 "sampled module $(basename "$m") is not in the **Measured:** note"
 	done <"$TMP/modules"
+	# The sample is the one the story names, not any 30 commits: the last 30 non-merge commits touching the domain
+	# source on origin/stage as it was at BASE (sampleModules' own query in domain-reach.ts), each listed once.
+	git log "$BASE" --no-merges -n 30 --format=%H -- "$SRC/" >"$TMP/expected-commits"
+	while IFS= read -r c; do
+		[ -n "$c" ] || continue
+		grep -q "^$c" "$TMP/expected-commits" || bad 1 "sampled commit $c is not one of the last 30 non-merge commits on $BASE touching $SRC/"
+	done <"$TMP/commits"
+	while IFS= read -r e; do
+		listed=""
+		while IFS= read -r c; do
+			[ -n "$c" ] && [ "${e#"$c"}" != "$e" ] && listed=1
+		done <"$TMP/commits"
+		[ -n "$listed" ] || bad 1 "commit ${e:0:12}, one of the last 30 non-merge commits on $BASE touching $SRC/, is not in the note's sample"
+	done <"$TMP/expected-commits"
 fi
 
 # --- Check 2: AC 2: the decision ---
@@ -142,15 +156,28 @@ if [ -f "$SRC/index.ts" ]; then
 	bodies="$(git log --first-parent --no-merges --format=%B "$BASE..HEAD")"
 	grep -q 'keeps packages/domain/src/index.ts' <<<"$bodies" ||
 		bad 3 "$SRC/index.ts is still there and no S228 commit body says why it is kept (keeps packages/domain/src/index.ts …)"
+	awk 'NR==1 && !/^\/\*\*/{exit} {print} /\*\//{exit}' "$SRC/index.ts" >"$TMP/barrel-header"
+	grep -q 'baseball-theater-savant' "$TMP/barrel-header" ||
+		bad 3 "$SRC/index.ts is kept but its header comment does not name the consumer that needs it (baseball-theater-savant)"
 fi
 
 # --- Check 4: AC 4: every consumer imports what it uses ---
-git grep -nE '(from|import|require\()[[:space:]]*\(?[[:space:]]*["'"'"']@bt/domain["'"'"']' -- '*.ts' '*.tsx' '*.js' '*.mjs' ':!packages/domain/' >"$TMP/bare" 2>/dev/null
-[ -s "$TMP/bare" ] && bad 4 "bare @bt/domain imports outside the package: $(head -5 "$TMP/bare" | tr '\n' ' ')"
-printf '// S228 AC 4 grader fixture: a bare domain import the lint rule must report; removed on exit.\nimport { PERSON_ID_MAX } from "@bt/domain";\n\nexport const fixture = PERSON_ID_MAX;\n' >"$FIXTURE"
+# Any keyword or call naming the bare package or the kept barrel counts: an import, a dynamic import, a require, and
+# Vitest's vi.mock / vi.doMock / vi.importActual / vi.importMock, each of which loads the module it names.
+git grep -nE '(from|import[A-Za-z]*|require|[mM]ock)[[:space:]]*\(?[[:space:]]*["'"'"']@bt/domain(/index)?["'"'"']' -- '*.ts' '*.tsx' '*.js' '*.mjs' ':!packages/domain/' >"$TMP/bare" 2>/dev/null
+[ -s "$TMP/bare" ] && bad 4 "bare @bt/domain (or @bt/domain/index) imports outside the package: $(head -5 "$TMP/bare" | tr '\n' ' ')"
+printf '// S228 AC 4 grader fixture: a bare domain import and a barrel import the lint rule must report; removed on exit.\nimport { PERSON_ID_MAX } from "@bt/domain";\nimport { PERSON_ID_MAX as viaBarrel } from "@bt/domain/index";\n\nexport const fixture = [PERSON_ID_MAX, viaBarrel];\n' >"$FIXTURE"
 pnpm exec eslint --no-warn-ignored "$FIXTURE" >"$TMP/eslint.log" 2>&1
-grep -q 'no-restricted-imports' "$TMP/eslint.log" || bad 4 "ESLint does not report no-restricted-imports on a bare @bt/domain import ($(tail -2 "$TMP/eslint.log" | tr '\n' ' '))"
+grep -qE '^[[:space:]]+2:[0-9]+[[:space:]].*no-restricted-imports' "$TMP/eslint.log" || bad 4 "ESLint does not report no-restricted-imports on a bare @bt/domain import ($(tail -2 "$TMP/eslint.log" | tr '\n' ' '))"
+grep -qE '^[[:space:]]+3:[0-9]+[[:space:]].*no-restricted-imports' "$TMP/eslint.log" || bad 4 "ESLint does not report no-restricted-imports on an @bt/domain/index import ($(tail -2 "$TMP/eslint.log" | tr '\n' ' '))"
 rm -f "$FIXTURE"
+# A test that reads a domain module from disk is in Vitest's graph only through a run-time import of it (a type import
+# is erased), so without one a change to that module never selects it (pre-PR review R2).
+CLASSIFICATION=functions/src/services/data-classification.test.ts
+node -e '
+	const text = require("fs").readFileSync(process.argv[1], "utf8");
+	process.exit(/^import (?!type\b)[^;]*?\bfrom "@bt\/domain\/types";/m.test(text) ? 0 : 1);
+' "$CLASSIFICATION" || bad 4 "$CLASSIFICATION reads packages/domain/src/types.ts from disk but imports no value from @bt/domain/types"
 
 # --- Check 5: AC 5: the barrel stops being a hot file ---
 hot="$(grep -E '^export const HOT_FILES' "$VAULT/claims.ts")"

@@ -1,19 +1,22 @@
 /**
  * How many `functions` and `web` test files one domain module's change reaches (S228 AC 1 and AC 6): measured in the
- * tree as it is, and in a temporary copy where each domain module is its own subpath export, so the owner sees what
- * importing domain by subpath (`@bt/domain/<module>`) would narrow before anything is converted.
+ * tree as it is (`--here`) and in a temporary copy converted to import domain by subpath (`--copy`). Run on the tree
+ * before S228's conversion, the copy predicted what importing by subpath (`@bt/domain/<module>`) would narrow (AC 1);
+ * on a converted tree, where no file imports the bare package, the copy rewrites nothing and counts what `--here`
+ * counts, so `--here` alone gives the counts after a conversion (AC 6).
  *
  * What it rewrites, and where: `measure --copy` copies the working tree's files (tracked and untracked, not ignored)
  * into a new temporary folder, installs that copy's own workspace there (`pnpm install --frozen-lockfile --offline
  * --ignore-scripts`, so Vitest resolves the copy's packages, never this tree's), gives the copy's
- * `packages/domain/package.json` one subpath export per domain module in place of `"."`, and rewrites every import of
- * the bare package outside `packages/domain/` to the subpaths of the modules that declare each imported name
+ * `packages/domain/package.json` one subpath export per domain module in place of its `exports`, and rewrites every
+ * import of the bare package outside `packages/domain/` to the subpaths of the modules that declare each imported name
  * ({@link exportHomes}, {@link rewriteDomainImports}). It writes only into the copy: the working tree is left as it
  * was, and the copy is deleted afterwards unless `--keep` is given.
  *
  * What it counts: the modules are every non-test domain module other than `index.ts` that the last 30 non-merge
  * commits on `origin/stage` touching `packages/domain/src/` changed and that still exists ({@link sampleModules});
- * the barrel is left out because those commits touch it only to add an export, and in the copy nothing imports it.
+ * the barrel is left out because those commits touch it only to add an export, and nothing in BT imports it in the
+ * copy (or, since S228, in the tree: it is kept only for the private Savant package).
  * For each module, the runs S226's shared selection makes for that one path ({@link selectTests} with
  * {@link readWorkspace}, then {@link testCommand}), the `@bt/functions` and `@bt/web` related runs only, are counted
  * as Vitest reports them ({@link countTestFiles}). Each run is given a test-name filter no test matches, so Vitest

@@ -176,9 +176,10 @@ export interface ClaimReport
  * The files almost every feature edits (S156 AC 12): sharing one fixes the merge order instead of blocking.
  * `pnpm-lock.yaml`: two items that each edit their package's package.json (no longer barriers) both rewrite it.
  * `vitest.config.ts` is keyed by the entry's own path, and so are a product package's build configs and the root
- * `package.json` (S224; {@link hotKeys}). The domain barrel left the list with S228, which removed it: each domain
- * module is its own subpath export through one `./*` pattern in `packages/domain/package.json`, so a new module adds no
- * line to any shared file and nothing replaced it.
+ * `package.json` (S224; {@link hotKeys}). The domain barrel left the list with S228: BT imports each domain module by
+ * its own subpath export through one `./*` pattern in `packages/domain/package.json`, and the barrel is kept only for
+ * the private Savant package (a new module needs no line in it), so a new module adds no line to any shared file and
+ * nothing replaced it.
  */
 export const HOT_FILES = ["functions/src/handlers/api.ts", "web/src/routes.tsx", "openapi/", "web/src/api/generated/", "vitest.config.ts", "pnpm-lock.yaml"];
 
