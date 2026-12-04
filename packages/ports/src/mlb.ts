@@ -31,7 +31,8 @@ export type FetchGameOptions = {
 /**
  * Upstream MLB Stats API–shaped client. Implementations: live HTTP or fixtures.
  * Schedules and games come back unversioned: ingest stamps them against the
- * stored state (`stampVersion`, ADR-022).
+ * stored state (`stampVersion`, ADR-022). Its two Savant reads are answered, in
+ * the live client, by the composed Savant package (`SavantPackage`, ADR-031).
  */
 export interface MlbStatsClient {
 	fetchSchedule(date: string): Promise<Unversioned<ScheduleDay>>;
@@ -82,18 +83,19 @@ export interface MlbStatsClient {
 	 */
 	fetchGameRuleSettings(gamePk: number): Promise<GameRuleSetting[] | null>;
 	/**
-	 * Baseball Savant's figures for each pitch (S103; `baseballsavant.mlb.com/gf`, an internal feed on Savant's own host),
-	 * only those MLB's feeds lack, each pitch stamped with this pull's version (the time it was fetched); null when the
-	 * call fails, can't be parsed or lists no pitch, never a throw. `fetchGame` never asks it: the game's ingest object
-	 * does, on its own cadence (`savantPullDue`), and merges the answer in (`mergeSavantPitches`).
+	 * Baseball Savant's figures for each pitch (S103; an internal feed on Savant's own host, asked and read by the private
+	 * Savant package, ADR-031, `SavantReads`), only those MLB's feeds lack, each pitch stamped with this pull's version
+	 * (the time it was fetched); null when the call fails, can't be parsed or lists no pitch, or when a public checkout
+	 * composes the package's stub, never a throw. `fetchGame` never asks it: the game's ingest object does, on its own
+	 * cadence (`savantPullDue`), and merges the answer in (`mergeSavantPitches`).
 	 */
 	fetchSavantGameFeed(gamePk: number): Promise<SavantPitch[] | null>;
 	/**
-	 * A ballpark's field outline (S105): Baseball Savant's SVG drawing for MLB's venue id
-	 * (`baseballsavant.mlb.com/site-core/images/fields/<venueId>.svg`, MLB-made artwork; terms and the owner's go-ahead in
-	 * `docs/v3/SAVANT-DATA.md`), as the text Savant sent, unsanitized; null when Savant has none for the venue, the call
-	 * fails or the answer isn't an SVG, never a throw. Ingest asks it once per venue (`keepVenueFields`), sanitizes it
-	 * and keeps it; no request ever does.
+	 * A ballpark's field outline (S105): Baseball Savant's SVG drawing for MLB's venue id (MLB-made artwork, asked by the
+	 * private Savant package, ADR-031, `SavantReads`; terms and the owner's go-ahead in `docs/v3/SAVANT-DATA.md`), as the
+	 * text Savant sent, unsanitized; null when Savant has none for the venue, the call fails, the answer isn't an SVG, or
+	 * a public checkout composes the package's stub, never a throw. Ingest asks it once per venue (`keepVenueFields`),
+	 * sanitizes it and keeps it; no request ever does.
 	 */
 	fetchVenueField(venueId: number): Promise<string | null>;
 	/** The regular season's standings as of `date` (S4); MLB has none outside the regular season. */

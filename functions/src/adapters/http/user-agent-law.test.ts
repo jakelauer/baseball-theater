@@ -15,7 +15,7 @@
  *   code: a comment or a string is recognised where it starts, so the `//` in `"https://statsapi.mlb.com/"` can't hide a
  *   call later on its line, and an apostrophe in a comment can't open a string.
  * - **No retry or reroute of a refusal** (S262 AC 3): `PoliteFetch` (as the backfill builds it, inside the client),
- *   `HttpMlbStatsClient` through S254's per-method table (`test/mlb-request-table.ts`) and the recorder's two fetches
+ *   `HttpMlbStatsClient` through S254's per-method table (`test/mlb-request-table.ts`) and the recorder's three fetches
  *   are each answered every refusal status, and send no URL twice, no more requests than a plain 404 makes them and no
  *   URL a 404 doesn't (no reroute).
  *
@@ -36,7 +36,10 @@ import {
 } from "vitest";
 import { PoliteFetch } from "../../services/polite-fetch.js";
 import type { Clock } from "../../services/polite-fetch.js";
-import { recordEndpoints, recordSearch } from "../../services/recorder.js";
+import {
+	recordEndpoints, recordSavant, recordSearch,
+} from "../../services/recorder.js";
+import { fakeSavant } from "../../test/fake-savant.js";
 import {
 	REQUEST_METHODS, sendRow, sentBy,
 } from "../../test/mlb-request-table.js";
@@ -597,6 +600,14 @@ const RECORDER_CALLS: Record<string, (fetchImpl: typeof fetch) => Promise<unknow
 	recordSearch: async (fetchImpl) => recordSearch("walk-off", await mkdtemp(path.join(tmpdir(), "bt-l19-search-")), {
 		fetchImpl,
 	}),
+	// Savant's game feed (S296), through a fake Savant package that sends its one request through the recorder's fetch,
+	// as the private package does; its recordings go to a temporary folder, never fixtures/.
+	recordSavant: async (fetchImpl) => recordSavant(823823, {
+		fetchImpl,
+		savant: fakeSavant({
+			recordingsDir: await mkdtemp(path.join(tmpdir(), "bt-l19-savant-")),
+		}),
+	}),
 };
 
 describe("law L19: a refusal is never retried or rerouted (S262 AC 3)", () =>
@@ -639,19 +650,23 @@ describe("law L19: a refusal is never retried or rerouted (S262 AC 3)", () =>
 		vi.spyOn(console, "warn").mockImplementation(() => undefined);
 		for (const [name, row] of Object.entries(REQUEST_METHODS))
 		{
+			// Savant's two rows are driven as composed with a fake Savant package (ADR-031, S296 AC 6), which sends
+			// through the client's fetch as the private package does.
 			const plain = sentBy(404);
 			await sendRow(row, new HttpMlbStatsClient({
 				fetchImpl: plain.fetchImpl,
+				savant: fakeSavant(),
 			}));
 			const refused = sentBy(status);
 			await sendRow(row, new HttpMlbStatsClient({
 				fetchImpl: refused.fetchImpl,
+				savant: fakeSavant(),
 			}));
 			expectNoRetry(refused.sent, plain.sent, `${name} ${status}`);
 		}
 	});
 
-	it.each(refusals)("S262 AC 3: the recorder's two fetches (recordEndpoints, recordSearch), answered a %i, ask once and stop", async (status) =>
+	it.each(refusals)("S262 AC 3: the recorder's three fetches (recordEndpoints, recordSearch, recordSavant), answered a %i, ask once and stop", async (status) =>
 	{
 		vi.spyOn(console, "warn").mockImplementation(() => undefined);
 		for (const [name, call] of Object.entries(RECORDER_CALLS))

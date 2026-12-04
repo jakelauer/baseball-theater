@@ -21,7 +21,15 @@
  * Node 24 runs it as it is (type stripping), and the esbuild that `record` needs is loaded only then.
  * It prints `unchanged` and exits 0 only when the record parses, was made by this format, lists at
  * least one file, names the `BT_RELEASE` given, (with `--served`) names the commit staging serves,
- * every file it lists has the same blob at HEAD, and HEAD's named list holds no file the record lacks.
+ * every file it lists has the same blob at HEAD, HEAD's named list holds no file the record lacks, and
+ * the Savant package the record's build composed is the one this build will (ADR-031 rule 8, S296).
+ *
+ * The private Savant package (`@bt/savant`, ADR-031) is linked from outside this repository, so no
+ * file of it has a blob here: the record keeps the ref the build composed instead (`savant`, from
+ * `functions/.savant-ref`: `stub` or the package's commit), and `check` compares it with the ref this
+ * build will compose: `--savant <ref>` (a preview, which always builds the stub, gives `stub`), else
+ * HEAD's pin (`btSavant.commit` in `functions/package.json`), else `stub`. So a deploy that adds,
+ * moves or drops the package never reads as unchanged; the pin's own edit changes a recorded hash too.
  * A new source file can only join a build through an import added to a file already recorded, so that
  * edit changes a recorded hash; a new file in the named list (a `web/public/` file, a migration, a
  * workspace `package.json`, a lookup config) imports nothing, so `check` compares the named list itself.
@@ -41,10 +49,13 @@ import {
 } from "node:path";
 import { fileURLToPath } from "node:url";
 
-/** The record's format; a record of any other format is never trusted, so changing what is recorded changes this. */
-export const BUILD_INPUTS_FORMAT = "bt-build-inputs/2";
+/**
+ * The record's format; a record of any other format is never trusted, so changing what is recorded changes this. Format 3
+ * (S296) added the composed Savant ref (`savant`), so a format-2 record, which lacks it, never skips a deploy.
+ */
+export const BUILD_INPUTS_FORMAT = "bt-build-inputs/3";
 
-/** One deploy's record of its build's inputs. */
+/** One deploy's record of its build's inputs: the files it read, by blob, and the Savant package it composed. */
 export interface BuildInputsRecord
 {
 	/** {@link BUILD_INPUTS_FORMAT} when it was made. */
@@ -62,6 +73,8 @@ export interface BuildInputsRecord
 	covers: string;
 	/** Each input's repository path and its git blob hash, sorted by path. */
 	files: Record<string, string>;
+	/** The Savant package the build composed (ADR-031): `stub`, or the private package's commit (`functions/.savant-ref`). */
+	savant: string;
 }
 
 /** What `check` found: unchanged, or the first difference in words. */
@@ -70,7 +83,7 @@ export type CheckResult = { ok: true } | { ok: false;
 
 /**
  * The entries whose esbuild graph is recorded (AC 1): the scripts the deploy steps run
- * (`pnpm deploy:bootstrap`, `db:migrate`, `db:reapply-deletions`, this recorder) and the Vite config,
+ * (`pnpm deploy:bootstrap`, `db:migrate`, `db:reapply-deletions`, this recorder, and S296's Savant fetch) and the Vite config,
  * whose imports (`web/src/pwa/options.ts` among them) change the build. Their imports are followed
  * into the workspace packages; any other bare import is a dependency, which the lockfile stands for.
  */
@@ -79,6 +92,7 @@ export const GRAPH_ENTRIES = [
 	"functions/src/scripts/db-migrate.ts",
 	"functions/src/scripts/db-reapply-deletions.ts",
 	"functions/src/deploy/build-inputs.ts",
+	"functions/src/scripts/savant-fetch.ts",
 	"web/vite.config.ts",
 ];
 
@@ -248,7 +262,7 @@ export async function graphInputs(root: string, entries: string[] = GRAPH_ENTRIE
 	return metafileInputs(root, root, result.metafile);
 }
 
-/** What {@link recordBuildInputs} is given. */
+/** What {@link recordBuildInputs} is given: the build's commit, release and origin, the paths it read and its Savant ref. */
 export interface RecordInput
 {
 	/** The checked-out commit's files and blobs ({@link gitTree}). */
@@ -258,11 +272,13 @@ export interface RecordInput
 	origin?: string;
 	/** Every input's repository path, from the graphs and {@link namedInputs}. */
 	paths: string[];
+	/** The Savant package the build composed ({@link composedSavantRef}). */
+	savant: string;
 }
 
 /**
- * The record of one build. A path git doesn't track at the built commit fails it: the build read a
- * file no later commit's check could compare, so a record without it would say `unchanged` wrongly.
+ * The record of one build, with the Savant ref it composed. A path git doesn't track at the built commit fails it: the
+ * build read a file no later commit's check could compare, so a record without it would say `unchanged` wrongly.
  */
 export function recordBuildInputs(input: RecordInput): BuildInputsRecord
 {
@@ -280,10 +296,40 @@ export function recordBuildInputs(input: RecordInput): BuildInputsRecord
 		origin: input.origin ?? "",
 		covers: "",
 		files,
+		savant: input.savant,
 	};
 }
 
-/** Parses a record's text, or says why it can't be trusted (unparseable, or another format). */
+/**
+ * The Savant package a build in `root` composes (ADR-031): `functions/.savant-ref` as the install's link script wrote
+ * it (`stub`, or the private package's commit), or `stub` where no link script ever ran.
+ */
+export function composedSavantRef(root: string): string
+{
+	const file = resolve(root, "functions/.savant-ref");
+	return existsSync(file) ? readFileSync(file, "utf8").trim() || "stub" : "stub";
+}
+
+/**
+ * The Savant package a build of the checkout at `root` will compose: HEAD's pin (`btSavant.commit` in
+ * `functions/package.json`) when it is a full commit sha (40 lowercase hex), else `stub`. The same rule as `savantPin`
+ * (`functions/src/scripts/savant-fetch.ts`), which refuses a malformed pin before the deploy gets here; both run under
+ * Node's type stripping importing only `node:` modules, so neither can import the other, and a test holds them together.
+ */
+export function pinnedSavantRef(root: string): string
+{
+	try
+	{
+		const commit = (JSON.parse(readFileSync(resolve(root, "functions/package.json"), "utf8")) as { btSavant?: { commit?: unknown } }).btSavant?.commit;
+		return typeof commit === "string" && /^[0-9a-f]{40}$/.test(commit) ? commit : "stub";
+	}
+	catch
+	{
+		return "stub";
+	}
+}
+
+/** Parses a record's text, or says why it can't be trusted (unparseable, another format, or a field missing, `savant` among them). */
 export function parseRecord(text: string): BuildInputsRecord | string
 {
 	let value: unknown;
@@ -299,10 +345,10 @@ export function parseRecord(text: string): BuildInputsRecord | string
 	if (!r || typeof r !== "object") return "the record can't be parsed (not an object)";
 	if (r.format !== BUILD_INPUTS_FORMAT) return `the record was made by ${JSON.stringify(r.format ?? null)}, not ${BUILD_INPUTS_FORMAT}`;
 	const files = r.files as unknown;
-	if (typeof r.commit !== "string" || typeof r.release !== "string" || !files || typeof files !== "object" || Array.isArray(files)
+	if (typeof r.commit !== "string" || typeof r.release !== "string" || typeof r.savant !== "string" || !files || typeof files !== "object" || Array.isArray(files)
 		|| Object.values(files).some((blob) => typeof blob !== "string"))
 	{
-		return "the record can't be parsed (missing commit, release or files)";
+		return "the record can't be parsed (missing commit, release, savant or files)";
 	}
 	return {
 		format: r.format,
@@ -311,6 +357,7 @@ export function parseRecord(text: string): BuildInputsRecord | string
 		origin: typeof r.origin === "string" ? r.origin : "",
 		covers: typeof r.covers === "string" ? r.covers : "",
 		files: files as Record<string, string>,
+		savant: r.savant,
 	};
 }
 
@@ -319,9 +366,11 @@ export function parseRecord(text: string): BuildInputsRecord | string
  * found, or ok. `served`, when given, must be the record's commit (staging's served-commit rule, AC 3).
  * `named`, HEAD's {@link namedInputs}, must all be in the record: a new `web/public/` file or migration
  * changes no recorded file's hash, so this is the only way `check` sees it. A record listing no files
- * describes no build and is never unchanged (a forged one would otherwise skip every deploy).
+ * describes no build and is never unchanged (a forged one would otherwise skip every deploy). `savant`,
+ * when given, is the Savant package this build will compose (ADR-031 rule 8): a record that composed
+ * another is never unchanged.
  */
-export function checkBuildInputs(text: string | undefined, tree: Map<string, string>, release: string, served?: string, named: string[] = []): CheckResult
+export function checkBuildInputs(text: string | undefined, tree: Map<string, string>, release: string, served?: string, named: string[] = [], savant?: string): CheckResult
 {
 	if (text === undefined) return {
 		ok: false,
@@ -343,6 +392,10 @@ export function checkBuildInputs(text: string | undefined, tree: Map<string, str
 	if (served !== undefined && record.commit !== served) return {
 		ok: false,
 		reason: `the record names ${record.commit}, but ${served} is served`,
+	};
+	if (savant !== undefined && record.savant !== savant) return {
+		ok: false,
+		reason: `the Savant package differs: the record's build composed ${record.savant}, this build composes ${savant}`,
 	};
 	for (const path of Object.keys(record.files).sort())
 	{
@@ -469,7 +522,7 @@ function flag(args: string[], name: string): string | undefined
 }
 
 const USAGE = `usage: build-inputs.ts record <out> --worker-meta <metafile> [--vite <modules.json>] [--commit <sha>] [--origin <url>]
-       build-inputs.ts check <record> [--served <sha>]
+       build-inputs.ts check <record> [--served <sha>] [--savant <ref>]
        build-inputs.ts get <record> commit|release|origin|covers
        build-inputs.ts cover <record> <commit> <out>
        build-inputs.ts stands <record> --served <sha>
@@ -532,7 +585,8 @@ function defaultViteList(root: string, env: NodeJS.ProcessEnv): string
 
 /**
  * The command line: returns the exit code (0 ok or unchanged, 1 a difference or a failed record, 2
- * usage) and writes its one line of output through `print`. `root` is the repository's top level.
+ * usage) and writes its one line of output through `print`. `root` is the repository's top level. `record` reads
+ * the composed Savant ref from `root`'s `functions/.savant-ref`; `check` compares with `--savant`, else HEAD's pin.
  */
 export async function main(argv: string[], root: string, env: NodeJS.ProcessEnv, print: (line: string) => void): Promise<number>
 {
@@ -548,7 +602,7 @@ export async function main(argv: string[], root: string, env: NodeJS.ProcessEnv,
 	if (command === "check")
 	{
 		const tree = gitTree(root);
-		const result = checkBuildInputs(readRecord(file), tree, release, flag(rest, "--served"), namedInputs(tree, workspaceYaml(root)));
+		const result = checkBuildInputs(readRecord(file), tree, release, flag(rest, "--served"), namedInputs(tree, workspaceYaml(root)), flag(rest, "--savant") ?? pinnedSavantRef(root));
 		print(result.ok ? "unchanged" : result.reason);
 		return result.ok ? 0 : 1;
 	}
@@ -633,6 +687,7 @@ export async function main(argv: string[], root: string, env: NodeJS.ProcessEnv,
 			release,
 			origin: flag(rest, "--origin"),
 			paths,
+			savant: composedSavantRef(root),
 		});
 		mkdirSync(dirname(file), {
 			recursive: true,

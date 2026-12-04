@@ -2,7 +2,14 @@
 	"extends": "../tsconfig.base.json",
 	"compilerOptions": {
 		"types": ["node", "vitest/globals"],
-		"lib": ["ES2022"]
+		"lib": ["ES2022"],
+		// ADR-031 rule 5: the private Savant package (`@bt/savant`, linked through `functions/.savant` from outside this
+		// tree) imports BT's types with `import type` only; these resolve them to this checkout's sources, so the package
+		// is typechecked against the BT it is composed into, never a copy.
+		"paths": {
+			"@bt/domain": ["../packages/domain/src/index.ts"],
+			"@bt/ports": ["../packages/ports/src/index.ts"]
+		}
 	},
 	"include": ["src", "vitest.workers.config.ts"]
 }
