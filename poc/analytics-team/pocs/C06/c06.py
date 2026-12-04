@@ -396,6 +396,7 @@ def build(season, variant):
     d["speed_rel"] = d.speed - d.groupby(["pg", "ptype"], sort=False).speed.transform("mean")
     set_box(d)
     d["swing_f"] = d.swing.astype("float32")
+    d["contact_f"] = d.cls.isin(["foul", "inplay"]).astype("float32")
     d = d[d.target].reset_index(drop=True)
     d["trip3"] = d.trip.eq(3).astype(np.float32)
     d["l_dose"] = np.log1p(d.dose_prior).astype(np.float32); d["l_other"] = np.log1p(d.other_prior).astype(np.float32)
@@ -485,14 +486,18 @@ def other_type_placebo_units(d):
     return c
 
 
-def analyze(d, B=1000, seed=6, full=True):
+def analyze(d, B=1000, seed=6, full=True, box_valid=True):
     """Every frozen read on one season's built frame. Primary + P1 always; the rest when `full`.
 
     Co-primaries (see verdict): A = whiff per swing ("primary"), B = fixed-box swing rate on a first
     look ("s3_box_swing"; named S3 in development). Gating placebos: P1, and the neighbour terms
     ("p3_nb" for A, "p3b_box_nb" for B). Secondary reads (not gating): S1 plan-instrument 2SLS, S2
-    continuous dose slope. Reported checks: P2, speed vs his own tonight, share of pitches in the box.
+    continuous dose slope. Reported, not gating: P2 (uninformative: about +-13 points wide), speed vs
+    his own tonight, share of pitches in the box, A's per-pitch decomposition (whiff per pitch,
+    contact per pitch, whiff per swing inside the box) and B's other-type term.
     Descriptive only: the screen's exact covariates, run value (when `dre` exists).
+    When `box_valid` is False (B's location gates failed) no fit that needs location is run, so an
+    empty or unlocated frame cannot crash the judge.
     """
     R = {}
     s = primary_units(d)
@@ -514,13 +519,20 @@ def analyze(d, B=1000, seed=6, full=True):
     R["p2_n"] = (int(c.oth_treat.sum()), int((1 - c.oth_treat).sum()))
     t = primary_units(d, swings=False)
     R["nc_speed"] = fe_fit(t, "speed_rel", ["treat"] + PRIMARY_X, B=B, seed=seed)
+    # A's decomposition per PITCH (descriptive, pre-registered, not gating): build adversary F2
+    R["per_pitch_whiff"] = fe_fit(t, "whiff", ["treat"] + PRIMARY_X, B=B, seed=seed)
+    R["per_pitch_contact"] = fe_fit(t, "contact_f", ["treat"] + PRIMARY_X, B=B, seed=seed)
+    R["per_pitch_swing"] = fe_fit(t, "swing_f", ["treat"] + PRIMARY_X, B=B, seed=seed)
+    if t.dre.notna().mean() > 0.5:
+        R["dre"] = fe_fit(t, "dre", ["treat"] + PRIMARY_X, B=B, seed=seed)
+    if not box_valid: return R
     R["nc_box"] = fe_fit(t, "box", ["treat"] + PRIMARY_X, B=B, seed=seed)
     bx = t[t.box.eq(1)]
     R["box_n"] = (int(bx.treat.sum()), int((1 - bx.treat).sum()))
     R["s3_box_swing"] = fe_fit(bx, "swing_f", ["treat", "edge"] + PRIMARY_X, B=B, seed=seed)
     R["p3b_box_nb"] = fe_fit(bx, "swing_f", ["treat", "nb_first", "edge"] + PRIMARY_X, B=B, seed=seed)
-    if t.dre.notna().mean() > 0.5:
-        R["dre"] = fe_fit(t, "dre", ["treat"] + PRIMARY_X, B=B, seed=seed)
+    R["b_other"] = fe_fit(bx, "swing_f", ["treat", "edge"] + PRIMARY_X + ["l_other"], B=B, seed=seed)
+    R["inbox_whiff_per_swing"] = fe_fit(s[s.box.eq(1)], "whiff", ["treat"] + PRIMARY_X, B=B, seed=seed)
     return R
 
 
@@ -551,25 +563,34 @@ def verdict(R, box_valid=True):
     If B is INVALID (box_valid=False: its location gates failed), its numbers play no part: A is tested
     alone on its 97.5% interval (the conservative level), and B's pass is None.
     """
+    oe, olo, ohi, _ = R["p1"]["l_other"]; te = R["p1"]["treat"][0]
+    p1_ok = (olo <= 0 <= ohi) or (abs(oe) < 0.5 * te)
+
+    def judge_a(a, level, rejected):
+        a.update(est=R["primary"]["treat"][0], p1_ok=p1_ok, p1_other=oe, p1_lo=olo, p1_hi=ohi, p1_treat=te,
+                 nb=R["p3_nb"]["nb_first"][0], nb_own=R["p3_nb"]["treat"][0])
+        a["nb_ok"] = neighbour_ok(a["nb_own"], a["nb"])
+        a["pass"] = bool(a["est"] >= PASS_MIN and rejected and a["lo"] > 0 and p1_ok and a["nb_ok"])
+        return a
+
+    if not box_valid:          # B INVALID: A alone at 97.5%; B's fit is never read
+        lo, hi = _pct_interval(R["primary"], "treat", 1 - ALPHA / 2)
+        a = judge_a({"level": 1 - ALPHA / 2, "lo": lo, "hi": hi, "rejected": lo > 0 or hi < 0, "order": 1}, 1 - ALPHA / 2, lo > 0 or hi < 0)
+        return {"A_whiff": a, "B_box": {"pass": None, "level": None, "order": 2, "est": np.nan, "lo": np.nan, "hi": np.nan,
+                                         "rejected": False, "nb": np.nan, "nb_own": np.nan, "nb_ok": None}}
     fits = {"A_whiff": R["primary"], "B_box": R["s3_box_swing"]}
     z = {k: abs(f["treat"][0] / f["treat"][3]) for k, f in fits.items()}
     first, second = sorted(z, key=z.get, reverse=True)
-    if not box_valid: first, second = "A_whiff", "B_box"
     out = {}
     lo, hi = _pct_interval(fits[first], "treat", 1 - ALPHA / 2)
     rej1 = lo > 0 or hi < 0
     out[first] = {"level": 1 - ALPHA / 2, "lo": lo, "hi": hi, "rejected": rej1, "order": 1}
-    lvl2 = 1 - ALPHA if (rej1 and box_valid) else 1 - ALPHA / 2
+    lvl2 = 1 - ALPHA if rej1 else 1 - ALPHA / 2
     lo2, hi2 = _pct_interval(fits[second], "treat", lvl2)
     out[second] = {"level": lvl2, "lo": lo2, "hi": hi2, "rejected": rej1 and (lo2 > 0 or hi2 < 0), "order": 2}
-    oe, olo, ohi, _ = R["p1"]["l_other"]; te = R["p1"]["treat"][0]
-    p1_ok = (olo <= 0 <= ohi) or (abs(oe) < 0.5 * te)
     a, b = out["A_whiff"], out["B_box"]
-    a.update(est=fits["A_whiff"]["treat"][0], p1_ok=p1_ok, p1_other=oe, p1_lo=olo, p1_hi=ohi, p1_treat=te,
-             nb=R["p3_nb"]["nb_first"][0], nb_own=R["p3_nb"]["treat"][0])
-    a["nb_ok"] = neighbour_ok(a["nb_own"], a["nb"])
-    a["pass"] = bool(a["est"] >= PASS_MIN and a["rejected"] and a["lo"] > 0 and p1_ok and a["nb_ok"])
+    judge_a(a, a["level"], a["rejected"])
     b.update(est=fits["B_box"]["treat"][0], nb=R["p3b_box_nb"]["nb_first"][0], nb_own=R["p3b_box_nb"]["treat"][0])
     b["nb_ok"] = neighbour_ok(b["nb_own"], b["nb"])
-    b["pass"] = bool(b["est"] <= S3_MARK and b["rejected"] and b["hi"] < 0 and b["nb_ok"]) if box_valid else None
+    b["pass"] = bool(b["est"] <= S3_MARK and b["rejected"] and b["hi"] < 0 and b["nb_ok"])
     return out

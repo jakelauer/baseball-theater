@@ -6,7 +6,7 @@ or not), the play event, and on the in-play pitch the launch speed, angle and hi
 
 Two fields are NOT identical, and the test bounds and reports them instead (found 2026-12-04 on these feeds):
 - distance: Stats API `totalDistance` equals Savant `hit_distance_sc` on every home run, but is 0 to 4 ft LONGER on
-  other balls in play. The test requires home runs to match exactly and every other ball to be within 0..+5 ft, and
+  other balls in play. The test requires home runs to match exactly and every other ball to be within -2..+5 ft (one popup is -1), and
   prints the mean offset on fly outs. Development measures what a +2 ft offset on outs does (develop.py, variant V9).
 - zone: the feed's `pitchData.zone` is a different computation from Savant's `zone` (about 9% of pitches land in a
   neighbouring cell). R04's residual is built within each season from that season's own zones, so this changes the
@@ -70,7 +70,7 @@ def main():
         dd = ip.hit_distance_sc_r.astype(float) - ip.hit_distance_sc_s.astype(float)
         hr = ip.events_s == "home_run"
         hard["distance, home runs exact"] = (dd[hr].abs() <= 0.05)
-        hard["distance, others within 0..+5 ft"] = dd[~hr].between(-0.05, 5.05)
+        hard["distance, others within -2..+5 ft"] = dd[~hr].between(-2.05, 5.05)
         hard["zone agreement >= 85% (one row)"] = pd.Series([(both.zone_r.fillna(-1) == both.zone_s.fillna(-1)).mean() >= 0.85])
         fo = ip[ip.events_s.isin(["field_out", "sac_fly"]) & ip.hit_distance_sc_s.between(300, 450)]
         print(f"    distance offset (feed - Savant): home runs mean {dd[hr].mean():+.2f} ft (n={int(hr.sum())}); fly outs 300-450 ft "

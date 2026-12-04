@@ -176,7 +176,8 @@ def build(season, raw_plate=False):
     prev = d[~d.target]
     d = d[d.target].reset_index(drop=True)
     pc_ = prior_season_controls(prev, d); del prev
-    d["bw_prior"], d["bs_prior"] = (pc_ if pc_ is not None else (np.full(len(d), np.nan, np.float32),) * 2)
+    # No prior season (2023): a constant, which r05.fit drops (equivalent to no batter controls for that season).
+    d["bw_prior"], d["bs_prior"] = (pc_ if pc_ is not None else (np.zeros(len(d), np.float32),) * 2)
     loc_src = "development px/pz (Savant, front of plate)"
     if raw_plate: d, loc_src = c06.use_raw_plate(d, season)
     c06.set_box(d)
