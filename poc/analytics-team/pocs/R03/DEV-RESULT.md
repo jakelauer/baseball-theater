@@ -52,13 +52,17 @@ This is the C04 family's "running from a pitch", inside one at-bat. It contradic
 | **Primary: loud minus soft (≤ −4, interval below 0)** | **−6.37 [−8.21, −4.52]** | **−5.86 [−7.73, −3.98]** | **−6.12 [−7.43, −4.80]** |
 | Placebo: two pitches before the foul same class (within ±2; primary ≥ 4 below it) | +1.08 [−0.95, +3.12] | +1.35 [−0.61, +3.30] | +1.22 [−0.19, +2.63] |
 | Primary minus placebo (≤ −4) | −7.45 | −7.21 | |
+| Placebo B2, added by amendment after the adversary's check: two back same class as one back (within ±2; primary ≥ 4 below it) | −0.73 [−2.76, +1.30] | +1.61 [−0.42, +3.64] | +0.44 [−1.00, +1.87] |
+| Primary minus B2 (≤ −4) | −5.63 | −7.47 | |
 | Dose: loud minus medium (interval below 0) | −3.95 [−5.77, −2.14] | −4.24 [−6.08, −2.39] | −4.09 |
 | Dose: medium minus soft (≤ 0) | −2.09 [−3.05, −1.14] | −1.45 [−2.42, −0.48] | −1.78 |
 | Verdict under the frozen rule | PASS | PASS | |
 
-**Power for 2025.** The chance that all conditions pass is 0.75 to 0.76 if the truth equals the pooled development estimates. It is 0.89 if the placebo's true value is 0, 0.62 if the true primary is −5, and 0.31 if it is −4. The primary condition alone passes 99% of the time at the development size.
+**Power for 2025.** With B2 added, the chance that all conditions pass is 0.68 to 0.69 at the pooled development estimates; it was 0.75 to 0.76 before the amendment. It is 0.80 if B's true value is 0, 0.53 if the true primary is −5, and 0.26 if it is −4. The primary condition alone passes 99% of the time at the development size.
 
-The weak link is the placebo's ±2 band. Its standard error is about 1.0, and development puts it at +1.2, so it alone fails about 23% of the time. The screen set that band, and it is kept.
+B alone passes about 77% of the time and B2 about 90%. Each has a ±2 band on a point estimate with a standard error of about 1.0.
+
+The adversary's tightest controls cost 0.2 to 1.3 points, so a truer size may be nearer −5 (`verify/R03/ATTACK.md`).
 
 ## It survives every control I could build
 
