@@ -13,3 +13,5 @@
 - `retro_pa_residuals.parquet` has no plate-appearance key and does not line up row-for-row with the Retrosheet plays CSVs; join on gid+batter+pitcher+order carefully or rebuild from `$WARDATA/events`.
 - Managers pull struggling pitchers, so pitch count or depth in game is a selection variable: it can flip signs of in-game effects. Control for it or match on it.
 - The shared baseline sets 2023 residuals to zero, so "fit on 2023-2024" with residuals is really 2024 only.
+- Savant `plate_x`/`plate_z` are at the FRONT of the plate through 2025; 2026 ABS zone uses mid-plate, and 2026 `px`/`pz` may be mid-plate. Check before any 2026 location-based judge.
+- `sz_top` drifts up across 2023-2025 (3.358 -> 3.407 -> 3.436 ft) while the top-edge called-strike rate falls; top-edge tests fit on earlier years are biased on later ones.
