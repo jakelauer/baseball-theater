@@ -84,7 +84,7 @@ The adversary's checks: at a fixed launch angle (10–20, 20–30, 30–45 degre
 | Next PA against a **new** pitcher (reported, not gating), whole / first | -1.86 / -2.78 | -2.21 / -1.80 |
 | Frozen rule verdict | PASS | PASS |
 
-The per-group and variant rows came from the 300-draw runs. Their point estimates don't depend on the number of draws.
+Every row was re-run at 4,000 draws. Point estimates don't depend on the number of draws; only the intervals moved.
 
 ## Table 3. Test 2, the gradient: arm minus walk, whole rematch (points)
 
