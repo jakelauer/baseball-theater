@@ -2334,7 +2334,9 @@ describe("cost, counted against the estimate (S230 AC 5)", () =>
 	 * The timeout of each test here that builds a {@link generated} database of 180 or 360 dates (#874). Alone each takes
 	 * 3 to 7 s, but the Deploy job's full run (every unit's tests at once, with coverage) timed the daily pass's test out
 	 * at `functions`' 20 s default, and with the cores held busy (as that run holds them) these tests measured up to 17 s:
-	 * this is over three times that, so a slow runner isn't read as a failure. Nothing here asserts on time.
+	 * this is over three times that, so a slow runner isn't read as a failure. Nothing here asserts on time. Since #891 a
+	 * test builds one only when the tables don't already hold it: they took 0.7 to 2 s each alone, and 0.8 to 2.3 s in
+	 * the functions unit's full parallel run.
 	 */
 	const GENERATED_TEST_TIMEOUT_MS = 60_000;
 
@@ -2348,7 +2350,8 @@ describe("cost, counted against the estimate (S230 AC 5)", () =>
 	async function generated(dates: number): Promise<void>
 	{
 		await run(sql.raw(`TRUNCATE ${TABLES}`));
-		const zeros = "0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0";
+		// Each pitch-type row's 13 counts: one pitch and one plate appearance, the rest zero, inserted as they stay (#891).
+		const counts = "1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0";
 		await run(sql.raw("CREATE TEMP TABLE IF NOT EXISTS gen_games (game_pk integer, day text, home integer, away integer, i integer)"));
 		await run(sql.raw("TRUNCATE gen_games"));
 		await run(sql.raw(`INSERT INTO gen_games
@@ -2370,9 +2373,8 @@ describe("cost, counted against the estimate (S230 AC 5)", () =>
 			SELECT substr(g.day, 1, 4)::integer, g.game_pk, t.team * 1000 + k, 'batter', t.team, ${FACTS_ROW_COUNTS}
 			FROM gen_games g, LATERAL (VALUES (g.home), (g.away)) t(team), generate_series(0, ${PLAYERS_PER_GAME / 2 - 1}) k WHERE g.i > 0`));
 		await run(sql.raw(`INSERT INTO player_game_pitch_type_facts
-			SELECT substr(g.day, 1, 4)::integer, g.game_pk, t.team * 1000 + k, 'batter', 'T' || p, ${zeros}
+			SELECT substr(g.day, 1, 4)::integer, g.game_pk, t.team * 1000 + k, 'batter', 'T' || p, ${counts}
 			FROM gen_games g, LATERAL (VALUES (g.home), (g.away)) t(team), generate_series(0, ${PLAYERS_PER_GAME / 2 - 1}) k, generate_series(1, ${TYPES_PER_PLAYER}) p WHERE g.i > 0`));
-		await run(sql.raw("UPDATE player_game_pitch_type_facts SET pitches = 1, plate_appearances = 1"));
 		await run(sql.raw(`INSERT INTO game_pitch_type_totals (game_pk, season, official_date, watermark, computed_at, totals)
 			SELECT game_pk, substr(day, 1, 4)::integer, day, '${WATERMARK}', '${WATERMARK}', '{}'::jsonb FROM gen_games WHERE i > 1`));
 		await run(sql.raw(`INSERT INTO player_pitch_type_aggregations (season, kind, watermark, ran_at, today_watermark, today_date, written_at)
@@ -2405,103 +2407,198 @@ describe("cost, counted against the estimate (S230 AC 5)", () =>
 		};
 	}
 
-	it("S230 AC 5: the check reads the same rows at 2,430 and 4,860 games, through the season indexes, within PITCH_TYPE_CHECK_MAX_ROWS_READ", async () =>
+	/**
+	 * The tests that read a {@link generated} database of 180 or 360 dates. Each size is built only when the tables don't
+	 * already hold it, and each test's changes are rolled back, so the next test reads the same database (#891: rebuilt
+	 * for each test, they were the file's slowest part). Every test passes in any order (run shuffled); the order below, and the
+	 * cross-size tests taking the built size first ({@link bothSizes}), only keep the builds to four rather than seven.
+	 */
+	describe("on a generated database kept between tests (#891)", () =>
 	{
-		expect(PITCH_TYPE_CHECK_MAX_ROWS_READ).toBe(4 + 2 + 1 + 2 + 1 + 2 * 2 * 20);
-		expect(PITCH_TYPE_CHECK_MAX_ROWS_READ).toBe(90);
-		const reads: number[] = [];
-		for (const dates of [180, 360])
-		{
-			await generated(dates);
-			const started = performance.now();
-			const plan = await explain(pitchTypeCheckStatement(query));
-			const ms = performance.now() - started;
-			expect(indexes(plan)).toEqual(expect.arrayContaining(["player_game_pitch_type_facts_season", "player_facts_games_season_extracted", "game_pitch_type_totals_season_date"]));
-			const read = rowsRead(plan, READ_TABLES);
-			console.info(`S230 AC 5: the check over ${dates} dates (${Math.floor(dates / 2) * 27} games): ${read} rows read, ${ms.toFixed(1)} ms`);
-			reads.push(read);
-		}
-		expect(reads[0]).toBe(reads[1]);
-		expect(reads[0]).toBeLessThanOrEqual(PITCH_TYPE_CHECK_MAX_ROWS_READ);
-		expect(reads[0]).toBeGreaterThan(0);
-	}, GENERATED_TEST_TIMEOUT_MS);
+		/** The size the tables hold, as {@link generated} built it (any test's changes rolled back), or null. */
+		let built: number | null = null;
+		/** Whether a test's transaction is open, to roll back before the next build or after the test. */
+		let open = false;
 
-	it("S230 AC 5: the check with today's and yesterday's rows present and 120 older games re-extracted after the today watermark reads yesterday's games by key, within PITCH_TYPE_CHECK_MAX_ROWS_READ at both sizes", async () =>
-	{
-		const reads: number[] = [];
-		for (const dates of [180, 360])
+		/** Rolls back the open test transaction, if any. */
+		async function rollBack(): Promise<void>
 		{
-			await generated(dates);
-			// Today's and yesterday's rows present (conditions 1 and 2 false), yesterday's games extracted before the today
-			// watermark, and 120 older games (dates 2 to 10 back) re-extracted after it: condition 3 is evaluated in full.
-			await run(sql.raw(`INSERT INTO game_pitch_type_totals (game_pk, season, official_date, watermark, computed_at, totals)
-				SELECT game_pk, 2026, day, '${WATERMARK}', '${WATERMARK}', '{}'::jsonb FROM gen_games WHERE i <= 1`));
-			await run(sql.raw(`UPDATE player_facts_games SET extracted_at = '${iso(Date.parse(WATERMARK) - HOUR)}'
-				WHERE game_pk IN (SELECT game_pk FROM gen_games WHERE i = 1)`));
-			await run(sql.raw(`UPDATE player_facts_games SET extracted_at = '${iso(Date.parse(WATERMARK) + HOUR)}'
-				WHERE game_pk IN (SELECT game_pk FROM gen_games WHERE i BETWEEN 2 AND 10)`));
-			expect(await count(`SELECT count(*)::integer AS n FROM player_facts_games WHERE extracted_at > '${WATERMARK}'`)).toBeGreaterThanOrEqual(100);
-			await run(sql`ANALYZE`);
-			const reading = await new PostgresPitchTypeResultsRepository(pg).check(query);
-			expect(reading.todayDue).toBe(false);
-			const plan = await explain(pitchTypeCheckStatement(query));
-			const read = rowsRead(plan, READ_TABLES);
-			console.info(`S230 AC 5: the check with 120 older games re-extracted, over ${dates} dates: ${read} rows read of ${PITCH_TYPE_CHECK_MAX_ROWS_READ} allowed`);
-			reads.push(read);
+			if (!open) return;
+			open = false;
+			await run(sql`ROLLBACK`);
 		}
-		expect(reads[0]).toBe(reads[1]);
-		expect(reads[0]).toBeLessThanOrEqual(PITCH_TYPE_CHECK_MAX_ROWS_READ);
-	}, GENERATED_TEST_TIMEOUT_MS);
 
-	// One test per size (2,430 and 4,860 games), so each builds one generated database rather than two: together they took
-	// about 9 s alone, 14 s in the functions unit's run, and over 20 s in the Deploy job's full parallel run, which timed
-	// them out (#874).
-	for (const dates of [180, 360])
-	{
-		it(`S230 AC 5: an ordinary day's daily pass and a today step, at ${(Math.floor(dates / 2) * 27).toLocaleString("en-US")} games: rows written within the dates covered, rows read within PITCH_TYPE_PASS_MAX_ROWS_READ`, async () =>
+		/**
+		 * The generated database of `dates` dates, built unless the tables hold it already, then a transaction opened that
+		 * the next call or the test's end rolls back. The build itself runs outside any transaction, so it stays for the
+		 * next test.
+		 */
+		async function onGenerated(dates: number): Promise<void>
 		{
-			await generated(dates);
-			const factRows = await count("SELECT count(*)::integer AS n FROM player_game_pitch_type_facts WHERE season = 2026");
-			const otherRows = await count("SELECT count(*)::integer AS n FROM game_pitch_type_totals WHERE season <> 2026");
-			const covered = (await count(`SELECT count(*)::integer AS n FROM gen_games WHERE day >= '${YESTERDAY}'`)) + 2 + 1;
-			const kept = await count(`SELECT count(*)::integer AS n FROM gen_games WHERE day >= '${YESTERDAY}'`);
-			const at = noon(TODAY);
-			const started = performance.now();
-			const plan = await explain(pitchTypeWriteStatement(await writeAt("daily", at)));
-			const ms = performance.now() - started;
-			const written = await count(`SELECT count(*)::integer AS n FROM game_pitch_type_totals WHERE computed_at = '${iso(at)}'`);
-			const read = rowsRead(plan, READ_TABLES);
-			const ceiling = PITCH_TYPE_PASS_MAX_ROWS_READ({
-				factRows,
-				written,
-				deleted: otherRows,
-				coveredRows: covered,
-			});
-			console.info(`S230 AC 5: the daily pass over ${dates} dates: ${written} rows written (from ${YESTERDAY}), ${otherRows} other seasons' rows deleted, ${read} rows read of ${ceiling} allowed (${factRows} fact rows), ${ms.toFixed(1)} ms`);
-			expect(written).toBe(kept);
-			expect(await count("SELECT count(*)::integer AS n FROM game_pitch_type_totals WHERE season <> 2026")).toBe(0);
-			expect(read).toBeLessThanOrEqual(ceiling);
-			// The today step, from the state row the pass left: today's games only.
-			const todays = await count(`SELECT count(*)::integer AS n FROM gen_games WHERE day = '${TODAY}'`);
-			const later = at + HOUR;
-			const todayPlan = await explain(pitchTypeWriteStatement({
-				...await writeAt("today", later),
-				watermark: iso(at),
-			}));
-			// Rows it wrote: each moves its watermark to the step's, though equal numbers keep their computedAt.
-			const todayWritten = await count(`SELECT count(*)::integer AS n FROM game_pitch_type_totals WHERE watermark = '${iso(at)}'`);
-			const todayRead = rowsRead(todayPlan, READ_TABLES);
-			const todayCeiling = PITCH_TYPE_PASS_MAX_ROWS_READ({
-				factRows,
-				written: todayWritten,
-				deleted: 0,
-				coveredRows: todays + 1 + 1,
-			});
-			console.info(`S230 AC 5: the today step over ${dates} dates: ${todayWritten} rows written, ${todayRead} rows read of ${todayCeiling} allowed`);
-			expect(todayWritten).toBe(todays);
-			expect(todayRead).toBeLessThanOrEqual(todayCeiling);
+			await rollBack();
+			if (built !== dates)
+			{
+				built = null;
+				await generated(dates);
+				built = dates;
+			}
+			await run(sql`BEGIN`);
+			open = true;
+		}
+
+		/** Both sizes, the one the tables hold first, so a test over both builds at most one. */
+		function bothSizes(): number[]
+		{
+			return built === 360 ? [360, 180] : [180, 360];
+		}
+
+		// Anything else in the file may have changed the tables since this block last ran.
+		beforeAll(() =>
+		{
+			built = null;
+		});
+		afterEach(rollBack);
+
+		it("S230 AC 5: the check reads the same rows at 2,430 and 4,860 games, through the season indexes, within PITCH_TYPE_CHECK_MAX_ROWS_READ", async () =>
+		{
+			expect(PITCH_TYPE_CHECK_MAX_ROWS_READ).toBe(4 + 2 + 1 + 2 + 1 + 2 * 2 * 20);
+			expect(PITCH_TYPE_CHECK_MAX_ROWS_READ).toBe(90);
+			const reads: number[] = [];
+			for (const dates of bothSizes())
+			{
+				await onGenerated(dates);
+				const started = performance.now();
+				const plan = await explain(pitchTypeCheckStatement(query));
+				const ms = performance.now() - started;
+				expect(indexes(plan)).toEqual(expect.arrayContaining(["player_game_pitch_type_facts_season", "player_facts_games_season_extracted", "game_pitch_type_totals_season_date"]));
+				const read = rowsRead(plan, READ_TABLES);
+				console.info(`S230 AC 5: the check over ${dates} dates (${Math.floor(dates / 2) * 27} games): ${read} rows read, ${ms.toFixed(1)} ms`);
+				reads.push(read);
+			}
+			expect(reads[0]).toBe(reads[1]);
+			expect(reads[0]).toBeLessThanOrEqual(PITCH_TYPE_CHECK_MAX_ROWS_READ);
+			expect(reads[0]).toBeGreaterThan(0);
 		}, GENERATED_TEST_TIMEOUT_MS);
-	}
+
+		// One test per size (2,430 and 4,860 games), so each reads one generated database rather than two: together they took
+		// about 9 s alone, 14 s in the functions unit's run, and over 20 s in the Deploy job's full parallel run, which timed
+		// them out (#874). The larger first, which the test before left built (#891).
+		for (const dates of [360, 180])
+		{
+			it(`S230 AC 5: an ordinary day's daily pass and a today step, at ${(Math.floor(dates / 2) * 27).toLocaleString("en-US")} games: rows written within the dates covered, rows read within PITCH_TYPE_PASS_MAX_ROWS_READ`, async () =>
+			{
+				await onGenerated(dates);
+				const factRows = await count("SELECT count(*)::integer AS n FROM player_game_pitch_type_facts WHERE season = 2026");
+				const otherRows = await count("SELECT count(*)::integer AS n FROM game_pitch_type_totals WHERE season <> 2026");
+				const covered = (await count(`SELECT count(*)::integer AS n FROM gen_games WHERE day >= '${YESTERDAY}'`)) + 2 + 1;
+				const kept = await count(`SELECT count(*)::integer AS n FROM gen_games WHERE day >= '${YESTERDAY}'`);
+				const at = noon(TODAY);
+				const started = performance.now();
+				const plan = await explain(pitchTypeWriteStatement(await writeAt("daily", at)));
+				const ms = performance.now() - started;
+				const written = await count(`SELECT count(*)::integer AS n FROM game_pitch_type_totals WHERE computed_at = '${iso(at)}'`);
+				const read = rowsRead(plan, READ_TABLES);
+				const ceiling = PITCH_TYPE_PASS_MAX_ROWS_READ({
+					factRows,
+					written,
+					deleted: otherRows,
+					coveredRows: covered,
+				});
+				console.info(`S230 AC 5: the daily pass over ${dates} dates: ${written} rows written (from ${YESTERDAY}), ${otherRows} other seasons' rows deleted, ${read} rows read of ${ceiling} allowed (${factRows} fact rows), ${ms.toFixed(1)} ms`);
+				expect(written).toBe(kept);
+				expect(await count("SELECT count(*)::integer AS n FROM game_pitch_type_totals WHERE season <> 2026")).toBe(0);
+				expect(read).toBeLessThanOrEqual(ceiling);
+				// The today step, from the state row the pass left: today's games only.
+				const todays = await count(`SELECT count(*)::integer AS n FROM gen_games WHERE day = '${TODAY}'`);
+				const later = at + HOUR;
+				const todayPlan = await explain(pitchTypeWriteStatement({
+					...await writeAt("today", later),
+					watermark: iso(at),
+				}));
+				// Rows it wrote: each moves its watermark to the step's, though equal numbers keep their computedAt.
+				const todayWritten = await count(`SELECT count(*)::integer AS n FROM game_pitch_type_totals WHERE watermark = '${iso(at)}'`);
+				const todayRead = rowsRead(todayPlan, READ_TABLES);
+				const todayCeiling = PITCH_TYPE_PASS_MAX_ROWS_READ({
+					factRows,
+					written: todayWritten,
+					deleted: 0,
+					coveredRows: todays + 1 + 1,
+				});
+				console.info(`S230 AC 5: the today step over ${dates} dates: ${todayWritten} rows written, ${todayRead} rows read of ${todayCeiling} allowed`);
+				expect(todayWritten).toBe(todays);
+				expect(todayRead).toBeLessThanOrEqual(todayCeiling);
+			}, GENERATED_TEST_TIMEOUT_MS);
+		}
+
+		it("S230 AC 5: a season's first daily pass at 2,430 games writes every kept game's row, PITCH_TYPE_PASS_MAX_DATES dates a run, each run's rows read within PITCH_TYPE_PASS_MAX_ROWS_READ", async () =>
+		{
+			await onGenerated(180);
+			await run(sql.raw("TRUNCATE player_pitch_type_aggregations, game_pitch_type_totals"));
+			const factRows = await count("SELECT count(*)::integer AS n FROM player_game_pitch_type_facts WHERE season = 2026");
+			const games = await count("SELECT count(*)::integer AS n FROM gen_games");
+			const at = noon(TODAY);
+			let runs = 0;
+			let written = 0;
+			for (let complete = false; !complete; runs++)
+			{
+				expect(runs).toBeLessThan(Math.ceil(180 / PITCH_TYPE_PASS_MAX_DATES) + 1);
+				const write = {
+					...await writeAt("daily", at + runs * MINUTE),
+					read: runs === 0 ? null : await new PostgresPitchTypeResultsRepository(pg).state(2026, "current"),
+				};
+				const started = performance.now();
+				const plan = await explain(pitchTypeWriteStatement(write));
+				const ms = performance.now() - started;
+				const state = await new PostgresPitchTypeResultsRepository(pg).state(2026, "current");
+				complete = state?.resumeDate === null;
+				const runWritten = await count(`SELECT count(*)::integer AS n FROM game_pitch_type_totals WHERE computed_at = '${iso(at + runs * MINUTE)}'`);
+				const dates = await count(`SELECT count(DISTINCT official_date)::integer AS n FROM game_pitch_type_totals WHERE computed_at = '${iso(at + runs * MINUTE)}'`);
+				const read = rowsRead(plan, READ_TABLES);
+				// What it covers: each written game's schedule-day listing and state row read, its dates' schedule days, and the state row.
+				const ceiling = PITCH_TYPE_PASS_MAX_ROWS_READ({
+					factRows,
+					written: runWritten,
+					deleted: 0,
+					coveredRows: runWritten + dates + 1,
+				});
+				console.info(`S230 AC 5: a first daily pass, run ${runs + 1}: ${runWritten} rows over ${dates} dates written, ${read} rows read of ${ceiling} allowed, ${ms.toFixed(1)} ms`);
+				expect(dates).toBeLessThanOrEqual(PITCH_TYPE_PASS_MAX_DATES);
+				expect(read).toBeLessThanOrEqual(ceiling);
+				written += runWritten;
+			}
+			const bytes = await count("SELECT pg_total_relation_size('game_pitch_type_totals')::integer AS n");
+			console.info(`S230 AC 5: a first daily pass over 180 dates: ${written} rows written in ${runs} runs; game_pitch_type_totals ${bytes} bytes`);
+			expect(runs).toBe(Math.ceil(180 / PITCH_TYPE_PASS_MAX_DATES));
+			expect(written).toBe(games);
+		}, GENERATED_TEST_TIMEOUT_MS);
+
+		it("S230 AC 5: the check with today's and yesterday's rows present and 120 older games re-extracted after the today watermark reads yesterday's games by key, within PITCH_TYPE_CHECK_MAX_ROWS_READ at both sizes", async () =>
+		{
+			const reads: number[] = [];
+			for (const dates of bothSizes())
+			{
+				await onGenerated(dates);
+				// Today's and yesterday's rows present (conditions 1 and 2 false), yesterday's games extracted before the today
+				// watermark, and 120 older games (dates 2 to 10 back) re-extracted after it: condition 3 is evaluated in full.
+				await run(sql.raw(`INSERT INTO game_pitch_type_totals (game_pk, season, official_date, watermark, computed_at, totals)
+					SELECT game_pk, 2026, day, '${WATERMARK}', '${WATERMARK}', '{}'::jsonb FROM gen_games WHERE i <= 1`));
+				await run(sql.raw(`UPDATE player_facts_games SET extracted_at = '${iso(Date.parse(WATERMARK) - HOUR)}'
+					WHERE game_pk IN (SELECT game_pk FROM gen_games WHERE i = 1)`));
+				await run(sql.raw(`UPDATE player_facts_games SET extracted_at = '${iso(Date.parse(WATERMARK) + HOUR)}'
+					WHERE game_pk IN (SELECT game_pk FROM gen_games WHERE i BETWEEN 2 AND 10)`));
+				expect(await count(`SELECT count(*)::integer AS n FROM player_facts_games WHERE extracted_at > '${WATERMARK}'`)).toBeGreaterThanOrEqual(100);
+				await run(sql`ANALYZE`);
+				const reading = await new PostgresPitchTypeResultsRepository(pg).check(query);
+				expect(reading.todayDue).toBe(false);
+				const plan = await explain(pitchTypeCheckStatement(query));
+				const read = rowsRead(plan, READ_TABLES);
+				console.info(`S230 AC 5: the check with 120 older games re-extracted, over ${dates} dates: ${read} rows read of ${PITCH_TYPE_CHECK_MAX_ROWS_READ} allowed`);
+				reads.push(read);
+			}
+			expect(reads[0]).toBe(reads[1]);
+			expect(reads[0]).toBeLessThanOrEqual(PITCH_TYPE_CHECK_MAX_ROWS_READ);
+		}, GENERATED_TEST_TIMEOUT_MS);
+	});
 
 	it("S230 AC 5: the pass's ceiling is 1.5 × its fact rows, rows written, rows deleted and covered rows", () =>
 	{
@@ -2512,48 +2609,6 @@ describe("cost, counted against the estimate (S230 AC 5)", () =>
 			coveredRows: 6,
 		})).toBe(180);
 	});
-
-	it("S230 AC 5: a season's first daily pass at 2,430 games writes every kept game's row, PITCH_TYPE_PASS_MAX_DATES dates a run, each run's rows read within PITCH_TYPE_PASS_MAX_ROWS_READ", async () =>
-	{
-		await generated(180);
-		await run(sql.raw("TRUNCATE player_pitch_type_aggregations, game_pitch_type_totals"));
-		const factRows = await count("SELECT count(*)::integer AS n FROM player_game_pitch_type_facts WHERE season = 2026");
-		const games = await count("SELECT count(*)::integer AS n FROM gen_games");
-		const at = noon(TODAY);
-		let runs = 0;
-		let written = 0;
-		for (let complete = false; !complete; runs++)
-		{
-			expect(runs).toBeLessThan(Math.ceil(180 / PITCH_TYPE_PASS_MAX_DATES) + 1);
-			const write = {
-				...await writeAt("daily", at + runs * MINUTE),
-				read: runs === 0 ? null : await new PostgresPitchTypeResultsRepository(pg).state(2026, "current"),
-			};
-			const started = performance.now();
-			const plan = await explain(pitchTypeWriteStatement(write));
-			const ms = performance.now() - started;
-			const state = await new PostgresPitchTypeResultsRepository(pg).state(2026, "current");
-			complete = state?.resumeDate === null;
-			const runWritten = await count(`SELECT count(*)::integer AS n FROM game_pitch_type_totals WHERE computed_at = '${iso(at + runs * MINUTE)}'`);
-			const dates = await count(`SELECT count(DISTINCT official_date)::integer AS n FROM game_pitch_type_totals WHERE computed_at = '${iso(at + runs * MINUTE)}'`);
-			const read = rowsRead(plan, READ_TABLES);
-			// What it covers: each written game's schedule-day listing and state row read, its dates' schedule days, and the state row.
-			const ceiling = PITCH_TYPE_PASS_MAX_ROWS_READ({
-				factRows,
-				written: runWritten,
-				deleted: 0,
-				coveredRows: runWritten + dates + 1,
-			});
-			console.info(`S230 AC 5: a first daily pass, run ${runs + 1}: ${runWritten} rows over ${dates} dates written, ${read} rows read of ${ceiling} allowed, ${ms.toFixed(1)} ms`);
-			expect(dates).toBeLessThanOrEqual(PITCH_TYPE_PASS_MAX_DATES);
-			expect(read).toBeLessThanOrEqual(ceiling);
-			written += runWritten;
-		}
-		const bytes = await count("SELECT pg_total_relation_size('game_pitch_type_totals')::integer AS n");
-		console.info(`S230 AC 5: a first daily pass over 180 dates: ${written} rows written in ${runs} runs; game_pitch_type_totals ${bytes} bytes`);
-		expect(runs).toBe(Math.ceil(180 / PITCH_TYPE_PASS_MAX_DATES));
-		expect(written).toBe(games);
-	}, GENERATED_TEST_TIMEOUT_MS);
 
 	it("S230 AC 5: fact rows per game on every committed fixture game, at no more than 2 × 160", async () =>
 	{
