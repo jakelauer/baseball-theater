@@ -39,7 +39,7 @@ import { createRequire } from "node:module";
 import {
 	dirname, isAbsolute, join, relative, resolve,
 } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 /** The record's format; a record of any other format is never trusted, so changing what is recorded changes this. */
 export const BUILD_INPUTS_FORMAT = "bt-build-inputs/2";
@@ -648,8 +648,13 @@ export async function main(argv: string[], root: string, env: NodeJS.ProcessEnv,
 	}
 }
 
+/*
+ * Node's own main-module check (Node 24.2 on, below `.nvmrc`'s version), not a path comparison: `import.meta.url` is the file's real path while
+ * `process.argv[1]` stays as typed, so comparing them never ran the command from a symlinked folder, such as
+ * macOS's temp folder (`/var` links to `/private/var`, #937).
+ */
 /* v8 ignore start -- the command line itself; main() is what the tests drive */
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href)
+if (import.meta.main)
 {
 	const root = execFileSync("git", ["rev-parse", "--show-toplevel"], {
 		encoding: "utf8",
