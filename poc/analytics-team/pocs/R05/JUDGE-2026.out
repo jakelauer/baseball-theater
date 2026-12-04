@@ -1,0 +1,32 @@
+[cls] 2026: rebuilt from Stats API call/desc for 714483 of 714483 rows; 0 differ from the cache
+actions: take 373742, swing 263096, whiff 77645; typed pitches with no action 0.0000; desc vs call disagree 0.0000 of 714483 (Stats API seasons only)
+data: 714483 pitches, typed 0.996, league whiff/swing 0.228; units (swings, dose >= 1) 46610
+location: rebuilt at the front of the plate from raw paths (2429 feeds; 714117 of 714483 pitches matched); located 0.999; share in fixed box 0.482
+  gate rows >= 300000: ok
+  gate typed share >= 0.95: ok
+  gate typed pitches with no action <= 0.02: ok
+  gate desc vs call disagreement <= 0.01: ok
+  gate league whiff/swing in [0.15, 0.35]: ok
+  gate primary units >= 20000: ok
+  gate located share >= 0.95: ok
+  gate share in fixed box within 0.466 +- 0.05: ok
+
+PRIMARY  share of earlier type-looks swung at (all swung minus all taken, same exact dose): -1.91 [-4.48, +0.54] (se 1.27; eff n 9,748 of 46,610; games 2,428)   (pass: <= -1.50, interval below 0)
+  dose dummies vs 1 look: k2 +0.04, k3 -1.83, k4 -1.27, k5 -0.98; units 46,610; dropped constant columns: none
+S1 log half-gap (swung minus taken slope / 2, per log unit): -1.49 [-2.65, -0.36] (se 0.58; eff n 15,410 of 67,270; games 2,428)   (secondary pass: <= -0.70, interval below 0; must be negative for the primary to pass)
+S3 per-log-unit slopes: swung -2.37, taken +0.61; ratio -3.87 (bootstrap 2.5/50/97.5: 0.72 / 5.45 / 139.80; draws with taken slope >= 0: 0.761)
+S2 middle-of-box robustness (earlier looks with |x| < 0.55, 1.9 < z < 3.1 only): +0.30 [-3.49, +4.26] (se 1.93; eff n 1,878 of 20,632; games 2,423)
+PLACEBOS (gating)
+  (a) other-type swung-minus-taken half-gap, in the primary model: +0.86 [-0.46, +2.28] (se 0.70; eff n 9,748 of 46,610; games 2,428)   (fails only if interval below 0)
+  (b) future diet, trip-2 units: later-PA half-gap +0.42 [-2.33, +3.12] (se 1.41; eff n 3,946 of 45,293; games 2,428); past half-gap in that model -0.81   (fails only if interval below 0; a positive value is reported, not failed)
+  (c) neighbour (previous hitter) half-gap: -1.32 [-2.64, +0.21] (se 0.74; eff n 10,552 of 57,472; games 2,425); own half-gap in that model -1.92   (fails only if same sign and >= half the own size)
+      screen's literal band, interval within +-1.00 (reported, not gating): outside
+DESCRIPTIVE
+  four categories, shares of earlier looks vs taken outside the box: swung-in -2.95 [-6.27, +0.33] (se 1.68; eff n 9,208 of 46,610; games 2,428)
+    swung-out -3.06 [-6.83, +0.41], taken-in -2.89 [-6.65, +0.85]; look mix swung-in 0.326, swung-out 0.163, taken-in 0.170, taken-out 0.341
+  no batter controls: -2.09 [-4.63, +0.36] (se 1.27; eff n 9,748 of 46,610; games 2,428)
+GATES: primary <= -1.5 pts ok; primary interval below 0 FAILED; secondary same sign (negative) ok; placebo (a) other types not significantly negative ok; placebo (b) future diet not significantly negative ok; placebo (c) neighbour not same sign with >= half the own size FAILED
+SECONDARY: PASS (secondary <= -0.7 ok; secondary interval below 0 ok)
+
+R05 2026: FAIL  primary -1.91 [-4.48, +0.54] whiff pts, eff n 9,748  (75s)
+exit=1

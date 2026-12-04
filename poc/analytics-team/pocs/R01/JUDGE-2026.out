@@ -1,0 +1,94 @@
+R01 judge, season 2026, source Stats API, C04 retreat.py f93dbf85e394 and lab pitches.py/harness.py match the freeze
+frozen: dose bins (80.0, 90.0, 100.0) mph, air (10.0, 45.0) deg, others (-2, -1, 1, 2), loud >= 100.0 mph at (15.0, 45.0) deg, bootstrap 4000 draws seed 7
+  check: PA-ending pitches with a batter: 183,776
+  check: games: 2,429
+  check: launch speed filled on in-play PA endings: 0.996
+  check: launch angle filled on in-play PA endings: 0.997
+  check: result class filled on strikeouts: 1.000
+  check: rematch found (all triggers): 0.360
+  check: first pitch of rematch is grouped: 1.000
+  check: rematches, air out <80: 1,627
+  check: rematches, air out 100+: 1,688
+  check: rematches, home run (loud): 1,717
+  check: rematches, loud out: 1,560
+  check: rematches, single: 9,423
+  check: rematches, walk: 5,206
+
+Test 1 (primary): exit-speed dose among air outs (10-45 deg), him minus others, points
+  bin <80: whole rematch                                    +0.84 [ -0.68,  +2.34]  n=1627
+  bin <80: first pitch                                      -0.05 [ -2.71,  +2.52]  n=1627
+  bin 80-90: whole rematch                                  -0.32 [ -1.48,  +0.90]  n=2622
+  bin 80-90: first pitch                                    -0.64 [ -2.65,  +1.34]  n=2622
+  bin 90-100: whole rematch                                 -2.23 [ -3.15,  -1.31]  n=4189
+  bin 90-100: first pitch                                   -2.75 [ -4.34,  -1.13]  n=4189
+  bin 100+: whole rematch                                   -5.56 [ -6.99,  -4.10]  n=1688
+  bin 100+: first pitch                                     -6.09 [ -8.50,  -3.63]  n=1688
+  T1a gap 100+ minus <80, whole rematch (group-std)         -6.23 [ -8.35,  -4.07]  n=1688 vs 1627
+  T1b gap 100+ minus <80, first pitch (group-std)           -5.64 [ -9.19,  -1.92]  n=1688 vs 1627
+Test 2: gradient, arm minus walk (walk standardised to the arm's pitch-group mix), whole rematch
+  T2 single minus walk                                      -5.40 [ -6.45,  -4.38]  n=9423 vs 5206
+     single minus walk, group FB                            -5.83 [ -7.17,  -4.54]  n=5577 vs 3637
+     single minus walk, group BR                            -5.02 [ -7.33,  -2.70]  n=2241 vs 1006
+     single minus walk, group OS                            -4.40 [ -6.93,  -1.82]  n=1605 vs 563
+  T2 loud out minus walk                                    -6.38 [ -7.97,  -4.70]  n=1560 vs 5206
+     loud out minus walk, group FB                          -6.95 [ -9.06,  -4.83]  n=1053 vs 3637
+     loud out minus walk, group BR                          -4.42 [ -7.75,  -1.01]  n=309 vs 1006
+     loud out minus walk, group OS                          -6.39 [-10.21,  -2.48]  n=198 vs 563
+  T2 home run (loud) minus walk                            -11.93 [-13.54, -10.35]  n=1717 vs 5206
+     home run (loud) minus walk, group FB                  -11.96 [-14.01, -10.00]  n=1103 vs 3637
+     home run (loud) minus walk, group BR                  -11.89 [-14.79,  -8.98]  n=426 vs 1006
+     home run (loud) minus walk, group OS                  -11.84 [-15.72,  -7.95]  n=188 vs 563
+Descriptive arms minus walk (no pass mark), per group
+  D K swinging minus walk                                   +1.41 [ +0.32,  +2.46]  n=11458 vs 5206
+     K swinging minus walk, group FB                        -2.04 [ -3.41,  -0.65]  n=4543 vs 3637
+     K swinging minus walk, group BR                        +3.63 [ +1.55,  +5.70]  n=4592 vs 1006
+     K swinging minus walk, group OS                        +3.77 [ +1.31,  +6.21]  n=2323 vs 563
+  D K called minus walk                                     -0.89 [ -2.19,  +0.48]  n=3466 vs 5206
+     K called minus walk, group FB                          -2.39 [ -3.99,  -0.73]  n=2233 vs 3637
+     K called minus walk, group BR                          +0.85 [ -1.84,  +3.65]  n=920 vs 1006
+     K called minus walk, group OS                          +4.64 [ +0.84,  +8.52]  n=313 vs 563
+  D weak out minus walk                                     +1.69 [ +0.65,  +2.71]  n=11664 vs 5206
+     weak out minus walk, group FB                          +0.10 [ -1.24,  +1.42]  n=6000 vs 3637
+     weak out minus walk, group BR                          +2.72 [ +0.37,  +4.92]  n=3247 vs 1006
+     weak out minus walk, group OS                          +4.23 [ +1.71,  +6.75]  n=2417 vs 563
+Placebos and negative controls
+  N1 previous PA: single minus walk                         +0.80 [ -0.24,  +1.83]  n=9756 vs 5359
+  N1 previous PA: loud out minus walk                       +2.26 [ +0.61,  +3.81]  n=1721 vs 5359
+  N1 previous PA: home run (loud) minus walk                +2.07 [ +0.51,  +3.64]  n=1811 vs 5359
+  N1 previous PA: dose gap 100+ minus <80                   +2.21 [ +0.17,  +4.19]  n=1878 vs 1586
+  N2 hit by pitch minus walk (rematch, unpaired)            -3.41 [ -5.86,  -1.02]  n=690 vs 5206
+  N2p hit by pitch minus walk (paired post minus pre)       -1.72 [ -7.43,  +4.11]  n=229 vs 1665
+  N3 walk alone (rematch, raw)                              +0.99 [ +0.19,  +1.77]  n=5206
+Paired post minus pre (triggers with both a previous and a next PA against him)
+  PP single                                                 -6.50 [ -7.92,  -5.12]  n=3273
+  PP loud out                                              -10.91 [-14.16,  -7.70]  n=561
+  PP home run (loud)                                       -12.47 [-15.57,  -9.29]  n=554
+  PP air out 100+                                          -10.57 [-13.74,  -7.44]  n=611
+  PP air out <80                                            -3.44 [ -6.76,  -0.10]  n=538
+  PP K swinging                                             +0.24 [ -1.12,  +1.60]  n=3361
+  PP walk                                                   -0.46 [ -2.53,  +1.49]  n=1665
+  PP hit by pitch                                           -2.55 [ -7.58,  +2.54]  n=229
+  PP dose gap 100+ minus <80                                -6.70 [-11.27,  -1.84]  n=611 vs 538
+  PP dose gap 100+ minus <80, first pitch                   +0.99 [ -6.74,  +8.86]  n=611 vs 538
+Reported, not gating: the batter's next PA when it is against a DIFFERENT pitcher (same metric)
+  NP dose gap 100+ minus <80, whole                         -2.18 [ -4.24,  -0.07]  n=1706 vs 1602
+  NP dose gap 100+ minus <80, first pitch                   -2.80 [ -6.41,  +0.83]  n=1706 vs 1602
+  NP single minus walk                                      -1.57 [ -2.48,  -0.67]  n=10155 vs 6520
+  NP loud out minus walk                                    -1.38 [ -3.00,  +0.24]  n=1573 vs 6520
+  NP home run (loud) minus walk                             -4.91 [ -6.42,  -3.37]  n=1849 vs 6520
+
+  raw feed: 120,745 plays with hit coordinates from 2,348 of 2,348 games
+
+Descriptive read (no pass mark; about 35% power on one season, so a null is not evidence against R01)
+Descriptive (no pass mark): home run minus loud out, matched on speed, angle, spray, margin at the rematch
+  H home run minus loud out, fine cells, whole              -2.67 [ -8.75,  +3.25]  n=942 vs 731
+  H home run minus loud out, fine cells, first pitch        -1.72 [ -9.74,  +6.35]  n=942 vs 731
+  H home run minus loud out, coarse cells, whole            -1.97 [ -9.44,  +5.89]  n=1424 vs 1013
+  H home run minus loud out, coarse cells, first pitch      -2.08 [-12.22,  +8.33]  n=1424 vs 1013
+  spray known on home-run rematches: 0.999
+DESCRIBE home run minus loud out (fine cells, whole rematch): -2.67 [-8.75, +3.25]
+
+RESULT TEST 1 (primary) PASS: whole-rematch gap -6.23 [-8.35, -4.07] (needs <= -4.0 and upper < 0); first-pitch gap -5.64 [-9.19, -1.92] (needs upper < 0)
+RESULT TEST 2 PASS: single minus walk -5.40 [-6.45, -4.38] (needs <= -4.0); loud out minus walk -6.38 [-7.97, -4.70] (needs <= -5.0); home run (loud) minus walk -11.93 [-13.54, -10.35] (needs <= -8.0)
+PLACEBOS clean: previous-PA contrasts not below zero; paired hit-by-pitch minus walk covers zero
+exit=0

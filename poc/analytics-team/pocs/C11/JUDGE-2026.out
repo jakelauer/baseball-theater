@@ -1,0 +1,27 @@
+DATA {"games": 2429, "ump_fill_after_feeds": 1.0, "takes": 371387, "series": 787, "reconcile": {"feed_games": 2429, "feed_games_with_abs_summary": 2425, "rec_share": 1.0, "review_keys": 10680, "call_share": 1.0, "mj_present": true}, "games_in_extract": 2429, "games_with_feed": 2429, "feeds_complete": true, "games_ump_from_feed": 2429, "games_ump_from_extract": 0, "games_dropped_no_umpire": 0, "feed_reviewed_takes": 10585, "feed_flipped_MJ": 5686, "feed_flipped_play_level": 1255, "overturned_take_reviews_by_type": {"MJ": 5686, "MI": 6, "NK": 1}, "unknown_non_MJ_overturned": 7, "unknown_flagged_without_feed_review": 0, "plane_check_median_abs_dz_ft": 0.0957, "plane_check_median_signed_dz_ft": 0.0769, "feed_vs_table_overturn_agreement": 1.0, "feed_vs_table_takes_compared": 10551}
+PLANE CHECK: median |px-plate_X|+|pz-plate_Z| on challenged pitches = 0.0957 ft -> NOT the ABS plane; the test still holds (league model is refit inside the season), but report it
+GATES (before outcomes): overturned take reviews by type {"MJ": 5686, "MI": 6, "NK": 1} | MJ present True | absChallenges reconciliation 1.0 over 2425 games | feed call = extract call 1.0 over 10680 review keys
+GATES: all pass
+takes 371380  games 2429  league log loss 0.14920
+(a) cross-half cov 0.0574 95% CI [0.03592, 0.07896]; same-half 0.0658; ratio 0.87 legs: ci_above_0 yes, same_above_0 yes, ratio_ge_0.50 yes -> pass  [games 2427]
+(b) late edge calls 49180: log loss league 0.54956, career 0.54847, alternative 0.54847, +cross-half early read 0.54829; gain 1.79e-4 CI [-0.25958, 3.77518]e-4; career gain 10.85e-4 CI [5.80512, 15.9521]e-4; gain/career 0.16 (floor 0.15); legs: ci_above_0 no, career_above_0 yes, ratio_ge_floor yes -> fail
+    description (the screen's original rule): would it be half as useful as the umpire's career? gain/career 0.16 >= 0.50 -> no
+--- secondary reads (labelled; do not change the verdict)
+S1 low tilt: (a) cross 0.0606 CI [0.00691, 0.11032] ratio 0.38 -> fail; (b) gain -5.50e-4 CI [-9.98842, -0.92793]e-4 vs tilt-prior gain 0.41e-4 (ratio -13.40) -> fail
+S2 K-BB innings 4-9: -0.39 points per SD of the early read, CI [-0.55739, 0.32048] (pass: CI > 0) -> fail  [half-games 4858, PA 119483]
+S3 final calls: (a) cross 0.0509 CI [0.02415, 0.07731] ratio 0.59 -> pass; (b) gain 0.57e-4 CI [-0.81009, 1.8322]e-4 -> fail
+--- placebos and negative controls
+P1a same series, next game, other plate umpire (series environment): cross -0.0144 CI [-0.0408, 0.01063] [pairs 1626] (expect < primary 0.0574) -> ok
+P1b same venue within 4 days, other series and umpire (venue, tracking): cross 0.0056 CI [-0.02318, 0.03636] [pairs 1212] (expect < 0.5 x primary = 0.0287) -> ok
+P2 same umpire, his next game: cross -0.0039 CI [-0.02859, 0.01872] [pairs 2337] (expect < primary 0.0574) -> ok
+N1 late pitch speed vs own norm: cov -0.02312 CI [-0.04815, 0.00127], corr -0.026 [games 2426] (expect CI to include 0) -> ok
+P3 same night, other venues and umpires: cross 0.0019 CI [-0.00439, 0.00786] [games 2425] (expect CI to include 0) -> ok
+P4 doubleheader partner, other plate umpire (2026; description, underpowered): cross -0.0943 CI [-0.233, 0.04244] [pairs 50] vs primary on the same games 0.0229 (expect below it) -> ok
+P4 doubleheader partner, other plate umpire (pooled 2023-2026; description, underpowered): cross 0.0254 CI [-0.04059, 0.094] [pairs 230] vs primary on the same games 0.0416 (expect below it) -> ok
+--- description
+innings 4-6: cross 0.0641, same 0.0657
+innings 7-9: cross 0.0466, same 0.0465
+reliability of one half's three-inning read 0.086; of both halves 0.158
+umpire spread this season (SD, logit): 0.159; tonight's-zone spread beyond the umpire's season level (SD): 0.240
+FAIL: C11 tonight's zone, season 2026: (a) pass, (b) fail. [130 s, peak 839 MB]
+exit=0

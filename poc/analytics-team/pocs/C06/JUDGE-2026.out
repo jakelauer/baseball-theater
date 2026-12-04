@@ -1,0 +1,40 @@
+[cls] 2026: rebuilt from Stats API call/desc for 714483 of 714483 rows; 0 differ from the cache
+co-primary B location source: rebuilt at the front of the plate from raw paths (2429 feeds; 714117 of 714483 pitches matched)
+data: 714483 pitches, typed 0.996, cls missing 0.0000, league whiff/swing 0.251; A units 11424 vs 12360; B units 12842 vs 13622
+location: px q05/q50/q95 [-1.3   0.01  1.33], pz [0.76 2.35 3.87], share in fixed box 0.482
+  gate rows >= 300000: ok
+  gate typed share >= 0.95: ok
+  gate cls missing <= 0.02: ok
+  gate league whiff/swing in [0.15, 0.35]: ok
+  gate A: treated swings >= 3000: ok
+  gate A: control swings >= 3000: ok
+  gate B: located share >= 0.95: ok
+  gate B: share in fixed box within 0.466 +- 0.05: ok
+  gate B: treated box pitches >= 3000: ok
+  gate B: control box pitches >= 3000: ok
+
+Holm order: B_box (tested 1, 97.5% interval), A_whiff (tested 2, 95.0% interval)
+CO-PRIMARY A  whiff per SWING, never shown this type in earlier PAs tonight minus shown 3+ times: +6.06 pts [+1.14, +10.80] (95.0%)  (pass: >= +2.00, interval above 0, P1 ok, neighbour ok)
+  raw rates per swing: first look 0.262, 3+ looks 0.226; swings 11424 vs 12360; games 2419
+  P1 other-type dose: +2.78 [-1.19, +6.60] per log unit; same-type in that model +5.95 -> ok
+  neighbour: -2.76 vs own +6.18 -> ok (fails only if same sign and >= half the size); opposite sign, within the spread of lineup-offset placebos (-7 to +7 points in development)
+  A per PITCH (descriptive, not gating; development: whiff per pitch flat, swings and contact down):
+    whiff per pitch   treat: +0.44 pts [-1.02, +1.83] (se 0.71)
+    contact per pitch treat: -6.65 pts [-8.84, -4.47] (se 1.12)
+    swing per pitch   treat: -6.21 pts [-8.56, -3.84] (se 1.20)
+    whiff per swing, swings inside the fixed box (in-zone proxy) treat: +6.31 pts [+0.25, +11.90] (se 2.99)
+CO-PRIMARY B  swing rate inside the fixed box, first look minus 3+ looks (n 12842 vs 13622): -8.59 pts [-13.21, -3.76] (97.5%)  (pass: <= -4.00, interval below 0, neighbour ok)
+  neighbour: -0.16 vs own -7.00 -> ok; same sign, within the spread of lineup-offset placebos (-7 to +7 points in development)
+  B other-type dose (not gating; development +3.2 to +4.5 per log unit, so B is mostly, not purely, type-specific): l_other: +2.26 pts [-1.37, +5.56] (se 1.78) | own treat: -8.69 pts [-12.72, -4.50] (se 2.09)
+REPORTED CHECKS (not gating)
+  P2 other-type binary placebo (uninformative: about +-13 points wide, it could not have failed): oth_treat: +1.13 pts [-12.28, +15.13] (se 7.24)
+  NC speed vs his own tonight (expect |diff| < 0.1 mph): treat: -0.00 mph [-0.05, +0.05] (se 0.03) -> ok
+  NC share in fixed box (expect interval to include 0): treat: -0.26 pts [-2.82, +2.09] (se 1.24) -> ok
+SECONDARY (not gating)
+  S1 plan-instrument 2SLS: first: -5.82 pts [-17.32, +6.92] (se 6.05)  (first stage t 22.8; same-sample OLS first: +2.29 pts [-0.52, +4.95] (se 1.37))
+  S2 continuous: l_dose: -2.67 pts [-4.75, -0.68] (se 1.02) per log unit of earlier dose (expect < 0); other-type l_other: +1.50 pts [-0.48, +3.47] (se 1.00)
+  descriptive: screen's exact covariates treat: +5.40 pts [+0.94, +9.97] (se 2.37)
+  descriptive: run value n/a (no dre in this season)
+
+C06 2026: A whiff per swing PASS (+6.06 [+1.14, +10.80]); B box swing PASS (-8.59 [-13.21, -3.76])  (92s)
+exit=0
