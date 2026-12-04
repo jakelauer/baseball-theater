@@ -6,7 +6,7 @@
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import {
-	copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync,
+	copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -434,6 +434,44 @@ describe("build-inputs check (S146 AC 2)", () =>
 			status: 0,
 			stdout: "unchanged\n",
 		});
+	});
+
+	// macOS's temp folder is a symlink (`/var` links to `/private/var`), and Node gives `import.meta.url` the real path
+	// but leaves `process.argv[1]` as typed, so a main-module check comparing the two never ran the command there (#937).
+	it("runs when started through a symlinked path, as from macOS's temp folder (#937)", async () =>
+	{
+		const path = await record("symlinked.json");
+		const real = mkdtempSync(join(tmpdir(), "build-inputs-real-"));
+		const linked = join(mkdtempSync(join(tmpdir(), "build-inputs-link-")), "linked");
+		try
+		{
+			symlinkSync(real, linked, "dir");
+			copyFileSync(BUILD_INPUTS_SCRIPT, join(real, "build-inputs.ts"));
+			const result = spawnSync(process.execPath, [join(linked, "build-inputs.ts"), "check", path], {
+				cwd: root,
+				encoding: "utf8",
+				env: {
+					PATH: process.env.PATH,
+					BT_RELEASE: "v3.1.0",
+				},
+			});
+			expect({
+				status: result.status,
+				stdout: result.stdout,
+				stderr: result.stderr,
+			}).toEqual({
+				status: 0,
+				stdout: "unchanged\n",
+				stderr: "",
+			});
+		}
+		finally
+		{
+			for (const dir of [real, dirname(linked)]) rmSync(dir, {
+				recursive: true,
+				force: true,
+			});
+		}
 	});
 
 	it("S146 AC 2: --served must be the record's commit; get prints a record's fields; bad usage exits 2", async () =>
