@@ -42,10 +42,23 @@ for lo_, hi_ in ((0.05, 0.95), (0.10, 0.90), (0.20, 0.80)):
     reg(S[(r_ > lo_) & (r_ < hi_)], f"cells with pooled HR rate in ({lo_:.2f}, {hi_:.2f})")
 # 3. leave the heaviest loud outs out
 order = np.argsort(-np.where(S.hr == 0, w, 0))
-for k in (5, 10, 25):
+tr = []
+for k in range(0, 41):
     keep = np.ones(len(S), bool); keep[order[:k]] = False
     Sk = S[keep].reset_index(drop=True); Sk["_cell"] = R.cell_ids(Sk, False)
-    print(f"  drop the {k:2d} heaviest loud outs: {R.retreat_coef(Sk, R.design(Sk, TERMS)):+.2f}")
+    tr.append(R.retreat_coef(Sk, R.design(Sk, TERMS)))
+print("  drop the k heaviest loud outs, k = 0..40:"); print("  " + " ".join(f"{v:+.1f}" for v in tr))
+# the same trace with cells trimmed to pooled HR rate 10-90%
+St = S[(r_ > 0.10) & (r_ < 0.90)].reset_index(drop=True); St["_cell"] = R.cell_ids(St, False)
+wt = R.cell_weights(St._cell.to_numpy(), St.hr.to_numpy(), np.ones(len(St))) * St.n_post.to_numpy()
+ordt = np.argsort(-np.where(St.hr == 0, wt, 0)); tr = []
+wo = wt[St.hr.to_numpy() == 0]
+print(f"  trimmed 10-90%: out-arm Kish ESS {wo.sum() ** 2 / (wo ** 2).sum():.0f} of {wo.size}")
+for k in range(0, 41):
+    keep = np.ones(len(St), bool); keep[ordt[:k]] = False
+    Sk = St[keep].reset_index(drop=True); Sk["_cell"] = R.cell_ids(Sk, False)
+    tr.append(R.retreat_coef(Sk, R.design(Sk, TERMS)))
+print("  trimmed 10-90%, drop the k heaviest loud outs, k = 0..40:"); print("  " + " ".join(f"{v:+.1f}" for v in tr))
 
 # 4. truncation: rebuild windows from the per-pitch deviation
 o = np.lexsort((d.pitch_n.to_numpy(), d.at_bat.to_numpy(), d.pitcher.to_numpy(), d.game_pk.to_numpy()))
@@ -102,5 +115,4 @@ print(" Interval clustering")
 reg(S, "game bootstrap (frozen)", B=300)
 reg(S, "pitcher-cluster bootstrap", B=300, by="pitcher")
 # 7. placebo noise false-flag rate: if each placebo's truth equals its development pooled value
-for lab, mu, sd in (("P1", -0.12, None), ("P2", 0.97, None)):
-    pass
+# (computed from dev_out.json in placebo_flag.py)
