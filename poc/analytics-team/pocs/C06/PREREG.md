@@ -58,14 +58,27 @@ Code: `poc/analytics-team/pocs/C06/c06.py`. The judge runs it unchanged through 
 - **Missing columns**:
   - `dre` is empty in 2026, so run value prints "n/a" (descriptive only).
   - A missing listed column stops the script with no verdict.
-- **Location** (B only): 2026 `px`/`pz` may sit at mid-plate rather than front-of-plate. B is protected by its own gates below.
+- **Location** (B only; lead decision, 4 December 2026): 2026 `px`/`pz` may sit at mid-plate rather than at the front of the plate, where Savant measured 2023–25.
+  - **Rebuild.** When `$LAB/statsapi_raw_1_2026/` holds its `DONE` file, the judge reads every `<game_pk>.json.gz` feed and rebuilds each pitch's plate location at the development plane (`c06.use_raw_plate`, `c06.raw_feed_pitches`).
+  - **Plane.** The front of the plate, y = 17/12 ft, the Savant `plate_x`/`plate_z` plane.
+  - **Method.** The 9-number path (`x0`, `y0`, `z0`, `vX0`, `vY0`, `vZ0`, `aX`, `aY`, `aZ`): solve y(t) for the first crossing of that plane, then evaluate x and z (`c06.plate_crossing`).
+  - **Keys.** Rows are merged on `game_pk`, `at_bat` (= `atBatIndex`, 0-based, as the 2026 extract stores it) and `pitch_n` (position among pitch events).
+  - **Box.** B's box and distance-from-middle are recomputed from the rebuilt coordinates. A uses no location.
+  - **Fallback.** Without the `DONE` file, B uses the extract's `px`/`pz`. Either way, B's gates below check the coordinates actually used, and the judge prints which source it used.
+  - **Validation** (`test_raw_plate.py`, run only on the three 2024 sample feeds in `round2/scratch/data/feeds/`, never on a 2026 file):
+    - Games 745083 and 746870 are in our Savant 2024 file. All 594 of their pitches matched Savant `plate_x`/`plate_z` to within 0.0000 ft (median, 99th percentile and maximum).
+    - Game 752239 is not in our Savant 2024 file, so it could not be compared.
+    - The 2024 feeds' own `pX`/`pZ` were also at the front of the plate (within 0.001 ft). Whether 2026 moved planes is unknown until the judge reads it; the rebuild makes that question moot.
+  - **Plumbing run.** The judge was also run on 2024 with a scratch folder holding those 3 feeds plus `DONE`.
+    - The rebuild, merge and gates ran, and B was correctly marked INVALID because only 3 games were present.
+    - On Savant seasons `at_bat` is 1-based, so that run's keys were off by one by construction. In 2026 both sides use `atBatIndex`.
 - **Shared data gates** (exit code 2, INVALID, no verdict for either):
   - at least 300,000 pitches;
   - typed share at least 0.95;
   - `cls` missing at most 2%;
   - league whiff per swing between 0.15 and 0.35;
   - at least 3,000 treated and 3,000 control swings for A.
-- **B's own gates** (B is INVALID if one fails; A is still judged):
+- **B's own gates**, on the coordinates actually used (B is INVALID if one fails; A is then tested alone at 97.5%, see below):
   - at least 95% of pitches located;
   - the share of located pitches in the fixed box within 0.466 ± 0.05 (the 2025 value);
   - at least 3,000 treated and 3,000 control box pitches.
@@ -89,6 +102,7 @@ Code: `poc/analytics-team/pocs/C06/c06.py`. The judge runs it unchanged through 
   - The neighbour is the hitter faced just before this one (one lineup spot earlier). The term is "he had seen 0 of this type in his earlier trips", added to that co-primary's model (`c06.neighbour_dose`).
   - It **fails if the term has the same sign as the hitter's own effect in that model and is at least half its size**.
   - An opposite-sign result passes the gate and is reported openly as unexplained.
+- **If B is INVALID** (its location gates failed), B's numbers play no part in Holm. A is tested alone on its **97.5%** interval, the conservative level, and B gets no verdict.
 - **Each co-primary gets its own PASS or FAIL.**
 - **Exit codes**: 0 both pass, 3 exactly one passes, 1 neither, 2 INVALID.
 
@@ -152,7 +166,7 @@ The +5.7 and −10.9 rows are the pooled 2023–25 estimates. A's power is limit
 - **Both FAIL with estimates in the development direction.** Describe both, forecast neither.
 - **Either estimate on the wrong side of zero.** That part was noise or selection in development. Drop it.
 - **A gate fails** (P1 or a neighbour gate). The effect belongs to general exposure (P1) or to the pitcher and the night (neighbour), not to the hitter's own looks. That co-primary fails as stated.
-- **B is INVALID** (location gates). The 2026 location plane does not match. B gets no verdict and must be re-judged once the plane is reconciled. A stands on its own, under the Holm order already applied.
+- **B is INVALID** (location gates). The coordinates used, rebuilt or from the extract, do not look like the development plane, or too few pitches are located. B gets no verdict, and A is judged alone at 97.5%.
 
 ## Callouts (fact wording only)
 
@@ -167,7 +181,8 @@ Never "plays like it is the first inning".
 cd /home/user/baseball-theater/.claude/worktrees/poc-analytics-team && python3 poc/analytics-team/pocs/C06/judge.py 2026
 ```
 
-- It prints the gates, the Holm order and levels, each co-primary's PASS or FAIL with its estimate and interval, the gating placebos, the reported checks and the secondary reads.
+- Run it after `$LAB/statsapi_raw_1_2026/DONE` exists, so B uses the rebuilt front-of-plate locations.
+- It prints B's location source, the gates, the Holm order and levels, each co-primary's PASS or FAIL with its estimate and interval, the gating placebos, the reported checks and the secondary reads.
 - Exit codes: 0 both pass, 3 one passes, 1 neither, 2 INVALID.
 - Dry run on 2025 (`python3 poc/analytics-team/pocs/C06/judge.py 2025`, log in `scratch/dryrun_2025.log`):
   - B first: −12.97 [−18.06, −8.49] at 97.5%. PASS.
