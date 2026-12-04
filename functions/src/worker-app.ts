@@ -24,7 +24,6 @@ import { LogtoIdentityProvider } from "./adapters/logto/identity.js";
 import { MockIdentityProvider } from "./adapters/mock/identity.js";
 import { ChadwickPlayerRegister } from "./adapters/http/chadwick-register.js";
 import { HttpMlbStatsClient } from "./adapters/http/mlb.js";
-import { logSavantComposition } from "./adapters/savant/savant.js";
 import { HttpPatreonCampaignMembers } from "./adapters/patreon/campaign-members.js";
 import type { MlbOverlaySource } from "./adapters/overlay-mlb.js";
 import { overlayMlbClient, storeOverlay } from "./adapters/overlay-mlb.js";
@@ -213,11 +212,9 @@ export type WorkerAppOptions = {
  * `workerApp`, which builds it once on `scopedDatabase`. Nothing is seeded here: `pnpm db:seed`
  * fills the database, and a day or game that isn't stored is read through from MLB anyway.
  * `options.background` (S216) is where a read's refresh defers its writes that carry no version of its answer.
- * It logs once per process or isolate which Savant package the build composed (ADR-031 rule 2), fixtures or live.
  */
 export function createWorkerApp(env: WorkerEnv, db: PostgresDb, options: WorkerAppOptions = {}): WorkerApp
 {
-	logSavantComposition();
 	const schedules = new PostgresScheduleRepository(db);
 	const games = new PostgresGameRepository(db);
 	const gameStates = new PostgresGameStateRepository(db);

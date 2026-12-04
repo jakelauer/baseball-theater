@@ -10,7 +10,7 @@ import {
 	describe, expect, it,
 } from "vitest";
 import {
-	BUNDLED_FIXTURES, bundledFixtureFiles, createBundledFixtureClient,
+	BUNDLED_FIXTURES, BUNDLED_TEXT_FIXTURES, bundledFixtureFiles, createBundledFixtureClient,
 } from "./bundled.js";
 
 const FIXTURES = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../fixtures");
@@ -60,15 +60,19 @@ describe("bundled fixtures (S45)", () =>
 		expect(SERVED.test("raw/standings-2026-final-wildcard.json")).toBe(false);
 	});
 
-	it("S296 AC 5: the fixtures hold none of Savant's recordings, so the bundled client answers no field drawing and reads the projected figures", async () =>
+	it("S105 AC 1: bundles exactly the committed field drawings, byte for byte, so pnpm dev serves the recordings", async () =>
 	{
-		// Savant's raw recordings (its game feed and field drawings) live with the private Savant package (ADR-031).
-		const raw = readdirSync(path.join(FIXTURES, "raw")).filter((name) => /^savant-/.test(name));
-		expect(raw).toEqual([]);
-		expect(readdirSync(FIXTURES).filter((name) => /^savant-/.test(name))).toEqual([]);
-		for (const venueId of [4169, 3313, 1]) expect(await createBundledFixtureClient().fetchVenueField(venueId)).toBeNull();
-		// The figures projected into the game file (BT's stored shape) stay, so the bundled client still answers them.
-		expect(await createBundledFixtureClient().fetchSavantGameFeed(823823)).toHaveLength(340);
+		const drawings = readdirSync(path.join(FIXTURES, "raw")).filter((name) => /^savant-field-\d+\.svg$/.test(name)).map((name) => `raw/${name}`).sort();
+		expect(drawings).toEqual(["raw/savant-field-3313.svg", "raw/savant-field-4169.svg"]);
+		expect(Object.keys(BUNDLED_TEXT_FIXTURES).sort()).toEqual(drawings);
+		for (const name of drawings)
+		{
+			const recorded = readFileSync(path.join(FIXTURES, name), "utf8");
+			expect(await bundledFixtureFiles.readText(name), name).toBe(recorded);
+			expect(await createBundledFixtureClient().fetchVenueField(Number(/\d+/.exec(name)![0])), name).toBe(recorded);
+		}
+		await expect(bundledFixtureFiles.readText("raw/savant-field-1.svg")).rejects.toThrow(/no bundled fixture/);
+		expect(await createBundledFixtureClient().fetchVenueField(1)).toBeNull();
 	});
 
 	it("an unknown fixture rejects like a missing file", async () =>

@@ -89,30 +89,6 @@ describe("the Worker composition on Postgres (S51)", () =>
 	});
 });
 
-describe("the Savant package the composition says it composed (S296 AC 5, ADR-031 rule 2)", () =>
-{
-	afterEach(() =>
-	{
-		vi.restoreAllMocks();
-	});
-
-	it("S296 AC 5: the app logs once at start which Savant package the build composed, on fixtures as with live MLB", async () =>
-	{
-		vi.resetModules();
-		const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
-		const { createWorkerApp: fresh } = await import("./worker-app.js");
-		const { composedSavant } = await import("./adapters/savant/savant.js");
-		fresh({}, scopedDatabase);
-		fresh({
-			BT_LOCAL: "1",
-		}, scopedDatabase);
-		expect(info.mock.calls).toEqual([[{
-			event: "savant-composed",
-			package: composedSavant.SAVANT_PACKAGE,
-		}]]);
-	});
-});
-
 describe("the clip-view route in the Worker composition (S174)", () =>
 {
 	it("S174 AC 4 PGlite: a view of a stored game's clip from BT's own page answers 204 and stores its count", async () =>

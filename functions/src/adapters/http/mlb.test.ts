@@ -16,7 +16,6 @@ import { mapScheduleRange } from "../../mappers/schedule.js";
 import {
 	NOT_REQUEST_METHODS, REQUEST_METHODS, sendRow, sentBy,
 } from "../../test/mlb-request-table.js";
-import { fakeFieldUrl, fakeSavant } from "../../test/fake-savant.js";
 import type { SentRequest } from "../../test/mlb-request-table.js";
 import { recordedClient } from "../../test/recorded-mlb.js";
 import {
@@ -711,13 +710,11 @@ describe("HttpMlbStatsClient names BT on every request (S254)", () =>
 		for (const name of [...Object.keys(REQUEST_METHODS), ...Object.keys(NOT_REQUEST_METHODS)]) expect(methods).toContain(name);
 	});
 
-	// Savant's two reads are the composed Savant package's (ADR-031): a fake one here, sending through the client's fetch.
 	it.each(Object.entries(REQUEST_METHODS))("S254 AC 2: %s sends BT_USER_AGENT on every request, through a given fetchImpl", async (_name, row) =>
 	{
 		const { fetchImpl, sent } = sentBy(200);
 		await sendRow(row, new HttpMlbStatsClient({
 			fetchImpl,
-			savant: fakeSavant(),
 		}));
 		expect(sent.length).toBeGreaterThan(0);
 		for (const request of sent) expect(request.headers.get("user-agent")).toBe(BT_USER_AGENT);
@@ -727,9 +724,7 @@ describe("HttpMlbStatsClient names BT on every request (S254)", () =>
 	{
 		const { fetchImpl, sent } = sentBy(200);
 		vi.stubGlobal("fetch", fetchImpl);
-		await sendRow(row, new HttpMlbStatsClient({
-			savant: fakeSavant(),
-		}));
+		await sendRow(row, new HttpMlbStatsClient());
 		expect(sent.length).toBeGreaterThan(0);
 		for (const request of sent) expect(request.headers.get("user-agent")).toBe(BT_USER_AGENT);
 	});
@@ -739,7 +734,6 @@ describe("HttpMlbStatsClient names BT on every request (S254)", () =>
 		const { fetchImpl, sent } = sentBy(200);
 		const mlb = new HttpMlbStatsClient({
 			fetchImpl,
-			savant: fakeSavant(),
 		});
 		await sendRow((m) => m.fetchSchedule("2026-09-05"), mlb);
 		await sendRow((m) => m.fetchGameGraphContent(823823), mlb);
@@ -763,12 +757,10 @@ describe("HttpMlbStatsClient names BT on every request (S254)", () =>
 			const plain = sentBy(404);
 			await sendRow(row, new HttpMlbStatsClient({
 				fetchImpl: plain.fetchImpl,
-				savant: fakeSavant(),
 			}));
 			const refused = sentBy(status);
 			await sendRow(row, new HttpMlbStatsClient({
 				fetchImpl: refused.fetchImpl,
-				savant: fakeSavant(),
 			}));
 			const asked = refused.sent.map((s) => s.url);
 			expect(asked, name).toEqual(plain.sent.map((s) => s.url));
@@ -782,7 +774,6 @@ describe("HttpMlbStatsClient names BT on every request (S254)", () =>
 		const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 		const mlb = new HttpMlbStatsClient({
 			fetchImpl: sentBy(403).fetchImpl,
-			savant: fakeSavant(),
 		});
 		await sendRow((m) => m.fetchSchedule("2026-09-05"), mlb);
 		await sendRow((m) => m.fetchStandings("2026-09-05"), mlb);
@@ -797,9 +788,9 @@ describe("HttpMlbStatsClient names BT on every request (S254)", () =>
 			},
 			{
 				event: "upstream-refused",
-				host: new URL(fakeFieldUrl(4169)).hostname,
+				host: "baseballsavant.mlb.com",
 				status: 403,
-				path: new URL(fakeFieldUrl(4169)).pathname,
+				path: "/site-core/images/fields/4169.svg",
 			},
 		]);
 	});

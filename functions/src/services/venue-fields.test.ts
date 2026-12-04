@@ -1,40 +1,36 @@
 /**
- * S105: ballpark field drawings — the fixtures holding none (AC 1: Savant's recorded drawings, and the tests that read
- * them, moved to the private Savant package with its reads, ADR-031, S296), the port's two adapters and ingest asking
- * once per venue (AC 2, a counting fake answering hand-written drawings), the one sanitizer (AC 3, a plain drawing intact
- * and a hostile one cleaned) and the optional source (AC 5). The route's own cases are in `handlers/venue-field.test.ts`.
+ * S105: ballpark field drawings — the recordings (AC 1), the port's two adapters and ingest asking once per venue
+ * (AC 2, a counting fake), the one sanitizer (AC 3, the recordings intact and a hostile drawing cleaned) and the
+ * optional source (AC 5). The route's own cases are in `handlers/venue-field.test.ts`.
  */
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import type { GameSnapshot } from "@bt/domain";
 import type { VenueField, VenueFieldRepository } from "@bt/ports";
 import {
 	afterEach, describe, expect, it, vi,
 } from "vitest";
-import { FixtureMlbStatsClient } from "../adapters/fixtures/mlb.js";
-import { HttpMlbStatsClient } from "../adapters/http/mlb.js";
+import { FIXTURES_ROOT, FixtureMlbStatsClient } from "../adapters/fixtures/mlb.js";
+import {
+	HttpMlbStatsClient, SAVANT_BASE_URL, venueFieldUrl,
+} from "../adapters/http/mlb.js";
 import {
 	InMemoryGameProjectionRepository, InMemoryGameRepository, InMemoryVenueFieldRepository, memoryScheduleStores,
 } from "../adapters/memory/repos.js";
-import { fakeFieldUrl, fakeSavant } from "../test/fake-savant.js";
 import type { IngestDeps } from "./ingest.js";
 import { getOrRefreshGame, ingestGame } from "./ingest.js";
 import {
 	keepVenueFields, sanitizeFieldSvg, VENUE_FIELD_MAX_LENGTH, VENUE_FIELD_RETRY_MS,
 } from "./venue-fields.js";
 
-/**
- * A hand-written drawing for 4169 (loanDepot park) and 3313 (Yankee Stadium), each its own, that the sanitizer keeps as
- * it is; any other venue has none, as Savant answers an unknown venue.
- */
-const drawn = (venueId: number): string | null => ([4169, 3313].includes(venueId)
-	? `<?xml version="1.0" encoding="utf-8"?>\n<!-- Generator: hand-written -->\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 250"><g id="_x${venueId}"><path d="M125,214.2l-83.5-102z" fill="#3a5"/></g></svg>`
-	: null);
+const recording = (venueId: number) => readFileSync(path.join(FIXTURES_ROOT, "raw", `savant-field-${venueId}.svg`), "utf8");
 
-/** Fresh in-memory ingest deps over the fixtures, with a counted `fetchVenueField` (answering {@link drawn} unless `answer` says) and a kept-drawings store. */
-function setup(answer: (venueId: number) => Promise<string | null> = async (venueId) => drawn(venueId))
+/** Fresh in-memory ingest deps over the fixtures, with a counted `fetchVenueField` and a kept-drawings store. */
+function setup(answer?: (venueId: number) => Promise<string | null>)
 {
 	const mlb = new FixtureMlbStatsClient();
 	const fetchVenueField = vi.spyOn(mlb, "fetchVenueField");
-	fetchVenueField.mockImplementation(answer);
+	if (answer) fetchVenueField.mockImplementation(answer);
 	const venueFields = new InMemoryVenueFieldRepository();
 	const deps: IngestDeps = {
 		mlb,
@@ -72,27 +68,31 @@ afterEach(() =>
 	vi.restoreAllMocks();
 });
 
-describe("field drawings in the fixtures (S105 AC 1)", () =>
+describe("field drawing recordings (S105 AC 1)", () =>
 {
-	it("S296 AC 5: the fixture client answers no drawing for any venue, and never the network: Savant's recorded drawings live with the private package", async () =>
+	it("S105 AC 1: the fixture client serves each recording from disk, byte for byte, and never the network", async () =>
 	{
 		const network = vi.spyOn(globalThis, "fetch");
 		const client = new FixtureMlbStatsClient();
-		for (const venueId of [4169, 3313, 3309]) expect(await client.fetchVenueField(venueId)).toBeNull();
+		for (const venueId of [4169, 3313])
+		{
+			const svg = recording(venueId);
+			expect(svg).toContain("viewBox=\"0 0 250 250\"");
+			expect(await client.fetchVenueField(venueId)).toBe(svg);
+		}
+		// Savant answers an unknown venue with an error page; the fixtures have no recording for it.
+		expect(await client.fetchVenueField(3309)).toBeNull();
 		expect(network).not.toHaveBeenCalled();
 	});
 });
 
 describe("fetchVenueField and ingest (S105 AC 2)", () =>
 {
-	/** An HTTP client over a fake Savant package answering {@link drawn}, whose fetch answers `respond` and records each URL. */
+	/** An HTTP client whose fetch answers `respond` and records each URL. */
 	function http(respond: (url: string) => Response | Promise<Response>)
 	{
 		const urls: string[] = [];
 		const client = new HttpMlbStatsClient({
-			savant: fakeSavant({
-				field: drawn,
-			}),
 			fetchImpl: (async (input: string) =>
 			{
 				urls.push(String(input));
@@ -105,22 +105,25 @@ describe("fetchVenueField and ingest (S105 AC 2)", () =>
 		};
 	}
 
-	it("S105 AC 2: the HTTP client asks the composed Savant package for the venue's drawing, through its own fetch, and answers its text", async () =>
+	it("S105 AC 2: the HTTP client asks Savant's own host for the venue's drawing and answers its text", async () =>
 	{
-		const { client, urls } = http(() => new Response("", {
+		const svg = recording(4169);
+		const { client, urls } = http(() => new Response(svg, {
 			headers: {
 				"content-type": "image/svg+xml",
 			},
 		}));
-		expect(await client.fetchVenueField(4169)).toBe(drawn(4169));
-		expect(urls).toEqual([fakeFieldUrl(4169)]);
+		expect(await client.fetchVenueField(4169)).toBe(svg);
+		expect(urls).toEqual([`${SAVANT_BASE_URL}/site-core/images/fields/4169.svg`]);
+		expect(venueFieldUrl(3313)).toBe("https://baseballsavant.mlb.com/site-core/images/fields/3313.svg");
 	});
 
-	it("S105 AC 2: the HTTP client answers null, never a throw, for Savant's error page or a failed call (the package's own tests hold a body with no <svg>)", async () =>
+	it("S105 AC 2: the HTTP client answers null, never a throw, for Savant's error page, a body with no <svg>, or a failed call", async () =>
 	{
-		expect(await http(() => new Response("<!DOCTYPE html><html>Error</html>", {
+		expect(await http(() => new Response("<!DOCTYPE html><html>Error | baseballsavant.com</html>", {
 			status: 404,
 		})).client.fetchVenueField(999999)).toBeNull();
+		expect(await http(() => new Response("<html><body>maintenance</body></html>")).client.fetchVenueField(4169)).toBeNull();
 		expect(await http(() => Promise.reject(new Error("offline"))).client.fetchVenueField(4169)).toBeNull();
 	});
 
@@ -133,7 +136,7 @@ describe("fetchVenueField and ingest (S105 AC 2)", () =>
 		// The first game at 4169, stored by a read: asked once, sanitized and kept.
 		expect(await getOrRefreshGame(deps, 823823)).not.toBeNull();
 		expect(fetchVenueField.mock.calls).toEqual([[4169]]);
-		expect((await venueFields.get(4169))?.svg).toBe(sanitizeFieldSvg(drawn(4169)!));
+		expect((await venueFields.get(4169))?.svg).toBe(sanitizeFieldSvg(recording(4169)));
 		// Reading and re-fetching that game, and storing two more games there, ask nothing more.
 		await getOrRefreshGame(deps, 823823);
 		await getOrRefreshGame(deps, 823823, {
@@ -146,7 +149,7 @@ describe("fetchVenueField and ingest (S105 AC 2)", () =>
 		await ingestGame(deps, await fetchedGame(3, 3313));
 		await ingestGame(deps, await fetchedGame(4, 3313));
 		expect(fetchVenueField.mock.calls).toEqual([[4169], [3313]]);
-		expect((await venueFields.get(3313))?.svg).toBe(drawn(3313));
+		expect((await venueFields.get(3313))?.svg).toBe(recording(3313));
 	});
 
 	it("S105 AC 2: without a drawing store (the backfill, the seed paths) nothing is asked", async () =>
@@ -197,11 +200,11 @@ describe("fetchVenueField and ingest (S105 AC 2)", () =>
 
 describe("sanitizeFieldSvg (S105 AC 3)", () =>
 {
-	it("S105 AC 3: a plain drawing with Savant's declaration and comment comes through intact, byte for byte (the private package's tests hold its 4169 and 3313 recordings to the same)", () =>
+	it("S105 AC 3: the 4169 and 3313 recordings come through intact, byte for byte", () =>
 	{
 		for (const venueId of [4169, 3313])
 		{
-			const svg = drawn(venueId)!;
+			const svg = recording(venueId);
 			expect(sanitizeFieldSvg(svg)).toBe(svg);
 		}
 	});
@@ -301,7 +304,7 @@ describe("sanitizeFieldSvg (S105 AC 3)", () =>
 		// HTML reads an XML declaration as a bogus comment that ends at the first `>`, so only XML's own grammar is kept.
 		expect(sanitizeFieldSvg("<?xml version=\"1.0\" x=\"><img src=x onerror=alert(1)>\"?><svg/>")).toBeNull();
 		expect(sanitizeFieldSvg("<?xml version='1.0' encoding='UTF-8' standalone='no'?>\n<svg/>")).toBe("<?xml version='1.0' encoding='UTF-8' standalone='no'?>\n<svg/>");
-		// Savant's own comment is ordinary, so its drawings still come through intact (above, and the private package's tests).
+		// Savant's own comment is ordinary, so the recordings still come through intact (above).
 		expect(sanitizeFieldSvg("<svg><!-- Generator: Adobe Illustrator 24.0.0 --></svg>")).toBe("<svg><!-- Generator: Adobe Illustrator 24.0.0 --></svg>");
 	});
 

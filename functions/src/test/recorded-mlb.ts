@@ -5,15 +5,13 @@
  * final and spring tables, S128) — and answers MLB's empty day or empty table for one without a
  * recording and 404 for anything else. A schedule range (`startDate`/`endDate`, S124) is answered
  * as MLB answers one: the recorded days in the range, each under `dates`, and none for the rest. `override` answers a URL first, for a test's own case. No
- * test that uses it touches the network. Savant's reads answer nothing and ask nothing (`SILENT_SAVANT`), whichever Savant
- * package the checkout composed (ADR-031): its recordings live with the private package.
+ * test that uses it touches the network.
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { datesBetween } from "@bt/domain";
 import { HttpMlbStatsClient } from "../adapters/http/mlb.js";
-import { SILENT_SAVANT } from "./fake-savant.js";
 
 const RAW = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../fixtures/raw");
 const EMPTY_DAY = JSON.stringify({
@@ -74,16 +72,12 @@ function recordedRange(startDate: string, endDate: string): string
 	});
 }
 
-/**
- * HttpMlbStatsClient on the recordings, logging every URL it asks for (the clock: 2026-11-04). Savant is a fake package
- * that answers nothing and asks nothing (`SILENT_SAVANT`): no Savant recording is kept here since S296.
- */
+/** HttpMlbStatsClient on the recordings, logging every URL it asks for (the clock: 2026-11-04). */
 export function recordedClient(override?: (url: URL) => Response | undefined): { mlb: HttpMlbStatsClient;
 	asked: string[]; }
 {
 	const asked: string[] = [];
 	const mlb = new HttpMlbStatsClient({
-		savant: SILENT_SAVANT,
 		now: () => new Date("2026-11-04T12:00:00.000Z"),
 		fetchImpl: async (input) =>
 		{

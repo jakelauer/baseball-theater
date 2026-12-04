@@ -1,10 +1,7 @@
 /**
- * S103: Baseball Savant's per-pitch game feed — its figures kept projected in the fixtures' game file (AC 1; the raw
- * recording and the test comparing the projection with it moved to the private Savant package with the parser, ADR-031,
- * S296), asked by the HTTP client through the composed Savant package and never inside the live feed's fetch (AC 3),
- * pulled by the game's ingest object on its own bounded cadence and merged in as it arrives (AC 5), and optional: a
- * failing or empty Savant leaves the game as it was (AC 6). The HTTP client's Savant package here is a fake with
- * hand-written answers (`../test/fake-savant.ts`).
+ * S103: Baseball Savant's per-pitch game feed — recorded once and read from disk (AC 1), asked on Savant's own host by
+ * the HTTP client and never inside the live feed's fetch (AC 3), pulled by the game's ingest object on its own bounded
+ * cadence and merged in as it arrives (AC 5), and optional: a failing or empty Savant leaves the game as it was (AC 6).
  */
 import type { GameSnapshot, SavantPitch } from "@bt/domain";
 import { DEFAULT_CADENCE } from "@bt/domain";
@@ -14,17 +11,15 @@ import {
 import { bundledFixtureFiles } from "../adapters/fixtures/bundled.js";
 import { FixtureClient } from "../adapters/fixtures/fixture-client.js";
 import { FIXTURES_ROOT, FixtureMlbStatsClient } from "../adapters/fixtures/mlb.js";
-import { HttpMlbStatsClient } from "../adapters/http/mlb.js";
+import { HttpMlbStatsClient, SAVANT_BASE_URL } from "../adapters/http/mlb.js";
 import {
 	InMemoryGameProjectionRepository, InMemoryGameRepository, memoryScheduleStores,
 } from "../adapters/memory/repos.js";
-import {
-	FAKE_SAVANT_PITCH, fakeGameFeedUrl, fakeSavant,
-} from "../test/fake-savant.js";
 import { FakeDurableStorage } from "./fake-durable-storage.js";
 import { GameIngest } from "./game-ingest.js";
 import type { IngestDeps } from "./ingest.js";
 import { recordedFetch } from "./live-fixture.js";
+import { rawEndpoints } from "./recorder.js";
 import { pullSavant, storeSavant } from "./savant-ingest.js";
 
 const T0 = new Date("2026-10-30T12:00:00Z");
@@ -120,10 +115,11 @@ async function withPitch(endTime: string): Promise<(game: GameSnapshot) => GameS
 	});
 }
 
-describe("Savant's figures in the fixtures (S103 AC 1)", () =>
+describe("Savant's recording (S103 AC 1)", () =>
 {
-	it("S103 AC 1: the fixture client reads 823823's Savant figures from the projection kept in its game file, never the network", async () =>
+	it("S103 AC 1: the recording is Savant's answer to its gf URL for 823823, and the fixture client reads it from disk, never the network", async () =>
 	{
+		expect(rawEndpoints(TARGET).find((endpoint) => endpoint.name === "savant-gf-823823")?.url).toBe("https://baseballsavant.mlb.com/gf?game_pk=823823");
 		const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("no network in tests"));
 		const before = Date.now();
 		const pitches = await new FixtureMlbStatsClient().fetchSavantGameFeed(823823);
@@ -133,7 +129,7 @@ describe("Savant's figures in the fixtures (S103 AC 1)", () =>
 		expect(await new FixtureMlbStatsClient().fetchSavantGameFeed(745001)).toBeNull();
 	});
 
-	it("S103 AC 1: the Worker's bundled fixtures serve the same projection kept in the game file; the game itself never carries it", async () =>
+	it("S103 AC 1: the Worker's bundled fixtures, which leave the 3 MB recording out, serve the projection kept in the game file; the game itself never carries it", async () =>
 	{
 		const bundled = new FixtureClient(bundledFixtureFiles);
 		const fromDisk = await new FixtureMlbStatsClient(FIXTURES_ROOT).fetchSavantGameFeed(823823);
@@ -147,38 +143,36 @@ describe("Savant's figures in the fixtures (S103 AC 1)", () =>
 
 describe("the HTTP client (S103 AC 3)", () =>
 {
-	it("S103 AC 3: fetchSavantGameFeed asks through the composed Savant package with the client's own fetch (Savant's own base URL, apart from the Stats API's), stamped with the pull's time", async () =>
+	it("S103 AC 3: fetchSavantGameFeed asks Savant's own host (its own base URL, apart from the Stats API's) and maps the answer, stamped with the pull's time", async () =>
 	{
 		const asked: string[] = [];
+		const answer = recordedFetch(`${FIXTURES_ROOT}/raw`, TARGET);
 		const now = new Date("2026-09-05T23:00:00Z");
 		const client = new HttpMlbStatsClient({
 			baseUrl: "https://stats.example",
-			savant: fakeSavant(),
-			fetchImpl: async (input) =>
+			fetchImpl: async (input, init) =>
 			{
 				asked.push(String(input));
-				return new Response("{}");
+				return answer(input, init);
 			},
 			now: () => now,
 		});
 		const pitches = await client.fetchSavantGameFeed(823823);
-		expect(asked).toEqual([fakeGameFeedUrl(823823)]);
-		expect(pitches).toEqual([{
-			...FAKE_SAVANT_PITCH,
-			version: now.getTime(),
-		}]);
+		expect(SAVANT_BASE_URL).toBe("https://baseballsavant.mlb.com");
+		expect(asked).toEqual(["https://baseballsavant.mlb.com/gf?game_pk=823823"]);
+		expect(pitches).toHaveLength(340);
+		expect(pitches?.[0]?.version).toBe(now.getTime());
 
 		const elsewhere: string[] = [];
 		await new HttpMlbStatsClient({
 			savantBaseUrl: "https://savant.example",
-			savant: fakeSavant(),
 			fetchImpl: async (input) =>
 			{
 				elsewhere.push(String(input));
 				return new Response("{}");
 			},
 		}).fetchSavantGameFeed(1);
-		expect(elsewhere).toEqual([fakeGameFeedUrl(1, "https://savant.example")]);
+		expect(elsewhere).toEqual(["https://savant.example/gf?game_pk=1"]);
 	});
 
 	it("S103 AC 3: the live feed's fetch (fetchGame) never asks Savant, so ingest alone decides when Savant is called", async () =>
@@ -473,19 +467,25 @@ describe("Savant is optional (S103 AC 6)", () =>
 {
 	it("S103 AC 6: when Savant fails, throws or lists no pitch, savant stays absent and the game is stored and served as before", async () =>
 	{
-		// The package answers null for a failing, garbled or empty feed (its own tests, ADR-031); the client passes it on.
 		const failing = new HttpMlbStatsClient({
-			savant: fakeSavant(),
 			fetchImpl: async () => new Response("down", {
 				status: 503,
 			}),
 		});
 		expect(await failing.fetchSavantGameFeed(823823)).toBeNull();
-		const empty = new HttpMlbStatsClient({
-			savant: fakeSavant({
-				pitches: () => [],
+		const garbled = new HttpMlbStatsClient({
+			fetchImpl: async () => Response.json({
+				team_home: [{
+					ab_number: 1,
+				}],
 			}),
-			fetchImpl: async () => Response.json({}),
+		});
+		expect(await garbled.fetchSavantGameFeed(823823)).toBeNull();
+		const empty = new HttpMlbStatsClient({
+			fetchImpl: async () => Response.json({
+				team_home: [],
+				team_away: [],
+			}),
 		});
 		expect(await empty.fetchSavantGameFeed(823823)).toBeNull();
 

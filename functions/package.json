@@ -12,15 +12,12 @@
 		"capture-replay": "tsx src/scripts/capture-replay.ts",
 		"lint": "eslint .",
 		"test:fast": "vitest run && vitest run --config vitest.workers.config.ts",
-		"test:workerd": "vitest run --config vitest.workers.config.ts",
-		"postinstall": "node src/scripts/savant-link.ts",
-		"savant:link": "node src/scripts/savant-link.ts"
+		"test:workerd": "vitest run --config vitest.workers.config.ts"
 	},
 	"dependencies": {
 		"@bt/domain": "workspace:*",
 		"@bt/mlb-api": "workspace:*",
 		"@bt/ports": "workspace:*",
-		"@bt/savant": "link:./.savant",
 		"drizzle-orm": "0.44.2",
 		"pg": "8.23.1",
 		"pg-connection-string": "2.14.1"
@@ -39,8 +36,5 @@
 		"typescript": "^5.8.2",
 		"vitest": "^3.0.8",
 		"wrangler": "4.149.0"
-	},
-	"btSavant": {
-		"commit": "cd3c92ee9ebbf6b50a00d0bbaa51e8909d7d1537"
 	}
 }

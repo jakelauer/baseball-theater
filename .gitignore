@@ -91,8 +91,3 @@ __pycache__/
 .backlog
 # A clone in progress (or one Ctrl-C interrupted): backlog-dir.ts clones into .backlog.clone-<pid> beside it first
 .backlog.clone-*/
-
-# The Savant package link and the ref it was made from (ADR-031, S296): written by functions/src/scripts/savant-link.ts
-# at every install, the private package or the stub, never committed.
-functions/.savant
-functions/.savant-ref
