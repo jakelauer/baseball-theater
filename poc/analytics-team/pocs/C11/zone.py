@@ -12,6 +12,8 @@ Terms: surplus = called strikes beyond the league model, in logit units, one-ste
 sum(y - p) / sum(p(1 - p)); its noise variance is 1 / sum(p(1 - p)) ("info").
 """
 import glob
+import gzip
+import json
 import os
 import sys
 import zipfile
@@ -50,6 +52,10 @@ K_EV = {"strikeout", "strikeout_double_play"}
 BB_EV = {"walk"}                      # intentional walks are not zone-driven
 LOW = 0.3                             # low region: normalized height below 0.3 of the zone
 EDGE = (0.1, 0.9)                     # edge calls: league p between 0.1 and 0.9
+# Test (b) ratio leg. Materiality floor 0.15 (lead's decision 2026-12-04, set AFTER development showed 0.20, 0.24, 0.38);
+# the screen's original 0.50 rule is still computed and reported as a description.
+RATIO_FLOOR = 0.15
+RATIO_HALF = 0.50
 # The alternative the early read must beat in test (b): umpire prior (faded career), umpire last 3 games, venue previous 3 games
 # under other umpires, earlier games of this series, late score margin; the tilt variant adds the tilt versions.
 ALT = {"th": ["prior", "ump3", "park3", "ser", "mg"],
@@ -210,8 +216,8 @@ def original_calls(tk, chal):
 
     `review` in the extract is bool(reviewDetails), true for challenges and other replay reviews alike, and `call` is the
     final call. The overturn flag comes from the Savant challenge table (one row per challenge), joined on game, inning,
-    batter, pitcher and pre-pitch count, nearest location first. Reviewed takes that find no challenge row keep their call
-    are marked unknown (`known` = False): the original-call read drops them, the final-call read keeps them."""
+    batter, pitcher and pre-pitch count, nearest location first. This is the FALLBACK source, used only for games whose raw
+    feed is missing (flip_from_feeds is preferred). Reviewed takes that find no challenge row are marked unknown (`known` = False): the original-call read drops them, the final-call read keeps them."""
     rv = tk[tk.review].reset_index()
     ch = chal[chal.chal == 1][["game_pk", "event_inning", "player_at_bat", "pitcher", "pre_ball_count", "pre_strike_count", "plate_X",
                                  "plate_Z", "ot", "orig_strike", "play_id"]]
@@ -234,20 +240,88 @@ def original_calls(tk, chal):
     return tk, diag
 
 
-def load_statsapi(season, raw=None, chal=None, umps=None):
+def feed_info(path):
+    """From one raw Stats API game feed (v1.1 feed/live JSON, gzipped): the plate umpire's MLBAM id
+    (liveData.boxscore.officials, officialType "Home Plate") and every reviewed pitch, keyed as lib/fetch_statsapi_season.py
+    keys the extract (at_bat = about.atBatIndex, pitch_n = 1-based index among isPitch events), with reviewDetails'
+    isOverturned, reviewType ("MJ" = ABS challenge) and challengeTeamId, and the pitch's final call code."""
+    with gzip.open(path) as fh:
+        f = json.load(fh)
+    ld = f["liveData"]
+    ump = next((o.get("official", {}).get("id") for o in ld.get("boxscore", {}).get("officials", []) if o.get("officialType") == "Home Plate"), None)
+    rev = []
+    for play in ld["plays"]["allPlays"]:
+        ab = play.get("about", {}).get("atBatIndex")
+        for i, e in enumerate([e for e in play.get("playEvents", []) if e.get("isPitch")]):
+            rd = e.get("reviewDetails")
+            if rd:
+                rev.append({"at_bat": ab, "pitch_n": i + 1, "ot": int(bool(rd.get("isOverturned"))), "rtype": rd.get("reviewType"),
+                            "team": rd.get("challengeTeamId"), "call": e.get("details", {}).get("call", {}).get("code")})
+    return {"game_pk": f["gameData"]["game"]["pk"], "ump": ump, "reviews": rev}
+
+
+def load_feeds(season):
+    """feed_info for every raw feed of the season (statsapi_raw_1_<season>/<game_pk>.json.gz), cached in scratch.
+    Returns ({game_pk: info}, complete) where complete = the fetch's DONE marker exists."""
+    d = f"{LAB}/statsapi_raw_1_{season}"
+    if not os.path.isdir(d):
+        return {}, False
+    cache = f"{SCRATCH}/feed_info_{season}.json"
+    have = {}
+    if os.path.exists(cache):
+        have = {int(k): v for k, v in json.load(open(cache)).items()}
+    for fp in sorted(glob.glob(f"{d}/*.json.gz")):
+        pk = int(os.path.basename(fp).split(".")[0])
+        if pk not in have:
+            try:
+                have[pk] = feed_info(fp)
+            except Exception as e:  # a truncated file counts as missing; that game falls back
+                print("feed unreadable", pk, repr(e)[:80], flush=True)
+    os.makedirs(SCRATCH, exist_ok=True)
+    json.dump({str(k): v for k, v in have.items()}, open(cache, "w"))
+    return have, os.path.exists(f"{d}/DONE")
+
+
+def flip_from_feeds(tk, feeds):
+    """Original call from the raw feeds (PREFERRED source): flip `y_final` back on every take whose reviewDetails says
+    isOverturned. A take the extract marks reviewed but whose feed has no reviewDetails is `known` = False."""
+    rows = [{"game_pk": pk, **r} for pk, v in feeds.items() for r in v["reviews"]]
+    rv = pd.DataFrame(rows, columns=["game_pk", "at_bat", "pitch_n", "ot", "rtype", "team", "call"])
+    tk = tk.copy()
+    m = tk[["game_pk", "at_bat", "pitch_n"]].merge(rv[["game_pk", "at_bat", "pitch_n", "ot", "rtype"]], on=["game_pk", "at_bat", "pitch_n"], how="left")
+    has = m.ot.notna().to_numpy()
+    tk["ot"] = m.ot.fillna(0).astype(int).to_numpy()
+    tk["y"] = np.where(tk.ot == 1, 1 - tk.y_final, tk.y_final).astype(np.int8)
+    tk["known"] = ~(tk.review.to_numpy() & ~has)
+    rt = m.rtype[has]
+    diag = {"feed_reviewed_takes": int(has.sum()), "feed_overturned_flipped": int(tk.ot.sum()),
+            "feed_review_types": {str(k): int(v) for k, v in rt.value_counts().items()},
+            "feed_reviewed_but_no_reviewDetails_unknown": int((~tk.known).sum())}
+    return tk, diag
+
+
+def load_statsapi(season, raw=None, chal=None, feeds=None):
     """Judge season from the Stats API extract, reduced to the same take table as load_savant.
 
-    `raw` lets the dry run pass a Statcast season rebuilt into the extract's format. `umps` (game_pk -> plate umpire MLBAM id)
-    is used only when the extract's `ump` column is empty, as the 2025 fetch code leaves it."""
+    Plate umpire and overturns come from the raw feeds (load_feeds; lead's decision 2026-12-04) wherever a game's feed exists.
+    For a game with no feed: the extract's `ump` if filled (the fetch code writes None, so usually not: the game is then
+    dropped and counted) and the Savant challenge table for overturns. `raw`/`chal`/`feeds` let the dry run inject a
+    Statcast season rewritten into these formats."""
     s = statsapi_raw(season) if raw is None else raw
     s = s[s.pitch_n > 0].copy()
-    ump_fill = float(s.ump.notna().mean()) if "ump" in s else 0.0
-    if ump_fill < 0.9:
-        if umps is None:
-            raise SystemExit(f"STOP: `ump` is {ump_fill:.1%} filled in the {season} extract. Run "
-                             f"`python3 poc/analytics-team/pocs/C11/fetch_plate_umps.py {season}` (needs the lead's go-ahead to download), "
-                             "then pass --umps scratch/plate_umps_<season>.csv.")
-        s["ump"] = s.game_pk.map(umps)
+    complete = True
+    if feeds is None:
+        feeds, complete = load_feeds(season)
+    if "ump" not in s:
+        s["ump"] = np.nan
+    fu = s.game_pk.map({pk: v["ump"] for pk, v in feeds.items()})
+    games = s.game_pk.nunique()
+    ump_diag = {"games_in_extract": int(games), "games_with_feed": int(s.game_pk[s.game_pk.isin(feeds)].nunique()), "feeds_complete": complete,
+                "games_ump_from_feed": int(s.game_pk[fu.notna()].nunique()),
+                "games_ump_from_extract": int(s.game_pk[fu.isna() & s.ump.notna()].nunique())}
+    s["ump"] = fu.fillna(s.ump)
+    ump_diag["games_dropped_no_umpire"] = int(games - s.game_pk[s.ump.notna()].nunique())
+    ump_fill = float(s.ump.notna().mean())
     s["margin"] = rebuild_margin(s)
     s["half"] = np.where(s.top.astype(bool), "T", "B")
     s["date"] = pd.to_datetime(s.game_date)
@@ -261,12 +335,27 @@ def load_statsapi(season, raw=None, chal=None, umps=None):
     tk = tk.dropna(subset=["px", "pz", "sz_top", "sz_bot"])
     if chal is None:
         chal = pd.read_parquet(CHAL) if os.path.exists(CHAL) else None
-    if chal is not None:
-        tk, rdiag = original_calls(tk, chal)
-    else:
-        rdiag = {"challenge_table": "MISSING: reviewed takes dropped from the original-call read"}
-        tk["y"] = tk.y_final
-        tk["known"] = ~tk.review
+    in_feed = tk.game_pk.isin(feeds).to_numpy()
+    parts, rdiag = [], dict(ump_diag)
+    if in_feed.any():
+        pf, d1 = flip_from_feeds(tk[in_feed], {k: v for k, v in feeds.items()})
+        parts.append(pf)
+        rdiag.update(d1)
+    if (~in_feed).any():
+        if chal is not None:
+            pc, d2 = original_calls(tk[~in_feed], chal)
+            rdiag.update({f"fallback_{k}": v for k, v in d2.items() if not k.startswith("plane")})
+        else:
+            pc = tk[~in_feed].assign(y=tk.y_final[~in_feed], known=~tk.review[~in_feed])
+            rdiag["fallback"] = "challenge table MISSING: reviewed takes of feedless games dropped from the original-call read"
+        parts.append(pc)
+    if chal is not None:   # diagnostics only: the plane check, and agreement of the two overturn sources on feed games
+        t2, d3 = original_calls(tk, chal)
+        rdiag.update({k: v for k, v in d3.items() if k.startswith("plane")})
+        if in_feed.any():
+            both = t2.index[in_feed & t2.review.to_numpy()]
+            rdiag["feed_vs_table_overturn_agreement"] = round(float((parts[0].loc[both, "ot"] == t2.loc[both, "ot"]).mean()), 4) if len(both) else None
+    tk = pd.concat(parts).sort_index()
     tk = tk.drop(columns=["top"]).rename(columns={"px": "x", "pz": "z", "sz_top": "top", "sz_bot": "bot"})
     tk["catcher"] = np.nan
     tk["season"] = season
@@ -275,12 +364,12 @@ def load_statsapi(season, raw=None, chal=None, umps=None):
     last = s[s["last"].astype(bool)]
     pas = last[last.event.isin(PA_EVENTS)][["game_pk", "inning", "half", "event"]]
     vel = s[["game_pk", "inning", "half", "pitcher", "speed"]].dropna()
-    diag = {"games": int(s.game_pk.nunique()), "ump_fill": round(ump_fill, 4), "takes": int(len(tk)), "series": int(len(set(ser.values()))), **rdiag}
+    diag = {"games": int(s.game_pk.nunique()), "ump_fill_after_feeds": round(ump_fill, 4), "takes": int(len(tk)), "series": int(len(set(ser.values()))), **rdiag}
     return tk, pas.reset_index(drop=True), vel.reset_index(drop=True), diag
 
 
 def load_season(season, **kw):
-    return load_savant(season, kw.get("plane", "mid")) if season <= 2025 else load_statsapi(season, umps=kw.get("umps"))
+    return load_savant(season, kw.get("plane", "mid")) if season <= 2025 else load_statsapi(season)
 
 
 # ---------------------------------------------------------------- league call model
@@ -575,7 +664,8 @@ def test_b(tk, G, kind="th", n_boot=1000):
     ci, bs = boot_games(g, lambda z: float((z.l_alt - z.l_full).sum() / z.n.sum()), n_boot)
     return {"calls": n, "games": len(g), "ll_league": float(g.l_lg.sum() / n), "ll_career": float(g.l_car.sum() / n),
             "ll_alt": float(g.l_alt.sum() / n), "ll_full": float(g.l_full.sum() / n), "gain": gain, "gain_ci": ci,
-            "career_gain": car, "pass": bool(ci[0] > 0 and gain >= 0.5 * car), "boot_sd": float(np.std(bs))}
+            "career_gain": car, "ratio": gain / car if car > 0 else np.nan, "pass": bool(ci[0] > 0 and gain >= RATIO_FLOOR * car),
+            "half_rule": bool(ci[0] > 0 and gain >= RATIO_HALF * car), "boot_sd": float(np.std(bs))}
 
 
 # ---------------------------------------------------------------- test (c): strikeouts minus walks

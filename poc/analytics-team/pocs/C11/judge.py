@@ -1,6 +1,9 @@
 """C11 frozen judge. Prints PASS or FAIL with the numbers. Run from the worktree root on one core:
 
-    taskset -c 0 python3 poc/analytics-team/pocs/C11/judge.py 2026 [--umps poc/analytics-team/pocs/C11/scratch/plate_umps_2026.csv]
+    taskset -c 0 python3 poc/analytics-team/pocs/C11/judge.py 2026
+
+Plate umpires and challenge overturns come from the raw 2026 feeds (statsapi_raw_1_2026/, read by zone.load_feeds); a game
+whose feed is missing falls back to the extract's `ump` and the Savant challenge table.
 
 Dry runs (development seasons only):
     taskset -c 0 python3 poc/analytics-team/pocs/C11/judge.py 2025            # Statcast reader
@@ -35,22 +38,20 @@ def r4(x):
     return np.round(np.asarray(x, float), 5).tolist()
 
 
-def run(season, mock=False, umps_csv=None, n_boot=1000):
+def run(season, mock=False, n_boot=1000):
     history = [s for s in (2023, 2024, 2025) if s < season]
     hist = [zone.game_cells(zone.league_p(zone.load_savant(s, "mid")[0])) for s in history]
     if mock:
         import dryrun_adapter
-        raw, chal, truth = dryrun_adapter.savant_as_statsapi(season)
-        tk, pas, vel, diag = zone.load_statsapi(season, raw=raw, chal=chal)
+        raw, chal, feeds, truth = dryrun_adapter.savant_as_statsapi(season)
+        tk, pas, vel, diag = zone.load_statsapi(season, raw=raw, chal=chal, feeds=feeds)
         diag.update(dryrun_adapter.check(tk, truth))
     elif season <= 2025:
         tk, pas, vel, diag = zone.load_savant(season, "mid")
     else:
-        umps = None
-        if umps_csv:
-            u = pd.read_csv(umps_csv)
-            umps = dict(zip(u.game_pk, u.ump))
-        tk, pas, vel, diag = zone.load_statsapi(season, umps=umps)
+        tk, pas, vel, diag = zone.load_statsapi(season)
+        if not diag.get("feeds_complete"):
+            say("WARNING: the raw-feed fetch has no DONE marker yet; feedless games use the fallback sources")
     say("DATA", json.dumps(diag))
     if season >= 2026:
         pc = diag.get("plane_check_median_abs_dz_ft")
@@ -76,8 +77,10 @@ def run(season, mock=False, umps_csv=None, n_boot=1000):
         f"(pass: CI > 0 and ratio >= 0.50) -> {'pass' if a['pass'] else 'fail'}  [games {a['games']}]")
     say(f"(b) late edge calls {b['calls']}: log loss league {b['ll_league']:.5f}, career {b['ll_career']:.5f}, alternative {b['ll_alt']:.5f}, "
         f"+cross-half early read {b['ll_full']:.5f}; gain {b['gain'] * 1e4:.2f}e-4 CI {r4(np.asarray(b['gain_ci']) * 1e4)}e-4; "
-        f"career gain {b['career_gain'] * 1e4:.2f}e-4; legs: CI > 0 {'yes' if b['gain_ci'][0] > 0 else 'no'}, gain/career {b['gain'] / b['career_gain']:.2f} >= 0.50 "
-        f"{'yes' if b['gain'] >= 0.5 * b['career_gain'] else 'no'} -> {'pass' if b['pass'] else 'fail'}")
+        f"career gain {b['career_gain'] * 1e4:.2f}e-4; legs: CI > 0 {'yes' if b['gain_ci'][0] > 0 else 'no'}, gain/career {b['ratio']:.2f} >= "
+        f"{zone.RATIO_FLOOR:.2f} {'yes' if b['ratio'] >= zone.RATIO_FLOOR else 'no'} -> {'pass' if b['pass'] else 'fail'}")
+    say(f"    description (the screen's original rule): would it be half as useful as the umpire's career? "
+        f"gain/career {b['ratio']:.2f} >= 0.50 -> {'yes' if b['half_rule'] else 'no'}")
     verdict = "PASS" if (a["pass"] and b["pass"]) else "FAIL"
 
     say("--- secondary reads (labelled; do not change the verdict)")
@@ -85,7 +88,7 @@ def run(season, mock=False, umps_csv=None, n_boot=1000):
     out["S1_tilt_a"], out["S1_tilt_b"] = s1a, s1b
     say(f"S1 low tilt: (a) cross {s1a['cross']:.4f} CI {r4(s1a['cross_ci'])} ratio {s1a['ratio']:.2f} -> {'pass' if s1a['pass'] else 'fail'}; "
         f"(b) gain {s1b['gain'] * 1e4:.2f}e-4 CI {r4(np.asarray(s1b['gain_ci']) * 1e4)}e-4 vs tilt-prior gain {s1b['career_gain'] * 1e4:.2f}e-4 "
-        f"-> {'pass' if s1b['pass'] else 'fail'}")
+        f"(ratio {s1b['ratio']:.2f}) -> {'pass' if s1b['pass'] else 'fail'}")
     c = zone.test_c(pas, G, n_boot)
     out["S2_kbb"] = c
     say(f"S2 K-BB innings 4-9: {c['pts_per_sd']:.2f} points per SD of the early read, CI {r4(c['pts_ci'])} (pass: CI > 0) -> "
@@ -145,9 +148,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("season", type=int)
     ap.add_argument("--mock", action="store_true", help="dry run: a development season through the 2026 reader")
-    ap.add_argument("--umps", default=None, help="CSV game_pk,ump (plate umpire MLBAM id) if the extract's ump column is empty")
     ap.add_argument("--boot", type=int, default=1000)
     a = ap.parse_args()
     if a.season >= 2026 and a.mock:
         raise SystemExit("--mock is for development seasons only")
-    run(a.season, a.mock, a.umps, a.boot)
+    run(a.season, a.mock, a.boot)

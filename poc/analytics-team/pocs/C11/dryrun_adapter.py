@@ -5,6 +5,9 @@ without opening 2026 data. Never used on 2026.
 Mock challenges: 2% of takes within 2 in of the rulebook edge are "reviewed". Half of those are overturned, so their final
 call is the opposite of the umpire's real call; the 2026 reader must flip them back. 5% of reviewed takes get no challenge
 row (an ordinary replay review) and must come out `known` = False. Locations are the mid-plate rebuild, as 2026 reports them.
+Games with an even game_pk get a mock raw feed (plate umpire + reviewDetails, the preferred source) and NO extract `ump`;
+odd games have no feed and use the extract's `ump` plus the challenge table (the fallback), so both paths are exercised.
+In feed games every reviewed take has reviewDetails (non-ABS reviews as reviewType "NO", never overturned here).
 """
 import numpy as np
 import pandas as pd
@@ -58,14 +61,27 @@ def savant_as_statsapi(season, seed=26):
     raw.loc[rev, "review"] = True
     flip = {"C": "B", "B": "C", "*B": "C"}
     raw.loc[ot, "call"] = raw.loc[ot, "call"].map(flip)
-    cm = rev & ~nochal
+    feed_game = (raw.game_pk % 2 == 0).to_numpy()
+    feeds = {}
+    for pk, u in raw[feed_game].groupby("game_pk").ump.first().items():
+        feeds[int(pk)] = {"game_pk": int(pk), "ump": int(u) if pd.notna(u) else None, "reviews": []}
+    fr = raw[rev & feed_game]
+    for pk, ab, pn, o, nc in zip(fr.game_pk, fr.at_bat, fr.pitch_n, ot[rev & feed_game], nochal[rev & feed_game]):
+        feeds[int(pk)]["reviews"].append({"at_bat": int(ab), "pitch_n": int(pn), "ot": int(o and not nc), "rtype": "NO" if nc else "MJ",
+                                          "team": None, "call": None})
+    # a non-ABS review is never an overturned ball/strike: undo the mock flip there so truth stays consistent
+    undo = rev & nochal & ot & feed_game
+    raw.loc[undo, "call"] = raw.loc[undo, "call"].map(flip)
+    ot = ot & ~undo
+    raw.loc[feed_game, "ump"] = np.nan
+    cm = rev & ~nochal & ~feed_game
     chal = pd.DataFrame({"game_pk": raw.game_pk[cm], "event_inning": raw.inning[cm], "player_at_bat": raw.batter[cm], "pitcher": raw.pitcher[cm],
                          "pre_ball_count": raw.balls[cm], "pre_strike_count": raw.strikes[cm],
                          "plate_X": raw.px[cm] + rng.normal(0, 0.002, cm.sum()), "plate_Z": raw.pz[cm] + rng.normal(0, 0.002, cm.sum()),
                          "ot": ot[cm].astype(int), "orig_strike": truth_y[cm].astype(int), "chal": 1, "play_id": np.arange(cm.sum())})
     truth = pd.DataFrame({"game_pk": raw.game_pk, "at_bat": raw.at_bat, "pitch_n": raw.pitch_n, "y_true": truth_y, "margin_true": truth_margin,
-                          "rev": rev, "ot": ot, "nochal": nochal})
-    return raw, chal, truth
+                          "rev": rev, "ot": ot, "nochal": nochal & ~feed_game, "feed_game": feed_game})
+    return raw, chal, feeds, truth
 
 
 def check(tk, truth):
@@ -73,7 +89,8 @@ def check(tk, truth):
     tr = truth.assign(pid=truth.at_bat * 100 + truth.pitch_n)
     m = tk[["game_pk", "pid", "y", "known", "margin"]].merge(tr, on=["game_pk", "pid"], how="left")
     kn = m.known.to_numpy(bool)
-    return {"mock_reviewed": int(truth.rev.sum()), "mock_overturned": int(truth.ot.sum()), "mock_unchallenged_reviews": int(truth.nochal.sum()),
+    return {"mock_reviewed": int(truth.rev.sum()), "mock_overturned": int(truth.ot.sum()), "mock_unknown_expected_fallback_games": int(truth.nochal.sum()),
+            "mock_feed_games": int(truth.game_pk[truth.feed_game].nunique()),
             "takes_joined": int(m.y_true.notna().sum()), "takes": int(len(m)),
             "orig_call_accuracy_known_takes": round(float((m.y.to_numpy()[kn] == m.y_true.to_numpy()[kn]).mean()), 5),
             "unknown_equals_unchallenged_reviews": bool(((~kn) == m.nochal.to_numpy(bool)).all()),

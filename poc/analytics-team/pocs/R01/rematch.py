@@ -301,60 +301,71 @@ def season(season_, statsapi_dir=None, with_prev=True):
 
 
 # ---------------------------------------------------------------- the frozen tests (dev.py and judge.py call this)
-DOSE_MARK = -4.0                                   # test 1: each gap (100+ minus <80) at or below this, upper < 0
+DOSE_MARK = -4.0          # test 1a: whole-rematch gap (100+ minus <80) at or below this, and its upper end < 0
+DOSE1_MARK = 0.0          # test 1b: first-pitch gap's upper end below this (direction only; it has ~1.7x the SE)
 GRAD_MARKS = {"single": -4.0, "loud out": -5.0, "home run (loud)": -8.0}   # test 2: arm minus walk, upper < 0
-PRE_FLOOR = 0.0                                    # placebo: previous-PA contrasts must not be significantly below this
+PRE_FLOOR = 0.0           # placebo N1: each previous-PA contrast's upper end must be at or above this
+MIN_DOSE_N = 1000         # judge: fewer rematches than this in either dose arm -> VOID
+T1A, T1B = "T1a gap 100+ minus <80, whole rematch (group-std)", "T1b gap 100+ minus <80, first pitch (group-std)"
 
 
 def _sel(x, T, mask):
     return x[x.tid.isin(T.tid.to_numpy()[mask])]
 
 
-def frozen_tests(T, post, pre, verbose=False, hr=True):
-    """Every frozen number. Returns {name: contrast dict}; adds 'verdict_*' booleans. Points, game bootstrap."""
+def frozen_tests(T, post, pre, verbose=False, parts=("dose", "gradient", "placebo", "paired", "hr")):
+    """Every frozen number, in the parts asked for. Returns {name: contrast dict} plus 'verdict_*' booleans for
+    the parts run. Points (x100 usage share), 95% game bootstrap with B_DRAWS draws, seed SEED."""
     M = arm_masks(T); R = {}
     P = lambda name, r: (R.__setitem__(name, r), verbose and print(
-        f"  {name:52s} {r['est']:+6.2f} [{r['lo']:+6.2f}, {r['hi']:+6.2f}]  n={r['na']}" + (f" vs {r['nb']}" if r['nb'] else "")))
+        f"  {name:56s} {r['est']:+6.2f} [{r['lo']:+6.2f}, {r['hi']:+6.2f}]  n={r['na']}" + (f" vs {r['nb']}" if r['nb'] else "")))
     hi_, lo_ = _sel(post, T, M["air out 100+"]), _sel(post, T, M["air out <80"])
     walk, walk_pre = _sel(post, T, M["walk"]), _sel(pre, T, M["walk"])
-    verbose and print("Test 1 (primary): exit-speed dose among air outs (10-45 deg), him minus others, points")
-    for b in ("<80", "80-90", "90-100", "100+"):
-        x = _sel(post, T, M["air out " + b]); P(f"bin {b}: whole rematch", contrast(x)); P(f"bin {b}: first pitch", contrast(x, col="d1"))
-    P("T1a gap 100+ minus <80, whole rematch (group-std)", contrast(hi_, lo_))
-    P("T1b gap 100+ minus <80, first pitch (group-std)", contrast(hi_, lo_, col="d1"))
-    verbose and print("Test 2: gradient, arm minus walk (walk standardised to the arm's pitch-group mix), whole rematch")
-    for arm in GRAD_MARKS:
-        x = _sel(post, T, M[arm]); P(f"T2 {arm} minus walk", contrast(x, walk))
-        for j, g in enumerate(GROUPS):
-            P(f"   {arm} minus walk, group {g}", contrast(x[x.g == j], walk[walk.g == j]))
-    verbose and print("Descriptive arms minus walk (no pass mark), per group")
-    for arm in ("K swinging", "K called", "weak out"):
-        x = _sel(post, T, M[arm]); P(f"D {arm} minus walk", contrast(x, walk))
-        for j, g in enumerate(GROUPS):
-            P(f"   {arm} minus walk, group {g}", contrast(x[x.g == j], walk[walk.g == j]))
-    verbose and print("Placebos and negative controls")
-    for arm in GRAD_MARKS:
-        P(f"N1 previous PA: {arm} minus walk", contrast(_sel(pre, T, M[arm]), walk_pre))
-    P("N1 previous PA: dose gap 100+ minus <80", contrast(_sel(pre, T, M["air out 100+"]), _sel(pre, T, M["air out <80"])))
-    P("N2 hit by pitch minus walk (rematch)", contrast(_sel(post, T, M["hit by pitch"]), walk))
-    P("N3 walk alone (rematch, raw)", contrast(walk))
-    verbose and print("Paired post minus pre (triggers with both a previous and a next PA against him)")
+    ok = lambda r, mark: r["est"] <= mark and r["hi"] < 0
+    if "dose" in parts:
+        verbose and print("Test 1 (primary): exit-speed dose among air outs (10-45 deg), him minus others, points")
+        for b in ("<80", "80-90", "90-100", "100+"):
+            x = _sel(post, T, M["air out " + b]); P(f"bin {b}: whole rematch", contrast(x)); P(f"bin {b}: first pitch", contrast(x, col="d1"))
+        P(T1A, contrast(hi_, lo_)); P(T1B, contrast(hi_, lo_, col="d1"))
+        R["verdict_test1"] = ok(R[T1A], DOSE_MARK) and R[T1B]["hi"] < DOSE1_MARK
+    if "gradient" in parts:
+        verbose and print("Test 2: gradient, arm minus walk (walk standardised to the arm's pitch-group mix), whole rematch")
+        for arm in GRAD_MARKS:
+            x = _sel(post, T, M[arm]); P(f"T2 {arm} minus walk", contrast(x, walk))
+            for j, g in enumerate(GROUPS):
+                P(f"   {arm} minus walk, group {g}", contrast(x[x.g == j], walk[walk.g == j]))
+        verbose and print("Descriptive arms minus walk (no pass mark), per group")
+        for arm in ("K swinging", "K called", "weak out"):
+            x = _sel(post, T, M[arm]); P(f"D {arm} minus walk", contrast(x, walk))
+            for j, g in enumerate(GROUPS):
+                P(f"   {arm} minus walk, group {g}", contrast(x[x.g == j], walk[walk.g == j]))
+        R["verdict_test2"] = all(ok(R[f"T2 {arm} minus walk"], mk) for arm, mk in GRAD_MARKS.items())
     j = post[["tid", "game_pk", "g", "d", "d1"]].merge(pre[["tid", "d", "d1"]], on="tid", suffixes=("", "_pre"))
     j["pp"] = j.d - j.d_pre; j["pp1"] = j.d1 - j.d1_pre
-    for arm in list(GRAD_MARKS) + ["air out 100+", "air out <80", "K swinging", "walk", "hit by pitch"]:
-        P(f"PP {arm}", contrast(_sel(j, T, M[arm]), col="pp"))
-    P("PP dose gap 100+ minus <80", contrast(_sel(j, T, M["air out 100+"]), _sel(j, T, M["air out <80"]), col="pp"))
-    if hr:
-        verbose and print("Descriptive: home run minus loud out, matched on speed, angle, spray and margin at the rematch")
+    if "placebo" in parts:
+        verbose and print("Placebos and negative controls")
+        for arm in GRAD_MARKS:
+            P(f"N1 previous PA: {arm} minus walk", contrast(_sel(pre, T, M[arm]), walk_pre))
+        P("N1 previous PA: dose gap 100+ minus <80", contrast(_sel(pre, T, M["air out 100+"]), _sel(pre, T, M["air out <80"])))
+        P("N2 hit by pitch minus walk (rematch, unpaired)", contrast(_sel(post, T, M["hit by pitch"]), walk))
+        P("N2p hit by pitch minus walk (paired post minus pre)", contrast(_sel(j, T, M["hit by pitch"]), _sel(j, T, M["walk"]), col="pp"))
+        P("N3 walk alone (rematch, raw)", contrast(walk))
+        R["verdict_placebo"] = all(R[k]["hi"] >= PRE_FLOOR for k in R if k.startswith("N1"))
+        R["verdict_hbp"] = R["N2p hit by pitch minus walk (paired post minus pre)"]["lo"] <= 0 <= R["N2p hit by pitch minus walk (paired post minus pre)"]["hi"]
+    if "paired" in parts:
+        verbose and print("Paired post minus pre (triggers with both a previous and a next PA against him)")
+        for arm in list(GRAD_MARKS) + ["air out 100+", "air out <80", "K swinging", "walk", "hit by pitch"]:
+            P(f"PP {arm}", contrast(_sel(j, T, M[arm]), col="pp"))
+        P("PP dose gap 100+ minus <80", contrast(_sel(j, T, M["air out 100+"]), _sel(j, T, M["air out <80"]), col="pp"))
+        P("PP dose gap 100+ minus <80, first pitch", contrast(_sel(j, T, M["air out 100+"]), _sel(j, T, M["air out <80"]), col="pp1"))
+    if "hr" in parts:
+        verbose and print("Descriptive (no pass mark): home run minus loud out, matched on speed, angle, spray, margin at the rematch")
         h, o = _sel(post, T, M["home run (loud)"]), _sel(post, T, M["loud out"])
-        ok_h = T.set_index("tid").loc[h.tid, "sbin"].to_numpy() >= 0; ok_o = T.set_index("tid").loc[o.tid, "sbin"].to_numpy() >= 0
-        h, o = h[ok_h], o[ok_o]
+        sb = T.set_index("tid").sbin
+        h, o = h[sb.loc[h.tid].to_numpy() >= 0], o[sb.loc[o.tid].to_numpy() >= 0]
+        R["hr_spray_known"] = float(len(h)) / max(len(_sel(post, T, M["home run (loud)"])), 1)
         for coarse in (False, True):
             ca, cb = hr_cells(h, T, coarse), hr_cells(o, T, coarse); lab = "coarse cells" if coarse else "fine cells"
             P(f"H home run minus loud out, {lab}, whole", cell_matched(h, o, ca, cb))
             P(f"H home run minus loud out, {lab}, first pitch", cell_matched(h, o, ca, cb, col="d1"))
-    ok = lambda r, mark: r["est"] <= mark and r["hi"] < 0
-    R["verdict_test1"] = ok(R["T1a gap 100+ minus <80, whole rematch (group-std)"], DOSE_MARK) and ok(R["T1b gap 100+ minus <80, first pitch (group-std)"], DOSE_MARK)
-    R["verdict_test2"] = all(ok(R[f"T2 {arm} minus walk"], mk) for arm, mk in GRAD_MARKS.items())
-    R["verdict_placebo"] = all(R[k]["hi"] >= PRE_FLOOR for k in R if isinstance(R[k], dict) and k.startswith("N1"))
     return R

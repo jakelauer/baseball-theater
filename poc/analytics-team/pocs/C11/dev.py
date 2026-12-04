@@ -72,14 +72,30 @@ def power_a(d, sd, B=500, seed=5):
     return ok / B
 
 
-def power_b(g, sd, B=500, seed=5):
+def power_b(g, sd, B=500, seed=5, floor=zone.RATIO_FLOOR):
     rng = np.random.default_rng(seed)
     n, ok = len(g), 0
     for _ in range(B):
         z = g.iloc[rng.integers(0, n, n)]
         gain = (z.l_alt - z.l_full).sum() / z.n.sum()
         car = (z.l_lg - z.l_car).sum() / z.n.sum()
-        ok += (gain - 1.96 * sd > 0) and (gain >= 0.5 * car)
+        ok += (gain - 1.96 * sd > 0) and (gain >= floor * car)
+    return ok / B
+
+
+def power_joint(d, g, sda, sdb, B=500, seed=5):
+    """Joint PASS ((a) and (b)) on the SAME game resample: a's covariances and b's per-game losses from one draw of games."""
+    rng = np.random.default_rng(seed)
+    g = g.set_index("game_pk")
+    ok = 0
+    for _ in range(B):
+        gs = rng.choice(d.game_pk.to_numpy(), len(d))
+        z = d.set_index("game_pk").loc[gs].reset_index()
+        zb = g.reindex(gs).dropna()
+        c, s = zone.cross_cov(z), zone.same_cov(z)
+        gain = (zb.l_alt - zb.l_full).sum() / zb.n.sum()
+        car = (zb.l_lg - zb.l_car).sum() / zb.n.sum()
+        ok += (c - 1.96 * sda > 0) and (c >= 0.5 * s) and (gain - 1.96 * sdb > 0) and (gain >= zone.RATIO_FLOOR * car)
     return ok / B
 
 
@@ -129,6 +145,8 @@ def tests(plane):
             g = t.groupby("game_pk")[["l_lg", "l_car", "l_alt", "l_full"]].sum()
             g["n"] = t.groupby("game_pk").size()
             R["power_b"] = power_b(g.reset_index(), R["b_overall"]["boot_sd"])
+            R["power_b_half_rule"] = power_b(g.reset_index(), R["b_overall"]["boot_sd"], floor=zone.RATIO_HALF)
+            R["power_pass_joint"] = power_joint(da, g.reset_index(), R["a_overall"]["boot_sd"], R["b_overall"]["boot_sd"])
             a = zone.kbb_rows(pas[s], G)
             sd_c = (R["c_kbb"]["coef_ci"][1] - R["c_kbb"]["coef_ci"][0]) / 3.92
             from scipy.stats import norm

@@ -53,7 +53,10 @@ def load_extract(folder):
     d["game_pk"] = d.game_pk.astype("int64")
     d["at_bat"] = d.at_bat.astype("int32")
     d["inning"] = d.inning.astype("int16")
-    d["top"] = d.top.astype(bool).astype("int8")
+    tops = {True: 1, False: 0, "True": 1, "False": 0, "true": 1, "false": 0, 1: 1, 0: 0}
+    d["top"] = d.top.map(tops)
+    d = d[d.top.notna()].copy()
+    d["top"] = d.top.astype("int8")
     d["pitch_n"] = pd.to_numeric(d.pitch_n, errors="coerce").fillna(0).astype("int16")
     d["speed"] = pd.to_numeric(d.speed, errors="coerce").astype("float64")
     d["rbi"] = pd.to_numeric(d.rbi, errors="coerce").fillna(0.0)
