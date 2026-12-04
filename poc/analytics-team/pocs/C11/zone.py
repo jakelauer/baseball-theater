@@ -240,11 +240,17 @@ def original_calls(tk, chal):
     return tk, diag
 
 
+ABS_TYPES = {"MJ"}   # reviewType of an ABS ball/strike challenge; only these flip a call (adversary fix 2)
+
+
 def feed_info(path):
     """From one raw Stats API game feed (v1.1 feed/live JSON, gzipped): the plate umpire's MLBAM id
-    (liveData.boxscore.officials, officialType "Home Plate") and every reviewed pitch, keyed as lib/fetch_statsapi_season.py
-    keys the extract (at_bat = about.atBatIndex, pitch_n = 1-based index among isPitch events), with reviewDetails'
-    isOverturned, reviewType ("MJ" = ABS challenge) and challengeTeamId, and the pitch's final call code."""
+    (liveData.boxscore.officials, officialType "Home Plate"), every review, and gameData.absChallenges for reconciliation.
+
+    Reviews are read at the PITCH level and at the PLAY level, with additionalReviews at both (adversary fix 1, its
+    verify/C11/fix_feed_info.py): a challenge of the pitch that ends a plate appearance (called strike three, ball four) is
+    stored on the play, and is attributed to the play's last isPitch event. Keys match the extract (at_bat = atBatIndex,
+    pitch_n = 1-based index among isPitch events). Tested only on the three 2024 sample feeds (test_feed_info.py)."""
     with gzip.open(path) as fh:
         f = json.load(fh)
     ld = f["liveData"]
@@ -252,12 +258,19 @@ def feed_info(path):
     rev = []
     for play in ld["plays"]["allPlays"]:
         ab = play.get("about", {}).get("atBatIndex")
-        for i, e in enumerate([e for e in play.get("playEvents", []) if e.get("isPitch")]):
+        ps = [e for e in play.get("playEvents", []) if e.get("isPitch")]
+        for i, e in enumerate(ps):
             rd = e.get("reviewDetails")
-            if rd:
-                rev.append({"at_bat": ab, "pitch_n": i + 1, "ot": int(bool(rd.get("isOverturned"))), "rtype": rd.get("reviewType"),
-                            "team": rd.get("challengeTeamId"), "call": e.get("details", {}).get("call", {}).get("code")})
-    return {"game_pk": f["gameData"]["game"]["pk"], "ump": ump, "reviews": rev}
+            for r in ([rd] + list(rd.get("additionalReviews", []))) if rd else []:
+                rev.append({"at_bat": ab, "pitch_n": i + 1, "ot": int(bool(r.get("isOverturned"))), "rtype": r.get("reviewType"),
+                            "team": r.get("challengeTeamId"), "call": e.get("details", {}).get("call", {}).get("code"), "level": "pitch"})
+        prd = play.get("reviewDetails")
+        if prd and ps:
+            for r in [prd] + list(prd.get("additionalReviews", [])):
+                if r.get("reviewType") in ABS_TYPES:      # a ball/strike challenge on the play = its last pitch
+                    rev.append({"at_bat": ab, "pitch_n": len(ps), "ot": int(bool(r.get("isOverturned"))), "rtype": r.get("reviewType"),
+                                "team": r.get("challengeTeamId"), "call": ps[-1].get("details", {}).get("call", {}).get("code"), "level": "play"})
+    return {"game_pk": f["gameData"]["game"]["pk"], "ump": ump, "reviews": rev, "abs_summary": f["gameData"].get("absChallenges")}
 
 
 def load_feeds(season):
@@ -266,7 +279,7 @@ def load_feeds(season):
     d = f"{LAB}/statsapi_raw_1_{season}"
     if not os.path.isdir(d):
         return {}, False
-    cache = f"{SCRATCH}/feed_info_{season}.json"
+    cache = f"{SCRATCH}/feed_info_v2_{season}.json"
     have = {}
     if os.path.exists(cache):
         have = {int(k): v for k, v in json.load(open(cache)).items()}
@@ -282,22 +295,58 @@ def load_feeds(season):
     return have, os.path.exists(f"{d}/DONE")
 
 
-def flip_from_feeds(tk, feeds):
-    """Original call from the raw feeds (PREFERRED source): flip `y_final` back on every take whose reviewDetails says
-    isOverturned. A take the extract marks reviewed but whose feed has no reviewDetails is `known` = False."""
+def _feed_reviews(feeds):
     rows = [{"game_pk": pk, **r} for pk, v in feeds.items() for r in v["reviews"]]
-    rv = pd.DataFrame(rows, columns=["game_pk", "at_bat", "pitch_n", "ot", "rtype", "team", "call"])
+    return pd.DataFrame(rows, columns=["game_pk", "at_bat", "pitch_n", "ot", "rtype", "team", "call", "level"])
+
+
+def flip_from_feeds(tk, feeds):
+    """Original call from the raw feeds (PREFERRED source). Duplicate keys are dropped first, keeping the overturned row.
+    Flip `y_final` back ONLY for an overturned ABS challenge (reviewType MJ); an overturned review of any other type on a
+    take is `known` = False (adversary fix 2). `known` comes from the feed's own review list: a take with a feed review is
+    resolved even if the extract's `review` flag is False (play-level challenges); a take the extract flags but the feed
+    does not is unknown."""
+    rv = _feed_reviews(feeds).sort_values("ot", ascending=False).drop_duplicates(["game_pk", "at_bat", "pitch_n"])
     tk = tk.copy()
-    m = tk[["game_pk", "at_bat", "pitch_n"]].merge(rv[["game_pk", "at_bat", "pitch_n", "ot", "rtype"]], on=["game_pk", "at_bat", "pitch_n"], how="left")
+    m = tk[["game_pk", "at_bat", "pitch_n"]].merge(rv[["game_pk", "at_bat", "pitch_n", "ot", "rtype", "level"]], on=["game_pk", "at_bat", "pitch_n"], how="left")
     has = m.ot.notna().to_numpy()
-    tk["ot"] = m.ot.fillna(0).astype(int).to_numpy()
-    tk["y"] = np.where(tk.ot == 1, 1 - tk.y_final, tk.y_final).astype(np.int8)
-    tk["known"] = ~(tk.review.to_numpy() & ~has)
-    rt = m.rtype[has]
-    diag = {"feed_reviewed_takes": int(has.sum()), "feed_overturned_flipped": int(tk.ot.sum()),
-            "feed_review_types": {str(k): int(v) for k, v in rt.value_counts().items()},
-            "feed_reviewed_but_no_reviewDetails_unknown": int((~tk.known).sum())}
+    ot = m.ot.fillna(0).astype(int).to_numpy() == 1
+    mj = m.rtype.isin(ABS_TYPES).to_numpy()
+    flip = ot & mj
+    other_ot = ot & ~mj
+    tk["ot"] = flip.astype(int)
+    tk["y"] = np.where(flip, 1 - tk.y_final, tk.y_final).astype(np.int8)
+    tk["known"] = ~(other_ot | (tk.review.to_numpy() & ~has))
+    diag = {"feed_reviewed_takes": int(has.sum()), "feed_flipped_MJ": int(flip.sum()),
+            "feed_flipped_play_level": int((flip & (m.level == "play").to_numpy()).sum()),
+            "overturned_take_reviews_by_type": {str(k): int(v) for k, v in m.rtype[ot].value_counts().items()},
+            "unknown_non_MJ_overturned": int(other_ot.sum()), "unknown_flagged_without_feed_review": int((tk.review.to_numpy() & ~has).sum())}
     return tk, diag
+
+
+def reconcile_feeds(feeds, s):
+    """Checks that can fail, run before any outcome (adversary fix 3).
+    rec_share: share of feed games (with an absChallenges summary) whose parsed MJ count and MJ overturn count equal the
+    summary's used and successful challenges. call_share: share of feed review keys whose call code equals the extract's
+    `call` at the same key (a missing key counts as unequal). Also whether any MJ review appears at all."""
+    ok, n_sum = 0, 0
+    for v in feeds.values():
+        sm = v.get("abs_summary")
+        if not sm:
+            continue
+        n_sum += 1
+        mj = [r for r in v["reviews"] if r["rtype"] in ABS_TYPES]
+        if not sm.get("hasChallenges"):
+            ok += len(mj) == 0
+            continue
+        used = sum(sm.get(t, {}).get("usedSuccessful", 0) + sm.get(t, {}).get("usedFailed", 0) for t in ("away", "home"))
+        won = sum(sm.get(t, {}).get("usedSuccessful", 0) for t in ("away", "home"))
+        ok += (used == len(mj)) and (won == sum(r["ot"] for r in mj))
+    rv = _feed_reviews(feeds)
+    m = rv.merge(s[["game_pk", "at_bat", "pitch_n", "call"]].rename(columns={"call": "xcall"}), on=["game_pk", "at_bat", "pitch_n"], how="left")
+    return {"feed_games": len(feeds), "feed_games_with_abs_summary": n_sum, "rec_share": (ok / n_sum) if n_sum else None,
+            "review_keys": int(len(m)), "call_share": float((m.call == m.xcall).mean()) if len(m) else None,
+            "mj_present": bool(rv.rtype.isin(ABS_TYPES).any())}
 
 
 def load_statsapi(season, raw=None, chal=None, feeds=None):
@@ -307,7 +356,8 @@ def load_statsapi(season, raw=None, chal=None, feeds=None):
     For a game with no feed: the extract's `ump` if filled (the fetch code writes None, so usually not: the game is then
     dropped and counted) and the Savant challenge table for overturns. `raw`/`chal`/`feeds` let the dry run inject a
     Statcast season rewritten into these formats."""
-    s = statsapi_raw(season) if raw is None else raw
+    s = (statsapi_raw(season) if raw is None else raw).copy()
+    s["margin"] = rebuild_margin(s)          # before the pitch_n > 0 filter, so pitchless PAs stay in the base-state chain (fix 7)
     s = s[s.pitch_n > 0].copy()
     complete = True
     if feeds is None:
@@ -322,7 +372,7 @@ def load_statsapi(season, raw=None, chal=None, feeds=None):
     s["ump"] = fu.fillna(s.ump)
     ump_diag["games_dropped_no_umpire"] = int(games - s.game_pk[s.ump.notna()].nunique())
     ump_fill = float(s.ump.notna().mean())
-    s["margin"] = rebuild_margin(s)
+    recon = reconcile_feeds(feeds, s) if feeds else {"feed_games": 0}
     s["half"] = np.where(s.top.astype(bool), "T", "B")
     s["date"] = pd.to_datetime(s.game_date)
     s["park"] = s.venue.astype(str)
@@ -349,12 +399,13 @@ def load_statsapi(season, raw=None, chal=None, feeds=None):
             pc = tk[~in_feed].assign(y=tk.y_final[~in_feed], known=~tk.review[~in_feed])
             rdiag["fallback"] = "challenge table MISSING: reviewed takes of feedless games dropped from the original-call read"
         parts.append(pc)
-    if chal is not None:   # diagnostics only: the plane check, and agreement of the two overturn sources on feed games
-        t2, d3 = original_calls(tk, chal)
+    if chal is not None:   # diagnostics only: the plane check, and agreement of the two overturn sources over EVERY take the table matches
+        t2, d3 = original_calls(tk.assign(review=True), chal)
         rdiag.update({k: v for k, v in d3.items() if k.startswith("plane")})
         if in_feed.any():
-            both = t2.index[in_feed & t2.review.to_numpy() & t2.known.to_numpy()]   # takes the table actually matched
+            both = t2.index[in_feed & t2.known.to_numpy()]
             rdiag["feed_vs_table_overturn_agreement"] = round(float((parts[0].loc[both, "ot"] == t2.loc[both, "ot"]).mean()), 4) if len(both) else None
+            rdiag["feed_vs_table_takes_compared"] = int(len(both))
     tk = pd.concat(parts).sort_index()
     tk = tk.drop(columns=["top"]).rename(columns={"px": "x", "pz": "z", "sz_top": "top", "sz_bot": "bot"})
     tk["catcher"] = np.nan
@@ -364,7 +415,8 @@ def load_statsapi(season, raw=None, chal=None, feeds=None):
     last = s[s["last"].astype(bool)]
     pas = last[last.event.isin(PA_EVENTS)][["game_pk", "inning", "half", "event"]]
     vel = s[["game_pk", "inning", "half", "pitcher", "speed"]].dropna()
-    diag = {"games": int(s.game_pk.nunique()), "ump_fill_after_feeds": round(ump_fill, 4), "takes": int(len(tk)), "series": int(len(set(ser.values()))), **rdiag}
+    diag = {"games": int(s.game_pk.nunique()), "ump_fill_after_feeds": round(ump_fill, 4), "takes": int(len(tk)), "series": int(len(set(ser.values()))),
+            "reconcile": recon, **rdiag}
     return tk, pas.reset_index(drop=True), vel.reset_index(drop=True), diag
 
 
@@ -595,8 +647,9 @@ def test_a(G, kind="th", n_boot=1000):
     d = cov_pairs(G, kind)
     c, s = cross_cov(d), same_cov(d)
     ci, bs = boot_games(d, cross_cov, n_boot)
-    return {"games": len(d), "cross": c, "cross_ci": ci, "same": s, "ratio": c / s if s > 0 else np.nan,
-            "pass": bool(ci[0] > 0 and c >= 0.5 * s), "boot_sd": float(np.std(bs))}
+    legs = {"ci_above_0": bool(ci[0] > 0), "same_above_0": bool(s > 0), "ratio_ge_0.50": bool(c >= 0.5 * s)}
+    return {"games": len(d), "cross": c, "cross_ci": ci, "same": s, "ratio": c / s if s > 0 else np.nan, "legs": legs,
+            "pass": bool(ci[0] > 0 and s > 0 and c >= 0.5 * s), "boot_sd": float(np.std(bs))}
 
 
 # ---------------------------------------------------------------- test (b): log loss on late edge calls
@@ -662,10 +715,13 @@ def test_b(tk, G, kind="th", n_boot=1000):
     car = float((g.l_lg - g.l_car).sum() / n)
     g["n"] = t.groupby("game_pk").size().to_numpy()
     ci, bs = boot_games(g, lambda z: float((z.l_alt - z.l_full).sum() / z.n.sum()), n_boot)
+    car_ci, _ = boot_games(g, lambda z: float((z.l_lg - z.l_car).sum() / z.n.sum()), n_boot)   # same resamples (same seed)
     return {"calls": n, "games": len(g), "ll_league": float(g.l_lg.sum() / n), "ll_career": float(g.l_car.sum() / n),
             "ll_alt": float(g.l_alt.sum() / n), "ll_full": float(g.l_full.sum() / n), "gain": gain, "gain_ci": ci,
-            "career_gain": car, "ratio": gain / car if car > 0 else np.nan, "pass": bool(ci[0] > 0 and gain >= RATIO_FLOOR * car),
-            "half_rule": bool(ci[0] > 0 and gain >= RATIO_HALF * car), "boot_sd": float(np.std(bs))}
+            "career_gain": car, "career_ci": car_ci, "ratio_informative": bool(car_ci[0] > 0), "ratio": gain / car if car > 0 else np.nan,
+            "legs": {"ci_above_0": bool(ci[0] > 0), "career_above_0": bool(car > 0), "ratio_ge_floor": bool(gain >= RATIO_FLOOR * car)},
+            "pass": bool(ci[0] > 0 and car > 0 and gain >= RATIO_FLOOR * car),
+            "half_rule": bool(ci[0] > 0 and car > 0 and gain >= RATIO_HALF * car), "boot_sd": float(np.std(bs))}
 
 
 # ---------------------------------------------------------------- test (c): strikeouts minus walks
@@ -740,6 +796,46 @@ def placebo_neighbor(G, mode, n_boot=1000):
     c = cross_cov(pp)
     ci, _ = boot_games(pp, cross_cov, n_boot)
     return {"pairs": len(pp), "cross": c, "ci": ci}
+
+
+def placebo_same_night(G, n_boot=1000):
+    """P3 (adversary fix 6, its attack.py night_placebo): this game's early deviations against the mean late deviations of the
+    OTHER games that date (other venues, other umpires), on dates with at least 3 games. Expected to include 0."""
+    d = cov_pairs(G, "th", "loo").merge(G[["game_pk", "date"]], on="game_pk")
+    for c in ("eT", "eB", "lT", "lB"):
+        sm = d.groupby("date")[c].transform("sum")
+        n = d.groupby("date")[c].transform("count")
+        d[c + "_oth"] = (sm - d[c]) / (n - 1)
+    dd = d[d.groupby("date").game_pk.transform("count") >= 3]
+    pp = pd.DataFrame({"game_pk": dd.game_pk, "eT": dd.eT, "lB": dd.lB_oth, "eB": dd.eB, "lT": dd.lT_oth})
+    c = cross_cov(pp)
+    ci, _ = boot_games(pp, cross_cov, n_boot)
+    return {"games": len(pp), "cross": c, "ci": ci}
+
+
+def dh_pairs(G):
+    """Doubleheader partners at one venue on one date with different plate umpires (adversary's attack.py dh_pairs): game 1's
+    early deviations against game 2's late deviations, both ways. Also returns the partners' own within-game pairs."""
+    d = cov_pairs(G, "th", "loo").merge(G[["game_pk", "date", "park", "ump"]], on="game_pk")
+    rows, own = [], []
+    for _, g in d.groupby(["park", "date"]):
+        if len(g) == 2 and g.ump.nunique() == 2:
+            a, b = g.iloc[0], g.iloc[1]
+            for x, y in ((a, b), (b, a)):
+                rows.append({"game_pk": int(x.game_pk), "eT": x.eT, "lB": y.lB, "eB": x.eB, "lT": y.lT})
+                own.append({"game_pk": int(x.game_pk), "eT": x.eT, "lB": x.lB, "eB": x.eB, "lT": x.lT})
+    return pd.DataFrame(rows, columns=["game_pk", "eT", "lB", "eB", "lT"]), pd.DataFrame(own, columns=["game_pk", "eT", "lB", "eB", "lT"])
+
+
+def placebo_doubleheader(Gs, n_boot=1000):
+    """P4 (adversary fix 6): doubleheader partner, other plate umpire, pooled over the given season game tables. Description
+    only (about 30 doubleheaders a season, SE about 0.065). Expected below the primary measured on the same games."""
+    pp, own = zip(*[dh_pairs(G) for G in Gs])
+    pp, own = pd.concat(pp, ignore_index=True), pd.concat(own, ignore_index=True)
+    if len(pp) < 4:
+        return {"pairs": len(pp), "cross": np.nan, "ci": [np.nan, np.nan], "primary_same_games": np.nan}
+    ci, _ = boot_games(pp, cross_cov, n_boot)
+    return {"pairs": len(pp), "cross": cross_cov(pp), "ci": ci, "primary_same_games": cross_cov(own)}
 
 
 def negative_velocity(vel, G, n_boot=1000):

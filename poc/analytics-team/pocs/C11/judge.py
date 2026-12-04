@@ -38,6 +38,33 @@ def r4(x):
     return np.round(np.asarray(x, float), 5).tolist()
 
 
+def gates(diag):
+    """Stop BEFORE any outcome if the original-call rebuild cannot be trusted (adversary fixes 2 and 3). Applies whenever raw
+    feeds were used (2026, and the mock dry run)."""
+    rec = diag.get("reconcile", {})
+    if not rec.get("feed_games"):
+        return
+    by_type = diag.get("overturned_take_reviews_by_type", {})
+    say("GATES (before outcomes): overturned take reviews by type", json.dumps(by_type),
+        f"| MJ present {rec['mj_present']} | absChallenges reconciliation {rec['rec_share']} over {rec['feed_games_with_abs_summary']} games "
+        f"| feed call = extract call {rec['call_share']} over {rec['review_keys']} review keys")
+    bad = []
+    if not rec["mj_present"]:
+        bad.append("no MJ review in any feed (2026 MLB may use another code for ABS challenges)")
+    bad += [f"{k}: {v} overturned takes (> 20) of a non-MJ review type" for k, v in by_type.items() if k not in zone.ABS_TYPES and v > 20]
+    if rec["rec_share"] is None or rec["rec_share"] < 0.99:
+        bad.append(f"absChallenges reconciliation {rec['rec_share']} < 0.99")
+    if rec["call_share"] is None or rec["call_share"] < 0.99:
+        bad.append(f"feed call = extract call {rec['call_share']} < 0.99")
+    if bad:
+        raise SystemExit("STOP before outcomes: " + "; ".join(bad))
+    say("GATES: all pass")
+
+
+def legs(d):
+    return ", ".join(f"{k} {'yes' if v else 'no'}" for k, v in d["legs"].items())
+
+
 def run(season, mock=False, n_boot=1000):
     history = [s for s in (2023, 2024, 2025) if s < season]
     hist = [zone.game_cells(zone.league_p(zone.load_savant(s, "mid")[0])) for s in history]
@@ -46,6 +73,9 @@ def run(season, mock=False, n_boot=1000):
         raw, chal, feeds, truth = dryrun_adapter.savant_as_statsapi(season)
         tk, pas, vel, diag = zone.load_statsapi(season, raw=raw, chal=chal, feeds=feeds)
         diag.update(dryrun_adapter.check(tk, truth))
+        if not diag["mock_checks_pass"]:
+            say("DATA", json.dumps(diag))
+            raise SystemExit("MOCK CHECK FAILED: the 2026 reader did not rebuild the known original calls")
     elif season <= 2025:
         tk, pas, vel, diag = zone.load_savant(season, "mid")
     else:
@@ -58,6 +88,7 @@ def run(season, mock=False, n_boot=1000):
         say("PLANE CHECK: median |px-plate_X|+|pz-plate_Z| on challenged pitches =", pc,
             "ft -> same plane as the ABS (mid-plate) drawer" if pc is not None and pc < 0.02 else
             "ft -> NOT the ABS plane; the test still holds (league model is refit inside the season), but report it")
+    gates(diag)
 
     def frame(y_col):
         t = tk[tk.known] if y_col == "y" else tk
@@ -74,13 +105,15 @@ def run(season, mock=False, n_boot=1000):
     b = zone.test_b(t, G, "th", n_boot)
     out["primary_a"], out["primary_b"] = a, b
     say(f"(a) cross-half cov {a['cross']:.4f} 95% CI {r4(a['cross_ci'])}; same-half {a['same']:.4f}; ratio {a['ratio']:.2f} "
-        f"(pass: CI > 0 and ratio >= 0.50) -> {'pass' if a['pass'] else 'fail'}  [games {a['games']}]")
+        f"legs: {legs(a)} -> {'pass' if a['pass'] else 'fail'}  [games {a['games']}]")
     say(f"(b) late edge calls {b['calls']}: log loss league {b['ll_league']:.5f}, career {b['ll_career']:.5f}, alternative {b['ll_alt']:.5f}, "
         f"+cross-half early read {b['ll_full']:.5f}; gain {b['gain'] * 1e4:.2f}e-4 CI {r4(np.asarray(b['gain_ci']) * 1e4)}e-4; "
-        f"career gain {b['career_gain'] * 1e4:.2f}e-4; legs: CI > 0 {'yes' if b['gain_ci'][0] > 0 else 'no'}, gain/career {b['ratio']:.2f} >= "
-        f"{zone.RATIO_FLOOR:.2f} {'yes' if b['ratio'] >= zone.RATIO_FLOOR else 'no'} -> {'pass' if b['pass'] else 'fail'}")
+        f"career gain {b['career_gain'] * 1e4:.2f}e-4 CI {r4(np.asarray(b['career_ci']) * 1e4)}e-4; gain/career {b['ratio']:.2f} (floor {zone.RATIO_FLOOR}); "
+        f"legs: {legs(b)} -> {'pass' if b['pass'] else 'fail'}")
     say(f"    description (the screen's original rule): would it be half as useful as the umpire's career? "
         f"gain/career {b['ratio']:.2f} >= 0.50 -> {'yes' if b['half_rule'] else 'no'}")
+    if not b["ratio_informative"]:
+        say("    NOTE: the career gain's interval includes zero, so the ratio leg is uninformative this season")
     verdict = "PASS" if (a["pass"] and b["pass"]) else "FAIL"
 
     say("--- secondary reads (labelled; do not change the verdict)")
@@ -107,7 +140,11 @@ def run(season, mock=False, n_boot=1000):
     p1b = zone.placebo_neighbor(G, "park_other", n_boot)
     p2 = zone.placebo_neighbor(G, "ump", n_boot)
     n1 = zone.negative_velocity(vel, G, n_boot)
+    p3 = zone.placebo_same_night(G, n_boot)
+    p4 = zone.placebo_doubleheader([G], n_boot)
+    p4p = zone.placebo_doubleheader(hist + [G], n_boot)
     out["P1a_series"], out["P1b_park_other_series"], out["P2_ump"], out["N1_velocity"] = p1a, p1b, p2, n1
+    out["P3_same_night"], out["P4_doubleheader"], out["P4_doubleheader_pooled"] = p3, p4, p4p
     say(f"P1a same series, next game, other plate umpire (series environment): cross {p1a['cross']:.4f} CI {r4(p1a['ci'])} "
         f"[pairs {p1a['pairs']}] (expect < primary {a['cross']:.4f}) -> {'ok' if p1a['cross'] < a['cross'] else 'FLAG'}")
     say(f"P1b same venue within 4 days, other series and umpire (venue, tracking): cross {p1b['cross']:.4f} CI {r4(p1b['ci'])} "
@@ -116,6 +153,12 @@ def run(season, mock=False, n_boot=1000):
         f"(expect < primary {a['cross']:.4f}) -> {'ok' if p2['cross'] < a['cross'] else 'FLAG'}")
     say(f"N1 late pitch speed vs own norm: cov {n1['cov']:.5f} CI {r4(n1['ci'])}, corr {n1['corr']:.3f} [games {n1['games']}] "
         f"(expect CI to include 0) -> {'ok' if n1['ci'][0] <= 0 <= n1['ci'][1] else 'FLAG'}")
+    say(f"P3 same night, other venues and umpires: cross {p3['cross']:.4f} CI {r4(p3['ci'])} [games {p3['games']}] "
+        f"(expect CI to include 0) -> {'ok' if p3['ci'][0] <= 0 <= p3['ci'][1] else 'FLAG'}")
+    for lab, q in ((f"{season}", p4), (f"pooled {min([season] + history)}-{season}", p4p)):
+        say(f"P4 doubleheader partner, other plate umpire ({lab}; description, underpowered): cross {q['cross']:.4f} CI {r4(q['ci'])} "
+            f"[pairs {q['pairs']}] vs primary on the same games {q['primary_same_games']:.4f} "
+            f"(expect below it) -> {'ok' if q['cross'] < q['primary_same_games'] else 'FLAG'}")
 
     say("--- description")
     for lo, hi in ((4, 6), (7, 9)):
@@ -126,14 +169,14 @@ def run(season, mock=False, n_boot=1000):
     tau = zone.FROZEN["tau_game2_cross"]
     rel = float(pd.concat([tau / (tau + 1 / G[f"I_{h}E"]) for h in "TB"]).mean())
     say(f"reliability of one half's three-inning read {rel:.3f}; of both halves {float((tau / (tau + 1 / (G.I_TE + G.I_BE))).mean()):.3f}")
-    say(f"umpire spread this season (SD, logit): {np.sqrt(max(zone_tau(G), 0)):.3f}; game-night spread beyond season level (SD): "
+    say(f"umpire spread this season (SD, logit): {np.sqrt(max(zone_tau(G), 0)):.3f}; tonight's-zone spread beyond the umpire's season level (SD): "
         f"{np.sqrt(max(a['cross'], 0)):.3f}")
     out["verdict"] = verdict
     out["peak_mb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
     os.makedirs(zone.SCRATCH, exist_ok=True)
     json.dump(out, open(f"{zone.SCRATCH}/judge_{season}{'_mock' if mock else ''}.json", "w"), indent=1, default=lambda o: r4(o))
     say(f"{verdict}: C11 tonight's zone, season {season}{' (MOCK dry run)' if mock else ''}: (a) {'pass' if a['pass'] else 'fail'}, "
-        f"(b) {'pass' if b['pass'] else 'fail'}. [{time.time() - T0:.0f} s, peak {out['peak_mb']} MB]")
+        f"(b) {'pass' if b['pass'] else 'fail'}{'' if b['ratio_informative'] else ' (ratio leg uninformative)'}. [{time.time() - T0:.0f} s, peak {out['peak_mb']} MB]")
     return out
 
 

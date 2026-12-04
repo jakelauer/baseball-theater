@@ -3,13 +3,13 @@
 **Headline:**
 
 - Tonight's zone is real, and most of it is not the battery.
-- An umpire's zone moves more from night to night than umpires differ from each other.
+- Tonight's zone moves more from night to night than umpires differ from each other. Development data cannot separate the umpire's night from what the day shares at that park (doubleheader placebo 0.12 [0.00, 0.25] against 0.11 within the same games).
 - What the other team's pitchers got called early adds a small but real amount to a forecast of later calls: 20–38% of what the umpire's career adds.
   - It passes the amended pre-registered test (interval above zero and at least 0.15 of the career gain) in all three development seasons.
   - It never reaches the screen's original "half the career" mark.
 - It does not move strikeouts or walks once the battery is taken out.
 
-Expected verdict on 2026: **PASS** under the amended rule, with power about 0.75.
+Expected verdict on 2026: PASS is somewhat more likely than not, but far from certain. Power is about 0.55–0.75, central about 0.57, because 2026's fixed per-batter zone removes part of the signal (Fix 5, see Power).
 
 **Amendment (lead, 2026-12-04, before 2026 was opened):** test (b)'s ratio leg went from 0.50 to a materiality floor of 0.15. That floor was set **after** development showed 0.20, 0.24 and 0.38, so read a 2026 PASS with that in mind. The 0.50 rule is still reported as a description line. Plate umpires and overturns now come from the raw 2026 feeds, with no new download.
 
@@ -84,7 +84,10 @@ The screen's "0.38 points per SD" strikeout-and-walk effect is the battery. A pi
 - All pass.
 - **The series, not the park:** the round-2 umpires lens credits the shared part to the series, and our numbers agree. When something carries to the next day, it carries within the series (2023: 0.028). A different series at the same venue carries almost nothing.
 - **Wording:** credit "tonight's environment" or "this series' environment", never "the park". The alternative in (b) now includes the earlier games of the series (lead's note, 2026-12-04).
-- **The umpire's form** beyond his season level is zero (P2). The persistent part is specific to the night.
+- **The umpire's form** beyond his season level is zero (P2). The persistent part is specific to the night, but not necessarily to the umpire.
+- **Same night, other venues** (P3, from the adversary): −0.003, 0.000 and −0.001, all intervals including 0. Nothing league-wide on a date fakes it.
+- **Doubleheader partner, other plate umpire** (P4, from the adversary; pooled over 90 doubleheaders): 0.122 [0.001, 0.255], against 0.112 within those same games. This judge's own construction gives 0.061 [−0.008, 0.127] against 0.050, and it prints FLAG on the 2025 dry run. It is underpowered (SE about 0.065), but it is the only placebo that shares the day and the venue, and its point estimate is as large as the effect. Development data cannot separate the umpire's night from what the day shares at that park (doubleheader placebo 0.12 [0.00, 0.25] against 0.11 within the same games). So this result is credited to **tonight's zone**, never to "the umpire's zone tonight".
+- **Venue tracking** (adversary, `attack3.py`): a horizontal shift of tonight's zone is mostly the venue. 75% of it reappears days later under other umpires and another series, so a fixed catcher-view offset is tracking calibration. The vertical shift carries partly into the next game of the series (0.036, about 22% of within-game). The overall size statistic used here does not carry across days, because the calibration offsets roughly cancel in it.
 
 ### Description
 
@@ -111,7 +114,12 @@ The screen's "0.38 points per SD" strikeout-and-walk effect is the battery. A pi
 | **PASS** ((a) and (b) on the same resample) | **0.63** | **0.87** |
 | (b) under the original 0.50 rule | 0.03 | 0.21 |
 
-The likely 2026 outcome is PASS under the amended rule. The description line will most likely say it is not half as useful as the umpire's career.
+**Restated after verification (Fix 5).**
+
+- 2026 has a fixed ABS zone per batter. On a 2026-like fixed per-batter zone (the adversary's `attack.py abs`, using this build's power functions), power is 0.66 (2024) and 0.49 (2025).
+- On that zone, 2025's (b) gain drops to 2.5 [−0.02, 5.1] ×10⁻⁴, ratio 0.19, and fails its interval leg.
+- **Power is about 0.55–0.75, central about 0.57, not 0.75.** A 2026 FAIL on (b) would not be surprising.
+- The description line will most likely say it is not half as useful as the umpire's career.
 
 ## Threats
 
@@ -120,20 +128,41 @@ The likely 2026 outcome is PASS under the amended rule. The description line wil
    - The parser was tested only on three 2024 sample feeds. It found the plate umpire in all three, matched Savant's pitch keys exactly, and read two real Triple-A ABS overturns.
    - A game without a feed falls back to the extract's `ump` (probably empty, so the game is dropped and counted) and to the ABS study's challenge table (`abs-challenge/scratch/challenges2026.parquet`) for overturns.
    - The judge warns if the fetch's DONE file is missing.
-3. **Non-challenge replay reviews also set the extract's `review` flag** (a 2024 feed shows one, type `NO`, on a foul). Only reviews that overturn a take flip a call, and the judge prints the review types it saw.
-4. **The 2026 plane** is assumed to be mid-plate (Savant changelog). The judge checks this against the ABS drawer before any outcome; the test is valid on either plane because the league model is refit inside 2026.
-5. **Challenge-era umpires may call differently:** more conservative edges, and learning within a game after an overturn. That could shrink tonight's zone. It is a real finding if it happens, not a flaw.
-6. **The series environment in 2023** (P1a 0.028) is real but small. It is now in the alternative.
-7. **Variants:** 12 configurations were tried on development data (see PREREG). The (a) reference, season leave-out, was picked after stage 1, but both references pass in every season.
+3. **Fixed after verification.** The build adversary found three defects in the 2026 path:
+   - The parser missed ABS challenges stored on the **play**: strike-three and ball-four challenges, where the extract's `review` flag is False.
+   - The flip rule flipped any overturned review, not only ABS ones.
+   - The ratio legs passed automatically when the career gain or the same-half covariance was ≤ 0.
+
+   All are fixed (PREREG fixes 1–4).
+   - Gates now stop the judge before any outcome if `MJ` is absent, if another review type overturns more than 20 takes, or if under 99% of games reconcile with `absChallenges` or of review keys match the extract's call.
+   - The mock dry run now includes play-level overturns and non-ABS overturns, so its checks can fail.
+   - The margin rebuild runs before the pitch filter.
+4. **Tonight's zone, not the umpire's.** The doubleheader placebo (above) means the shared part cannot be attributed to the umpire. The tests stay valid, but the wording has changed.
+5. **The 2026 plane** is assumed to be mid-plate (Savant changelog). The judge checks this against the ABS drawer before any outcome; the test is valid on either plane because the league model is refit inside 2026.
+6. **Challenge-era umpires may call differently:** more conservative edges, and learning within a game after an overturn. That could shrink tonight's zone. It is a real finding if it happens, not a flaw.
+7. **The series environment in 2023** (P1a 0.028) is real but small. It is now in the alternative.
+8. **Variants:** 12 configurations were tried on development data (see PREREG). The (a) reference, season leave-out, was picked after stage 1, but both references pass in every season.
 
 ## Callout
 
 Only with the shrunk forecast, never raw counts:
 
-> "The visiting pitchers got the low strike early. Nights like that tend to carry over a little to the other side too, so the home pitchers may steal a borderline call or two over the next few innings." (Size: one SD of the shrunk one-half read is about 0.08 logit, roughly 0.2 extra called strikes per half over innings 4–9; quote the shrunk value, never raw counts.)
+> "Tonight's zone has given the visiting pitchers the low strike early. Tonight's zone tends to carry over a little to the other side too, so the home pitchers may steal a borderline call or two over the next few innings." (Size: one SD of the shrunk one-half read is about 0.08 logit, roughly 0.2 extra called strikes per half over innings 4–9; quote the shrunk value, never raw counts.)
 
 Do not mention strikeouts unless S2 passes on 2026.
 
 Fan fact, held in all three seasons:
 
-> "Night to night, an umpire's zone moves more than umpires differ from one another."
+> "Night to night, tonight's zone moves more than umpires differ from one another."
+
+Development data cannot separate the umpire's night from what the day shares at that park (doubleheader placebo 0.12 [0.00, 0.25] against 0.11 within the same games). So never say "this umpire's zone tonight".
+
+## Verification (2026-12-04, before 2026 was opened)
+
+- **Blind rebuild** (`verify/C11/REBUILD.md`): AGREES.
+  - (a) 0.060 / 0.059 against our 0.060 / 0.066.
+  - (b) gain 5.2 / 4.5 ×10⁻⁴; ratio 0.31 / 0.36.
+  - Its one ambiguity was the league-grid smoothing: a blurred grid gives about 0.6 times the covariance but the same pass/fail. It is now written into PREREG: a pseudo-count of 10 calls toward a 2 × 2 coarse cell, no kernel, and no cell-information minimum.
+- **Build adversary** (`verify/C11/ATTACK.md`): FIX-BEFORE-JUDGING. All seven fixes are applied (see PREREG).
+  - It also confirmed that the result is not the battery, the count model (a richer model passes every part), catcher framing, a league-wide date shock, the venue across days, the bootstrap unit, or noise: 0 of 20 permutations passed (b)'s interval.
+  - Intervals hold under umpire clustering.

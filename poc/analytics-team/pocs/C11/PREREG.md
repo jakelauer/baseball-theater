@@ -1,6 +1,18 @@
 # C11 pre-registration: tonight's zone by the third inning
 
-Frozen 2026-12-04, before anyone opens 2026 data. Amended the same day, still before 2026 was opened, with the lead's decisions on umpire and overturn sources and on test (b)'s ratio leg (marked **Amended**). The lead commits this file before judging. Judge season: **2026** (Stats API extract), on the umpire's **original** call. Development: Statcast 2023, 2024 and 2025 (2025 was already used by the screen; it is development here, never a judge).
+Frozen 2026-12-04, before anyone opens 2026 data. Amended the same day, still before 2026 was opened, with the lead's decisions on umpire and overturn sources and on test (b)'s ratio leg (marked **Amended**).
+
+**Verification amendment** (2026-12-04, still before 2026 was opened; marked **Fix N**). The blind rebuild agreed (`verify/C11/REBUILD.md`). The build adversary said FIX-BEFORE-JUDGING (`verify/C11/ATTACK.md`), and all seven of its fixes are applied:
+
+1. Play-level and `additionalReviews` challenges are read.
+2. Only `MJ` reviews flip a call, and the judge stops if `MJ` is absent.
+3. Reconciliation gates at 99% run before any outcome.
+4. `car > 0` and `s > 0` are added to the ratio legs.
+5. The attribution and the power are restated.
+6. The same-night and doubleheader placebos are printed.
+7. The margin rebuild runs before the pitch filter, and the mock checks can now fail.
+
+The rebuild's item is also applied: the league-grid smoothing and the cell-information minimum are written out below. No statistic or pass mark changed beyond fix 4. The lead commits this file before judging. Judge season: **2026** (Stats API extract), on the umpire's **original** call. Development: Statcast 2023, 2024 and 2025 (2025 was already used by the screen; it is development here, never a judge).
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at 20 Sunset Rd., Newark, DE 19711.
 
@@ -22,8 +34,12 @@ Code: `poc/analytics-team/pocs/C11/zone.py`. The judge runs it unchanged.
 | Step | Function | Definition |
 |---|---|---|
 | Takes | `load_statsapi` (2026), `load_savant` (2023–25) | Call codes `C` (strike), `B` and `*B` (ball). For 2023–25, location is rebuilt at **mid-plate** from the 9-parameter path (`mid_plate`). For 2026, `px` and `pz` are used as reported. |
-| Original call (**Amended**) | `load_feeds` → `feed_info`, `flip_from_feeds`; fallback `original_calls` | `call` is the final call. **Preferred source:** each game's raw feed (`statsapi_raw_1_2026/<game_pk>.json.gz`). Every pitch with `reviewDetails.isOverturned` true that is a take is flipped back. Keys are `at_bat` = atBatIndex and `pitch_n` = 1-based index among isPitch events, the extract's own keys. **Fallback,** only for a game with no feed: the ABS study's challenge table (`.../abs-challenge/scratch/challenges2026.parquet`), joined on game, inning, batter, pitcher, count and location. A reviewed take neither source resolves is `known` = False and left out of the original-call read. |
-| League model | `league_p` | Fitted inside the judged season only, 2-fold out of game. It has location bins by batter side (1.2 in by 5% of the batter's zone height), smoothed; one logit shift per count group; and one offset per ISO week × height band. |
+| Original call (**Amended**, **Fix 1–2**) | `load_feeds` → `feed_info`, `flip_from_feeds`; fallback `original_calls` | `call` is the final call. **Preferred source:** each game's raw feed (`statsapi_raw_1_2026/<game_pk>.json.gz`). Reviews are read on each pitch and on each **play**, with `additionalReviews` at both levels. A challenge of the pitch that ends a plate appearance (called strike three, ball four) is stored on the play; it is attributed to the play's last pitch, where the extract's `review` flag is False. Duplicate keys keep the overturned row. A take is flipped back **only** when an `MJ` (ABS challenge) review is overturned. An overturned take review of any other type is `known` = False and left out. `known` follows the feed's own review list; a take the extract flags but the feed does not is unknown. Keys are `at_bat` = atBatIndex and `pitch_n` = 1-based index among isPitch events, the extract's own keys. **Fallback,** only for a game with no feed: the ABS study's challenge table (`.../abs-challenge/scratch/challenges2026.parquet`), joined on game, inning, batter, pitcher, count and location. A reviewed take neither source resolves is `known` = False and left out of the original-call read. |
+| League model (smoothing written out per the rebuild) | `league_p` | Fitted inside the judged season only, 2-fold out of game (fold = `game_pk` mod 2). Steps: |
+| ↳ grid | | Fine cells: batter side × x bin (0.1 ft, clipped to ±25 bins) × height bin (5% of that pitch's zone height, clipped to −15…+35 bins). Coarse cells: 2 × 2 fine bins. Coarse rate = (strikes + 0.5) / (takes + 1). Fine rate = (strikes + 10 × coarse rate) / (takes + 10): a **pseudo-count of 10 calls** toward its coarse cell, with no kernel blur. An empty fine cell uses the coarse rate; an empty coarse cell gives 0. Rates are clipped to [0.002, 0.998]. |
+| ↳ count shift | | 4 count groups (two strikes with under 3 balls; three balls with under 2 strikes; full count; all other counts), one logit shift each. Fitted by 8 Newton steps on the training fold's takes with grid p in (0.05, 0.95). |
+| ↳ week offsets | | One logit offset per ISO week × height band (normalized height < 0.3, 0.3–0.7, > 0.7). Fitted by 8 Newton steps on all training-fold takes, with no ridge. |
+| ↳ cell information minimum | | **None.** A game × half × period cell exists if it has at least one take (Σp(1−p) > 0). A game enters (a) only if all four cells (T/B × innings 1–3 / 4–9) exist and the umpire has at least 3 other games of each parity that season. The low-tilt noise term is floored at 1e-6. In (b), a missing early cell gives an early read of 0. |
 | Plate umpire (**Amended**) | `feed_info` | The `liveData.boxscore.officials` entry with officialType "Home Plate" (MLBAM id) from each raw feed. Fallback for a feedless game: the extract's `ump`. A game with neither is dropped and counted. |
 | Game cells | `game_cells` | Surplus and info for each game × half × period (E = innings 1–3, L = innings 4–9). Also the low tilt: low-region surplus (normalized height < 0.3) minus the overall surplus. |
 | Live alternatives | `add_priors`, `ump_prior`, `last_k` | All from strictly earlier dates. The umpire prior is a faded mean (half-life 30 of his games) shrunk with τ²_ump. The others are the umpire's last 3 games; the venue's previous 3 games under other umpires; and the earlier games of this series. Series (`series_ids`) means the same venue, a gap of at most 2 days and at least 4 shared visiting batters; it matched Statcast `away_team` series 100% in 2023–25. |
@@ -57,16 +73,30 @@ Frozen constants (`zone.FROZEN`), from development seasons only:
   - Height is normalized per pitch by that pitch's `sz_top`/`sz_bot`.
 - **Freshness:** the earlier ABS studies (ABS1–10) read 2026's season-level zone and challenges, not within-game persistence. 2026 is fresh for this question.
 
+## Gates before any outcome (Fix 2–3)
+
+The judge prints these, and **stops before computing any outcome** if any fails. They apply whenever raw feeds are used.
+
+- At least one `MJ` review appears in the feeds. If none does, 2026 MLB used another code for ABS challenges.
+- No other review type has more than 20 overturned takes. Overturned take reviews are printed by type.
+- At least 99% of feed games with a `gameData.absChallenges` summary have a parsed `MJ` count and overturn count equal to the summary's used and successful challenges.
+- At least 99% of feed review keys have a feed call code equal to the extract's `call` at the same key. A missing key counts as unequal.
+
+Also printed: feed-against-table overturn agreement over **every** take the table matches, not only extract-flagged ones.
+
 ## Primary test (overall variant, cross-half, original calls)
 
 **PASS** requires both (a) and (b); otherwise FAIL.
 
 - **(a) Persistence beyond the battery:**
   - cross-half covariance > 0, with the 95% game-bootstrap interval (1,000 resamples, seed 11) excluding zero;
+  - **and** the same-half covariance > 0 (**Fix 4**);
   - **and** cross-half ≥ **0.50 ×** the same-half covariance.
 - **(b) Forecast beyond the alternative (Amended):**
   - log-loss gain on late edge calls > 0, with the 95% paired game-bootstrap interval excluding zero;
+  - **and** career gain > 0 (**Fix 4**);
   - **and** gain ÷ career gain on the same calls ≥ **0.15** (a materiality floor).
+  - Each leg is printed from the same expression the verdict uses. The career gain's own game-bootstrap interval is printed too. If it includes zero, the verdict line adds "ratio leg uninformative".
   - **The floor was set after development.** Development showed ratios of 0.20, 0.24 and 0.38 against the screen's 0.50. The lead replaced 0.50 with 0.15 on 2026-12-04, before 2026 was opened. That is a post-hoc change to the pass mark and should be read as such.
   - The original rule is still printed as a description: "would it be half as useful as the umpire's career?" (gain ÷ career ≥ 0.50).
 
@@ -81,7 +111,12 @@ Power = the chance of passing if 2026's true effect equals the development estim
 | **PASS** | **0.63** | **0.87** |
 | (b) under the original 0.50 rule (description) | 0.03 | 0.21 |
 
-**About 0.75 overall.** (b) is the weaker part. Its interval leg passed in every development season (gain 4.3, 3.9 and 5.0 × 10⁻⁴ per edge call), and the ratio cleared 0.15 each year.
+**Restated (Fix 5): about 0.55–0.75, central about 0.57.**
+
+- 2026 has a fixed zone per batter. On that kind of zone, development power is 0.66 (2024) and 0.49 (2025), from the adversary's `attack5.py` with this build's own power functions.
+- On the fixed zone, 2025's (b) interval leg fails: gain 2.5 [−0.02, 5.1] ×10⁻⁴, ratio 0.19.
+- A 2026 FAIL on (b) would not be surprising.
+- On the per-pitch development zone, (b)'s interval leg passed every season (gain 4.3, 3.9 and 5.0 × 10⁻⁴ per edge call), and the ratio cleared 0.15 each year.
 
 ## Secondary reads (labelled; they do not change the verdict)
 
@@ -98,7 +133,12 @@ These are printed by the judge, with the expected result.
 - **P2, same umpire, his next game** (umpire form beyond his season level): expected below the primary.
 - **N1, late pitch speed against each pitcher's own season mean** (leave-game-out), against the cross-half early read. The umpire cannot move speed; radar calibration and the night can. The 95% interval is expected to include zero.
 
+- **P3, same night, other venues and umpires (Fix 6):** this game's early deviations against the mean late deviations of the other games that date, on dates with at least 3 games. The 95% interval is expected to include zero. Development: −0.003, 0.000 and −0.001.
+- **P4, doubleheader partner, other plate umpire (Fix 6; description, underpowered):** game 1's early deviations against game 2's late deviations, both ways. Printed for 2026 and pooled 2023–26. Expected to sit below the primary measured on the same games. Development, pooled over 90 doubleheaders: the adversary's `attack3.py` construction gives 0.122 [0.001, 0.255] against 0.112 within those games. This judge's construction (`zone.dh_pairs`, 180 directed pairs) gives 0.061 [−0.008, 0.127] against 0.050. Both point estimates sit at or above the within-game value, so both print FLAG.
+
 A FLAG on any of these is reported beside the verdict and weakens the interpretation, but does not change PASS or FAIL.
+
+**Attribution (Fix 5).** Development data cannot separate the umpire's night from what the day shares at that park: the doubleheader placebo is 0.12 [0.00, 0.25], against 0.11 within the same games. So every claim and callout says "tonight's zone", never "the umpire's zone tonight". The tests do not need the source to be the umpire. (a) asks whether the zone persists beyond the battery, and (b) asks whether it improves a forecast.
 
 ## Variants tried in development
 
@@ -115,11 +155,11 @@ Windows 4–6 and 7–9 are description only. The primary configuration was set 
 
 ## What each outcome would mean
 
-- **PASS (the expected outcome, power about 0.75):** under challenges, tonight's zone persists across batteries. It improves a forecast of later original calls by a material amount: at least 15% of what the umpire's whole career adds. It becomes a live callout with shrunk numbers.
+- **PASS (power about 0.57):** under challenges, tonight's zone persists across batteries. It improves a forecast of later original calls by a material amount: at least 15% of what the umpire's whole career adds. It becomes a live callout with shrunk numbers.
   - The description line says whether it also reaches half the career's value. In development it never did.
-- **(a) passes, (b)'s interval excludes zero but its ratio is under 0.15: "Describe."** Tonight's zone is real, and night to night it varies more than umpires differ from each other. But its forecast value is too small to headline. Fans can be told it; it is not a forecast.
+- **(a) passes, (b)'s interval excludes zero but its ratio is under 0.15: "Describe."** Tonight's zone is real, and night to night tonight's zone varies more than umpires differ from each other. Whether that is the umpire's night or the day at that park is not separable. But its forecast value is too small to headline. Fans can be told it; it is not a forecast.
 - **(a) passes, (b)'s interval includes zero: "Describe."** The persistence exists but adds nothing a forecast can use beyond the umpire's career, form, venue and series.
-- **(a) fails:** under challenges and the new zone, the night-specific part shrank or vanished, or it was always the battery. Report it as a casualty of ABS.
+- **(a) fails (restated, Fix 5):** under challenges and the fixed per-batter zone, the part of tonight's zone that both batteries share shrank or vanished. That covers the umpire's night and the day at the park, which development cannot separate. Report it as a casualty of ABS and the new zone, without naming the umpire or the battery as the cause.
 - **S3 passes where the primary fails, or the reverse:** challenges change which calls stand. Report it as an ABS finding, not as C11's.
 - **Strikeouts minus walks (S2):** expected null, as in development (cross-battery +0.20, +0.06, −0.06 points per SD). A null is reported as a result: tonight's zone does not move K−BB for the other team; the screen's 0.38 was the battery.
 
@@ -129,8 +169,15 @@ Windows 4–6 and 7–9 are description only. The primary configuration was set 
 taskset -c 0 python3 poc/analytics-team/pocs/C11/judge.py 2026
 ```
 
-- **Before any outcome:** it prints where umpires and overturns came from (games with a feed, the fallback counts, games dropped with no umpire, review types, feed-against-table agreement) and the plane check.
+- **Before any outcome:** it prints where umpires and overturns came from (games with a feed, the fallback counts, games dropped with no umpire, overturned take reviews by type, feed-against-table agreement), the plane check and the gates. It stops if a gate fails.
 - **The verdict:** the last line is `PASS:` or `FAIL:` with (a) and (b), printed after the secondary reads and the placebos. The full output goes to `scratch/judge_2026.json`.
-- **Dry runs, after the amendment:**
-  - `judge.py 2025` (Statcast reader) printed PASS in 199 s at 0.80 GB: (a) cross-half 0.066, ratio 0.77; (b) gain 5.04e-4 [1.78, 8.26], gain/career 0.38 (description: not half).
-  - `judge.py 2025 --mock` printed PASS in 228 s at 0.95 GB, with 100% original-call accuracy (606 flips from feeds, 575 from the table, the 59 expected unknowns). It is the 2026 reader on 2025 rewritten into the extract format: mock raw feeds for even games, which carry the umpire and overturns; the extract `ump` plus the challenge table for odd games.
+- **Parser test:** `python3 poc/analytics-team/pocs/C11/test_feed_info.py` printed FEED TEST OK, on the three 2024 sample feeds only.
+  - It found a real play-level challenge in 752239, and reconciliation and call match were both 1.0.
+  - Injected cases came out right: a play-level overturn with the extract flag False was flipped back; a non-`MJ` overturn on a ball was unknown, not flipped; a pitch-level `MJ` overturn was flipped back.
+  - `verify/C11/fix_feed_info.py` now prints FAILED only on the assertion that the old parser misses the play-level challenge, which `zone.feed_info` now finds.
+- **Dry runs after the verification fixes:**
+  - `judge.py 2025` printed PASS in 47 s at 0.82 GB. (a): 0.066 [0.044, 0.091], ratio 0.77, every leg yes. (b): gain 5.04e-4 [1.78, 8.26]; career gain 13.1e-4 [7.6, 18.7]; ratio 0.38; every leg yes; not half. P3 −0.001 ok; P4 FLAG.
+  - `judge.py 2025 --mock` printed PASS in 57 s at 0.96 GB.
+    - Gates: `MJ` present; overturned take reviews MJ 742 and MH 15; reconciliation 1.0 over 1,215 feed games; call match 1.0 over 1,579 review keys.
+    - `mock_checks_pass` = true: original-call accuracy 1.0, including 136 of 136 play-level overturns; the unknown takes equal the expected 74 (59 unresolved fallback reviews and 15 non-`MJ` overturns).
+    - The mock exits with MOCK CHECK FAILED if either check fails.
