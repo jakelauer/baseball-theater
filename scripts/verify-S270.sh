@@ -14,6 +14,11 @@
 # audit/2026-12-03/20261203T122609Z-S270-edit.md reworded AC 4's proof from "the video card's default variant" to
 # the card "in whichever of its variants the owner's answer to the pending question "Video card" keeps" (a frame
 # whose card that answer changes on purpose goes to ## Supersedes instead).
+# The edits of 2026-12-04 (audit/2026-12-04/20261204T122822Z-S270-edit.md, 20261204T122840Z-S270-edit.md) record the
+# owner's choice of width ("40%") and, not ratifying, the owner's "Remove the shadow ace add a subtle scrollbar" (read as
+# "Remove the shadow and add a subtle scrollbar"): AC 1 now also asks that the 40% frames draw no gradient and a subtle
+# scrollbar under the strip, with a '- **Scrollbar:**' rule naming its colours and size; the gradient rule governs only
+# the 2/7 frames, not chosen. Check 1 adds those checks; none is loosened.
 # Contract: frame note 00, "Verify-script contract". No network. No writes outside /tmp. Does its own
 # checking (never `pnpm verify`). Under `set -o pipefail` it never pipes into `grep -q` (a pipe closed
 # early fails the pipeline at random): text is matched with here-strings or `>/dev/null`.
@@ -131,6 +136,22 @@ else
 	hasre "$grad" '(#[0-9A-Fa-f]{6}|--bt-)' || bad 1 "## Rules' Gradient rule does not name its colours"
 	[ -n "$pw" ] || bad 1 "## Rules has no '- **End padding:**' rule giving it in px"
 	[ -n "$gw" ] && [ -n "$pw" ] && [ "$pw" -lt "$gw" ] && bad 1 "the end padding (${pw}px) is less than the gradient's width (${gw}px)"
+	# AC 1 as edited 2026-12-04: the 40% strip has a subtle scrollbar and no gradient.
+	sb=$(grep -E '^- \*\*Scrollbar:\*\*' <<<"$rules" | head -1)
+	[ -n "$sb" ] || bad 1 "## Rules has no '- **Scrollbar:**' rule (the owner's 2026-12-04 \"add a subtle scrollbar\")"
+	hasre "$sb" '(#[0-9A-Fa-f]{6}|--bt-)' || bad 1 "## Rules' Scrollbar rule does not name its colours"
+	hasre "$sb" '[0-9]+px' || bad 1 "## Rules' Scrollbar rule does not give its size in px"
+	hasre "$sb" '40%' || bad 1 "## Rules' Scrollbar rule does not say it is the 40% strip's"
+	hasre "$grad" '2/7.*not chosen' || bad 1 "## Rules' Gradient rule does not say it governs only the 2/7 frames, not chosen (the 40% strip has none since 2026-12-04)"
+	hasre "$sb" '[Nn]o (gradient|fade)' || bad 1 "## Rules' Scrollbar rule does not say the 40% strip has no gradient"
+	has "$body" "Remove the shadow ace add a subtle scrollbar" || bad 1 "$A does not quote the owner's 2026-12-04 \"Remove the shadow ace add a subtle scrollbar\""
+	for f in scoreboard-bestof-strip-40-mobile scoreboard-bestof-strip-40-end-mobile scoreboard-bestof-strip-40-320-mobile scoreboard-bestof-strip-40-loading-mobile; do
+		r=$(grep -E "^\| \`$f\.png\` \|" <<<"$frames" | head -1)
+		hasre "$r" '[Ss]crollbar' || bad 1 "## Frames' $f row does not name its scrollbar"
+		hasre "$r" '[Ff]ade|[Gg]radient' && ! hasre "$r" '[Nn]o (fade|gradient)' && bad 1 "## Frames' $f row still draws a fade"
+	done
+	r=$(grep -E "^\| \`scoreboard-bestof-strip-40-few-mobile\.png\` \|" <<<"$frames" | head -1)
+	hasre "$r" '[Nn]o scrollbar' || bad 1 "## Frames' scoreboard-bestof-strip-40-few-mobile row does not say it draws no scrollbar"
 	interp=$(section "$A" Interpretation)
 	hasre "$interp" '^- \*\*[^*]*[Gg]radient[^*]*\*\*' || bad 1 "## Interpretation has no labelled reading of leaving the gradient out when every clip fits"
 	has "$interp" "so it doesn't look like there are more when there aren't" || bad 1 "## Interpretation does not quote \"so it doesn't look like there are more when there aren't\""
