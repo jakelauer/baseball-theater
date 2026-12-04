@@ -122,14 +122,14 @@ def passes(shrink=1.0):
     _, _, el = draw("late")
     ok_l = np.abs(el) <= 0.10
     parts = {"primary": ok_p.mean(), "dose": ok_d.mean(), "future": ok_f.mean(), "past": ok_pa.mean(), "late": ok_l.mean()}
-    return parts, (ok_p & ok_d & ok_f & ok_pa & ok_l).mean()
+    return parts, (ok_p & ok_d & ok_f & ok_pa & ok_l).mean(), (ok_p & ok_d & ok_f & ok_pa).mean()
 
 
 pw = {}
 for sh in (1.0, 0.8, 0.6):
-    parts, allp = passes(sh)
-    pw[str(sh)] = {"parts": parts, "all": allp}
-    print("   effect x%.1f: all five %.3f; " % (sh, allp) + ", ".join("%s %.3f" % kv for kv in parts.items()))
+    parts, allp, core = passes(sh)
+    pw[str(sh)] = {"parts": parts, "all": allp, "core4": core}
+    print("   effect x%.1f: all five %.3f; marks 1-4 %.3f; " % (sh, allp, core) + ", ".join("%s %.3f" % kv for kv in parts.items()))
 OUT["power"] = pw
 os.makedirs(os.path.join(R.HERE, "scratch"), exist_ok=True)
 with open(os.path.join(R.HERE, "scratch", "dev_results.json"), "w") as f:
