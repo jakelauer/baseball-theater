@@ -59,3 +59,5 @@ export * from "./past-finished.js";
 export * from "./player-of-the-game.js";
 export * from "./extras-repair.js";
 export * from "./patreon-snapshot.js";
+export * from "./ai.js";
+export * from "./ai-facts.js";

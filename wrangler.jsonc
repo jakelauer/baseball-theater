@@ -96,7 +96,11 @@
 				}
 			],
 			"vars": {
-				"BT_USE_LIVE_MLB": "1"
+				"BT_USE_LIVE_MLB": "1",
+				// S176 AC 3: which model writes and checks each AI job, and the escalation model (the owner's
+				// "bump the model up to Fable"). No job is named until S177's quality test sets them, so no AI
+				// call is made and every AI feature shows nothing. Provider keys and AI_ALERT_EMAIL are secrets.
+				"BT_AI_MODELS": "{\"escalation\":\"claude-fable-5-2\",\"jobs\":{}}"
 			}
 		},
 		// Every push to stage that changes code, at stage.baseball.theater, on the Neon `staging` branch through `bt-staging`: a
@@ -132,6 +136,10 @@
 			],
 			"vars": {
 				"BT_USE_LIVE_MLB": "1",
+				// S176 AC 3: which model writes and checks each AI job, and the escalation model (the owner's
+				// "bump the model up to Fable"). No job is named until S177's quality test sets them, so no AI
+				// call is made and every AI feature shows nothing. Provider keys and AI_ALERT_EMAIL are secrets.
+				"BT_AI_MODELS": "{\"escalation\":\"claude-fable-5-2\",\"jobs\":{}}",
 				"BT_APP_ORIGIN": "https://stage.baseball.theater",
 				"BT_MOCK_SIGN_IN": "1",
 				// Staging's backer tier override (S215; owner, 2026-11-24: "This functionality must not be
@@ -183,6 +191,10 @@
 			],
 			"vars": {
 				"BT_USE_LIVE_MLB": "1",
+				// S176 AC 3: which model writes and checks each AI job, and the escalation model (the owner's
+				// "bump the model up to Fable"). No job is named until S177's quality test sets them, so no AI
+				// call is made and every AI feature shows nothing. Provider keys and AI_ALERT_EMAIL are secrets.
+				"BT_AI_MODELS": "{\"escalation\":\"claude-fable-5-2\",\"jobs\":{}}",
 				"BT_APP_ORIGIN": "https://next.baseball.theater",
 				"LOGTO_ENDPOINT": "https://auth.baseball.theater",
 				"LOGTO_APP_ID": "1b1sc2uclfqak0swrahef",

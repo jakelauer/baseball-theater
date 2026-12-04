@@ -97,6 +97,14 @@ export const DATA_CLASSIFICATION = {
 			kind: "none",
 			why: "anonymous daily counts per clip; nothing about who watched (S174): how many times each clip of a game was started and finished, by UTC day and its place in the game's ranked Videos list; no user, session, address, device or browser",
 		},
+		InMemoryAiSpendRepository: {
+			kind: "none",
+			why: "the AI spend meter's test double (S176 AC 5): dollar amounts, budget email flags and warning markers; no user data",
+		},
+		InMemoryAiOutputRepository: {
+			kind: "none",
+			why: "the AI log's test double (S176 AC 8): game data and the owner's own corrections, no fan's data; no user id stored",
+		},
 		InMemoryUserRepository: {
 			kind: "personal",
 			deletedBy: USERS_STORE,
@@ -175,6 +183,14 @@ export const DATA_CLASSIFICATION = {
 		PostgresClipEngagementRepository: {
 			kind: "none",
 			why: "anonymous daily counts per clip; nothing about who watched (S174): how many times each clip of a game was started and finished, by UTC day and its place in the game's ranked Videos list; no user, session, address, device or browser",
+		},
+		PostgresAiSpendRepository: {
+			kind: "none",
+			why: "the AI spend meter (S176 AC 5): dollar amounts per call by UTC month, the owner's budget email flags and once-a-day warning markers; no user data",
+		},
+		PostgresAiOutputRepository: {
+			kind: "none",
+			why: "the AI log (S176 AC 8): fact packs, drafts, check errors, verdicts, costs and the owner's corrections; game data and the owner's own corrections, no fan's data; no user id stored (S176 AC 8)",
 		},
 		PostgresUserRepository: {
 			kind: "personal",
@@ -318,6 +334,34 @@ export const DATA_CLASSIFICATION = {
 			kind: "personal",
 			deletedBy: PATREON_SNAPSHOT_STORE,
 		},
+		ai_spend_months: {
+			kind: "none",
+			why: "the AI spend meter's running total per UTC month (month, used dollars), S176 AC 5; no user data",
+		},
+		ai_spend: {
+			kind: "none",
+			why: "each AI call's reservation (id, month, most cost, actual cost, mode, times), S176 AC 5; no user data",
+		},
+		ai_alerts: {
+			kind: "none",
+			why: "which of the owner's two monthly AI budget emails went out (month, kind, time), S176 AC 5; no address and no user data",
+		},
+		ai_markers: {
+			kind: "none",
+			why: "once-a-day markers for the warning that the owner's alert address is unset (name, day), S176; no address and no user data",
+		},
+		ai_items: {
+			kind: "none",
+			why: "each AI item: its key (job, subject, versions, models), fact pack, verdict, published text, cost and the owner's correction; game data and the owner's own corrections, no fan's data; no user id stored (S176 AC 8)",
+		},
+		ai_rounds: {
+			kind: "none",
+			why: "each round of an AI item's verification loop: the draft, both checks' errors, tokens and cost; game data and the owner's own corrections, no fan's data; no user id stored (S176 AC 8)",
+		},
+		ai_failure_days: {
+			kind: "none",
+			why: "the UTC days whose AI failure report email went out (day, sent_at), S176 AC 6; no address and no user data",
+		},
 		patreon_snapshot: {
 			kind: "none",
 			why: "one row: the Patreon members snapshot read's paging cursor (Patreon's opaque page token), when it completed and how many members it kept (completed_at, member_count), until when a 429 asked BT to wait (not_before), and the status that refused it (refused_status) with a digest of the credentials it refused (refused_fingerprint: 16 hex characters of SHA-256 over the campaign id and token, neither recoverable from it), S298; counts, times and that digest, no member's data",
@@ -363,6 +407,10 @@ export const DATA_CLASSIFICATION = {
 	 * a storage backend, and either sends or keeps personal data or doesn't.
 	 */
 	adapterDirectories: {
+		ai: {
+			kind: "none",
+			why: "the AI providers (Anthropic, OpenAI, Google, Workers AI) and a stub, S176: requests carry BT's own game facts and fixed instructions, never a fan's data, and the adapters keep nothing",
+		},
 		cloudflare: {
 			kind: "none",
 			why: "the Workers runtime's WebSocket pieces for the live hub (S18); sockets carry public game state, no user identity, and nothing is kept",

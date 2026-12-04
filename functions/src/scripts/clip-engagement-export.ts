@@ -11,9 +11,8 @@ import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import { isCalendarDate } from "@bt/domain";
 import type { ClipEngagementRepository } from "@bt/ports";
-import { openPostgres } from "../adapters/postgres/connect.js";
-import { localConnectionString } from "../adapters/postgres/local.js";
 import { PostgresClipEngagementRepository } from "../adapters/postgres/repos.js";
+import { runDatabaseExport } from "./database-export.js";
 
 /** Printed with every argument error. */
 export const CLIP_EXPORT_USAGE = "usage: pnpm clips:engagement-export --from YYYY-MM-DD --to YYYY-MM-DD [--out <file>]";
@@ -82,18 +81,5 @@ export async function runClipEngagementExport(counts: ClipEngagementRepository, 
 
 if (import.meta.main)
 {
-	const { db, close } = await openPostgres(process.env.BT_DATABASE_URL ?? localConnectionString());
-	try
-	{
-		// `pnpm --filter … exec` runs here in functions/, so a relative --out is read from where the command was typed.
-		process.exitCode = await runClipEngagementExport(new PostgresClipEngagementRepository(db), process.argv.slice(2), {
-			cwd: process.env.INIT_CWD ?? process.cwd(),
-			stdout: (text) => process.stdout.write(text),
-			error: (text) => console.error(`[clips:engagement-export] ${text}`),
-		});
-	}
-	finally
-	{
-		await close();
-	}
+	await runDatabaseExport("clips:engagement-export", (db, io) => runClipEngagementExport(new PostgresClipEngagementRepository(db), process.argv.slice(2), io));
 }

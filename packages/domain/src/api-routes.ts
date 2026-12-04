@@ -17,6 +17,7 @@
  * divergence lives in the matching `to<DomainType>Response` mapping function
  * (still a passthrough today), not in a rewrite of the route table.
  */
+import type { AiOutputLogItem } from "./ai.js";
 import type { ClipViewEvent } from "./clip-views.js";
 import type { DigestItem } from "./digest.js";
 import type { SearchHighlight } from "./search.js";
@@ -457,6 +458,26 @@ export interface ReleasesResponse {
 	releases: PublicReleaseNotes[];
 }
 
+/**
+ * The AI log for review (S176 AC 8), admins only: each item whose verdict fell in the asked UTC days, with its fact
+ * pack, every round's draft and errors, its verdict, what was published and the owner's correction. Game data and the
+ * owner's own words only; no fan's data.
+ */
+export interface AiOutputsResponse
+{
+	items: AiOutputLogItem[];
+}
+
+/** The owner's correction of one AI item (S176 AC 8): the text it should have said and a note on why. */
+export interface AiCorrectionRequest
+{
+	text: string;
+	note: string;
+}
+
+/** A correction stored: the item as the log now holds it, the correction beside its output. */
+export type AiCorrectionResponse = AiOutputLogItem;
+
 /** Registry a route's response-type name is checked against — no unenforced string keys. */
 export interface ApiResponseTypes {
 	ScheduleDayResponse: ScheduleDayResponse;
@@ -481,6 +502,8 @@ export interface ApiResponseTypes {
 	PlayerPercentilesResponse: PlayerPercentilesResponse;
 	TierOverrideResponse: TierOverrideResponse;
 	TierOverrideSetResponse: TierOverrideSetResponse;
+	AiOutputsResponse: AiOutputsResponse;
+	AiCorrectionResponse: AiCorrectionResponse;
 	NoContentResponse: NoContentResponse;
 	ApiErrorResponse: ApiErrorResponse;
 }
@@ -516,6 +539,8 @@ export const ApiRoutes = {
 	"GET /api/v1/players/profiles": "PlayerProfilesResponse",
 	"GET /api/v1/players/percentiles": "PlayerPercentilesResponse",
 	"POST /api/v1/clips/:mediaId/views": "NoContentResponse",
+	"GET /api/v1/admin/ai-outputs": "AiOutputsResponse",
+	"PUT /api/v1/admin/ai-outputs/:outputId/correction": "AiCorrectionResponse",
 } as const satisfies Record<string, keyof ApiResponseTypes>;
 
 export type ApiRoute = keyof typeof ApiRoutes;
@@ -538,6 +563,7 @@ export interface ApiRequestTypes {
 	SignInRequest: SignInRequest;
 	TierOverrideRequest: TierOverrideRequest;
 	ClipViewRequest: ClipViewRequest;
+	AiCorrectionRequest: AiCorrectionRequest;
 }
 
 /**
@@ -551,6 +577,7 @@ export const ApiRequestBodies = {
 	"POST /api/v1/sign-in": "SignInRequest",
 	"PUT /api/v1/me/tier-override": "TierOverrideRequest",
 	"POST /api/v1/clips/:mediaId/views": "ClipViewRequest",
+	"PUT /api/v1/admin/ai-outputs/:outputId/correction": "AiCorrectionRequest",
 } as const satisfies Partial<Record<ApiRoute, keyof ApiRequestTypes>>;
 
 export type ApiRouteWithBody = keyof typeof ApiRequestBodies;

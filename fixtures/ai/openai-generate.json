@@ -1,0 +1,59 @@
+{
+	"recordedLive": false,
+	"note": "Not recorded yet: written by hand from the provider's documented response shape, since recording needs the provider's API key, which the owner holds. Record it with BT_USE_LIVE_AI=1 and the key in the shell (never in a file): pnpm --filter @bt/functions exec tsx src/scripts/ai-record-fixtures.ts",
+	"recordedAt": null,
+	"model": "gpt-6-luna",
+	"request": {
+		"instructions": "Answer with the sentence you are given, as JSON: {\"text\": <the sentence>}.",
+		"input": "The Yankees beat the Orioles 5-3.",
+		"errorModel": "bt-no-such-model"
+	},
+	"success": {
+		"status": 200,
+		"body": {
+			"id": "resp_fixture",
+			"object": "response",
+			"status": "completed",
+			"model": "gpt-6-luna",
+			"output": [
+				{
+					"type": "reasoning",
+					"summary": []
+				},
+				{
+					"type": "message",
+					"role": "assistant",
+					"content": [
+						{
+							"type": "output_text",
+							"text": "{\"text\": \"The Yankees beat the Orioles 5-3.\"}",
+							"annotations": []
+						}
+					]
+				}
+			],
+			"usage": {
+				"input_tokens": 61,
+				"input_tokens_details": {
+					"cached_tokens": 0
+				},
+				"output_tokens": 34,
+				"output_tokens_details": {
+					"reasoning_tokens": 16
+				},
+				"total_tokens": 95
+			}
+		}
+	},
+	"error": {
+		"status": 400,
+		"body": {
+			"error": {
+				"message": "The requested model 'bt-no-such-model' does not exist.",
+				"type": "invalid_request_error",
+				"param": "model",
+				"code": "model_not_found"
+			}
+		}
+	}
+}

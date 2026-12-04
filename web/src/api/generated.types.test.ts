@@ -1,7 +1,7 @@
 import type {
 	ApiRequestFor, ApiRoute, ApiRouteWithBody, GameSnapshotResponse, MeDeleteResponse, ProbablePitcher,
 	MeDownloadFileResponse, MeDownloadResponse, MeResponse, ScheduleDayResponse, ScheduleMonthResponse, ScheduleMonthVersionsResponse, SettingsResponse,
-	TierOverrideResponse, TierOverrideSetResponse, VenueFieldSvgResponse,
+	AiCorrectionResponse, AiOutputsResponse, TierOverrideResponse, TierOverrideSetResponse, VenueFieldSvgResponse,
 	DayDigestResponse, GamePitchTypesResponse, StandingsResponse,
 	PlayerPercentilesResponse,
 	PlayerProfilesResponse, ReleasesResponse, ScoreboardDefaultDateResponse, SearchHighlightsResponse, SignInConfigResponse, SignInResponse, StandingsPhaseAnswer, StandingsPhases,
@@ -72,6 +72,8 @@ const fidelity = {
 	"GET /api/v1/players/percentiles": true as MutuallyAssignable<Json200<"/api/v1/players/percentiles">, PlayerPercentilesResponse>,
 	"GET /api/v1/games/:gamePk/pitch-types": true as MutuallyAssignable<Json200<"/api/v1/games/{gamePk}/pitch-types">, GamePitchTypesResponse>,
 	"POST /api/v1/clips/:mediaId/views": true as NoContent<"/api/v1/clips/{mediaId}/views", "post">,
+	"GET /api/v1/admin/ai-outputs": true as MutuallyAssignable<Json200<"/api/v1/admin/ai-outputs">, AiOutputsResponse>,
+	"PUT /api/v1/admin/ai-outputs/:outputId/correction": true as MutuallyAssignable<Json200<"/api/v1/admin/ai-outputs/{outputId}/correction", "put">, AiCorrectionResponse>,
 } satisfies Record<ApiRoute, true>;
 
 /** Every route that takes a body, paired with its generated request type the same way. */
@@ -81,6 +83,8 @@ const requestFidelity = {
 	"POST /api/v1/sign-in": true as MutuallyAssignable<JsonBody<"/api/v1/sign-in", "post">, ApiRequestFor<"POST /api/v1/sign-in">>,
 	"PUT /api/v1/me/tier-override": true as MutuallyAssignable<JsonBody<"/api/v1/me/tier-override", "put">, ApiRequestFor<"PUT /api/v1/me/tier-override">>,
 	"POST /api/v1/clips/:mediaId/views": true as MutuallyAssignable<JsonBody<"/api/v1/clips/{mediaId}/views", "post">, ApiRequestFor<"POST /api/v1/clips/:mediaId/views">>,
+	"PUT /api/v1/admin/ai-outputs/:outputId/correction": true as MutuallyAssignable<JsonBody<"/api/v1/admin/ai-outputs/{outputId}/correction", "put">,
+		ApiRequestFor<"PUT /api/v1/admin/ai-outputs/:outputId/correction">>,
 } satisfies Record<ApiRouteWithBody, true>;
 
 /** The other side of exhaustiveness: every path the spec publishes is one the table knows. */
@@ -95,7 +99,8 @@ const componentFidelity = {
 	ProbablePitcher: true as MutuallyAssignable<components["schemas"]["ProbablePitcher"], ProbablePitcher>,
 } satisfies Record<string, true>;
 
-type SpecPathsCovered = MutuallyAssignable<keyof paths, "/api/v1/games/{gamePk}" | "/api/v1/games/{gamePk}/pitch-types" | "/api/v1/schedule" | "/api/v1/schedule/month/{month}" | "/api/v1/schedule/month-versions/{year}" | "/api/v1/digest" | "/api/v1/search/highlights" | "/api/v1/standings" | "/api/v1/scoreboard/default-date" | "/api/v1/me" | "/api/v1/me/download" | "/api/v1/me/download/{downloadId}" | "/api/v1/me/delete" | "/api/v1/me/settings" | "/api/v1/me/tier-override" | "/api/v1/sign-in" | "/api/v1/releases" | "/api/v1/players/profiles" | "/api/v1/players/percentiles" | "/api/v1/venues/{venueId}/field.svg" | "/api/v1/clips/{mediaId}/views">;
+type SpecPathsCovered = MutuallyAssignable<keyof paths, "/api/v1/games/{gamePk}" | "/api/v1/games/{gamePk}/pitch-types" | "/api/v1/schedule" | "/api/v1/schedule/month/{month}" | "/api/v1/schedule/month-versions/{year}" | "/api/v1/digest" | "/api/v1/search/highlights" | "/api/v1/standings" | "/api/v1/scoreboard/default-date" | "/api/v1/me" | "/api/v1/me/download" | "/api/v1/me/download/{downloadId}" | "/api/v1/me/delete" | "/api/v1/me/settings" | "/api/v1/me/tier-override" | "/api/v1/sign-in" | "/api/v1/releases" | "/api/v1/players/profiles" | "/api/v1/players/percentiles" | "/api/v1/venues/{venueId}/field.svg" | "/api/v1/clips/{mediaId}/views"
+	| "/api/v1/admin/ai-outputs" | "/api/v1/admin/ai-outputs/{outputId}/correction">;
 const specPathsCovered: SpecPathsCovered = true;
 
 /**
@@ -112,8 +117,9 @@ describe("generated response types — spec fidelity", () =>
 {
 	it("pairs every S26 route with its generated type (checked by tsc)", () =>
 	{
-		expect(Object.keys(fidelity).sort()).toEqual(["GET /api/v1/digest", "GET /api/v1/games/:gamePk", "GET /api/v1/games/:gamePk/pitch-types", "GET /api/v1/me", "GET /api/v1/me/download", "GET /api/v1/me/download/:downloadId", "GET /api/v1/me/settings", "GET /api/v1/me/tier-override", "GET /api/v1/players/percentiles", "GET /api/v1/players/profiles", "GET /api/v1/releases", "GET /api/v1/schedule", "GET /api/v1/schedule/month-versions/:year", "GET /api/v1/schedule/month/:month", "GET /api/v1/scoreboard/default-date", "GET /api/v1/search/highlights", "GET /api/v1/sign-in", "GET /api/v1/standings", "GET /api/v1/venues/:venueId/field.svg", "POST /api/v1/clips/:mediaId/views", "POST /api/v1/me/delete", "POST /api/v1/me/download", "POST /api/v1/sign-in", "PUT /api/v1/me/settings", "PUT /api/v1/me/tier-override"]);
-		expect(Object.keys(requestFidelity)).toEqual(["POST /api/v1/me/delete", "PUT /api/v1/me/settings", "POST /api/v1/sign-in", "PUT /api/v1/me/tier-override", "POST /api/v1/clips/:mediaId/views"]);
+		expect(Object.keys(fidelity).sort()).toEqual(["GET /api/v1/admin/ai-outputs", "GET /api/v1/digest", "GET /api/v1/games/:gamePk", "GET /api/v1/games/:gamePk/pitch-types", "GET /api/v1/me", "GET /api/v1/me/download", "GET /api/v1/me/download/:downloadId", "GET /api/v1/me/settings", "GET /api/v1/me/tier-override", "GET /api/v1/players/percentiles", "GET /api/v1/players/profiles", "GET /api/v1/releases", "GET /api/v1/schedule", "GET /api/v1/schedule/month-versions/:year", "GET /api/v1/schedule/month/:month", "GET /api/v1/scoreboard/default-date", "GET /api/v1/search/highlights", "GET /api/v1/sign-in", "GET /api/v1/standings", "GET /api/v1/venues/:venueId/field.svg", "POST /api/v1/clips/:mediaId/views", "POST /api/v1/me/delete", "POST /api/v1/me/download", "POST /api/v1/sign-in", "PUT /api/v1/admin/ai-outputs/:outputId/correction", "PUT /api/v1/me/settings", "PUT /api/v1/me/tier-override"]);
+		expect(Object.keys(requestFidelity)).toEqual(["POST /api/v1/me/delete", "PUT /api/v1/me/settings", "POST /api/v1/sign-in", "PUT /api/v1/me/tier-override", "POST /api/v1/clips/:mediaId/views",
+			"PUT /api/v1/admin/ai-outputs/:outputId/correction"]);
 		expect([specPathsCovered, wrongPairing, wrongNoContent]).toEqual([true, true, true]);
 		expect(Object.keys(componentFidelity)).toEqual(["StandingsPhases", "StandingsPhaseAnswer", "ProbablePitcher"]);
 	});

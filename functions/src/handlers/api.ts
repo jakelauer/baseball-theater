@@ -13,6 +13,8 @@ import {
 	toGameSnapshotResponse, toMeResponse, toScheduleDayResponse,
 } from "@bt/domain";
 import type { AccountDataDeps } from "../services/account-deletion.js";
+import type { AiAdminDeps } from "./ai-admin.js";
+import { correctAiOutput, listAiOutputs } from "./ai-admin.js";
 import { deleteAccount } from "../services/account-deletion.js";
 import type { AuthDeps } from "../services/accounts.js";
 import {
@@ -73,6 +75,8 @@ export type ApiContext = {
 	 * and answers 404 as for a clip BT doesn't have.
 	 */
 	clipEngagement?: ClipEngagementRepository;
+	/** The AI log the admin routes read and correct (S176 AC 8); absent, the list is empty and every id unknown. */
+	ai?: AiAdminDeps;
 };
 
 const CORS_HEADERS = {
@@ -986,6 +990,25 @@ export const API_ROUTER: readonly RouteEntry[] = [
 			}) : sendError(404, {
 				error: "sign_in_unavailable",
 			});
+		},
+	},
+	{
+		route: "GET /api/v1/admin/ai-outputs",
+		handle: async (url, _params, ctx, request) =>
+		{
+			const answer = await listAiOutputs(url, request, ctx.auth, ctx.ai);
+			return noStore(answer.status === 200 ? sendJson(200, "GET /api/v1/admin/ai-outputs", {
+				items: answer.body,
+			}) : sendError(answer.status, answer.body));
+		},
+	},
+	{
+		route: "PUT /api/v1/admin/ai-outputs/:outputId/correction",
+		handle: async (_url, params, ctx, request) =>
+		{
+			const answer = await correctAiOutput(params.outputId ?? "", request, ctx.auth, ctx.ai);
+			return noStore(answer.status === 200 ? sendJson(200, "PUT /api/v1/admin/ai-outputs/:outputId/correction", answer.body)
+				: sendError(answer.status, answer.body));
 		},
 	},
 	{

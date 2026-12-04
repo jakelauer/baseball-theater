@@ -11,13 +11,14 @@
  * this file by `drizzle-kit` (`drizzle.config.ts`) and committed under `migrations/`.
  */
 import type {
-	AccountSettings, ClipViewEvent, ExtrasRepairState, GameProjection, GameSnapshot, GameState, PatreonSnapshotTier, PatronTier, ScoreboardWinProbability,
+	AccountSettings, AiCallMode, AiFactPack, AiRoundKind, AiUsage, AiVerdict,
+	ClipViewEvent, ExtrasRepairState, GameProjection, GameSnapshot, GameState, PatreonSnapshotTier, PatronTier, ScoreboardWinProbability,
 	StoredScheduleDay,
 } from "@bt/domain";
 import type { ReplayArtifact } from "@bt/ports";
 import { sql } from "drizzle-orm";
 import {
-	bigint, boolean, check, doublePrecision, index, integer, jsonb, pgSequence, pgTable, primaryKey, serial, text,
+	bigint, boolean, check, doublePrecision, index, integer, jsonb, pgSequence, pgTable, primaryKey, serial, text, uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 /**
@@ -579,3 +580,111 @@ export const patreonSnapshot = pgTable("patreon_snapshot", {
 	refusedStatus: integer("refused_status"),
 	refusedFingerprint: text("refused_fingerprint"),
 }, (t) => [check("patreon_snapshot_one_row", sql`${t.id} = 1`)]);
+
+/**
+ * The AI spend meter's running total per UTC month (S176 AC 5): `used` is spent plus reserved, raised by one conditional
+ * `UPDATE … WHERE used + amount <= cap`, so the row lock makes two reservations racing for the last dollars take turns
+ * and one is refused. Settling a call moves it by the difference; releasing one takes its amount back.
+ */
+export const aiSpendMonths = pgTable("ai_spend_months", {
+	month: text("month").primaryKey(),
+	used: doublePrecision("used").notNull(),
+}, (t) => [
+	check("ai_spend_months_month_format", sql`${t.month} ~ '^[0-9]{4}-[0-9]{2}$'`),
+]);
+
+/**
+ * Each reservation the meter made (S176 AC 5): its most cost (`amount`), and once settled what the call cost
+ * (`actual`). An immediate reservation unsettled for 15 minutes counts as spent; a batch one (S178) stays reserved.
+ */
+export const aiSpend = pgTable("ai_spend", {
+	id: text("id").primaryKey(),
+	month: text("month").notNull(),
+	amount: doublePrecision("amount").notNull(),
+	actual: doublePrecision("actual"),
+	mode: text("mode").$type<AiCallMode>().notNull(),
+	reservedAt: text("reserved_at").notNull(),
+	settledAt: text("settled_at"),
+}, (t) => [
+	index("ai_spend_month").on(t.month),
+	check("ai_spend_mode", sql`${t.mode} IN ('immediate', 'batch')`),
+]);
+
+/** The owner's budget emails sent (S176 AC 5): one `alert` (80%) and one `stopped` a month at most. */
+export const aiAlerts = pgTable("ai_alerts", {
+	month: text("month").notNull(),
+	kind: text("kind").notNull(),
+	sentAt: text("sent_at").notNull(),
+}, (t) => [
+	primaryKey({
+		columns: [t.month, t.kind],
+	}),
+	check("ai_alerts_kind", sql`${t.kind} IN ('alert', 'stopped')`),
+]);
+
+/** Once-a-day markers (S176 AC 5, AC 6): a warning that `AI_ALERT_EMAIL` is unset is logged once a UTC day. */
+export const aiMarkers = pgTable("ai_markers", {
+	name: text("name").notNull(),
+	day: text("day").notNull(),
+}, (t) => [
+	primaryKey({
+		columns: [t.name, t.day],
+	}),
+]);
+
+/**
+ * Every AI item (S176 AC 7, AC 8), one per key (`key`, unique): the key's parts, the fact pack and its hash, the verdict
+ * and when it was reached (a failure's UTC day comes from it), the transport attempts, what was published, the total
+ * cost and the owner's correction. Game data and the owner's words only: no user id.
+ */
+export const aiItems = pgTable("ai_items", {
+	id: text("id").primaryKey(),
+	key: text("key").notNull(),
+	job: text("job").notNull(),
+	subject: text("subject").notNull(),
+	sourceVersion: text("source_version").notNull(),
+	promptVersion: text("prompt_version").notNull(),
+	writerModel: text("writer_model").notNull(),
+	checkerModel: text("checker_model").notNull(),
+	facts: jsonb("facts").$type<AiFactPack>().notNull(),
+	factsHash: text("facts_hash").notNull(),
+	verdict: text("verdict").$type<AiVerdict>().notNull(),
+	verdictAt: text("verdict_at").notNull(),
+	attempts: integer("attempts").notNull(),
+	published: text("published"),
+	costUsd: doublePrecision("cost_usd").notNull(),
+	correctionText: text("correction_text"),
+	correctionNote: text("correction_note"),
+	correctedAt: text("corrected_at"),
+}, (t) => [
+	uniqueIndex("ai_items_key").on(t.key),
+	index("ai_items_verdict_at").on(t.verdictAt),
+	check("ai_items_verdict", sql`${t.verdict} IN ('verified', 'failed', 'budget_stopped', 'retryable')`),
+]);
+
+/** Each round of an item's verification loop (S176 AC 8): the draft, both checks' errors, tokens and cost. */
+export const aiRounds = pgTable("ai_rounds", {
+	itemId: text("item_id").notNull().references(() => aiItems.id, {
+		onDelete: "cascade",
+	}),
+	seq: integer("seq").notNull(),
+	kind: text("kind").$type<AiRoundKind>().notNull(),
+	model: text("model").notNull(),
+	draft: text("draft"),
+	ruleErrors: jsonb("rule_errors").$type<string[]>().notNull(),
+	agentErrors: jsonb("agent_errors").$type<string[]>().notNull(),
+	usage: jsonb("usage").$type<AiUsage>().notNull(),
+	costUsd: doublePrecision("cost_usd").notNull(),
+	at: text("at").notNull(),
+	failure: text("failure"),
+}, (t) => [
+	primaryKey({
+		columns: [t.itemId, t.seq],
+	}),
+]);
+
+/** The UTC days whose failure report email went out (S176 AC 6), set only after the send succeeds. */
+export const aiFailureDays = pgTable("ai_failure_days", {
+	day: text("day").primaryKey(),
+	sentAt: text("sent_at").notNull(),
+});

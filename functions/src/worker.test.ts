@@ -17,6 +17,7 @@ import * as gameRecheck from "./services/game-recheck.js";
 import * as pitchTypeResultsModule from "./services/pitch-type-results.js";
 import * as playerFactsModule from "./services/player-facts.js";
 import * as patreonSnapshotModule from "./services/patreon-snapshot.js";
+import * as aiReportsModule from "./services/ai-reports.js";
 import * as playerPercentilesModule from "./services/player-percentiles.js";
 import * as scheduleRefresh from "./services/schedule-refresh.js";
 import { useNodeDatabase } from "./test/node-database.js";
@@ -24,7 +25,7 @@ import { handleApiRequest } from "./handlers/api.js";
 import worker from "./worker.js";
 import * as workerAppModule from "./worker-app.js";
 import {
-	createMlbClient, createWorkerApp, tickAllowed, workerApp,
+	aiClientFor, createMlbClient, createWorkerApp, tickAllowed, workerApp,
 } from "./worker-app.js";
 
 describe("the Worker composition (S45)", () =>
@@ -193,7 +194,7 @@ describe("the Worker entry (S45)", () =>
 		// The third is S212's re-check, which has no due game here, the fourth its owed-purge retry, which has none, and
 		// the sixth S233's player-facts step, with nothing due, the seventh S230's pitch-type-results step, idle, and the
 		// eighth S237's ranking step, idle, and the ninth S298's Patreon snapshot, with no token.
-		expect(settled.map((s) => s.status).sort()).toEqual(["fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "rejected"]);
+		expect(settled.map((s) => s.status).sort()).toEqual(["fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "rejected"]);
 		expect(ensured).toEqual(["game-ingest:1", "game-ingest:2"]);
 		refresh.mockRestore();
 		ingest.mockRestore();
@@ -211,7 +212,7 @@ describe("the Worker entry (S45)", () =>
 		// The third is S212's re-check, which has no due game here, the fourth its owed-purge retry, which has none, and
 		// the sixth S233's player-facts step, with nothing due, the seventh S230's pitch-type-results step, idle, and the
 		// eighth S237's ranking step, idle, and the ninth S298's Patreon snapshot, with no token.
-		expect(settled.map((s) => s.status).sort()).toEqual(["fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "rejected"]);
+		expect(settled.map((s) => s.status).sort()).toEqual(["fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "rejected"]);
 		expect(refresh).toHaveBeenCalledTimes(1);
 		const month = await refresh.mock.results[0]!.value as string | null;
 		expect(month).toMatch(/^\d{4}-\d{2}$/);
@@ -253,7 +254,7 @@ describe("the Worker entry (S45)", () =>
 			GAME_INGEST: namespaceRecording([]),
 		}, ctx);
 		const settled = await Promise.allSettled(waits);
-		expect(settled.map((s) => s.status)).toEqual(["fulfilled", "fulfilled", "rejected", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled"]);
+		expect(settled.map((s) => s.status)).toEqual(["fulfilled", "fulfilled", "rejected", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled"]);
 		expect(recheck).toHaveBeenCalledTimes(1);
 		expect(refresh).toHaveBeenCalledTimes(1);
 		expect(ingest).toHaveBeenCalledTimes(1);
@@ -278,7 +279,7 @@ describe("the Worker entry (S45)", () =>
 			GAME_INGEST: namespaceRecording([]),
 		}, ctx);
 		const settled = await Promise.allSettled(waits);
-		expect(settled.map((s) => s.status)).toEqual(["fulfilled", "fulfilled", "fulfilled", "rejected", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled"]);
+		expect(settled.map((s) => s.status)).toEqual(["fulfilled", "fulfilled", "fulfilled", "rejected", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled"]);
 		expect([retry, recheck, refresh, ingest].map((spy) => spy.mock.calls.length)).toEqual([1, 1, 1, 1]);
 		await worker.scheduled(undefined, {
 			BT_LOCAL: "1",
@@ -299,7 +300,7 @@ describe("the Worker entry (S45)", () =>
 			GAME_INGEST: namespaceRecording([]),
 		}, ctx);
 		const settled = await Promise.allSettled(waits);
-		expect(settled.map((s) => s.status)).toEqual(["fulfilled", "fulfilled", "fulfilled", "fulfilled", "rejected", "fulfilled", "fulfilled", "fulfilled", "fulfilled"]);
+		expect(settled.map((s) => s.status)).toEqual(["fulfilled", "fulfilled", "fulfilled", "fulfilled", "rejected", "fulfilled", "fulfilled", "fulfilled", "fulfilled", "fulfilled"]);
 		expect([repair, retry, recheck, refresh, ingest].map((spy) => spy.mock.calls.length)).toEqual([1, 1, 1, 1, 1]);
 		for (const spy of [repair, retry, recheck, refresh, ingest]) spy.mockRestore();
 	});
@@ -465,6 +466,101 @@ describe("the Worker entry (S45)", () =>
 			log.mockRestore();
 			for (const spy of [step, ...others]) spy.mockRestore();
 		}
+	});
+
+	it("S176 AC 6: the AI failure report runs each tick in its own waitUntil, logged as the ai-failure-reports cron job; with nothing failed it sends nothing", async () =>
+	{
+		const app = createWorkerApp({}, await useNodeDatabase());
+		const spies = [
+			vi.spyOn(workerAppModule, "workerApp").mockReturnValue(app),
+			vi.spyOn(scheduleRefresh, "refreshDueScheduleMonth").mockResolvedValue(null),
+			vi.spyOn(gameRecheck, "recheckDueGame").mockResolvedValue(null),
+			vi.spyOn(edgePurge, "retryOwedEdgePurges").mockResolvedValue(0),
+		];
+		const step = vi.spyOn(aiReportsModule, "sendAiFailureReports");
+		const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+		try
+		{
+			const { waits, ctx } = collecting();
+			await worker.scheduled(undefined, {}, ctx);
+			await Promise.allSettled(waits);
+			expect(step).toHaveBeenCalledTimes(1);
+			expect(step.mock.calls[0]![0]).toBe(app.ai);
+			expect(await step.mock.results[0]!.value).toBe(0);
+			const lines = log.mock.calls.map(([line]) => line as Record<string, unknown>).filter((line) => line?.event === "db-round-trips" && line.kind === "cron");
+			expect(lines.filter((line) => line.job === "ai-failure-reports")).toHaveLength(1);
+		}
+		finally
+		{
+			log.mockRestore();
+			for (const spy of [step, ...spies]) spy.mockRestore();
+		}
+	});
+
+	it("S176 AC 2 S176 AC 3: a Worker with no writer model configured and no provider key makes no AI call; keys route to the providers", async () =>
+	{
+		const db = await useNodeDatabase();
+		const app = createWorkerApp({}, db);
+		expect(app.ai.config).toEqual({
+			jobs: {},
+			escalation: null,
+		});
+		expect(app.ai.alertEmail).toBeUndefined();
+		const request = {
+			model: "claude-haiku-5-5",
+			instructions: {
+				text: "x",
+				cacheable: true as const,
+			},
+			input: "y",
+			schema: {
+				type: "object",
+				properties: {
+					text: {
+						type: "string",
+					},
+				},
+			},
+			maxOutputTokens: 10,
+			effort: "low" as const,
+		};
+		await expect(app.ai.client.generate(request)).rejects.toThrow(/no AI provider key/);
+		expect((await aiClientFor({
+			BT_LOCAL: "1",
+		}).generate(request)).output).toEqual({
+			text: "(local stub text)",
+		});
+		expect((await aiClientFor({
+			BT_LOCAL: "1",
+		}).generate({
+			...request,
+			schema: {},
+		})).output).toEqual({
+			errors: [],
+		});
+		const asked: string[] = [];
+		const keyed = createWorkerApp({
+			ANTHROPIC_API_KEY: "not-a-real-key",
+			AI_ALERT_EMAIL: "owner@example.test",
+			BT_AI_MODELS: "{\"escalation\":\"claude-fable-5-2\",\"jobs\":{}}",
+		}, db, {
+			fetch: async (url) =>
+			{
+				asked.push(url);
+				return new Response(JSON.stringify({
+					content: [{
+						type: "text",
+						text: "{\"text\":\"ok\"}",
+					}],
+				}));
+			},
+		});
+		expect(keyed.ai.alertEmail).toBe("owner@example.test");
+		expect(keyed.ai.config.escalation).toBe("claude-fable-5-2");
+		expect((await keyed.ai.client.generate(request)).output).toEqual({
+			text: "ok",
+		});
+		expect(asked).toEqual(["https://api.anthropic.com/v1/messages"]);
 	});
 
 	it("S298 AC 5: the Patreon snapshot runs each tick in its own waitUntil, logged as the patreon-snapshot cron job, and with no token asks Patreon nothing", async () =>

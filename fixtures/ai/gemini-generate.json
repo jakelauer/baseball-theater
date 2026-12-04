@@ -1,0 +1,47 @@
+{
+	"recordedLive": false,
+	"note": "Not recorded yet: written by hand from the provider's documented response shape, since recording needs the provider's API key, which the owner holds. Record it with BT_USE_LIVE_AI=1 and the key in the shell (never in a file): pnpm --filter @bt/functions exec tsx src/scripts/ai-record-fixtures.ts",
+	"recordedAt": null,
+	"model": "gemini-3.5-flash-lite",
+	"request": {
+		"instructions": "Answer with the sentence you are given, as JSON: {\"text\": <the sentence>}.",
+		"input": "The Yankees beat the Orioles 5-3.",
+		"errorModel": "bt-no-such-model"
+	},
+	"success": {
+		"status": 200,
+		"body": {
+			"candidates": [
+				{
+					"content": {
+						"role": "model",
+						"parts": [
+							{
+								"text": "{\"text\": \"The Yankees beat the Orioles 5-3.\"}"
+							}
+						]
+					},
+					"finishReason": "STOP",
+					"index": 0
+				}
+			],
+			"usageMetadata": {
+				"promptTokenCount": 48,
+				"candidatesTokenCount": 18,
+				"thoughtsTokenCount": 12,
+				"totalTokenCount": 78
+			},
+			"modelVersion": "gemini-3.5-flash-lite"
+		}
+	},
+	"error": {
+		"status": 404,
+		"body": {
+			"error": {
+				"code": 404,
+				"message": "models/bt-no-such-model is not found for API version v1beta.",
+				"status": "NOT_FOUND"
+			}
+		}
+	}
+}

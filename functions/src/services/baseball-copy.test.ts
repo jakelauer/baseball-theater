@@ -263,7 +263,8 @@ describe("copyBaseballData (S117)", () =>
 		await forbid(target, PERSONAL_TABLES, ["INSERT", "UPDATE", "DELETE", "TRUNCATE"]);
 		const copies = await copy(source, target);
 		expect(copies.map((entry) => entry.table)).toEqual(["schedule_days", "game_states", "schedule_months", "game_rechecks", "owed_edge_purges", "games", "extras_repair", "game_projections", "replay_artifacts", "player_game_facts", "player_facts_games", "player_facts_sweep", "player_game_pitch_type_facts", "game_pitch_type_totals", "player_pitch_type_results",
-			"player_pitch_type_aggregations", "player_percentiles", "player_percentile_rankings", "player_ids", "player_register_files", "clip_engagement", "venue_fields", "patreon_snapshot"]);
+			"player_pitch_type_aggregations", "player_percentiles", "player_percentile_rankings", "player_ids", "player_register_files", "clip_engagement", "venue_fields",
+			"ai_spend_months", "ai_spend", "ai_alerts", "ai_markers", "ai_items", "ai_rounds", "ai_failure_days", "patreon_snapshot"]);
 		expect(PERSONAL_TABLES.sort()).toEqual(["account_settings", "deletion_log", "entitlements", "identity_links", "patreon_members", "tier_overrides", "users"]);
 		for (const table of COPIED_TABLES) expect(await dump(target, table)).toEqual(await dump(source, table));
 		for (const table of PERSONAL_TABLES) expect(await dump(target, table)).toEqual([]);
@@ -335,6 +336,23 @@ describe("copyBaseballData (S117)", () =>
 		expect(watched.statements.some((text) => /patreon_(members|snapshot)/.test(text))).toBe(false);
 		expect(await dump(target, "patreon_members")).toEqual([]);
 		expect(await dump(target, "patreon_snapshot")).toEqual([]);
+	});
+
+	it("S176: the AI tables are never copied, with a reason that names them", async () =>
+	{
+		const source = await production();
+		const { db: target } = await openDb();
+		const copies = await copy(source, target);
+		for (const table of ["ai_spend_months", "ai_spend", "ai_alerts", "ai_markers", "ai_items", "ai_rounds", "ai_failure_days"])
+		{
+			expect(copies.find((entry) => entry.table === table)).toMatchObject({
+				read: 0,
+				written: 0,
+				skipped: NEVER_COPIED_WHY,
+			});
+			expect(NEVER_COPIED_WHY).toContain(table);
+			expect(COPY_RULES[table]).toBe("neverCopied");
+		}
 	});
 
 	it("S237 AC 7: the percentile ranking tables are never copied, with a reason that names them", async () =>
@@ -420,7 +438,7 @@ describe("copyBaseballData (S117)", () =>
 		await source.execute(sql`RESET ROLE`);
 		// schedule_months (S194), game_rechecks and owed_edge_purges (S212), player_ids and player_register_files (S209), and
 		// venue_fields (S105) and clip_engagement (S174) are never copied, so they are never read.
-		expect(copies.map((entry) => entry.read)).toEqual([2, 0, 0, 0, 0, 3, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+		expect(copies.map((entry) => entry.read)).toEqual([2, 0, 0, 0, 0, 3, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 		for (const table of COPIED_TABLES) expect(await dump(target, table)).toEqual(await dump(source, table));
 	});
 
@@ -431,8 +449,8 @@ describe("copyBaseballData (S117)", () =>
 		await copy(source, target);
 		const before = await Promise.all(baseballTables().map((table) => dump(target, table)));
 		const again = await copy(source, target);
-		expect(again.map((entry) => entry.written)).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
-		expect(again.map((entry) => entry.read)).toEqual([2, 0, 0, 0, 0, 3, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+		expect(again.map((entry) => entry.written)).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+		expect(again.map((entry) => entry.read)).toEqual([2, 0, 0, 0, 0, 3, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 		expect(await Promise.all(baseballTables().map((table) => dump(target, table)))).toEqual(before);
 	});
 

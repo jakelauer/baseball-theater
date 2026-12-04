@@ -474,6 +474,65 @@ export const ROUTE_DESCRIPTIONS: Record<ApiRoute, RouteDescription> = {
 			404: "`not_found`: `mediaId` is not one of the stored highlights of game `gamePk` (or BT holds no such game). Nothing is counted.",
 		},
 	},
+	"GET /api/v1/admin/ai-outputs": {
+		operationId: "listAiOutputs",
+		summary: "Admins only (S176): the AI log for review, each item whose verdict (`verified`, `failed`, `budget_stopped`, `retryable`) was reached on a UTC day from `from` to `to`, oldest first, optionally one job's: its key's parts, its fact pack, every round's draft, the rules checker's and the fact checker's errors, tokens and cost, what was published and the owner's correction. Game data and the owner's own words only. Never cached (`no-store`).",
+		parameters: [
+			{
+				name: "from",
+				in: "query",
+				required: true,
+				description: "The first UTC day, `YYYY-MM-DD`.",
+				schema: {
+					type: "string",
+					pattern: "^\\d{4}-\\d{2}-\\d{2}$",
+				},
+			},
+			{
+				name: "to",
+				in: "query",
+				required: true,
+				description: "The last UTC day, `YYYY-MM-DD`, not before `from`.",
+				schema: {
+					type: "string",
+					pattern: "^\\d{4}-\\d{2}-\\d{2}$",
+				},
+			},
+			{
+				name: "job",
+				in: "query",
+				required: false,
+				description: "Only this job's items: `recap`, `package`, `digest`, `inning-notes` or `explainers`.",
+				schema: {
+					type: "string",
+				},
+			},
+		],
+		errors: {
+			400: "`invalid_query`: `from` or `to` is missing or not a real day, `from` is after `to`, or `job` is not a job.",
+			403: "`forbidden`: the request carries no signed-in session with the `admin` role.",
+		},
+	},
+	"PUT /api/v1/admin/ai-outputs/:outputId/correction": {
+		operationId: "correctAiOutput",
+		summary: "Admins only (S176): stores the owner's corrected text and a note beside one AI item, for review and a future evaluation or fine-tune (`pnpm ai:export-training`). A second correction replaces the first. Answers the item as the log now holds it. Never cached (`no-store`).",
+		parameters: [
+			{
+				name: "outputId",
+				in: "path",
+				required: true,
+				description: "The item's id, as the list answers it (`id`).",
+				schema: {
+					type: "string",
+				},
+			},
+		],
+		errors: {
+			400: "`invalid_body`: the body is not JSON with a string `text` and a string `note`.",
+			403: "`forbidden`: the request carries no signed-in session with the `admin` role.",
+			404: "`not_found`: no AI item has this id.",
+		},
+	},
 };
 
 const ROUTE_TYPES_SOURCE = fileURLToPath(new URL("../../../packages/domain/src/api-routes.ts", import.meta.url));

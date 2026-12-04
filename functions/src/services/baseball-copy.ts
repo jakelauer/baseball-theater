@@ -133,8 +133,8 @@ export function baseballTables(): string[]
  * `neverCopied` (S194, `schedule_months`; S212, `game_rechecks` and `owed_edge_purges`; S209, `player_ids` and
  * `player_register_files`; S260, `extras_repair`; S233, `player_game_facts`, `player_facts_games` and `player_facts_sweep`;
  * S230, `player_game_pitch_type_facts`, `game_pitch_type_totals`, `player_pitch_type_results` and
- * `player_pitch_type_aggregations`; S237, `player_percentiles` and `player_percentile_rankings`; S298, `patreon_snapshot`)
- * reads and writes none of the table's rows.
+ * `player_pitch_type_aggregations`; S237, `player_percentiles` and `player_percentile_rankings`; S298, `patreon_snapshot`;
+ * S176, the AI tables) reads and writes none of the table's rows.
  */
 export type CopyRule = "changedLater" | "stateChangedLater" | "rebuiltFromGames" | "patchCount" | "neverCopied";
 
@@ -159,14 +159,17 @@ export type CopyRule = "changedLater" | "stateChangedLater" | "rebuiltFromGames"
  * are the percentile rankings the target's own cron ranks from those facts, with the ranking's state rows.
  * `patreon_snapshot` (S298) is how far the target's own Patreon members snapshot read has gone: production's cursor and
  * completion record describe members the target never read (the members themselves, `patreon_members`, are personal,
- * so the copy never lists them).
+ * so the copy never lists them). The AI tables (S176: `ai_spend_months`, `ai_spend`, `ai_alerts`, `ai_markers`,
+ * `ai_items`, `ai_rounds`, `ai_failure_days`) are the target's own AI spend, budget emails and AI log: production's
+ * spend would count against the target's own cap, and production's log and corrections are production's.
  */
 export const NEVER_COPIED_WHY = "never copied: it records the target's own cron work (refresh and re-check records, owed edge purges, its extras repair walk, "
 	+ "its copy of the player register and its sync state, the player facts it extracts from its games (player_game_facts, player_facts_games, "
 	+ "player_facts_sweep), the results by pitch type it extracts and totals from them (player_game_pitch_type_facts, game_pitch_type_totals, "
 	+ "player_pitch_type_results, player_pitch_type_aggregations), the percentile rankings it ranks from them (player_percentiles, "
 	+ "player_percentile_rankings), the field drawings its ingest asked for, the clip counts its own visitors made, "
-	+ "its Patreon members snapshot read's progress (patreon_snapshot)), "
+	+ "its Patreon members snapshot read's progress (patreon_snapshot), its own AI spend, budget emails and AI log (ai_spend_months, ai_spend, "
+	+ "ai_alerts, ai_markers, ai_items, ai_rounds, ai_failure_days)), "
 	+ "never production's";
 
 /** Each `none` table's {@link CopyRule} (see the module comment for why each is compared the way it is). */
@@ -208,6 +211,14 @@ export const COPY_RULES: Readonly<Record<string, CopyRule>> = {
 	// S298: the target's own Patreon members snapshot read's cursor and completion record. `patreon_members` is personal,
 	// so `baseballTables()` leaves it out and it has no rule here.
 	patreon_snapshot: "neverCopied",
+	// S176: the target's own AI spend meter (its cap counts only its own calls), budget email flags and AI log.
+	ai_spend_months: "neverCopied",
+	ai_spend: "neverCopied",
+	ai_alerts: "neverCopied",
+	ai_markers: "neverCopied",
+	ai_items: "neverCopied",
+	ai_rounds: "neverCopied",
+	ai_failure_days: "neverCopied",
 };
 
 /**

@@ -664,7 +664,8 @@ describe("the cron's round-trip lines (S220)", () =>
 			const lines = log.mock.calls.map(([line]) => line as Record<string, unknown>).filter((line) => line?.event === "db-round-trips" && line.kind === "cron");
 			// S260 AC 4: the extras repair pass's job logs its own line too, S233 AC 5's player-facts step its own, S298 AC 5's Patreon snapshot its own, S230 AC 4's
 			// pitch-type-results step its own, and S237 AC 3's ranking step its own.
-			expect(lines.map((line) => line.job).sort()).toEqual(["edge-purge-retry", "extras-repair", "game-recheck", "ingest-start", "month-refresh", "patreon-snapshot",
+			// S176 AC 6: the AI failure report's job too.
+			expect(lines.map((line) => line.job).sort()).toEqual(["ai-failure-reports", "edge-purge-retry", "extras-repair", "game-recheck", "ingest-start", "month-refresh", "patreon-snapshot",
 				"pitch-type-results", "player-facts", "player-percentiles"]);
 			for (const line of lines)
 			{

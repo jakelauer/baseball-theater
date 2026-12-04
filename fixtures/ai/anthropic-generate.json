@@ -1,0 +1,44 @@
+{
+	"recordedLive": false,
+	"note": "Not recorded yet: written by hand from the provider's documented response shape, since recording needs the provider's API key, which the owner holds. Record it with BT_USE_LIVE_AI=1 and the key in the shell (never in a file): pnpm --filter @bt/functions exec tsx src/scripts/ai-record-fixtures.ts",
+	"recordedAt": null,
+	"model": "claude-haiku-5-5",
+	"request": {
+		"instructions": "Answer with the sentence you are given, as JSON: {\"text\": <the sentence>}.",
+		"input": "The Yankees beat the Orioles 5-3.",
+		"errorModel": "bt-no-such-model"
+	},
+	"success": {
+		"status": 200,
+		"body": {
+			"id": "msg_fixture",
+			"type": "message",
+			"role": "assistant",
+			"model": "claude-haiku-5-5",
+			"content": [
+				{
+					"type": "text",
+					"text": "{\"text\": \"The Yankees beat the Orioles 5-3.\"}"
+				}
+			],
+			"stop_reason": "end_turn",
+			"stop_details": null,
+			"usage": {
+				"input_tokens": 52,
+				"cache_read_input_tokens": 0,
+				"cache_creation_input_tokens": 0,
+				"output_tokens": 18
+			}
+		}
+	},
+	"error": {
+		"status": 404,
+		"body": {
+			"type": "error",
+			"error": {
+				"type": "not_found_error",
+				"message": "model: bt-no-such-model"
+			}
+		}
+	}
+}

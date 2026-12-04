@@ -53,6 +53,186 @@
 				],
 				"type": "object"
 			},
+			"AiCorrection": {
+				"additionalProperties": false,
+				"description": "The owner's correction of an item (S176 AC 8): the text it should have said and why.",
+				"properties": {
+					"at": { "type": "string" },
+					"note": { "type": "string" },
+					"text": { "type": "string" }
+				},
+				"required": ["text", "note", "at"],
+				"type": "object"
+			},
+			"AiCorrectionRequest": {
+				"additionalProperties": false,
+				"description": "The owner's correction of one AI item (S176 AC 8): the text it should have said and a note on why.",
+				"properties": { "note": { "type": "string" }, "text": { "type": "string" } },
+				"required": ["text", "note"],
+				"type": "object"
+			},
+			"AiCorrectionResponse": {
+				"$ref": "#/components/schemas/AiOutputLogItem",
+				"description": "A correction stored: the item as the log now holds it, the correction beside its output."
+			},
+			"AiFactPack": {
+				"additionalProperties": {},
+				"description": "The JSON fact pack BT computes for one item (S176 AC 6.1), the writer's only source. The named fields are what the rules checker reads; a job adds whatever else its writer needs, and every number anywhere in the pack counts as one the facts hold.",
+				"properties": {
+					"counts": {
+						"description": "Every ball-strike count that happened, `\"<balls>-<strikes>\"`.",
+						"items": { "type": "string" },
+						"type": "array"
+					},
+					"innings": {
+						"description": "The innings the facts reach.",
+						"items": { "type": "number" },
+						"type": "array"
+					},
+					"names": {
+						"description": "Other proper names a draft may use: the ballpark, an award, a manager.",
+						"items": { "type": "string" },
+						"type": "array"
+					},
+					"players": { "items": { "$ref": "#/components/schemas/AiFactPlayer" }, "type": "array" },
+					"scores": {
+						"description": "Every score the game passed through, `\"<a>-<b>\"` (either order is accepted).",
+						"items": { "type": "string" },
+						"type": "array"
+					},
+					"stats": { "items": { "$ref": "#/components/schemas/AiFactStat" }, "type": "array" },
+					"teams": { "items": { "$ref": "#/components/schemas/AiFactTeam" }, "type": "array" }
+				},
+				"required": ["teams", "players"],
+				"type": "object"
+			},
+			"AiFactPlayer": {
+				"additionalProperties": false,
+				"description": "A player in the facts.",
+				"properties": {
+					"name": { "description": "Full name (\"Aaron Judge\").", "type": "string" },
+					"team": { "type": "string" }
+				},
+				"required": ["name"],
+				"type": "object"
+			},
+			"AiFactStat": {
+				"additionalProperties": false,
+				"description": "One stat line the facts give a player: `4` `RBI` for `Aaron Judge`.",
+				"properties": {
+					"label": {
+						"description": "The word a draft puts after the number (\"RBI\", \"hits\", \"strikeouts\").",
+						"type": "string"
+					},
+					"player": { "type": "string" },
+					"value": { "type": "number" }
+				},
+				"required": ["player", "label", "value"],
+				"type": "object"
+			},
+			"AiFactTeam": {
+				"additionalProperties": false,
+				"description": "A team as a fact pack names it.",
+				"properties": {
+					"abbreviation": { "type": "string" },
+					"fullName": { "description": "The city and club (\"New York Yankees\").", "type": "string" },
+					"name": { "description": "The club name, as BT shows it (\"Yankees\").", "type": "string" }
+				},
+				"required": ["name"],
+				"type": "object"
+			},
+			"AiJob": { "enum": ["recap", "package", "digest", "inning-notes", "explainers"], "type": "string" },
+			"AiOutputLogItem": {
+				"additionalProperties": false,
+				"description": "One AI item as the log keeps it (S176 AC 8): its key's parts, its fact pack and hash, its verdict and when it was reached, what was published (null unless verified), its total cost, every round and the owner's correction.",
+				"properties": {
+					"attempts": { "type": "number" },
+					"checkerModel": { "type": "string" },
+					"correction": { "anyOf": [{ "$ref": "#/components/schemas/AiCorrection" }, { "type": "null" }] },
+					"costUsd": { "type": "number" },
+					"facts": { "$ref": "#/components/schemas/AiFactPack" },
+					"factsHash": { "type": "string" },
+					"id": { "type": "string" },
+					"job": { "$ref": "#/components/schemas/AiJob" },
+					"promptVersion": { "type": "string" },
+					"published": { "type": ["string", "null"] },
+					"rounds": { "items": { "$ref": "#/components/schemas/AiRoundLog" }, "type": "array" },
+					"sourceVersion": { "type": "string" },
+					"subject": { "type": "string" },
+					"verdict": { "$ref": "#/components/schemas/AiVerdict" },
+					"verdictAt": { "type": "string" },
+					"writerModel": { "type": "string" }
+				},
+				"required": [
+					"id",
+					"job",
+					"subject",
+					"sourceVersion",
+					"promptVersion",
+					"writerModel",
+					"checkerModel",
+					"facts",
+					"factsHash",
+					"verdict",
+					"verdictAt",
+					"attempts",
+					"published",
+					"costUsd",
+					"rounds",
+					"correction"
+				],
+				"type": "object"
+			},
+			"AiOutputsResponse": {
+				"additionalProperties": false,
+				"description": "The AI log for review (S176 AC 8), admins only: each item whose verdict fell in the asked UTC days, with its fact pack, every round's draft and errors, its verdict, what was published and the owner's correction. Game data and the owner's own words only; no fan's data.",
+				"properties": {
+					"items": { "items": { "$ref": "#/components/schemas/AiOutputLogItem" }, "type": "array" }
+				},
+				"required": ["items"],
+				"type": "object"
+			},
+			"AiRoundKind": {
+				"description": "Which call a round was: the first draft, a revision after the checks' errors, or the escalation model's one pass.",
+				"enum": ["draft", "revision", "escalation"],
+				"type": "string"
+			},
+			"AiRoundLog": {
+				"additionalProperties": false,
+				"description": "One round of the verification loop as the log keeps it (S176 AC 8): the draft, each check's errors, and the round's tokens and cost (the writer's call and the checker's together). `failure` names a call that failed instead (a refusal, a schema failure, a transport error, a budget refusal); `draft` is then null.",
+				"properties": {
+					"agentErrors": { "items": { "type": "string" }, "type": "array" },
+					"at": { "type": "string" },
+					"costUsd": { "type": "number" },
+					"draft": { "type": ["string", "null"] },
+					"failure": { "type": "string" },
+					"kind": { "$ref": "#/components/schemas/AiRoundKind" },
+					"model": { "type": "string" },
+					"ruleErrors": { "items": { "type": "string" }, "type": "array" },
+					"seq": { "type": "number" },
+					"usage": { "$ref": "#/components/schemas/AiUsage" }
+				},
+				"required": ["seq", "kind", "model", "draft", "ruleErrors", "agentErrors", "usage", "costUsd", "at"],
+				"type": "object"
+			},
+			"AiUsage": {
+				"additionalProperties": false,
+				"description": "What one call used, as every adapter maps its provider's answer (the port's `AiUsage`). `inputTokens` are the uncached input tokens, `cachedInputTokens` the cached prompt re-read, `cacheWriteTokens` the prompt written to the cache; `outputTokens` the visible output and `thinkingTokens` any reasoning a provider counts apart from it (OpenAI's reasoning tokens, Gemini's thoughts), which every provider bills as output.",
+				"properties": {
+					"cacheWriteTokens": { "type": "number" },
+					"cachedInputTokens": { "type": "number" },
+					"inputTokens": { "type": "number" },
+					"outputTokens": { "type": "number" },
+					"thinkingTokens": { "type": "number" }
+				},
+				"required": ["inputTokens", "cachedInputTokens", "cacheWriteTokens", "outputTokens", "thinkingTokens"],
+				"type": "object"
+			},
+			"AiVerdict": {
+				"description": "Where an item ended: `verified` (published), `failed` (its checks never passed; never tried again), `budget_stopped` (the meter refused a call; tried again once a reservation would fit) or `retryable` (a transport error; tried again up to  {@link  AI_MAX_ATTEMPTS }  times).",
+				"enum": ["verified", "failed", "budget_stopped", "retryable"],
+				"type": "string"
+			},
 			"ApiErrorResponse": {
 				"additionalProperties": false,
 				"description": "The one error-body shape every 4xx path returns.",
@@ -2056,6 +2236,114 @@
 	},
 	"openapi": "3.1.0",
 	"paths": {
+		"/api/v1/admin/ai-outputs": {
+			"get": {
+				"operationId": "listAiOutputs",
+				"parameters": [
+					{
+						"description": "The first UTC day, `YYYY-MM-DD`.",
+						"in": "query",
+						"name": "from",
+						"required": true,
+						"schema": { "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "type": "string" }
+					},
+					{
+						"description": "The last UTC day, `YYYY-MM-DD`, not before `from`.",
+						"in": "query",
+						"name": "to",
+						"required": true,
+						"schema": { "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "type": "string" }
+					},
+					{
+						"description": "Only this job's items: `recap`, `package`, `digest`, `inning-notes` or `explainers`.",
+						"in": "query",
+						"name": "job",
+						"required": false,
+						"schema": { "type": "string" }
+					}
+				],
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/AiOutputsResponse" } }
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorResponse" } }
+						},
+						"description": "`invalid_query`: `from` or `to` is missing or not a real day, `from` is after `to`, or `job` is not a job."
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorResponse" } }
+						},
+						"description": "`forbidden`: the request carries no signed-in session with the `admin` role."
+					},
+					"426": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorResponse" } }
+						},
+						"description": "`version_unsupported`: this API version has been retired (ADR-015); the client should reload to update."
+					}
+				},
+				"summary": "Admins only (S176): the AI log for review, each item whose verdict (`verified`, `failed`, `budget_stopped`, `retryable`) was reached on a UTC day from `from` to `to`, oldest first, optionally one job's: its key's parts, its fact pack, every round's draft, the rules checker's and the fact checker's errors, tokens and cost, what was published and the owner's correction. Game data and the owner's own words only. Never cached (`no-store`)."
+			}
+		},
+		"/api/v1/admin/ai-outputs/{outputId}/correction": {
+			"put": {
+				"operationId": "correctAiOutput",
+				"parameters": [
+					{
+						"description": "The item's id, as the list answers it (`id`).",
+						"in": "path",
+						"name": "outputId",
+						"required": true,
+						"schema": { "type": "string" }
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": { "schema": { "$ref": "#/components/schemas/AiCorrectionRequest" } }
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/AiCorrectionResponse" } }
+						},
+						"description": "OK"
+					},
+					"400": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorResponse" } }
+						},
+						"description": "`invalid_body`: the body is not JSON with a string `text` and a string `note`."
+					},
+					"403": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorResponse" } }
+						},
+						"description": "`forbidden`: the request carries no signed-in session with the `admin` role."
+					},
+					"404": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorResponse" } }
+						},
+						"description": "`not_found`: no AI item has this id."
+					},
+					"426": {
+						"content": {
+							"application/json": { "schema": { "$ref": "#/components/schemas/ApiErrorResponse" } }
+						},
+						"description": "`version_unsupported`: this API version has been retired (ADR-015); the client should reload to update."
+					}
+				},
+				"summary": "Admins only (S176): stores the owner's corrected text and a note beside one AI item, for review and a future evaluation or fine-tune (`pnpm ai:export-training`). A second correction replaces the first. Answers the item as the log now holds it. Never cached (`no-store`)."
+			}
+		},
 		"/api/v1/clips/{mediaId}/views": {
 			"post": {
 				"operationId": "countClipView",

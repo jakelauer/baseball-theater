@@ -1,0 +1,41 @@
+{
+	"recordedLive": false,
+	"note": "Not recorded yet: written by hand from the provider's documented response shape, since recording needs the provider's API key, which the owner holds. Record it with BT_USE_LIVE_AI=1 and the key in the shell (never in a file): pnpm --filter @bt/functions exec tsx src/scripts/ai-record-fixtures.ts",
+	"recordedAt": null,
+	"model": "@cf/google/gemma-4-26b",
+	"request": {
+		"instructions": "Answer with the sentence you are given, as JSON: {\"text\": <the sentence>}.",
+		"input": "The Yankees beat the Orioles 5-3.",
+		"errorModel": "bt-no-such-model"
+	},
+	"success": {
+		"status": 200,
+		"body": {
+			"result": {
+				"response": "{\"text\": \"The Yankees beat the Orioles 5-3.\"}",
+				"usage": {
+					"prompt_tokens": 55,
+					"completion_tokens": 20,
+					"total_tokens": 75
+				}
+			},
+			"success": true,
+			"errors": [],
+			"messages": []
+		}
+	},
+	"error": {
+		"status": 400,
+		"body": {
+			"result": null,
+			"success": false,
+			"errors": [
+				{
+					"code": 5007,
+					"message": "No such model @cf/bt/no-such-model or task"
+				}
+			],
+			"messages": []
+		}
+	}
+}

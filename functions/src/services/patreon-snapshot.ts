@@ -38,7 +38,8 @@ import type { PatreonCampaignMembers, PatreonSnapshotRepository } from "@bt/port
  * (`63d57356`) there are nine other scopes in `functions/src/worker.ts` (`ingest-start`, `month-refresh`,
  * `game-recheck`, `edge-purge-retry`, `extras-repair` with at most 4 MLB requests, `player-facts`,
  * `pitch-type-results`, `player-percentiles` (two statements when idle, a third when a ranking is due) and
- * `player-ids`), and this job is the tenth. Two pages also keep BT far inside Patreon's per-client rate limits.
+ * `player-ids`), and this job is the tenth; S176 added an eleventh, `ai-failure-reports` (one statement when no day is
+ * owed). Two pages also keep BT far inside Patreon's per-client rate limits.
  */
 export const PATREON_SNAPSHOT_PAGES_PER_TICK = 2;
 

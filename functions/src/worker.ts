@@ -14,9 +14,11 @@
  * a tick, a third only when its daily pass or today step is due) and BT's own percentile rankings (S237,
  * `runPlayerPercentiles`: two statements a tick, a third only when a ranking is due), and runs the Patreon members snapshot
  * (S298, `runPatreonSnapshot`: one age-out statement a tick, and only while the creator's token is set and the snapshot
- * isn't complete, at most two pages read). Composition lives in `worker-app.ts`.
+ * isn't complete, at most two pages read), and sends the owner the AI failure report of each completed UTC day not yet sent
+ * (S176, `sendAiFailureReports`: one statement a tick when there is none). Composition lives in `worker-app.ts`.
  */
 import { DeferredWorkQueue, withDeferredWork } from "./adapters/background-work.js";
+import { sendAiFailureReports } from "./services/ai-reports.js";
 import { inDatabaseScope } from "./adapters/postgres/connect.js";
 import { ensureGameIngest } from "./game-ingest-object.js";
 import { handleApiRequest } from "./handlers/api.js";
@@ -67,7 +69,8 @@ export default {
 	 * step (S233, `extractDuePlayerFacts`: one statement when nothing is due), and the pitch-type-results step (S230,
 	 * `runPitchTypeResults`: two statements when nothing is due), and the ranking step (S237, `runPlayerPercentiles`: two
 	 * statements when nothing is due), and the Patreon members snapshot (S298, `runPatreonSnapshot`: one statement when the creator's
-	 * token isn't set, two (the age-out and the progress read) when it is and the read is complete or can't run). Each runs in its own
+	 * token isn't set, two (the age-out and the progress read) when it is and the read is complete or can't run), and the AI failure
+	 * report (S176 AC 6, `sendAiFailureReports`: one statement when no day is owed). Each runs in its own
 	 * `waitUntil` and its own database scope, so one that rejects (and is logged by the runtime)
 	 * doesn't stop the others. A preview's
 	 * `crons: []` (`wrangler.jsonc`) means previews never run either.
@@ -152,6 +155,12 @@ export default {
 		ctx.waitUntil(inDatabaseScope(env.HYPERDRIVE, () => runPatreonSnapshot(app.patreon), undefined, undefined, {
 			kind: "cron",
 			job: "patreon-snapshot",
+		}));
+		// S176 AC 6: the owner's daily AI failure report, in a scope of its own: one read of the days owed, and only for each
+		// such day its items, its email and its flag.
+		ctx.waitUntil(inDatabaseScope(env.HYPERDRIVE, () => sendAiFailureReports(app.ai), undefined, undefined, {
+			kind: "cron",
+			job: "ai-failure-reports",
 		}));
 		// S209 AC 3: one register file's sync, in a scope of its own so its database waits show in their own round-trip line.
 		const {

@@ -64,6 +64,26 @@ export const NOT_MLB: Record<string, { hosts: string;
 		hosts: "Neon's API (console.neon.tech); MLB's only through HttpMlbStatsClient",
 		why: "its global fetch goes to the backfill target check's Neon lookup; MLB is reached through PoliteFetch inside HttpMlbStatsClient, which wraps it",
 	},
+	"adapters/ai/anthropic.ts": {
+		hosts: "api.anthropic.com",
+		why: "an AI provider's API (S176 AC 2), not MLB; the request carries BT's own facts, never a fan's data",
+	},
+	"adapters/ai/openai.ts": {
+		hosts: "api.openai.com",
+		why: "an AI provider's API (S176 AC 2), not MLB; the request carries BT's own facts, never a fan's data",
+	},
+	"adapters/ai/gemini.ts": {
+		hosts: "generativelanguage.googleapis.com",
+		why: "an AI provider's API (S176 AC 2), not MLB; the request carries BT's own facts, never a fan's data",
+	},
+	"adapters/ai/workers-ai.ts": {
+		hosts: "api.cloudflare.com (Workers AI)",
+		why: "an AI provider's API (S176 AC 2), not MLB; the request carries BT's own facts, never a fan's data",
+	},
+	"scripts/ai-record-fixtures.ts": {
+		hosts: "the four AI providers' APIs, through their adapters",
+		why: "records each AI provider's answers once with the owner's key in the shell (S176 AC 2, BT_USE_LIVE_AI=1); never MLB",
+	},
 	"adapters/logto/admin.ts": {
 		hosts: "Logto (the identity provider's token and management API)",
 		why: "BT's own identity tenant, not MLB",

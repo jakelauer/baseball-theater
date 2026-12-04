@@ -3,6 +3,40 @@
 // Regenerate after `pnpm api:spec`; src/api/codegen.test.ts fails while this file is stale.
 
 export interface paths {
+    "/api/v1/admin/ai-outputs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admins only (S176): the AI log for review, each item whose verdict (`verified`, `failed`, `budget_stopped`, `retryable`) was reached on a UTC day from `from` to `to`, oldest first, optionally one job's: its key's parts, its fact pack, every round's draft, the rules checker's and the fact checker's errors, tokens and cost, what was published and the owner's correction. Game data and the owner's own words only. Never cached (`no-store`). */
+        get: operations["listAiOutputs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ai-outputs/{outputId}/correction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Admins only (S176): stores the owner's corrected text and a note beside one AI item, for review and a future evaluation or fine-tune (`pnpm ai:export-training`). A second correction replaces the first. Answers the item as the log now holds it. Never cached (`no-store`). */
+        put: operations["correctAiOutput"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/clips/{mediaId}/views": {
         parameters: {
             query?: never;
@@ -390,6 +424,112 @@ export interface components {
             /** @description Where videos play (S70): a dialog over the page, or a stage in the Videos room. */
             videoPlayer: components["schemas"]["VideoPlayerMode"];
         };
+        /** @description The owner's correction of an item (S176 AC 8): the text it should have said and why. */
+        AiCorrection: {
+            at: string;
+            note: string;
+            text: string;
+        };
+        /** @description The owner's correction of one AI item (S176 AC 8): the text it should have said and a note on why. */
+        AiCorrectionRequest: {
+            note: string;
+            text: string;
+        };
+        /** @description A correction stored: the item as the log now holds it, the correction beside its output. */
+        AiCorrectionResponse: components["schemas"]["AiOutputLogItem"];
+        /** @description The JSON fact pack BT computes for one item (S176 AC 6.1), the writer's only source. The named fields are what the rules checker reads; a job adds whatever else its writer needs, and every number anywhere in the pack counts as one the facts hold. */
+        AiFactPack: {
+            /** @description Every ball-strike count that happened, `"<balls>-<strikes>"`. */
+            counts?: string[];
+            /** @description The innings the facts reach. */
+            innings?: number[];
+            /** @description Other proper names a draft may use: the ballpark, an award, a manager. */
+            names?: string[];
+            players: components["schemas"]["AiFactPlayer"][];
+            /** @description Every score the game passed through, `"<a>-<b>"` (either order is accepted). */
+            scores?: string[];
+            stats?: components["schemas"]["AiFactStat"][];
+            teams: components["schemas"]["AiFactTeam"][];
+        } & {
+            [key: string]: unknown;
+        };
+        /** @description A player in the facts. */
+        AiFactPlayer: {
+            /** @description Full name ("Aaron Judge"). */
+            name: string;
+            team?: string;
+        };
+        /** @description One stat line the facts give a player: `4` `RBI` for `Aaron Judge`. */
+        AiFactStat: {
+            /** @description The word a draft puts after the number ("RBI", "hits", "strikeouts"). */
+            label: string;
+            player: string;
+            value: number;
+        };
+        /** @description A team as a fact pack names it. */
+        AiFactTeam: {
+            abbreviation?: string;
+            /** @description The city and club ("New York Yankees"). */
+            fullName?: string;
+            /** @description The club name, as BT shows it ("Yankees"). */
+            name: string;
+        };
+        /** @enum {string} */
+        AiJob: "recap" | "package" | "digest" | "inning-notes" | "explainers";
+        /** @description One AI item as the log keeps it (S176 AC 8): its key's parts, its fact pack and hash, its verdict and when it was reached, what was published (null unless verified), its total cost, every round and the owner's correction. */
+        AiOutputLogItem: {
+            attempts: number;
+            checkerModel: string;
+            correction: components["schemas"]["AiCorrection"] | null;
+            costUsd: number;
+            facts: components["schemas"]["AiFactPack"];
+            factsHash: string;
+            id: string;
+            job: components["schemas"]["AiJob"];
+            promptVersion: string;
+            published: string | null;
+            rounds: components["schemas"]["AiRoundLog"][];
+            sourceVersion: string;
+            subject: string;
+            verdict: components["schemas"]["AiVerdict"];
+            verdictAt: string;
+            writerModel: string;
+        };
+        /** @description The AI log for review (S176 AC 8), admins only: each item whose verdict fell in the asked UTC days, with its fact pack, every round's draft and errors, its verdict, what was published and the owner's correction. Game data and the owner's own words only; no fan's data. */
+        AiOutputsResponse: {
+            items: components["schemas"]["AiOutputLogItem"][];
+        };
+        /**
+         * @description Which call a round was: the first draft, a revision after the checks' errors, or the escalation model's one pass.
+         * @enum {string}
+         */
+        AiRoundKind: "draft" | "revision" | "escalation";
+        /** @description One round of the verification loop as the log keeps it (S176 AC 8): the draft, each check's errors, and the round's tokens and cost (the writer's call and the checker's together). `failure` names a call that failed instead (a refusal, a schema failure, a transport error, a budget refusal); `draft` is then null. */
+        AiRoundLog: {
+            agentErrors: string[];
+            at: string;
+            costUsd: number;
+            draft: string | null;
+            failure?: string;
+            kind: components["schemas"]["AiRoundKind"];
+            model: string;
+            ruleErrors: string[];
+            seq: number;
+            usage: components["schemas"]["AiUsage"];
+        };
+        /** @description What one call used, as every adapter maps its provider's answer (the port's `AiUsage`). `inputTokens` are the uncached input tokens, `cachedInputTokens` the cached prompt re-read, `cacheWriteTokens` the prompt written to the cache; `outputTokens` the visible output and `thinkingTokens` any reasoning a provider counts apart from it (OpenAI's reasoning tokens, Gemini's thoughts), which every provider bills as output. */
+        AiUsage: {
+            cacheWriteTokens: number;
+            cachedInputTokens: number;
+            inputTokens: number;
+            outputTokens: number;
+            thinkingTokens: number;
+        };
+        /**
+         * @description Where an item ended: `verified` (published), `failed` (its checks never passed; never tried again), `budget_stopped` (the meter refused a call; tried again once a reservation would fit) or `retryable` (a transport error; tried again up to  {@link  AI_MAX_ATTEMPTS }  times).
+         * @enum {string}
+         */
+        AiVerdict: "verified" | "failed" | "budget_stopped" | "retryable";
         /** @description The one error-body shape every 4xx path returns. */
         ApiErrorResponse: {
             error: string;
@@ -1474,6 +1614,123 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    listAiOutputs: {
+        parameters: {
+            query: {
+                /** @description The first UTC day, `YYYY-MM-DD`. */
+                from: string;
+                /** @description The last UTC day, `YYYY-MM-DD`, not before `from`. */
+                to: string;
+                /** @description Only this job's items: `recap`, `package`, `digest`, `inning-notes` or `explainers`. */
+                job?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiOutputsResponse"];
+                };
+            };
+            /** @description `invalid_query`: `from` or `to` is missing or not a real day, `from` is after `to`, or `job` is not a job. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description `forbidden`: the request carries no signed-in session with the `admin` role. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description `version_unsupported`: this API version has been retired (ADR-015); the client should reload to update. */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    correctAiOutput: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The item's id, as the list answers it (`id`). */
+                outputId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiCorrectionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiCorrectionResponse"];
+                };
+            };
+            /** @description `invalid_body`: the body is not JSON with a string `text` and a string `note`. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description `forbidden`: the request carries no signed-in session with the `admin` role. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description `not_found`: no AI item has this id. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description `version_unsupported`: this API version has been retired (ADR-015); the client should reload to update. */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
     countClipView: {
         parameters: {
             query?: never;

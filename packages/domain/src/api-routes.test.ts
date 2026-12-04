@@ -9,7 +9,7 @@ import type { GameSnapshot, ScheduleDay } from "./types.js";
 
 describe("ApiRoutes", () =>
 {
-	it("is a runtime-enumerable table covering the schedule, schedule month, schedule month versions (S194), game, a game's results by pitch type (S230 AC 6), venue field drawing (S105), digest, highlight search, standings, scoreboard default-date, account, tier override (S215), sign-in, releases, player profiles (S209), player percentiles (S237 AC 6) and clip views (S174) routes", () =>
+	it("is a runtime-enumerable table covering the schedule, schedule month, schedule month versions (S194), game, a game's results by pitch type (S230 AC 6), venue field drawing (S105), digest, highlight search, standings, scoreboard default-date, account, tier override (S215), sign-in, releases, player profiles (S209), player percentiles (S237 AC 6), clip views (S174) and the AI log's admin (S176 AC 8) routes", () =>
 	{
 		expect(Object.keys(ApiRoutes)).toEqual([
 			"GET /api/v1/schedule",
@@ -37,9 +37,13 @@ describe("ApiRoutes", () =>
 			"GET /api/v1/players/profiles",
 			"GET /api/v1/players/percentiles",
 			"POST /api/v1/clips/:mediaId/views",
+			"GET /api/v1/admin/ai-outputs",
+			"PUT /api/v1/admin/ai-outputs/:outputId/correction",
 		]);
 		// S174: a clip view answers 204 with no body.
 		expect(ApiRoutes["POST /api/v1/clips/:mediaId/views"]).toBe("NoContentResponse");
+		expect(ApiRoutes["GET /api/v1/admin/ai-outputs"]).toBe("AiOutputsResponse");
+		expect(ApiRequestBodies["PUT /api/v1/admin/ai-outputs/:outputId/correction"]).toBe("AiCorrectionRequest");
 		expect(ApiRoutes["GET /api/v1/players/profiles"]).toBe("PlayerProfilesResponse");
 		expect(ApiRoutes["GET /api/v1/players/percentiles"]).toBe("PlayerPercentilesResponse");
 		expect(ApiRoutes["GET /api/v1/games/:gamePk/pitch-types"]).toBe("GamePitchTypesResponse");
@@ -69,6 +73,7 @@ describe("ApiRoutes", () =>
 			"POST /api/v1/sign-in": "SignInRequest",
 			"PUT /api/v1/me/tier-override": "TierOverrideRequest",
 			"POST /api/v1/clips/:mediaId/views": "ClipViewRequest",
+			"PUT /api/v1/admin/ai-outputs/:outputId/correction": "AiCorrectionRequest",
 		});
 	});
 });

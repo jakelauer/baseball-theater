@@ -47,7 +47,14 @@ import {
 	PostgresExtrasRepairRepository,
 	PostgresVenueFieldRepository,
 } from "./adapters/postgres/repos.js";
+import type { AiSecrets } from "./adapters/ai/index.js";
+import { providerClients, RoutingAiModelClient } from "./adapters/ai/index.js";
+import { AiCallError } from "./adapters/ai/common.js";
+import { StubAiModelClient } from "./adapters/ai/stub.js";
+import { PostgresAiOutputRepository, PostgresAiSpendRepository } from "./adapters/postgres/ai-repos.js";
 import type { GameIngestNamespace } from "./game-ingest-object.js";
+import { readAiConfig } from "./services/ai-config.js";
+import type { AiWriteDeps } from "./services/ai-write.js";
 import type { ApiContext } from "./handlers/api.js";
 import { APP_ORIGIN_SECRET } from "./services/data-downloads.js";
 import { logApiUsage } from "./services/api-usage.js";
@@ -59,8 +66,19 @@ import type { PatreonSnapshotDeps } from "./services/patreon-snapshot.js";
 import { RefreshCoordinator } from "./services/refresh.js";
 import { SESSION_KEY_SECRET } from "./services/session.js";
 
-/** The Worker's environment: plain `BT_*` vars (wrangler `--var` / `.dev.vars`), no secrets committed. */
-export type WorkerEnv = {
+/**
+ * The Worker's environment: plain `BT_*` vars (wrangler `--var` / `.dev.vars`), no secrets committed. The AI
+ * providers' keys (`AiSecrets`, S176) are Worker secrets the owner sets by hand; with none set, no AI call is made.
+ */
+export type WorkerEnv = AiSecrets & {
+	/** Which model writes and checks each AI job, and the escalation model (S176 AC 3; `readAiConfig`). */
+	BT_AI_MODELS?: string;
+	/**
+	 * The owner's address for the AI budget emails and the daily failure report (S176 AC 5, AC 6): a Worker secret the
+	 * owner sets by hand in staging and production (`wrangler secret put`), never in code, config files, fixtures or docs.
+	 * Unset, no AI email is sent and a warning is logged at most once a UTC day.
+	 */
+	AI_ALERT_EMAIL?: string;
 	/** `"1"` serves live statsapi.mlb.com; anything else, the bundled fixtures (the default). */
 	BT_USE_LIVE_MLB?: string;
 	/** Signs sessions; without it a random key per isolate (sessions end on restart, as locally today). */
@@ -143,7 +161,29 @@ export type WorkerApp = {
 	context: ApiContext;
 	ingest: IngestDeps;
 	patreon: PatreonSnapshotDeps;
+	/** The AI groundwork (S176): the verification loop's deps, which S178's jobs call and the cron's failure report reads. */
+	ai: AiWriteDeps;
 };
+
+/**
+ * The model client a Worker calls (S176 AC 2): each provider whose key is set, routed by model; with none set (local dev,
+ * CI, previews), a stub, so no real AI call is ever made there. In local dev (`BT_LOCAL=1`) the stub writes a placeholder
+ * that passes both checks, so a configured job can be tried end to end; elsewhere it refuses every call.
+ */
+export function aiClientFor(env: WorkerEnv, options: WorkerAppOptions = {}): AiWriteDeps["client"]
+{
+	const clients = providerClients(env, options.fetch);
+	if (Object.keys(clients).length > 0) return new RoutingAiModelClient(clients);
+	return new StubAiModelClient((request) =>
+	{
+		if (env.BT_LOCAL !== "1") throw new AiCallError("status", "no AI provider key is set");
+		return "text" in ((request.schema.properties ?? {}) as object) ? {
+			text: "(local stub text)",
+		} : {
+			errors: [],
+		};
+	});
+}
 
 /**
  * The creator's read of BT's Patreon campaign members (S298 AC 5): only where both the token and the campaign id are set
@@ -298,6 +338,21 @@ export function createWorkerApp(env: WorkerEnv, db: PostgresDb, options: WorkerA
 		...devAccount,
 		identityAdmins: admin ? [...devAccount.identityAdmins, admin] : devAccount.identityAdmins,
 	};
+	// S176: the AI log and spend meter, the model client and the configuration, read once. The owner's emails go
+	// through the account data's mailer (in-process until the Email adapter lands, as deletion's do).
+	const aiOutputs = new PostgresAiOutputRepository(db);
+	const now = () => ingest.now?.() ?? new Date();
+	const ai: AiWriteDeps = {
+		client: aiClientFor(env, options),
+		outputs: aiOutputs,
+		spend: new PostgresAiSpendRepository(db),
+		config: readAiConfig(env),
+		now,
+		mailer: account.mailer,
+		...env.AI_ALERT_EMAIL && {
+			alertEmail: env.AI_ALERT_EMAIL,
+		},
+	};
 	return {
 		context: {
 			ingest,
@@ -308,6 +363,11 @@ export function createWorkerApp(env: WorkerEnv, db: PostgresDb, options: WorkerA
 			usage: logApiUsage,
 			// S174: the anonymous daily clip counts the clip-view route adds to.
 			clipEngagement: new PostgresClipEngagementRepository(db),
+			// S176 AC 8: the AI log the admin routes list and correct.
+			ai: {
+				outputs: aiOutputs,
+				now,
+			},
 			...env.GAME_HUB && {
 				live: liveForwarder(env.GAME_HUB),
 			},
@@ -322,6 +382,7 @@ export function createWorkerApp(env: WorkerEnv, db: PostgresDb, options: WorkerA
 				members,
 			},
 		},
+		ai,
 	};
 }
 

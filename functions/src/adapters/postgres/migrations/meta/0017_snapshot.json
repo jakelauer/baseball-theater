@@ -1,0 +1,2469 @@
+{
+	"id": "752dd293-f3a2-40b5-9263-6821445e67d9",
+	"prevId": "11846424-55ca-48ed-b4ee-3a2827002927",
+	"version": "7",
+	"dialect": "postgresql",
+	"tables": {
+		"public.account_settings": {
+			"name": "account_settings",
+			"schema": "",
+			"columns": {
+				"uid": {
+					"name": "uid",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"favorite_team_ids": {
+					"name": "favorite_team_ids",
+					"type": "integer[]",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"opens_first": {
+					"name": "opens_first",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"game_row_slot": {
+					"name": "game_row_slot",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"collapse_non_favorites": {
+					"name": "collapse_non_favorites",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"hide_scores": {
+					"name": "hide_scores",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"video_player": {
+					"name": "video_player",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"stats_provider": {
+					"name": "stats_provider",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'mlb'"
+				},
+				"version": {
+					"name": "version",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.ai_alerts": {
+			"name": "ai_alerts",
+			"schema": "",
+			"columns": {
+				"month": {
+					"name": "month",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"kind": {
+					"name": "kind",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"sent_at": {
+					"name": "sent_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {
+				"ai_alerts_month_kind_pk": {
+					"name": "ai_alerts_month_kind_pk",
+					"columns": ["month", "kind"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"ai_alerts_kind": {
+					"name": "ai_alerts_kind",
+					"value": "\"ai_alerts\".\"kind\" IN ('alert', 'stopped')"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.ai_failure_days": {
+			"name": "ai_failure_days",
+			"schema": "",
+			"columns": {
+				"day": {
+					"name": "day",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"sent_at": {
+					"name": "sent_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.ai_items": {
+			"name": "ai_items",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"key": {
+					"name": "key",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"job": {
+					"name": "job",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"subject": {
+					"name": "subject",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"source_version": {
+					"name": "source_version",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"prompt_version": {
+					"name": "prompt_version",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"writer_model": {
+					"name": "writer_model",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"checker_model": {
+					"name": "checker_model",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"facts": {
+					"name": "facts",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"facts_hash": {
+					"name": "facts_hash",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"verdict": {
+					"name": "verdict",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"verdict_at": {
+					"name": "verdict_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"attempts": {
+					"name": "attempts",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"published": {
+					"name": "published",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"cost_usd": {
+					"name": "cost_usd",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"correction_text": {
+					"name": "correction_text",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"correction_note": {
+					"name": "correction_note",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"corrected_at": {
+					"name": "corrected_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {
+				"ai_items_key": {
+					"name": "ai_items_key",
+					"columns": [
+						{
+							"expression": "key",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"ai_items_verdict_at": {
+					"name": "ai_items_verdict_at",
+					"columns": [
+						{
+							"expression": "verdict_at",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"ai_items_verdict": {
+					"name": "ai_items_verdict",
+					"value": "\"ai_items\".\"verdict\" IN ('verified', 'failed', 'budget_stopped', 'retryable')"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.ai_markers": {
+			"name": "ai_markers",
+			"schema": "",
+			"columns": {
+				"name": {
+					"name": "name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"day": {
+					"name": "day",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {
+				"ai_markers_name_day_pk": {
+					"name": "ai_markers_name_day_pk",
+					"columns": ["name", "day"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.ai_rounds": {
+			"name": "ai_rounds",
+			"schema": "",
+			"columns": {
+				"item_id": {
+					"name": "item_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"seq": {
+					"name": "seq",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"kind": {
+					"name": "kind",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"model": {
+					"name": "model",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"draft": {
+					"name": "draft",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"rule_errors": {
+					"name": "rule_errors",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"agent_errors": {
+					"name": "agent_errors",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"usage": {
+					"name": "usage",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"cost_usd": {
+					"name": "cost_usd",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"at": {
+					"name": "at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"failure": {
+					"name": "failure",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"ai_rounds_item_id_ai_items_id_fk": {
+					"name": "ai_rounds_item_id_ai_items_id_fk",
+					"tableFrom": "ai_rounds",
+					"tableTo": "ai_items",
+					"columnsFrom": ["item_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {
+				"ai_rounds_item_id_seq_pk": {
+					"name": "ai_rounds_item_id_seq_pk",
+					"columns": ["item_id", "seq"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.ai_spend": {
+			"name": "ai_spend",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"month": {
+					"name": "month",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"amount": {
+					"name": "amount",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"actual": {
+					"name": "actual",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"mode": {
+					"name": "mode",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"reserved_at": {
+					"name": "reserved_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"settled_at": {
+					"name": "settled_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {
+				"ai_spend_month": {
+					"name": "ai_spend_month",
+					"columns": [
+						{
+							"expression": "month",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"ai_spend_mode": {
+					"name": "ai_spend_mode",
+					"value": "\"ai_spend\".\"mode\" IN ('immediate', 'batch')"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.ai_spend_months": {
+			"name": "ai_spend_months",
+			"schema": "",
+			"columns": {
+				"month": {
+					"name": "month",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"used": {
+					"name": "used",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"ai_spend_months_month_format": {
+					"name": "ai_spend_months_month_format",
+					"value": "\"ai_spend_months\".\"month\" ~ '^[0-9]{4}-[0-9]{2}$'"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.clip_engagement": {
+			"name": "clip_engagement",
+			"schema": "",
+			"columns": {
+				"media_id": {
+					"name": "media_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"game_pk": {
+					"name": "game_pk",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"view_day": {
+					"name": "view_day",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"event": {
+					"name": "event",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"shown_position": {
+					"name": "shown_position",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"count": {
+					"name": "count",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {
+				"clip_engagement_view_day": {
+					"name": "clip_engagement_view_day",
+					"columns": [
+						{
+							"expression": "view_day",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {
+				"clip_engagement_game_pk_media_id_view_day_event_shown_position_pk": {
+					"name": "clip_engagement_game_pk_media_id_view_day_event_shown_position_pk",
+					"columns": ["game_pk", "media_id", "view_day", "event", "shown_position"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"clip_engagement_view_day_format": {
+					"name": "clip_engagement_view_day_format",
+					"value": "\"clip_engagement\".\"view_day\" ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'"
+				},
+				"clip_engagement_event": {
+					"name": "clip_engagement_event",
+					"value": "\"clip_engagement\".\"event\" IN ('start', 'complete')"
+				},
+				"clip_engagement_shown_position": {
+					"name": "clip_engagement_shown_position",
+					"value": "\"clip_engagement\".\"shown_position\" BETWEEN 0 AND 100"
+				},
+				"clip_engagement_count": {
+					"name": "clip_engagement_count",
+					"value": "\"clip_engagement\".\"count\" > 0"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.deletion_log": {
+			"name": "deletion_log",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "serial",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"uid": {
+					"name": "uid",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"deleted_at": {
+					"name": "deleted_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.entitlements": {
+			"name": "entitlements",
+			"schema": "",
+			"columns": {
+				"uid": {
+					"name": "uid",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"tier": {
+					"name": "tier",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"faster_live_refresh": {
+					"name": "faster_live_refresh",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"cloud_synced_settings": {
+					"name": "cloud_synced_settings",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"savant_links": {
+					"name": "savant_links",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"entitlements_uid_users_uid_fk": {
+					"name": "entitlements_uid_users_uid_fk",
+					"tableFrom": "entitlements",
+					"tableTo": "users",
+					"columnsFrom": ["uid"],
+					"columnsTo": ["uid"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.extras_repair": {
+			"name": "extras_repair",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"before_date": {
+					"name": "before_date",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"before_game_pk": {
+					"name": "before_game_pk",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"done": {
+					"name": "done",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"state": {
+					"name": "state",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'{\"sources\":{}}'::jsonb"
+				},
+				"lease_until": {
+					"name": "lease_until",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"extras_repair_one_row": {
+					"name": "extras_repair_one_row",
+					"value": "\"extras_repair\".\"id\" = 1"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.game_pitch_type_totals": {
+			"name": "game_pitch_type_totals",
+			"schema": "",
+			"columns": {
+				"game_pk": {
+					"name": "game_pk",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"season": {
+					"name": "season",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"official_date": {
+					"name": "official_date",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"watermark": {
+					"name": "watermark",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"computed_at": {
+					"name": "computed_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"totals": {
+					"name": "totals",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {
+				"game_pitch_type_totals_season_date": {
+					"name": "game_pitch_type_totals_season_date",
+					"columns": [
+						{
+							"expression": "season",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "official_date",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"game_pitch_type_totals_watermark_instant": {
+					"name": "game_pitch_type_totals_watermark_instant",
+					"value": "\"game_pitch_type_totals\".\"watermark\" ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$'"
+				},
+				"game_pitch_type_totals_computed_at_instant": {
+					"name": "game_pitch_type_totals_computed_at_instant",
+					"value": "\"game_pitch_type_totals\".\"computed_at\" ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$'"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.game_projections": {
+			"name": "game_projections",
+			"schema": "",
+			"columns": {
+				"game_pk": {
+					"name": "game_pk",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"version": {
+					"name": "version",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"document": {
+					"name": "document",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.game_rechecks": {
+			"name": "game_rechecks",
+			"schema": "",
+			"columns": {
+				"game_pk": {
+					"name": "game_pk",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"checked_at": {
+					"name": "checked_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"claimed_at": {
+					"name": "claimed_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.game_states": {
+			"name": "game_states",
+			"schema": "",
+			"columns": {
+				"game_pk": {
+					"name": "game_pk",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"version": {
+					"name": "version",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"source": {
+					"name": "source",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"feed_time": {
+					"name": "feed_time",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"official_date": {
+					"name": "official_date",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"start_time": {
+					"name": "start_time",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"document": {
+					"name": "document",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"win_probability": {
+					"name": "win_probability",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"game_states_source_check": {
+					"name": "game_states_source_check",
+					"value": "\"game_states\".\"source\" IN ('feed', 'schedule')"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.games": {
+			"name": "games",
+			"schema": "",
+			"columns": {
+				"game_pk": {
+					"name": "game_pk",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"official_date": {
+					"name": "official_date",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"version": {
+					"name": "version",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"document": {
+					"name": "document",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"late_asks_owed_at": {
+					"name": "late_asks_owed_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {
+				"games_official_date": {
+					"name": "games_official_date",
+					"columns": [
+						{
+							"expression": "official_date",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"games_document_gin": {
+					"name": "games_document_gin",
+					"columns": [
+						{
+							"expression": "document",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "gin",
+					"with": {}
+				},
+				"games_late_asks_owed": {
+					"name": "games_late_asks_owed",
+					"columns": [
+						{
+							"expression": "late_asks_owed_at",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"where": "\"games\".\"late_asks_owed_at\" IS NOT NULL",
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.identity_links": {
+			"name": "identity_links",
+			"schema": "",
+			"columns": {
+				"provider": {
+					"name": "provider",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"subject": {
+					"name": "subject",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"uid": {
+					"name": "uid",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {
+				"identity_links_uid": {
+					"name": "identity_links_uid",
+					"columns": [
+						{
+							"expression": "uid",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {
+				"identity_links_provider_subject_pk": {
+					"name": "identity_links_provider_subject_pk",
+					"columns": ["provider", "subject"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.owed_edge_purges": {
+			"name": "owed_edge_purges",
+			"schema": "",
+			"columns": {
+				"url": {
+					"name": "url",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"owed_at": {
+					"name": "owed_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"version": {
+					"name": "version",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "nextval('owed_edge_purges_version_seq')"
+				},
+				"failures": {
+					"name": "failures",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"retry_at": {
+					"name": "retry_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"path_retry_at": {
+					"name": "path_retry_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.patreon_members": {
+			"name": "patreon_members",
+			"schema": "",
+			"columns": {
+				"patreon_user_id": {
+					"name": "patreon_user_id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"tiers": {
+					"name": "tiers",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"patron_status": {
+					"name": "patron_status",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"campaign_lifetime_support_cents": {
+					"name": "campaign_lifetime_support_cents",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"pledge_relationship_start": {
+					"name": "pledge_relationship_start",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"read_at": {
+					"name": "read_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {
+				"patreon_members_read_at": {
+					"name": "patreon_members_read_at",
+					"columns": [
+						{
+							"expression": "read_at",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.patreon_snapshot": {
+			"name": "patreon_snapshot",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"cursor": {
+					"name": "cursor",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"completed_at": {
+					"name": "completed_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"member_count": {
+					"name": "member_count",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"not_before": {
+					"name": "not_before",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"refused_status": {
+					"name": "refused_status",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"refused_fingerprint": {
+					"name": "refused_fingerprint",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"patreon_snapshot_one_row": {
+					"name": "patreon_snapshot_one_row",
+					"value": "\"patreon_snapshot\".\"id\" = 1"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.player_facts_games": {
+			"name": "player_facts_games",
+			"schema": "",
+			"columns": {
+				"game_pk": {
+					"name": "game_pk",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"season": {
+					"name": "season",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"official_date": {
+					"name": "official_date",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"game_type": {
+					"name": "game_type",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"home_team_id": {
+					"name": "home_team_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"away_team_id": {
+					"name": "away_team_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"status_code": {
+					"name": "status_code",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"extracted_version": {
+					"name": "extracted_version",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"extractor_version": {
+					"name": "extractor_version",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"extracted_at": {
+					"name": "extracted_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"claimed_at": {
+					"name": "claimed_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"tried_at": {
+					"name": "tried_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {
+				"player_facts_games_season_extracted": {
+					"name": "player_facts_games_season_extracted",
+					"columns": [
+						{
+							"expression": "season",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "extracted_at",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"player_facts_games_claimed": {
+					"name": "player_facts_games_claimed",
+					"columns": [
+						{
+							"expression": "claimed_at",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"where": "\"player_facts_games\".\"claimed_at\" IS NOT NULL",
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"player_facts_games_extracted_at_instant": {
+					"name": "player_facts_games_extracted_at_instant",
+					"value": "\"player_facts_games\".\"extracted_at\" ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$'"
+				},
+				"player_facts_games_claimed_at_instant": {
+					"name": "player_facts_games_claimed_at_instant",
+					"value": "\"player_facts_games\".\"claimed_at\" ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$'"
+				},
+				"player_facts_games_tried_at_instant": {
+					"name": "player_facts_games_tried_at_instant",
+					"value": "\"player_facts_games\".\"tried_at\" ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$'"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.player_facts_sweep": {
+			"name": "player_facts_sweep",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"sweep_date": {
+					"name": "sweep_date",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"pass_extractor_version": {
+					"name": "pass_extractor_version",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"passes_finished": {
+					"name": "passes_finished",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"pass_started_at": {
+					"name": "pass_started_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"rest_until": {
+					"name": "rest_until",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"player_facts_sweep_one_row": {
+					"name": "player_facts_sweep_one_row",
+					"value": "\"player_facts_sweep\".\"id\" = 1"
+				},
+				"player_facts_sweep_pass_started_at_instant": {
+					"name": "player_facts_sweep_pass_started_at_instant",
+					"value": "\"player_facts_sweep\".\"pass_started_at\" ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$'"
+				},
+				"player_facts_sweep_rest_until_instant": {
+					"name": "player_facts_sweep_rest_until_instant",
+					"value": "\"player_facts_sweep\".\"rest_until\" ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$'"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.player_game_facts": {
+			"name": "player_game_facts",
+			"schema": "",
+			"columns": {
+				"season": {
+					"name": "season",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"game_pk": {
+					"name": "game_pk",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"player_id": {
+					"name": "player_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"role": {
+					"name": "role",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"team_id": {
+					"name": "team_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"plate_appearances": {
+					"name": "plate_appearances",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"strikeouts": {
+					"name": "strikeouts",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"walks": {
+					"name": "walks",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"batted_balls": {
+					"name": "batted_balls",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"launch_speed_sum": {
+					"name": "launch_speed_sum",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"launch_speed_max": {
+					"name": "launch_speed_max",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"hard_hit_balls": {
+					"name": "hard_hit_balls",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"pitches": {
+					"name": "pitches",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"swings": {
+					"name": "swings",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"whiffs": {
+					"name": "whiffs",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"zone_pitches": {
+					"name": "zone_pitches",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"out_of_zone_pitches": {
+					"name": "out_of_zone_pitches",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"chases": {
+					"name": "chases",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"tracked_swings": {
+					"name": "tracked_swings",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"bat_speed_sum": {
+					"name": "bat_speed_sum",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"four_seam_pitches": {
+					"name": "four_seam_pitches",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"four_seam_speed_sum": {
+					"name": "four_seam_speed_sum",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"four_seam_spin_pitches": {
+					"name": "four_seam_spin_pitches",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"four_seam_spin_sum": {
+					"name": "four_seam_spin_sum",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"curveball_spin_pitches": {
+					"name": "curveball_spin_pitches",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"curveball_spin_sum": {
+					"name": "curveball_spin_sum",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"extension_pitches": {
+					"name": "extension_pitches",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"extension_sum": {
+					"name": "extension_sum",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"barrels": {
+					"name": "barrels",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				}
+			},
+			"indexes": {
+				"player_game_facts_season": {
+					"name": "player_game_facts_season",
+					"columns": [
+						{
+							"expression": "season",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {
+				"player_game_facts_game_pk_player_id_role_pk": {
+					"name": "player_game_facts_game_pk_player_id_role_pk",
+					"columns": ["game_pk", "player_id", "role"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"player_game_facts_role": {
+					"name": "player_game_facts_role",
+					"value": "\"player_game_facts\".\"role\" IN ('batter', 'pitcher')"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.player_game_pitch_type_facts": {
+			"name": "player_game_pitch_type_facts",
+			"schema": "",
+			"columns": {
+				"season": {
+					"name": "season",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"game_pk": {
+					"name": "game_pk",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"player_id": {
+					"name": "player_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"role": {
+					"name": "role",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"pitch_type": {
+					"name": "pitch_type",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"pitches": {
+					"name": "pitches",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"swings": {
+					"name": "swings",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"whiffs": {
+					"name": "whiffs",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"batted_balls": {
+					"name": "batted_balls",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"hard_hit_balls": {
+					"name": "hard_hit_balls",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"two_strike_pitches": {
+					"name": "two_strike_pitches",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"put_aways": {
+					"name": "put_aways",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"plate_appearances": {
+					"name": "plate_appearances",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"at_bats": {
+					"name": "at_bats",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"hits": {
+					"name": "hits",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"total_bases": {
+					"name": "total_bases",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"strikeouts": {
+					"name": "strikeouts",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"walks": {
+					"name": "walks",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {
+				"player_game_pitch_type_facts_season": {
+					"name": "player_game_pitch_type_facts_season",
+					"columns": [
+						{
+							"expression": "season",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {
+				"player_game_pitch_type_facts_game_pk_player_id_role_pitch_type_pk": {
+					"name": "player_game_pitch_type_facts_game_pk_player_id_role_pitch_type_pk",
+					"columns": ["game_pk", "player_id", "role", "pitch_type"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"player_game_pitch_type_facts_role": {
+					"name": "player_game_pitch_type_facts_role",
+					"value": "\"player_game_pitch_type_facts\".\"role\" IN ('batter', 'pitcher')"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.player_ids": {
+			"name": "player_ids",
+			"schema": "",
+			"columns": {
+				"person_id": {
+					"name": "person_id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"fangraphs_id": {
+					"name": "fangraphs_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"bbref_id": {
+					"name": "bbref_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"register_file": {
+					"name": "register_file",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.player_percentile_rankings": {
+			"name": "player_percentile_rankings",
+			"schema": "",
+			"columns": {
+				"season": {
+					"name": "season",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"watermark": {
+					"name": "watermark",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"ranked_at": {
+					"name": "ranked_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"player_percentile_rankings_watermark_instant": {
+					"name": "player_percentile_rankings_watermark_instant",
+					"value": "\"player_percentile_rankings\".\"watermark\" ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$'"
+				},
+				"player_percentile_rankings_ranked_at_instant": {
+					"name": "player_percentile_rankings_ranked_at_instant",
+					"value": "\"player_percentile_rankings\".\"ranked_at\" ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$'"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.player_percentiles": {
+			"name": "player_percentiles",
+			"schema": "",
+			"columns": {
+				"season": {
+					"name": "season",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"person_id": {
+					"name": "person_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"metric": {
+					"name": "metric",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"value": {
+					"name": "value",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"percentile": {
+					"name": "percentile",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {
+				"player_percentiles_season_person_id_metric_pk": {
+					"name": "player_percentiles_season_person_id_metric_pk",
+					"columns": ["season", "person_id", "metric"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"player_percentiles_percentile": {
+					"name": "player_percentiles_percentile",
+					"value": "\"player_percentiles\".\"percentile\" BETWEEN 1 AND 100"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.player_pitch_type_aggregations": {
+			"name": "player_pitch_type_aggregations",
+			"schema": "",
+			"columns": {
+				"season": {
+					"name": "season",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"kind": {
+					"name": "kind",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"watermark": {
+					"name": "watermark",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"ran_at": {
+					"name": "ran_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"today_watermark": {
+					"name": "today_watermark",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"today_date": {
+					"name": "today_date",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"resume_date": {
+					"name": "resume_date",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"written_at": {
+					"name": "written_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {
+				"player_pitch_type_aggregations_season_kind_pk": {
+					"name": "player_pitch_type_aggregations_season_kind_pk",
+					"columns": ["season", "kind"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"player_pitch_type_aggregations_kind": {
+					"name": "player_pitch_type_aggregations_kind",
+					"value": "\"player_pitch_type_aggregations\".\"kind\" IN ('current', 'earlier')"
+				},
+				"player_pitch_type_aggregations_watermark_instant": {
+					"name": "player_pitch_type_aggregations_watermark_instant",
+					"value": "\"player_pitch_type_aggregations\".\"watermark\" ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$'"
+				},
+				"player_pitch_type_aggregations_ran_at_instant": {
+					"name": "player_pitch_type_aggregations_ran_at_instant",
+					"value": "\"player_pitch_type_aggregations\".\"ran_at\" ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$'"
+				},
+				"player_pitch_type_aggregations_today_watermark_instant": {
+					"name": "player_pitch_type_aggregations_today_watermark_instant",
+					"value": "\"player_pitch_type_aggregations\".\"today_watermark\" ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$'"
+				},
+				"player_pitch_type_aggregations_written_at_instant": {
+					"name": "player_pitch_type_aggregations_written_at_instant",
+					"value": "\"player_pitch_type_aggregations\".\"written_at\" ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z$'"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.player_pitch_type_results": {
+			"name": "player_pitch_type_results",
+			"schema": "",
+			"columns": {
+				"season": {
+					"name": "season",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"player_id": {
+					"name": "player_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"role": {
+					"name": "role",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"pitch_type": {
+					"name": "pitch_type",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"pitches": {
+					"name": "pitches",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"swings": {
+					"name": "swings",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"whiffs": {
+					"name": "whiffs",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"batted_balls": {
+					"name": "batted_balls",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"hard_hit_balls": {
+					"name": "hard_hit_balls",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"two_strike_pitches": {
+					"name": "two_strike_pitches",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"put_aways": {
+					"name": "put_aways",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"plate_appearances": {
+					"name": "plate_appearances",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"at_bats": {
+					"name": "at_bats",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"hits": {
+					"name": "hits",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"total_bases": {
+					"name": "total_bases",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"strikeouts": {
+					"name": "strikeouts",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"walks": {
+					"name": "walks",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {
+				"player_pitch_type_results_season_player_id_role_pitch_type_pk": {
+					"name": "player_pitch_type_results_season_player_id_role_pitch_type_pk",
+					"columns": ["season", "player_id", "role", "pitch_type"]
+				}
+			},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"player_pitch_type_results_role": {
+					"name": "player_pitch_type_results_role",
+					"value": "\"player_pitch_type_results\".\"role\" IN ('batter', 'pitcher')"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.player_register_files": {
+			"name": "player_register_files",
+			"schema": "",
+			"columns": {
+				"file": {
+					"name": "file",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"etag": {
+					"name": "etag",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"synced_at": {
+					"name": "synced_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"tried_at": {
+					"name": "tried_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.replay_artifacts": {
+			"name": "replay_artifacts",
+			"schema": "",
+			"columns": {
+				"game_pk": {
+					"name": "game_pk",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"version": {
+					"name": "version",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"document": {
+					"name": "document",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.schedule_days": {
+			"name": "schedule_days",
+			"schema": "",
+			"columns": {
+				"date": {
+					"name": "date",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"version": {
+					"name": "version",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"served_base": {
+					"name": "served_base",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"document": {
+					"name": "document",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.schedule_months": {
+			"name": "schedule_months",
+			"schema": "",
+			"columns": {
+				"month": {
+					"name": "month",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"checked_at": {
+					"name": "checked_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"claimed_at": {
+					"name": "claimed_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"schedule_months_month_format": {
+					"name": "schedule_months_month_format",
+					"value": "\"schedule_months\".\"month\" ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.tier_overrides": {
+			"name": "tier_overrides",
+			"schema": "",
+			"columns": {
+				"uid": {
+					"name": "uid",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"tier": {
+					"name": "tier",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"tier_overrides_uid_users_uid_fk": {
+					"name": "tier_overrides_uid_users_uid_fk",
+					"tableFrom": "tier_overrides",
+					"tableTo": "users",
+					"columnsFrom": ["uid"],
+					"columnsTo": ["uid"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.users": {
+			"name": "users",
+			"schema": "",
+			"columns": {
+				"uid": {
+					"name": "uid",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"email": {
+					"name": "email",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"display_name": {
+					"name": "display_name",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"patreon_user_id": {
+					"name": "patreon_user_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"role": {
+					"name": "role",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.venue_fields": {
+			"name": "venue_fields",
+			"schema": "",
+			"columns": {
+				"venue_id": {
+					"name": "venue_id",
+					"type": "integer",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"svg": {
+					"name": "svg",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"fetched_at": {
+					"name": "fetched_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		}
+	},
+	"enums": {},
+	"schemas": {},
+	"sequences": {
+		"public.owed_edge_purges_version_seq": {
+			"name": "owed_edge_purges_version_seq",
+			"schema": "public",
+			"increment": "1",
+			"startWith": "1",
+			"minValue": "1",
+			"maxValue": "9223372036854775807",
+			"cache": "1",
+			"cycle": false
+		}
+	},
+	"roles": {},
+	"policies": {},
+	"views": {},
+	"_meta": {
+		"columns": {},
+		"schemas": {},
+		"tables": {}
+	}
+}
