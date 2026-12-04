@@ -10,7 +10,10 @@
 # the owner answers, this grader is updated before the shipping commit to pin the literal words (AC 6).
 # AC 2 and AC 3 name desktop as 1008px (the medium canvas beside the 240px rail, as every sealed shell-scoreboard
 # desktop frame is), and AC 4's reach proof is the before/after identity of S270's own edit: both as corrected by
-# the coordinator's recorded edit of 2026-12-03 (audit/2026-12-03/20261203T101710Z-S270-edit.md).
+# the coordinator's recorded edit of 2026-12-03 (audit/2026-12-03/20261203T101710Z-S270-edit.md). The later edit
+# audit/2026-12-03/20261203T122609Z-S270-edit.md reworded AC 4's proof from "the video card's default variant" to
+# the card "in whichever of its variants the owner's answer to the pending question "Video card" keeps" (a frame
+# whose card that answer changes on purpose goes to ## Supersedes instead).
 # Contract: frame note 00, "Verify-script contract". No network. No writes outside /tmp. Does its own
 # checking (never `pnpm verify`). Under `set -o pipefail` it never pipes into `grep -q` (a pipe closed
 # early fails the pipeline at random): text is matched with here-strings or `>/dev/null`.
@@ -24,7 +27,7 @@ source "$(dirname "$0")/lib/checks.sh"
 check 1 "AC 1: a shell-scoreboard amendment A<N>.md headed '(S270)' (A21 or later, the next free number) quotes the owner's request, lists in ## Frames each strip frame (strip-<w>, -end, -320, -loading, -few for w = 40 and 27) with its pairing and width, every PNG it adds listed; its ## Rules give both card widths, the 2/7 card's smaller font from Mantine's type scale, the gradient's colours and width, and the end padding, at least the gradient's width; its ## Interpretation labels leaving the gradient out when every clip fits (quoting \"so it doesn't look like there are more when there aren't\") and the reading of \"half visible\"; it says it is a draft until ratified"
 check 2 "AC 2: ## Frames lists scoreboard-bestof-hidden at mobile, medium and desktop (1008px), each row saying it draws no heading and no skeleton, and ## Rules give the half rule in the owner's words with the owner's example (\"With 15 scheduled and 1 postponed, it shows once 7 of the 14 are final.\") and say the page's end follows A20"
 check 3 "AC 3: ## Frames lists scoreboard-bestof-grid at medium and desktop, and the amendment says A10's ranked rows are superseded by the grid and the strip, quoting the owner's 2026-11-23 words B426 was built on"
-check 4 "AC 4: ## Components names BT's Figma file, scoreboard-digest (762:22777) and the video card component, says they are placed as instances, what the copy audit found and the frames the edit reaches; ## Comparison lists each frame placing the video card's default variant with 0 differing pixels between its re-exports from just before and just after S270's edits (AC 4 as corrected 2026-12-03)"
+check 4 "AC 4: ## Components names BT's Figma file, scoreboard-digest (762:22777) and the video card component, says they are placed as instances, what the copy audit found and the frames the edit reaches; ## Comparison lists each frame placing the video card, in whichever of its variants the owner's answer to \"Video card\" keeps, with the same Before and After hash and 0 differing pixels between its re-exports from just before and just after S270's edits (AC 4 as corrected by the edits of 2026-12-03)"
 check 5 "AC 5: ## Supersedes names A10's digest and lists every sealed PNG AC 5 names, by path"
 check 6 "AC 6: ## Ratification has a 'Go-ahead: \"…\"' line and a 'Width: \"…\"' line, each with words in it; the frames of the width not chosen are marked not chosen; the amendment no longer calls itself a draft; its ## Manifest hashes exactly its own PNGs"
 check 7 "AC 7: FEATURES' “Best of [date]” / league digest row no longer says '(design pending, S270)' and quotes the owner's Width words"
@@ -169,6 +172,12 @@ else
 	while IFS= read -r r; do
 		[ -z "$r" ] && continue
 		hasre "$r" '\| 0 \|$' || bad 4 "## Comparison row does not end in 0 differing pixels: $r"
+		# | Sealed PNG | Figma frame | Before S270 | After S270 | Differing pixels |: the Before and After cells
+		# (fields 4 and 5 split on '|') are each a `<64-bit hash>:<bytes>` and must be the same export.
+		before=$(awk -F'|' '{gsub(/[ `]/, "", $4); print $4}' <<<"$r")
+		after=$(awk -F'|' '{gsub(/[ `]/, "", $5); print $5}' <<<"$r")
+		hasre "$before" '^[0-9a-f]{16}:[0-9]+$' && [ "$before" = "$after" ] ||
+			bad 4 "## Comparison row's Before and After hashes are not one and the same export: $r"
 	done <<<"$rows"
 
 	# --- Check 5: Supersedes -------------------------------------------------------------------------------
