@@ -7,11 +7,10 @@
  * (ADR-028): no other personal data ever reaches a screenshot.
  */
 import { mkdirSync } from "node:fs";
-import {
-	basename, dirname, join,
-} from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Page, TestInfo } from "@playwright/test";
+import { captureStory, DESIGN_STORY_ENV } from "../select-specs.ts";
 import { withWindowFitToPage } from "./__tests__/fit-window.js";
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -110,10 +109,11 @@ export async function hideDevControls(page: Page): Promise<void>
 }
 
 /**
- * Photograph the page for `frame`. Under `pnpm design:capture` the file goes to
- * `docs/v3/design-checks/<story ID>/<frame>.png`, never beside the frames (their
- * folders are sealed by manifests); otherwise to Playwright's output folder, so
- * a plain run writes nothing to the tree. Refuses a frame drawn at another pairing.
+ * Photograph the page for `frame`. Under `pnpm design:capture <ID>` the file goes to
+ * `docs/v3/design-checks/<ID>/<frame>.png`, never beside the frames (their folders are
+ * sealed by manifests), and a test of any other story's spec throws there, writing
+ * nothing (`captureStory`, S309); otherwise to Playwright's output folder, so a plain
+ * run writes nothing to the tree. Refuses a frame drawn at another pairing.
  * The whole page by default; `viewport` takes one screen as it stands, scrolled where the
  * spec left it, for a frame that draws one screen (S202: game-rooms A9's
  * `plays-picker-pinned-mobile` and `plays-picker-end-mobile`, 390 × 844 each). `fitWindowToPage` takes a
@@ -127,19 +127,19 @@ export async function capture(page: Page, testInfo: TestInfo, frame: string, opt
 	{
 		throw new Error(`${frame} is drawn at ${framePairing(frame) || "no pairing"}, but this run is ${testInfo.project.name}`);
 	}
-	let path = testInfo.outputPath(`${frame}.png`);
+	let path: string;
 	if (process.env.BT_DESIGN_CAPTURE === "1")
 	{
-		// The spec that loaded the test names the story, even when a shared module
-		// (shell-frames.ts) registered it: the root of the title path is that spec file.
-		const story = basename(testInfo.titlePath[0] ?? testInfo.file).replace(/\.spec\.ts$/, "");
-		if (!/^S\d+$/.test(story)) throw new Error(`design captures run from e2e/design/<story ID>.spec.ts, not ${story}`);
-		const dir = join(REPO, "docs/v3/design-checks", story);
+		// Only the run's own story's folder (S309): captureStory throws, before any folder is made or file
+		// written, for a test whose spec is another story's. The spec that loaded the test names its story,
+		// even when a shared module (shell-frames.ts) registered it: the root of the title path is that spec file.
+		const dir = join(REPO, captureStory(testInfo.titlePath[0] ?? testInfo.file, process.env[DESIGN_STORY_ENV]));
 		mkdirSync(dir, {
 			recursive: true,
 		});
 		path = join(dir, `${frame}.png`);
 	}
+	else path = testInfo.outputPath(`${frame}.png`);
 	// No frame draws a hover: park the pointer off every control (the last click left it on
 	// one) and wait out the hover transitions (0.3–0.4s, styles.css) before the photograph.
 	await page.mouse.move(0, 0);

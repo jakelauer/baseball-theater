@@ -6,12 +6,12 @@ export default defineConfig({
 	test: {
 		coverage: {
 			// Floors (law L6; S168 made this a unit): the measured value rounded down, ratchet only.
-			// Measured 2026-11-26: lines 22.45, branches 94.44, functions 92.85, statements 22.45.
+			// Measured 2026-12-04 (S309): lines 27.04, branches 96.2, functions 93.75, statements 27.04.
 			thresholds: {
-				lines: 22,
-				branches: 94,
-				functions: 92,
-				statements: 22,
+				lines: 27,
+				branches: 96,
+				functions: 93,
+				statements: 27,
 			},
 		},
 		root: import.meta.dirname,

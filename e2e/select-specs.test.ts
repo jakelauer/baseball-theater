@@ -7,16 +7,16 @@
  */
 import { spawnSync } from "node:child_process";
 import {
-	mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync,
+	mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import {
 	afterEach, describe, expect, it,
 } from "vitest";
-import type { Spec } from "./select-specs.ts";
+import type { DesignCapture, Spec } from "./select-specs.ts";
 import {
-	changedFiles, isUnreadPath, reachesFunctions, readGraph, selectSpecs, specTargets, flowSpecs,
+	captureStory, changedFiles, isUnreadPath, reachesFunctions, readGraph, resolveDesignCapture, selectSpecs, specTargets, flowSpecs,
 } from "./select-specs.ts";
 
 const ROOT = join(import.meta.dirname, "..");
@@ -155,6 +155,133 @@ describe("readGraph, isUnreadPath, flowSpecs", () =>
 	it("runs the harness spec in the flows job", () =>
 	{
 		expect(flowSpecs(ROOT)).toContain("design/harness.spec.ts");
+	});
+});
+
+/** The design specs as `pnpm design:capture` finds them: the file names in `e2e/design/`. */
+const DESIGN_SPECS = readdirSync(join(import.meta.dirname, "design")).filter((f) => f.endsWith(".spec.ts"));
+
+/** The resolver's run, or a failed expectation naming its refusal. */
+function capturing(args: string[]): DesignCapture
+{
+	const run = resolveDesignCapture(args, DESIGN_SPECS);
+	if ("error" in run) throw new Error(`refused: ${run.error}`);
+	return run;
+}
+
+/**
+ * The spec files under `<checkout>/e2e/design/` that a capture run's Playwright arguments select, judged as Playwright
+ * judges them: each bare argument is a file pattern on the spec's full path, and one written `/…/` is that regular
+ * expression (`forceRegExp` in playwright/lib/common), any other a case-insensitive expression of its text.
+ */
+function selected(run: DesignCapture, checkout: string): string[]
+{
+	const patterns = run.playwrightArgs.filter((a, i) => !a.startsWith("-") && run.playwrightArgs[i - 1] !== "--config").map((a) =>
+	{
+		const literal = /^\/(.*)\/([gi]*)$/.exec(a);
+		return literal ? new RegExp(literal[1]!, literal[2]) : new RegExp(a, "gi");
+	});
+	return DESIGN_SPECS.filter((f) => patterns.some((re) =>
+	{
+		re.lastIndex = 0;
+		return re.test(`${checkout}/e2e/design/${f}`);
+	}));
+}
+
+describe("resolveDesignCapture (S309 AC 1, AC 2)", () =>
+{
+	it("S309 AC 1: S10 resolves to S10.spec.ts alone, never S106.spec.ts", () =>
+	{
+		const run = capturing(["S10"]);
+		expect(run.story).toBe("S10");
+		expect(DESIGN_SPECS).toContain("S106.spec.ts");
+		expect(selected(run, "/repo")).toEqual(["S10.spec.ts"]);
+	});
+
+	it("S309 AC 1: the ID in any case and the spec's path resolve to the same one spec", () =>
+	{
+		const want = capturing(["S10"]);
+		for (const arg of ["s10", "e2e/design/S10.spec.ts", "./e2e/design/S10.spec.ts"]) expect(capturing([arg])).toEqual(want);
+	});
+
+	it("S309 AC 1: a checkout path holding the ID changes nothing", () =>
+	{
+		expect(selected(capturing(["S204"]), "/Users/x/repo/.claude/worktrees/S204")).toEqual(["S204.spec.ts"]);
+		expect(selected(capturing(["S10"]), "/Users/x/repo/.claude/worktrees/S10")).toEqual(["S10.spec.ts"]);
+		expect(selected(capturing(["S10"]), "/tmp/S10.spec.ts/e2e/design/S106.spec.ts/x")).toEqual(["S10.spec.ts"]);
+	});
+
+	it("S309 AC 1: Playwright's options follow the spec, and no bare argument but the spec reaches Playwright", () =>
+	{
+		const run = capturing(["--list", "S10", "--project=mobile", "--", "--grep=recap"]);
+		expect(run.playwrightArgs).toEqual(["--config", "e2e/playwright.config.ts", "/\\/e2e\\/design\\/S10\\.spec\\.ts$/", "--list", "--project=mobile", "--grep=recap"]);
+	});
+
+	it("S309 AC 2: no ID, two IDs or specs, a stray argument and an ID with no spec are refused, each saying which", () =>
+	{
+		const refusal = (args: string[]): string =>
+		{
+			const run = resolveDesignCapture(args, DESIGN_SPECS);
+			return "error" in run ? run.error : "ran";
+		};
+		expect(refusal([])).toMatch(/^no story ID/);
+		expect(refusal(["--list"])).toMatch(/^no story ID/);
+		expect(refusal(["S10", "S11"])).toMatch(/^more than one story ID or spec \(S10, S11\)/);
+		expect(refusal(["S10", "e2e/design/S106.spec.ts"])).toMatch(/^more than one/);
+		expect(refusal(["S10", "S10"])).toMatch(/^more than one/);
+		expect(refusal(["S10", "--project", "mobile"])).toBe("mobile is neither a story ID nor e2e/design/<ID>.spec.ts (give a Playwright option its value as --option=value)");
+		expect(refusal(["design/S10.spec.ts"])).toMatch(/^design\/S10\.spec\.ts is neither/);
+		expect(refusal(["S9999"])).toBe("e2e/design/S9999.spec.ts does not exist");
+		expect(refusal(["e2e/design/S9999.spec.ts"])).toBe("e2e/design/S9999.spec.ts does not exist");
+	});
+
+	it("S309 AC 2: the capture command refuses before starting Playwright, exiting 2 and saying nothing ran", () =>
+	{
+		for (const [args, says] of [[[], "no story ID"], [["S10", "S11"], "more than one"], [["S9999", "--list"], "S9999.spec.ts does not exist"]] as const)
+		{
+			const run = spawnSync(process.execPath, [join(import.meta.dirname, "select-specs.ts"), "capture", ...args], {
+				cwd: ROOT,
+				encoding: "utf8",
+				// No Playwright on the PATH: had the command not refused, it would fail differently (could not start).
+				env: {
+					...process.env,
+					PATH: "",
+				},
+			});
+			expect(run.status).toBe(2);
+			expect(run.stderr).toContain(says);
+			expect(run.stderr).toContain("nothing ran");
+			expect(run.stdout).toBe("");
+		}
+	});
+});
+
+describe("captureStory (S309 AC 3)", () =>
+{
+	it("S309 AC 3: a capture run writes only its own story's folder", () =>
+	{
+		expect(captureStory("design/S10.spec.ts", "S10")).toBe("docs/v3/design-checks/S10");
+		expect(captureStory("/Users/x/.claude/worktrees/S204/e2e/design/S204.spec.ts", "S204")).toBe("docs/v3/design-checks/S204");
+	});
+
+	it("S309 AC 3: a test of another story's spec, of a spec that is no story's, or in a run naming no story throws", () =>
+	{
+		expect(() => captureStory("design/S106.spec.ts", "S10")).toThrow("S106's test ran in S10's capture run, which writes only docs/v3/design-checks/S10/");
+		expect(() => captureStory("design/S10.spec.ts", "S106")).toThrow(/^S10's test ran in S106's/);
+		expect(() => captureStory("design/harness.spec.ts", "S10")).toThrow("design captures run from e2e/design/<story ID>.spec.ts, not harness");
+		expect(() => captureStory("design/S10.spec.ts", undefined)).toThrow(/names no story \(BT_DESIGN_STORY\)/);
+		expect(() => captureStory("design/S10.spec.ts", "")).toThrow(/names no story/);
+	});
+
+	it("S309 AC 3: importing select-specs.ts, as e2e/design/helpers.ts does, runs nothing", () =>
+	{
+		const run = spawnSync(process.execPath, ["--input-type=module", "-e", "await import(process.argv[1]);", join(import.meta.dirname, "select-specs.ts")], {
+			cwd: ROOT,
+			encoding: "utf8",
+		});
+		expect(run.status).toBe(0);
+		expect(run.stdout).toBe("");
+		expect(run.stderr).toBe("");
 	});
 });
 
