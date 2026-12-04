@@ -113,9 +113,18 @@ export function cache(issues: unknown[] = []): string
 	return dir;
 }
 
-export function debt(script = "review-debt.sh", args: string[] = [], extra: Record<string, string> = {}): { status: number | null;
+/**
+ * Runs a debt script in the repository. Both read what has landed on origin/stage (S308 AC 2: all of parity-debt.sh,
+ * review-debt.sh's ceiling inside a run), so unless `land` is false the repository's HEAD is put there first, as if
+ * every commit a test made had landed: these tests are about what the scripts count, not where it landed.
+ */
+export function debt(script = "review-debt.sh", args: string[] = [], extra: Record<string, string> = {}, land = true): { status: number | null;
 	stdout: string }
 {
+	if (land)
+	{
+		git("update-ref", "refs/remotes/origin/stage", "HEAD");
+	}
 	const env: Record<string, string | undefined> = {
 		...process.env,
 		// The test's own issue cache (empty unless a test fills it), never the developer's .backlog-cache.

@@ -139,6 +139,7 @@ import {
 } from "./github.ts";
 import type { TextRecord } from "./text-records.ts";
 import { fragmentsDir, readRecords } from "./text-records.ts";
+import { withoutHookGit } from "./git-env.ts";
 import { ITEM_ID } from "./in-flight.ts";
 import { isTriage, TRIAGE_LABEL } from "./triage.ts";
 import { parseShadowResult, type ShadowResult } from "./shadow-result.ts";
@@ -686,6 +687,50 @@ export function isInterrupted(journal: RunJournal): boolean
 {
 	const last = [...journal.events].reverse().find((e) => e.kind === "interrupted" || e.kind === "run-resume");
 	return last?.kind === "interrupted";
+}
+
+/**
+ * The items this run has started (S308 AC 1): each ID with an `item-start` in its journal, once, in the order of its
+ * first. An item an earlier run started and this one carries on (a stacked pull request joining the merge order, a
+ * parked item resumed: run-backlog step 0) has its `resume`, `pr-open` or `merged` here but no `item-start`, so it is
+ * never one of them, as runs.ts summarizeRun counts its `itemsStarted`. runs.ts runProgress prints the count against `n`.
+ */
+export function runStarted(journal: RunJournal): string[]
+{
+	const started: string[] = [];
+	for (const e of journal.events)
+	{
+		if (e.kind === "item-start" && e.id !== undefined && !started.includes(e.id))
+		{
+			started.push(e.id);
+		}
+	}
+	return started;
+}
+
+/**
+ * Why `id` may not start in this run, or undefined when it may (S308 AC 1): a run started for `n` items stops at `n`
+ * (run-backlog step 3, "Stop at N"; R20261128T131047Z, started with N 30, started 41 before the owner caught it). Once
+ * {@link runStarted} holds `n` items, a new one is refused; an item with any item event in this run already (started,
+ * parked, resumed, carried over from an earlier run) is still accepted, and so is one holding a claim in the run's
+ * folder when `claimed` says so (`claim` passes it: a carried-over item's claim moved in at `run start`; `run event
+ * item-start` doesn't, since a claim made before the run reached `n` doesn't make its item started). `claim` and `run
+ * event item-start` ask it before anything is written, so a refusal changes no file.
+ */
+export function runCapRefusal(journal: RunJournal, id: string, claimed = false): string | undefined
+{
+	const started = runStarted(journal);
+	if (started.length < journal.n)
+	{
+		return undefined;
+	}
+	const inRun = journal.events.some((e) => e.id === id && RUN_ITEM_KINDS.includes(e.kind) && e.kind !== "shadow");
+	if (inRun || claimed)
+	{
+		return undefined;
+	}
+	return `run ${journal.id} has started ${started.length} of ${journal.n} items (run start --n ${journal.n}), so ${id} is not started: `
+		+ "nothing was written. The in-flight items finish and merge, then the run ends (run-backlog step 3, \"Stop at N\")";
 }
 
 /**
@@ -1546,8 +1591,8 @@ function settleClaims(state: RunState): string | undefined
 
 /**
  * The files under `path` (in the backlog checkout) git doesn't hold as committed: changed, new or deleted, read from
- * the repository's state (`git status --porcelain`), with any GIT_DIR, GIT_WORK_TREE or GIT_INDEX_FILE a hook set
- * dropped so the question goes to the backlog checkout. A folder that doesn't exist holds none.
+ * the repository's state (`git status --porcelain`), with git's hook variables a hook set dropped (git-env.ts, the
+ * one list, S308) so the question goes to the backlog checkout. A folder that doesn't exist holds none.
  */
 function uncommittedIn(path: string): string[]
 {
@@ -1555,15 +1600,9 @@ function uncommittedIn(path: string): string[]
 	{
 		return [];
 	}
-	const env = {
-		...process.env,
-	};
-	delete env.GIT_DIR;
-	delete env.GIT_WORK_TREE;
-	delete env.GIT_INDEX_FILE;
 	const r = spawnSync("git", ["-C", path, "status", "--porcelain", "--untracked-files=all", "--", "."], {
 		encoding: "utf8",
-		env,
+		env: withoutHookGit(process.env) as NodeJS.ProcessEnv,
 	});
 	if (r.status !== 0)
 	{
@@ -1925,6 +1964,12 @@ function runCommand(root: string, sub: string, rest: string[], staged: StagedCom
 		{
 			throw new RunError(`run ${open.id} is interrupted: run start --resume first`);
 		}
+		// A run stops at N (S308 AC 1): a new item's start is refused once N have started, before anything is written.
+		const capped = kind === "item-start" ? runCapRefusal(open, id!) : undefined;
+		if (capped !== undefined)
+		{
+			throw new RunError(capped);
+		}
 		appendRunEvent(root, event);
 		const state = runState(root);
 		const checkpoint = CHECKPOINT_KINDS.includes(kind);
@@ -2126,6 +2171,22 @@ function main(argv: string[]): number
 	{
 		case "claim":
 		{
+			// A run stops at N (S308 AC 1): checked first, so a refused claim logs no event and writes no file.
+			try
+			{
+				const open = readRunJournal(root);
+				const capped = open && runCapRefusal(open, id, existsSync(join(claimsDir(root), `${id}.json`)));
+				if (capped)
+				{
+					console.error(`claims.ts claim: ${capped}`);
+					return 1;
+				}
+			}
+			catch (error)
+			{
+				console.error(`claims.ts claim: ${(error as Error).message}`);
+				return 2;
+			}
 			let state: { issue?: number;
 				error?: string };
 			try

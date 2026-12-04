@@ -116,8 +116,8 @@ story_changed_files() {
 
 # story_own_diff <ID> <base> [git diff options…] [-- <paths>…] — the diffs of the story's own
 # commits only (S156 AC 11): each first-parent, non-merge commit between <base> and the tip
-# (`git log --first-parent --no-merges`), oldest first, plus the working tree against HEAD while the
-# story is unshipped. A merge from `stage` is a merge commit, so the files it brings in are never the
+# (`git log --first-parent --no-merges`), oldest first, plus the working tree against HEAD (its untracked
+# files as new files, _own_worktree_diff) while the story is unshipped. A merge from `stage` is a merge commit, so the files it brings in are never the
 # story's; the merge carries only its conflict resolutions, which this leaves out too. Graders written
 # after S156 use it (and story_own_changed_files) instead of story_diff, whose two-tree diff counts
 # a merged-in story's files as this one's; story_diff stays as it was, since frozen graders' --reverify
@@ -143,8 +143,42 @@ story_own_diff() {
   done
   [ -z "$fmt" ] && logopts+=(-p)
   git -c core.quotepath=false log --first-parent --no-merges --reverse --format= ${logopts[@]+"${logopts[@]}"} "$base..${tip:-HEAD}" -- ${paths[@]+"${paths[@]}"}
-  [ -z "$tip" ] && git -c core.quotepath=false diff ${opts[@]+"${opts[@]}"} HEAD -- ${paths[@]+"${paths[@]}"}
+  [ -z "$tip" ] && _own_worktree_diff ${opts[@]+"${opts[@]}"} -- ${paths[@]+"${paths[@]}"}
   return 0
+}
+
+# _own_worktree_diff [git diff options…] -- [<paths>…] — the unshipped story's working tree against HEAD, its
+# untracked, non-ignored files under <paths> included as new files (S308 AC 3): a grader run before the commit that
+# greps the story's own diff saw an edit but not a new file (S223's new test file), while story_own_changed_files
+# already named it. The new files are marked intent-to-add (`git add -N`) in a copy of the index, which `git diff HEAD`
+# then shows as new files in every format (a patch, `--name-only` naming each once, `--numstat`); the real index is
+# never touched. With no index to copy (a repository with no commit) it is the plain working-tree diff.
+_own_worktree_diff() {
+  local opts=() paths=() idx
+  while [ $# -gt 0 ] && [ "$1" != "--" ]; do opts+=("$1"); shift; done
+  [ "${1:-}" = "--" ] && { shift; paths=("$@"); }
+  idx="$(mktemp "${TMPDIR:-/tmp}/own-index.XXXXXX")" || return 0
+  if cp "$(git rev-parse --git-path index)" "$idx" 2>/dev/null; then
+    git ls-files -z --others --exclude-standard -- ${paths[@]+"${paths[@]}"} |
+      GIT_INDEX_FILE="$idx" xargs -0 git add --intent-to-add -- >/dev/null 2>&1
+    GIT_INDEX_FILE="$idx" git -c core.quotepath=false diff ${opts[@]+"${opts[@]}"} HEAD -- ${paths[@]+"${paths[@]}"}
+  else
+    git -c core.quotepath=false diff ${opts[@]+"${opts[@]}"} HEAD -- ${paths[@]+"${paths[@]}"}
+  fi
+  rm -f "$idx"
+  return 0
+}
+
+# has_match [grep options…] <pattern> — true when the text on stdin matches, as `grep -q` would say, for a grader or
+# test running under `set -o pipefail` (S308 AC 4; docs/v3/LOOP.md §7 checklist item 38). `… | grep -q` fails at
+# random there: grep -q exits at its first match, the command still writing into the pipe dies of SIGPIPE, and
+# pipefail reports the pipeline failed though the text matched (S108's grader failed this way 27 times in 300 runs).
+# This reads the whole of stdin first, so the writer always finishes, then matches the captured text through a
+# here-string, which bash writes in full before grep reads it. Use `… | has_match -F foo` or `has_match -E 'x' <file`.
+has_match() {
+  local text
+  text="$(cat)"
+  grep -q "$@" <<<"$text"
 }
 
 # story_own_changed_files <ID> <base> <paths>… — files the story's own commits added or edited
@@ -159,7 +193,9 @@ story_own_changed_files() {
 }
 
 # story_snapshot_file <ID> — the story's newest ship-time snapshot fragment (S164), or nothing.
-# `audit.sh story` writes it before it runs the grader, so the grader always finds its own.
+# `audit.sh story` writes it before it runs the grader, so the grader always finds its own. Newest is last by file
+# name, then by the whole path: the shell form of text-records.ts newestSnapshots, the one rule (S308 AC 6, #920;
+# newest-snapshot.test.ts holds the two to the same pick).
 story_snapshot_file() {
   # The fragments folder beside the ledger audit.sh writes (`BT_AUDIT_LEDGER`'s lower-case sibling): in the
   # separate layout the resolver exports BT_AUDIT_LEDGER as the backlog checkout's (S293), so its audit/ is read.

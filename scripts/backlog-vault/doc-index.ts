@@ -34,7 +34,7 @@ import { baselineText } from "./records.ts";
 import type { BacklogItem } from "./search.ts";
 import { triageIssues } from "./triage.ts";
 import type { TextRecord } from "./text-records.ts";
-import { chains } from "./text-records.ts";
+import { chains, newestSnapshots } from "./text-records.ts";
 
 /** A doc the index lists: its path relative to docs/v3/ and its text. */
 export interface IndexedDoc
@@ -444,7 +444,8 @@ export function recordedTexts(records: TextRecord[]): Pick<Story, "id" | "body">
 	{
 		texts.set(chain.id, chain.records.at(-1)!.body);
 	}
-	for (const snap of records.filter((r) => r.kind === "snapshot"))
+	// The newest snapshot wins over any text record (text-records.ts newestSnapshots, the one rule).
+	for (const snap of newestSnapshots(records).values())
 	{
 		texts.set(snap.id, snap.body);
 	}

@@ -43,7 +43,7 @@ shipping_commit() {
       echo "shipping_commit: ${frag} names no Shipped in commit and has no anchor in ${BT_BACKLOG_ROOT}/migration/anchors.tsv" >&2
       return 1
     fi
-    git -C "$BT_BACKLOG_GIT" log --diff-filter=A --format=%h -- "$(backlog_rel "$frag")" | tail -1
+    backlog_git log --diff-filter=A --format=%h -- "$(backlog_rel "$frag")" | tail -1
     return 0
   fi
   entry="$(awk -v id="$id" '
@@ -65,7 +65,7 @@ shipping_commit() {
     echo "shipping_commit: ${id}'s entry in ${ledger} (Captured ${stamp}) names no Shipped in commit and has no anchor in ${BT_BACKLOG_ROOT}/migration/anchors.tsv" >&2
     return 1
   fi
-  git -C "$BT_BACKLOG_GIT" log --reverse --format=%h -S "$stamp" -- "$(backlog_rel "$ledger")" | head -1
+  backlog_git log --reverse --format=%h -S "$stamp" -- "$(backlog_rel "$ledger")" | head -1
 }
 
 # _bt_anchor <key> — the product commit migration/anchors.tsv names for <key>, through ledger.ts readAnchors (the

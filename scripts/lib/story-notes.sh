@@ -11,7 +11,7 @@
 # Sourced, not executed. The caller owns `cd` (repo root) and its exit.
 #
 # Two histories (S293): the notes and text records are records, so story_changes, record_changes, migrated_ids,
-# record_body and cache_removed ask the records' repository (`git -C "$BT_BACKLOG_GIT"`, scripts/lib/backlog-dir.sh)
+# record_body and cache_removed ask the records' repository (`backlog_git`, scripts/lib/backlog-dir.sh, which drops git's hook variables)
 # and take a base commit of that repository: in today's layout the product repository itself (`.`), exactly as
 # before; in the separate layout the backlog checkout. The product's own files (ARCHITECTURE.md, amendments, rule
 # files, packages, the gate) are still read from the product repository by the callers and verify_changed.
@@ -20,8 +20,27 @@
 . "${BASH_SOURCE[0]%/*}/backlog-dir.sh"
 backlog_resolve
 
-# rgit <git args…> — git in the records' repository (the product's own in today's layout).
-rgit() { git -C "${BT_BACKLOG_GIT:-.}" "$@"; }
+# rgit <git args…> — git in the records' repository (the product's own in today's layout), through backlog_git.
+rgit() { backlog_git "$@"; }
+
+# The records' repository's commit the record helpers read up to (record_changes, migrated_ids, record_body): HEAD, as
+# every caller read before S308, unless a caller sets it (parity-debt.sh, through records_head, S308 AC 2).
+RECORDS_HEAD=HEAD
+
+# landed_ref <who> — the product's origin/stage commit: what has landed, which parity-debt.sh and review-debt.sh's
+# ceiling count instead of HEAD (S308 AC 2). In the coordinator's session branch, its unmerged `/backlog` commits
+# counted as if they had landed and tripped the ceiling. With no origin/stage ref it fails (status 1), saying so on
+# stderr under <who>'s name, rather than reading HEAD silently.
+landed_ref() {
+  git rev-parse --verify --quiet "origin/stage^{commit}" 2>/dev/null && return 0
+  echo "$1: there is no origin/stage ref (git fetch origin stage): the debt counts what has landed on origin/stage, never this branch's HEAD" >&2
+  return 1
+}
+
+# records_head <landed> — the records' commit that matches <landed> (the product's origin/stage commit): in today's
+# layout the records are in the product repository, so <landed> itself; in the separate layout the backlog checkout's
+# HEAD, since records reach the backlog repository by direct commits (S294) and have no stage to land on.
+records_head() { if [ "${BT_BACKLOG_LAYOUT:-}" = separate ]; then echo HEAD; else echo "$1"; fi; }
 
 # records_rel — the records folder as the records' repository names it: docs/v3/audit today, audit when separate.
 records_rel() { if [ -n "${BT_BACKLOG_RECORDS:-}" ]; then backlog_rel "$BT_BACKLOG_RECORDS"; else echo docs/v3/audit; fi; }
@@ -62,13 +81,13 @@ story_changes()
 # repository keeps its text as ledger fragments, scripts/backlog-vault/text-records.ts) added since
 # <base>, one tab-separated line each, sorted by ID (text-records.ts `changes`):
 #   A <id> <path>                   a story created (an `inserted` event)
-#   R <id> <before path> <path>     a story's text edited: compare the two bodies (read at HEAD)
+#   R <id> <before path> <path>     a story's text edited: compare the two bodies (read at RECORDS_HEAD)
 #   X <id> <path>                   a migration that rewrote the story's text (an `ac-rewritten` event)
 # A migration fragment is never an insertion, so the migrated IDs don't flood a review.
 record_changes()
 {
   local added
-  added="$(rgit diff --name-only --diff-filter=A "$1" HEAD -- "$(records_rel)" |
+  added="$(rgit diff --name-only --diff-filter=A "$1" "$RECORDS_HEAD" -- "$(records_rel)" |
     grep -E -- '-S[0-9]+-(create|edit|migration)\.md$' || true)"
   [ -z "$added" ] && return 0
   # shellcheck disable=SC2086
@@ -79,7 +98,7 @@ record_changes()
 # (S164 retired the notes) is the migration, not a removal.
 migrated_ids()
 {
-  rgit diff --name-only --diff-filter=A "$1" HEAD -- "$(records_rel)" |
+  rgit diff --name-only --diff-filter=A "$1" "$RECORDS_HEAD" -- "$(records_rel)" |
     sed -nE 's#.*-([SB][0-9]+)-migration\.md$#\1#p'
 }
 
@@ -88,8 +107,8 @@ migrated_ids()
 # `sed 's/^/D\t/'`: BSD sed (macOS) reads that `\t` as a literal `t`, so nothing would match.
 migrated_deletions() { migrated_ids "$1" | while IFS= read -r id; do printf 'D\t%s\t\n' "$id"; done; }
 
-# record_body <path> — a text record's body at HEAD (between its markers).
-record_body() { rgit show "HEAD:$1" 2>/dev/null | awk '/^<!-- bt-body:end -->$/ { on = 0 } on { print } /^<!-- bt-body:begin -->$/ { on = 1 }'; }
+# record_body <path> — a text record's body at RECORDS_HEAD (between its markers).
+record_body() { rgit show "${RECORDS_HEAD}:$1" 2>/dev/null | awk '/^<!-- bt-body:end -->$/ { on = 0 } on { print } /^<!-- bt-body:begin -->$/ { on = 1 }'; }
 
 # record_fields <path> — the text of a record's `### Backlog fields` section (its last one), so a
 # `priority:` line elsewhere in the body is never read as the story's priority.
@@ -143,7 +162,8 @@ json_report() {
     "$1" "$(json_string "$2")" "$(json_list "$3")" "$(json_list "$4")" "$joined"
 }
 
-# verify_changed <base> — prints each part of the gate (`pnpm verify`) that differs between <base> and HEAD, one
+# verify_changed <base> [<head>] — prints each part of the gate (`pnpm verify`) that differs between <base> and <head>
+# (HEAD when not given; the ceiling passes origin/stage's commit, S308), one
 # path a line, and is true when any did: the `verify` or `verify:run` line of package.json (`verify` runs the gate
 # through the one-at-a-time lock, scripts/with-verify-lock.sh, and `verify:run` was the gate itself before S168);
 # since ADR-030, the entry point and its narrowing (scripts/verify.sh, scripts/backlog-vault/verify-plan.ts, which
@@ -152,15 +172,15 @@ json_report() {
 # A task's inputs never count, since ADR-030 rule 6 has stories add them as they find new reads.
 verify_changed()
 {
-  local changed=0 path
-  if [ "$(git show "$1:package.json" 2>/dev/null | grep -E '"verify(:run)?":')" != "$(git show HEAD:package.json | grep -E '"verify(:run)?":')" ]; then
+  local changed=0 path head="${2:-HEAD}"
+  if [ "$(git show "$1:package.json" 2>/dev/null | grep -E '"verify(:run)?":')" != "$(git show "$head:package.json" | grep -E '"verify(:run)?":')" ]; then
     echo package.json
     changed=1
   fi
   while IFS= read -r path; do
     [ -n "$path" ] && echo "$path" && changed=1
-  done < <(git diff --name-only "$1" HEAD -- scripts/verify.sh scripts/verify-plan.ts scripts/backlog-vault/verify-plan.ts scripts/with-verify-lock.sh)
-  if [ "$(turbo_gate_shape "$1")" != "$(turbo_gate_shape HEAD)" ]; then
+  done < <(git diff --name-only "$1" "$head" -- scripts/verify.sh scripts/verify-plan.ts scripts/backlog-vault/verify-plan.ts scripts/with-verify-lock.sh)
+  if [ "$(turbo_gate_shape "$1")" != "$(turbo_gate_shape "$head")" ]; then
     echo turbo.json
     changed=1
   fi
@@ -188,8 +208,9 @@ turbo_gate_shape()
 # are the ceiling's other two parts (ceiling_changes); the item count is runs.ts REVIEW_CEILING_ITEMS.
 CEILING_RULE_PATHS=(CLAUDE.md docs/v3/LOOP.md docs/v3/LAWS.md 'docs/v3/backlog/frame/00 *' .claude/skills .claude/agents)
 
-# ceiling_changes <base> — one line per ceiling change since <base> (the commit that logged the review's newest
-# entry): each rule file changed, ARCHITECTURE.md (an ADR accepted or changed) and `pnpm verify` itself. Both debt
+# ceiling_changes <base> <landed> — one line per ceiling change from <base> (the commit that logged the review's newest
+# entry) to <landed> (origin/stage's commit, landed_ref: what has landed, never the session branch's HEAD, S308 AC 2):
+# each rule file changed, ARCHITECTURE.md (an ADR accepted or changed) and `pnpm verify` itself. Both debt
 # scripts pass each line to `runs.ts review-state --changed` inside a run. Every change to frame note 00 counts: its
 # review log, which every backlog review rewrote and which therefore once counted for neither review (owner,
 # 2026-11-26: "Skip this one, fix it in S221's rules PR (Recommended)"), moved to the backlog repository's
@@ -197,45 +218,47 @@ CEILING_RULE_PATHS=(CLAUDE.md docs/v3/LOOP.md docs/v3/LAWS.md 'docs/v3/backlog/f
 # in the note is rules. Paths print unquoted (core.quotePath=false), so frame note 00's em dash reads as itself.
 ceiling_changes()
 {
-  git -c core.quotePath=false diff --name-only "$1" HEAD -- "${CEILING_RULE_PATHS[@]}" docs/v3/ARCHITECTURE.md
-  verify_changed "$1" | sed 's/$/ (pnpm verify itself)/'
+  git -c core.quotePath=false diff --name-only "$1" "$2" -- "${CEILING_RULE_PATHS[@]}" docs/v3/ARCHITECTURE.md
+  verify_changed "$1" "$2" | sed 's/$/ (pnpm verify itself)/'
   return 0
 }
 
-# ceiling_changes_since_both <a> <b> — the ceiling changes since both commits (comm needs sorted input).
+# ceiling_changes_since_both <a> <b> <landed> — the ceiling changes since both commits (comm needs sorted input).
 ceiling_changes_since_both()
 {
-  comm -12 <(ceiling_changes "$1" | sort -u) <(ceiling_changes "$2" | sort -u)
+  comm -12 <(ceiling_changes "$1" "$3" | sort -u) <(ceiling_changes "$2" "$3" | sort -u)
 }
 
 # in_run_state <backlog|parity> <ledger base> <journal> — inside an open /run-backlog run (<journal>, the open run's
 # journal the caller read through backlog_run_state, BT_RUN_JOURNAL, names a file), prints the review tracker's state
 # for that review (runs.ts review-state) and returns 1 when it is due, 0 when not; returns 3, printing nothing, outside
-# a run (an empty <journal>); 2 when the journal can't be read.
+# a run (an empty <journal>); 2 when the journal can't be read; 4 when there is no origin/stage ref (landed_ref says so).
 # The ceiling's rule changes count from one baseline (run-backlog step 2): the `origin/stage` commit the review's
 # newest `review-start` recorded (runs.ts review-base), or, before its first start in the run, its newest ledger
-# entry (<ledger base>). A start base that HEAD doesn't contain (this checkout is behind it) means no change since
-# the start. Once the review has logged its verdict after that start, only a change since both the start and that
+# entry (<ledger base>), up to origin/stage's commit (S308 AC 2: what has landed, so the coordinator's own unmerged
+# commits never trip it). A start base that origin/stage doesn't contain (this checkout's fetch is behind it) means
+# no change since the start. Once the review has logged its verdict after that start, only a change since both the start and that
 # entry counts, so its own pull request's rule edits never force it again, while a rules pull request that merged
 # between its start and its log still does. Reads the caller's $LEDGER.
 in_run_state()
 {
-  local journal="$3" changed=() line start="" logged=0 from
+  local journal="$3" changed=() line start="" logged=0 from landed
   [ -n "$journal" ] && [ -f "$journal" ] || return 3
+  landed="$(landed_ref "$1")" || return 4
   IFS=$'\t' read -r start logged < <(node scripts/backlog-vault/runs.ts review-base --review "$1" --journal "$journal" --audit "$LEDGER" || echo "ERR") || true
   [ "$start" = "ERR" ] && return 2
   from="$2"
   if [ -n "$start" ]; then
     from="$start"
   fi
-  if [ -z "$start" ] || git merge-base --is-ancestor "$start" HEAD 2>/dev/null; then
+  if [ -z "$start" ] || git merge-base --is-ancestor "$start" "$landed" 2>/dev/null; then
     while IFS= read -r line; do
       [ -n "$line" ] && changed+=(--changed "$line")
     done < <(
       if [ -n "$start" ] && [ "$logged" = "1" ]; then
-        ceiling_changes_since_both "$from" "$2"
+        ceiling_changes_since_both "$from" "$2" "$landed"
       else
-        ceiling_changes "$from"
+        ceiling_changes "$from" "$landed"
       fi
     )
   fi

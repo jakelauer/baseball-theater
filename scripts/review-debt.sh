@@ -68,7 +68,9 @@
 # In today's layout both are the product repository and one commit, as before. `--since` takes `<product>+<records>`
 # (what `cli.ts review-base` prints in the separate layout) or a product commit alone, which moves only that side.
 #
-# Reads committed history (HEAD; uncommitted edits are not counted) and, for the `removed` event,
+# Reads committed history (HEAD; uncommitted edits are not counted; inside a run the ceiling reads only what has landed,
+# origin/stage's commit, never HEAD, and fails naming a missing origin/stage ref: S308 AC 2,
+# scripts/lib/story-notes.sh in_run_state) and, for the `removed` event,
 # the issue cache when there is one (scripts/lib/story-notes.sh cache_removed). Turn-cap hits are the
 # exception: they are read from the working tree's ledger (AUDIT.md and its fragments, committed or
 # not) and the run journals in the runs folder (the open run's and runs/ended/*.json).
@@ -301,6 +303,8 @@ print_counts() { printf "${counts}\n" "review" "backlog review"; }
 run_state="$(in_run_state backlog "$base" "$BT_RUN_JOURNAL")"
 run_status=$?
 [ "$run_status" -eq 2 ] && { echo "review: could not read the run journal ${BT_RUN_JOURNAL}" >&2; exit 2; }
+# No origin/stage ref for the ceiling (in_run_state's landed_ref said so on stderr); outside a run it is never read.
+[ "$run_status" -eq 4 ] && exit 2
 
 if [ -n "$json" ]; then
   due=false

@@ -90,7 +90,7 @@ import type {
 	RunEvent, RunJournal, TrackedReview,
 } from "./claims.ts";
 import {
-	RUN_ITEM_KINDS, STAGE_CI_KINDS, TRACKED_REVIEWS, withRunsLock, writeJournalFile,
+	RUN_ITEM_KINDS, runStarted, STAGE_CI_KINDS, TRACKED_REVIEWS, withRunsLock, writeJournalFile,
 } from "./claims.ts";
 import type { GhRunner, Sleep } from "./github.ts";
 import {
@@ -1342,6 +1342,10 @@ export interface RunProgress
 	total: number;
 	/** finished ÷ total, rounded down to a whole number; 0 when the total is 0. */
 	percent: number;
+	/** The items this run started (claims.ts runStarted, S308 AC 1): what the run's `n` caps. */
+	started: string[];
+	/** How many items the run was started for (`run start --n`). */
+	n: number;
 }
 
 /** The item events that end a park in {@link runProgress}: the owner answered, a worker started it again, it merged, or it was set aside. */
@@ -1406,6 +1410,8 @@ export function runProgress(journal: RunJournal): RunProgress
 		next,
 		total,
 		percent: total === 0 ? 0 : Math.floor((finished.length * 100) / total),
+		started: runStarted(journal),
+		n: journal.n,
 	};
 }
 
@@ -1416,8 +1422,9 @@ const BAR_CELLS = 20;
  * {@link runProgress} as `runs.ts progress` prints it (S221 AC 2): plain text the coordinator puts in a fenced code block,
  * so it reads the same in a terminal and in the Claude app. The look is the owner's for this run (2026-11-25: "Use ▶, a █/░
  * bar, merged/total and %, then ✅ done, 🔨 now, ⏸ parked and ⏳ next"): a ▶ marker line, the 20-cell bar with finished /
- * total and the percentage, a line each for done, in flight, parked and set aside only when it has items, the next items
- * (`none` when nothing is left to start), and a closing rule line that sets it apart while scrolling. No ANSI colour codes,
+ * total and the percentage, `started X of N` (S308 AC 1: how many of the `n` the run may start it has started), a line
+ * each for done, in flight, parked and set aside only when it has items, the next items (`none` when nothing is left to
+ * start), and a closing rule line that sets it apart while scrolling. No ANSI colour codes,
  * which the Claude app shows as text.
  */
 export function renderProgress(runId: string, p: RunProgress): string
@@ -1427,6 +1434,7 @@ export function renderProgress(runId: string, p: RunProgress): string
 	return [
 		`▶ run ${runId}`,
 		`${"█".repeat(full)}${"░".repeat(BAR_CELLS - full)}  ${p.finished.length} / ${p.total} merged  ${p.percent}%`,
+		`started ${p.started.length} of ${p.n}`,
 		...list("✅ done", p.finished),
 		...list("🔨 now", p.inFlight),
 		...list("⏸ parked", p.parked),

@@ -767,6 +767,8 @@ describe("runProgress (S221 AC 1): how far a run has got through its plan", () =
 			next: [],
 			total: 0,
 			percent: 0,
+			started: [],
+			n: 10,
 		});
 	});
 
@@ -1019,6 +1021,7 @@ describe("renderProgress and runs.ts progress (S221 AC 2): one bar for the termi
 			expect(r.stdout).toBe([
 				"▶ run R20261121T000000Z",
 				"██████░░░░░░░░░░░░░░  2 / 6 merged  33%",
+				"started 5 of 10",
 				"✅ done: S1, S2",
 				"🔨 now: S3",
 				"⏸ parked: S4",
@@ -1040,9 +1043,9 @@ describe("renderProgress and runs.ts progress (S221 AC 2): one bar for the termi
 
 	it("S221 AC 2: a line for done, in flight, parked or set aside appears only when it has items; next says none when nothing is left", () =>
 	{
-		expect(renderProgress("R1", progress([plan(0, "S1", "S2")]))).toBe(["▶ run R1", `${"░".repeat(20)}  0 / 2 merged  0%`, "⏳ next: S1, S2", "─".repeat(40), ""].join("\n"));
-		expect(renderProgress("R1", progress([item("merged", "S1", 1)]))).toBe(["▶ run R1", `${"█".repeat(20)}  1 / 1 merged  100%`, "✅ done: S1", "⏳ next: none", "─".repeat(40), ""].join("\n"));
-		expect(renderProgress("R1", progress([]))).toBe(["▶ run R1", `${"░".repeat(20)}  0 / 0 merged  0%`, "⏳ next: none", "─".repeat(40), ""].join("\n"));
+		expect(renderProgress("R1", progress([plan(0, "S1", "S2")]))).toBe(["▶ run R1", `${"░".repeat(20)}  0 / 2 merged  0%`, "started 0 of 10", "⏳ next: S1, S2", "─".repeat(40), ""].join("\n"));
+		expect(renderProgress("R1", progress([item("merged", "S1", 1)]))).toBe(["▶ run R1", `${"█".repeat(20)}  1 / 1 merged  100%`, "started 0 of 10", "✅ done: S1", "⏳ next: none", "─".repeat(40), ""].join("\n"));
+		expect(renderProgress("R1", progress([]))).toBe(["▶ run R1", `${"░".repeat(20)}  0 / 0 merged  0%`, "started 0 of 10", "⏳ next: none", "─".repeat(40), ""].join("\n"));
 	});
 
 	it("S221 AC 2: 2 of 3 merged rounds down to 66% and fills 13 of the 20 cells", () =>
@@ -1050,6 +1053,34 @@ describe("renderProgress and runs.ts progress (S221 AC 2): one bar for the termi
 		const p = progress([plan(0, "S1", "S2", "S3"), item("merged", "S1", 1), item("merged", "S2", 2)]);
 		expect(p.percent).toBe(66);
 		expect(renderProgress("R1", p).split("\n")[1]).toBe(`${"█".repeat(13)}${"░".repeat(7)}  2 / 3 merged  66%`);
+	});
+
+	it("S308 AC 1: runs.ts progress prints started X of N", () =>
+	{
+		const dir = mkdtempSync(join(tmpdir(), "s308-progress-"));
+		try
+		{
+			const path = join(dir, "run.json");
+			// S1 started twice (a park, then a fresh item-start) counts once; S9, carried over from an earlier run, has no
+			// item-start here and doesn't count.
+			writeFileSync(path, JSON.stringify({
+				...journal([plan(0, "S1", "S2", "S3"), item("item-start", "S1", 1), item("park", "S1", 2), item("item-start", "S1", 3), item("item-start", "S2", 4),
+					item("resume", "S9", 5), item("merged", "S9", 6)]),
+				n: 3,
+			}));
+			const r = spawnSync(process.execPath, [CLI, "progress", "--journal", path], {
+				encoding: "utf8",
+			});
+			expect(r.status, r.stderr).toBe(0);
+			expect(r.stdout.split("\n")).toContain("started 2 of 3");
+		}
+		finally
+		{
+			rmSync(dir, {
+				recursive: true,
+				force: true,
+			});
+		}
 	});
 
 	it("S221 AC 2: runs.ts progress with no readable journal exits 2", () =>

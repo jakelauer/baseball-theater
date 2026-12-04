@@ -216,7 +216,9 @@ describe("S295: run state commits and pushes", {
 		run("start", "--resume");
 		expect(remoteCount(l)).toBe(before + 1);
 		expect(synced()).toBe(true);
-		run("event", "item-start", "S5");
+		// The run was started for 4 items and has started 4, so a fifth would be refused (S308 AC 1): S1, already
+		// started, starts again, an event that is no checkpoint.
+		run("event", "item-start", "S1");
 		expect(synced()).toBe(false);
 		run("end", id, "--abandoned");
 		expect(synced(), "run end pushes").toBe(true);

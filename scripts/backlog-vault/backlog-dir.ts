@@ -55,6 +55,7 @@ import {
 	basename, dirname, join, relative, resolve,
 } from "node:path";
 import { parseArgs } from "node:util";
+import { withoutHookGit } from "./git-env.ts";
 import { readAnchors } from "./ledger.ts";
 import { isRunDirectly } from "./run-directly.ts";
 
@@ -101,21 +102,15 @@ export interface BacklogPaths
  * Runs git in `cwd`, returning its trimmed stdout, or undefined when it fails. The repository is always the one `cwd`
  * is in: git exports GIT_DIR to its hooks in a linked worktree (every one under .claude/worktrees/), and
  * GIT_INDEX_FILE to a commit's, and with them inherited every folder, the backlog checkout included, would read as
- * the product's repository (B916, #916), so they are dropped, with GIT_WORK_TREE.
+ * the product's repository (B916, #916), so git's hook variables are dropped (git-env.ts, the one list, S308).
  */
 function gitOut(cwd: string, args: string[]): string | undefined
 {
-	const env = {
-		...process.env,
-	};
-	delete env.GIT_DIR;
-	delete env.GIT_WORK_TREE;
-	delete env.GIT_INDEX_FILE;
 	try
 	{
 		return execFileSync("git", args, {
 			cwd,
-			env,
+			env: withoutHookGit(process.env) as NodeJS.ProcessEnv,
 			encoding: "utf8",
 			stdio: ["ignore", "pipe", "ignore"],
 		}).trim();
@@ -604,8 +599,10 @@ export function cloneBacklog(root: string, env: Record<string, string | undefine
 	}
 	const url = backlogRemote(root, env);
 	const tmp = `${target}.clone-${process.pid}`;
+	// Git's hook variables dropped (git-env.ts): a clone run under a hook would otherwise write into the product's repository.
 	const cloned = spawnSync("git", ["clone", "--quiet", "--branch", "main", url, tmp], {
 		encoding: "utf8",
+		env: withoutHookGit(process.env) as NodeJS.ProcessEnv,
 	});
 	try
 	{
@@ -636,12 +633,13 @@ export function cloneBacklog(root: string, env: Record<string, string | undefine
  */
 export function pullBacklog(root: string, env: Record<string, string | undefined> = process.env): string
 {
+	// Git's hook variables dropped (git-env.ts): `git -C <backlog>` under a hook would otherwise pull into the product's repository.
 	const run = (cmd: string, args: string[]) =>
 	{
 		const r = spawnSync(cmd, args, {
 			cwd: root,
 			stdio: "inherit",
-			env: env as NodeJS.ProcessEnv,
+			env: withoutHookGit(env) as NodeJS.ProcessEnv,
 		});
 		if (r.status !== 0)
 		{

@@ -14,10 +14,12 @@ import { fileURLToPath } from "node:url";
 import {
 	afterEach, beforeEach, describe, expect, it,
 } from "vitest";
-import type { Claim, RunEvent } from "./claims.ts";
+import type {
+	Claim, RunEvent, RunJournal,
+} from "./claims.ts";
 import {
 	branchesNaming, ClaimsError, compareClaim, hotKeys, isBarrierPath, lockDir, makeClaim, mergeFindings, orderQuestions, outsideClaim,
-	isOwnRecord, parseFindings, parseQuestions, readClaims, reviewEditsToInFlight, reviewerFlags, rootScriptChange, uncoveredBlocked, withClaimsLock, writeClaim,
+	isOwnRecord, parseFindings, parseQuestions, readClaims, reviewEditsToInFlight, reviewerFlags, rootScriptChange, runStarted, uncoveredBlocked, withClaimsLock, writeClaim,
 	HOT_FILES, INSTALL_HOOKS,
 } from "./claims.ts";
 import type { CachedIssue } from "./github.ts";
@@ -731,6 +733,73 @@ describe("CLI in a temp root", () =>
 			id: "S1",
 			count: 0,
 		}]);
+	});
+
+	/** Every file under the root's run state, path and content, so a refusal can be shown to change none. */
+	const runFiles = (): Record<string, string> =>
+	{
+		const out: Record<string, string> = {};
+		const walk = (dir: string) =>
+		{
+			for (const e of readdirSync(dir, {
+				withFileTypes: true,
+			}))
+			{
+				const p = join(dir, e.name);
+				if (e.isDirectory())
+				{
+					walk(p);
+				}
+				else
+				{
+					out[p] = readFileSync(p, "utf8");
+				}
+			}
+		};
+		walk(join(root, ".run"));
+		return out;
+	};
+
+	it("S308 AC 1: at N started, claim and run event item-start of a new item exit 1, change no file and say the run has started N of N", () =>
+	{
+		expect(cli(["run", "start", "--n", "2", "--c", "2"]).status).toBe(0);
+		for (const [id, file] of [["S1", "a.ts"], ["S2", "b.ts"]] as const)
+		{
+			expect(cli(["claim", id, "--file", file]).status).toBe(0);
+			expect(cli(["run", "event", "item-start", id]).status).toBe(0);
+		}
+		const before = runFiles();
+		const claim = cli(["claim", "S3", "--file", "c.ts"]);
+		expect(claim.status).toBe(1);
+		expect(claim.stderr).toContain("has started 2 of 2 items");
+		const start = cli(["run", "event", "item-start", "S3"]);
+		expect(start.status).toBe(1);
+		expect(start.stderr).toContain("has started 2 of 2 items");
+		expect(runFiles()).toEqual(before);
+		expect(journal().events.filter((e) => e.id === "S3")).toEqual([]);
+	});
+
+	it("S308 AC 1: at N, an item already started is accepted (a resume after a park, a repeated claim or item-start), and an item no item-start names does not count", () =>
+	{
+		expect(cli(["run", "start", "--n", "2", "--c", "2"]).status).toBe(0);
+		// S9 was started by an earlier run and joins this one's merge order (run-backlog step 0): its pull request and
+		// resume are logged here, never an item-start, so it isn't one of the 2.
+		expect(cli(["run", "event", "pr-open", "S9", "--pr", "5"]).status).toBe(0);
+		expect(cli(["run", "event", "resume", "S9"]).status).toBe(0);
+		expect(cli(["claim", "S1", "--file", "a.ts"]).status).toBe(0);
+		expect(cli(["run", "event", "item-start", "S1"]).status).toBe(0);
+		expect(cli(["run", "event", "park", "S1"]).status).toBe(0);
+		expect(cli(["claim", "S2", "--file", "b.ts"]).status).toBe(0);
+		expect(cli(["run", "event", "item-start", "S2"]).status).toBe(0);
+		// At 2 of 2: the started and carried-over items carry on.
+		expect(cli(["run", "event", "resume", "S1"]).status).toBe(0);
+		expect(cli(["claim", "S1", "--file", "a.ts"]).status).toBe(0);
+		expect(cli(["run", "event", "item-start", "S1"]).status).toBe(0);
+		expect(cli(["claim", "S9", "--file", "z.ts"]).status).toBe(0);
+		expect(cli(["run", "event", "merged", "S9"]).status).toBe(0);
+		// A new item still waits.
+		expect(cli(["run", "event", "item-start", "S3"]).stderr).toContain("has started 2 of 2 items");
+		expect(runStarted(journal() as RunJournal)).toEqual(["S1", "S2"]);
 	});
 
 	it("run event refuses an unknown kind", () =>

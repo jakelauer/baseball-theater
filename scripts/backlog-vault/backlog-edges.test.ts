@@ -15,7 +15,8 @@ import {
 } from "vitest";
 import type { Layout } from "./backlog-layout-fixture.ts";
 import {
-	commitIn, FROZEN, FROZEN_SHA256, gitIn, inlineLayout, newestRecord, ledgerDate, offDateZone, passingGrader, ROOT, runIn, separateLayout, shellIn, storyBody, tmp, writeIn,
+	commitIn, FROZEN, FROZEN_SHA256, gitIn, inlineLayout, landed, newestRecord, ledgerDate, offDateZone, passingGrader, ROOT, runIn, separateLayout, shellIn, storyBody,
+	tmp, writeIn,
 } from "./backlog-layout-fixture.ts";
 import { commitBacklog } from "./commit.ts";
 import { FakeGithub } from "./github-fake.ts";
@@ -661,6 +662,8 @@ describe("C5 / PR2-1: a ledger outside the backlog checkout is read as today's l
 		const own = {
 			BT_AUDIT_LEDGER: "docs/v3/AUDIT.md",
 		};
+		// parity-debt.sh reads what has landed on origin/stage (S308 AC 2): these commits have.
+		landed(l);
 		const debt = runIn(l, "bash", ["scripts/review-debt.sh", "--json"], own);
 		expect(debt.stdout, debt.stderr).toContain("\"inserted\"");
 		expect(debt.stdout).toContain("\"S7\"");

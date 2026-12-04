@@ -37,7 +37,7 @@ import { isRunDirectly } from "./run-directly.ts";
 import { parse as parseYaml } from "yaml";
 import { ledgerPathFor } from "./backlog-dir.ts";
 import {
-	FRAGMENT_NAME, fragmentFiles, fragmentsDirFor, FROZEN_AUDIT_SHA256, readLedger,
+	compareFragments, FRAGMENT_NAME, fragmentFiles, fragmentsDirFor, FROZEN_AUDIT_SHA256, readLedger,
 } from "./ledger.ts";
 
 /** The record kinds, as their fragment file names spell them. */
@@ -512,6 +512,27 @@ export function newestBody(records: TextRecord[], id: string): TextRecord | unde
 {
 	const chain = chains(records).get(id);
 	return chain?.valid.at(-1) ?? chain?.records[0];
+}
+
+/**
+ * Each story's newest ship-time snapshot, by ID (S308 AC 6, #920 from B917; ADR-025's one implementation): the one
+ * whose fragment comes last in stamp order (ledger.ts compareFragments: by file name, then by the whole path), whatever
+ * order `records` come in. A fix round's `audit.sh story` leaves the older snapshot behind, and only the newest says
+ * what the story shipped with. checks.sh `story_snapshot_file` is its shell form (newest-snapshot.test.ts holds the two
+ * to the same pick); cli.ts (`recordedTextProblems`) and doc-index.ts (`recordedTexts`) read snapshots only through it.
+ */
+export function newestSnapshots(records: readonly TextRecord[]): Map<string, TextRecord>
+{
+	const newest = new Map<string, TextRecord>();
+	for (const r of records)
+	{
+		const held = newest.get(r.id);
+		if (r.kind === "snapshot" && (held === undefined || compareFragments(held.file, r.file) < 0))
+		{
+			newest.set(r.id, r);
+		}
+	}
+	return newest;
 }
 
 /** A story's `/goal` line in its body (the first `/goal ` line inside a ```text block), or undefined. */
