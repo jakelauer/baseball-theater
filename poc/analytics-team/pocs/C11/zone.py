@@ -353,7 +353,7 @@ def load_statsapi(season, raw=None, chal=None, feeds=None):
         t2, d3 = original_calls(tk, chal)
         rdiag.update({k: v for k, v in d3.items() if k.startswith("plane")})
         if in_feed.any():
-            both = t2.index[in_feed & t2.review.to_numpy()]
+            both = t2.index[in_feed & t2.review.to_numpy() & t2.known.to_numpy()]   # takes the table actually matched
             rdiag["feed_vs_table_overturn_agreement"] = round(float((parts[0].loc[both, "ot"] == t2.loc[both, "ot"]).mean()), 4) if len(both) else None
     tk = pd.concat(parts).sort_index()
     tk = tk.drop(columns=["top"]).rename(columns={"px": "x", "pz": "z", "sz_top": "top", "sz_bot": "bot"})

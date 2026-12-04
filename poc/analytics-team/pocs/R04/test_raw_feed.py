@@ -1,8 +1,16 @@
 """Check raw_feed.py against Savant on the 2024 sample feeds (round2/scratch/data/feeds/). Development data only.
 
 Game 752239 is a Triple-A game (Toledo), so Savant has no rows for it; only 745083 and 746870 are compared. The
-parser must reproduce, pitch for pitch: pitch type, count, zone, the pitch result class (swing or not), the play
-event, and on the in-play pitch the launch speed, angle, distance and hit coordinates.
+parser must reproduce exactly, pitch for pitch: batter, pitcher, side, pitch type, count, the pitch result class (swing
+or not), the play event, and on the in-play pitch the launch speed, angle and hit coordinates.
+
+Two fields are NOT identical, and the test bounds and reports them instead (found 2026-12-04 on these feeds):
+- distance: Stats API `totalDistance` equals Savant `hit_distance_sc` on every home run, but is 0 to 4 ft LONGER on
+  other balls in play. The test requires home runs to match exactly and every other ball to be within 0..+5 ft, and
+  prints the mean offset on fly outs. Development measures what a +2 ft offset on outs does (develop.py, variant V9).
+- zone: the feed's `pitchData.zone` is a different computation from Savant's `zone` (about 9% of pitches land in a
+  neighbouring cell). R04's residual is built within each season from that season's own zones, so this changes the
+  baseline's sharpness, not the home-run minus out contrast. The test requires at least 85% agreement and reports it.
 
 Run: python3 poc/analytics-team/pocs/R04/test_raw_feed.py      (prints a table and exits non-zero on a failure)
 """
@@ -45,22 +53,30 @@ def main():
         both = m[m._merge == "both"]
         print(f"  matched on (at_bat_number, pitch_number): {len(both)} of raw {len(d)} / Savant {len(sv)}")
         if len(both) != len(sv) or len(both) != len(d): fails.append(f"{pk}: row match")
-        checks = {
+        hard = {
             "batter": (both.batter_r == both.batter_s),
             "pitcher": (both.pitcher_r == both.pitcher_s),
             "stand": (both.stand_r == both.stand_s),
             "pitch_type": (both.pitch_type_r.fillna("") == both.pitch_type_s.fillna("")),
             "balls": (both.balls_r == both.balls_s), "strikes": (both.strikes_r == both.strikes_s),
-            "zone": (both.zone_r.fillna(-1) == both.zone_s.fillna(-1)),
             "swing (class)": (r04.swing_from_call(both.call) == r04.swing_from_description(both.description)),
             "event on last pitch": (both.events_r.fillna("") == both.events_s.fillna("")),
         }
         ip = both[both.description == "hit_into_play"]
-        for c in ("launch_speed", "launch_angle", "hit_distance_sc", "hc_x", "hc_y"):
+        for c in ("launch_speed", "launch_angle", "hc_x", "hc_y"):
             a, b = ip[c + "_r"].astype(float), ip[c + "_s"].astype(float)
-            checks[f"{c} (in play, |diff|<=0.05)"] = ((a - b).abs() <= 0.05) | (a.isna() & b.isna())
-        checks["plate_x (|diff|<=0.01 ft)"] = ((both.plate_x_r - both.plate_x_s).abs() <= 0.01) | both.plate_x_s.isna()
-        for k, ok in checks.items():
+            hard[f"{c} (in play, |diff|<=0.05)"] = ((a - b).abs() <= 0.05) | (a.isna() & b.isna())
+        hard["plate_x (|diff|<=0.01 ft)"] = ((both.plate_x_r - both.plate_x_s).abs() <= 0.01) | both.plate_x_s.isna()
+        dd = ip.hit_distance_sc_r.astype(float) - ip.hit_distance_sc_s.astype(float)
+        hr = ip.events_s == "home_run"
+        hard["distance, home runs exact"] = (dd[hr].abs() <= 0.05)
+        hard["distance, others within 0..+5 ft"] = dd[~hr].between(-0.05, 5.05)
+        hard["zone agreement >= 85% (one row)"] = pd.Series([(both.zone_r.fillna(-1) == both.zone_s.fillna(-1)).mean() >= 0.85])
+        fo = ip[ip.events_s.isin(["field_out", "sac_fly"]) & ip.hit_distance_sc_s.between(300, 450)]
+        print(f"    distance offset (feed - Savant): home runs mean {dd[hr].mean():+.2f} ft (n={int(hr.sum())}); fly outs 300-450 ft "
+              f"mean {(fo.hit_distance_sc_r - fo.hit_distance_sc_s).mean():+.2f} ft (n={len(fo)}); all other balls mean {dd[~hr].mean():+.2f}")
+        print(f"    zone agreement {(both.zone_r.fillna(-1) == both.zone_s.fillna(-1)).mean():.3f}")
+        for k, ok in hard.items():
             n = len(ok); bad = int((~ok).sum())
             print(f"    {k:32s} agree {n - bad}/{n}")
             if bad: fails.append(f"{pk}: {k} ({bad} differ)")
