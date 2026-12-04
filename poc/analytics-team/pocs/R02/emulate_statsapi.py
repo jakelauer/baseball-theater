@@ -10,7 +10,9 @@ R02 reads, and poc/analytics/lib/fetch_statsapi_season.py (the 2026 extract's wr
   - `pitcher` is the plate appearance's pitcher (the extract takes matchup.pitcher once per play), so a mid-PA pitching
     change hands the whole PA to the new pitcher, as it will in 2026;
   - Savant's automatic balls and strikes stay as rows with no speed. Whether the 2026 extract carries them as pitch
-    rows is unknown; R02 counts only rows with a speed, so either way gives the same counts.
+    rows is unknown; R02 counts only rows with a speed, so either way gives the same counts. The tracking-outage guard
+    counts untracked pitch rows. If the extract left them out, outage games would be kept. In 2024 that adds one long
+    sit and leaves the primary at −0.570.
 Run from the worktree root: python3 poc/analytics-team/pocs/R02/emulate_statsapi.py 2024
 Writes poc/analytics-team/pocs/R02/scratch/statsapi_emul_<season>/all.parquet (git-ignored).
 """

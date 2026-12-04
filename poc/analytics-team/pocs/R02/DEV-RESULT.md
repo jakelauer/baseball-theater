@@ -148,9 +148,11 @@ The screen showed that a sit correction to "fastball speed today against his own
 
 ## Callout
 
+Size by game state (from the build adversary, `verify/R02/ATTACK.md` §3): the effect is about −0.4 to −0.5 mph in close games (lead within ±2: −0.52 and −0.40) and in scoreless sits (−0.52 and −0.42), and −0.6 to −0.7 mph overall. Part of the headline comes with sits in which runs scored, or with lopsided games. So the callout describes what follows a long half inning. It does not credit the whole half mile per hour to sitting alone.
+
 If the judge passes:
 
-> "His team just batted for 30 pitches. Expect his first fastball back about half a mile per hour slower than his usual mid-inning heat, gone within ten pitches."
+> "His team just batted for 30 pitches. Expect his first fastball back about half a mile per hour slower than his usual mid-inning heat, most of it gone within ten pitches."
 
 If mark 5 alone fails, as is more likely:
 

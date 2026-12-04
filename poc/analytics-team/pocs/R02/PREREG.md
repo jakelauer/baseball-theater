@@ -2,15 +2,15 @@
 
 Frozen on 2026-12-04, before anyone opens 2026 data. Judge season: **2026** (Stats API extract). Development used Statcast 2023 and 2024 only; no 2025 or 2026 file was opened. The lead commits this file with `r02.py` and `judge.py` before judging.
 
-File fingerprints (first 16 hex characters of sha256): `r02.py` a672d72877795a32, `judge.py` 32eb1390097c9aa9. The judge does not use `emulate_statsapi.py` (1c144ae65b116270) or `develop.py` (ce1b855469baaaf6); they are listed so the development record can be checked.
+File fingerprints (first 16 hex characters of sha256): `r02.py` a672d72877795a32, `judge.py` 32eb1390097c9aa9. The judge does not use `emulate_statsapi.py` (102482b39e29de2a; changed from 1c144ae65b116270 by the F4 docstring note only, no code change) or `develop.py` (ce1b855469baaaf6); they are listed so the development record can be checked.
 
 Spec: `round2/habits.md`, H7, with the binding changes in `round2/screen/R02.md`.
 
 ## Claim
 
-When a pitcher's own team bats through a long half inning (28 or more pitches), his first fastball back is slower, measured against his own fastballs of the same type later in his other innings that game, than after a short half inning (12 or fewer pitches). The drop grows smoothly with the length of the sit.
+When a pitcher's own team bats through a long half inning (28 or more pitches), his first fastball back is slower, measured against his own fastballs of the same type later in his other innings that game, than after a short half inning (12 or fewer pitches). The drop grows with the length of the sit (a negative dose slope; the bin means are printed, not judged).
 
-This is a **descriptive fact**, like C04. It makes no claim that it explains or forecasts outcomes. The callout it supports, if the judge passes: "Your team's long rally costs your pitcher about half a mile per hour on his first fastball back, gone within ten pitches."
+This is a **descriptive fact**, like C04. It makes no claim that it explains or forecasts outcomes. The callout it supports, if the judge passes: "Your team's long rally costs your pitcher about half a mile per hour on his first fastball back, most of it gone within ten pitches."
 
 ### What it overturns, and what is not new
 
@@ -28,7 +28,7 @@ This is not a near-copy of the first pass's "fastball speed today against his ow
 
 Every step is one function in `poc/analytics-team/pocs/R02/r02.py`. The judge runs it unchanged.
 
-1. **Rows** (`load_extract`, `speed_quality`, `thrown_pitches`). Read the extract. Drop any game where fewer than 90% of pitch rows (`pitch_n > 0`) have a speed (a tracking outage would make every half look short). A **thrown pitch** is a pitch row with a speed. Every count below is over thrown pitches, in game order (`at_bat`, then `pitch_n`). Automatic balls and strikes have no speed, so they never count, whether or not the 2026 extract carries them as rows.
+1. **Rows** (`load_extract`, `speed_quality`, `thrown_pitches`). Read the extract. Drop any game where fewer than 90% of pitch rows (`pitch_n > 0`) have a speed (a tracking outage would make every half look short). A **thrown pitch** is a pitch row with a speed. Every count below is over thrown pitches, in game order (`at_bat`, then `pitch_n`). Automatic balls and strikes have no speed, so they never count, whether or not the 2026 extract carries them as rows. The tracking-outage guard counts untracked pitch rows. If the extract left them out, outage games would be kept. In 2024 that adds one long sit and leaves the primary at −0.570.
 2. **Sit length** (`half_sits`, `sit_half`). The number of thrown pitches in the half inning in which his own team batted just before he pitches: the bottom of the previous inning if he pitches a top half, the top of the same inning if he pitches a bottom half. **Long** is 28 or more. **Short** is 12 or fewer.
 3. **Pitcher-innings** (`pitcher_innings`). One row per pitcher per inning. Kept when he also pitched the previous inning of this game and faced the first batter of this half. Each row has his pitch count before the inning, his previous inning's length in thrown pitches, the sit, the sit after this inning, the sit before his previous inning, the runs in the sit half and his side's lead at his first pitch (capped at ±4).
 4. **Score and lead** (`half_scores`). The extract has no score column. Runs per half are the sum of the plate-appearance `rbi` field (one row per plate appearance). RBI misses runs that score on errors, wild pitches and the like. The lead is used only as a matching cell, capped at ±4, and for the scoreless-sit secondary read. Development check V10: zeroing 10% of scoring plate appearances moves the primary by +0.01 and −0.02 mph.
@@ -91,13 +91,13 @@ From 10,000 simulated judge seasons, each read drawn from a normal distribution 
 ## Placebos and negative controls
 
 - **Future sit** (mark 3), and the result it must show: a null within ±0.10, with its interval covering zero. It shares the game, park, weather, tracking and opponent with the trigger, so it is the "night" control (NOTES.md). Development: −0.02 [−0.09, +0.05] and −0.00 [−0.09, +0.08].
-- **Past sit** (mark 4), and the result it must show: not below −0.10. It also shares the night. It cannot carry the claim, because sit lengths barely correlate from one inning to the next (r = 0.01). Development: **+0.15 [+0.08, +0.25] and +0.13 [+0.02, +0.24]**. That is opposite to the claim's direction. It is most likely the earlier return decision selecting durable pitchers: managers send back fewer pitchers after a long sit.
+- **Past sit** (mark 4), and the result it must show: not below −0.10. It is mainly a selection read. Its development reading sits at +0.14 because of the earlier return decision. So it would catch only a confound of about −0.25 mph or more in the claim's direction. The night control is mark 3. It cannot carry the claim, because sit lengths barely correlate from one inning to the next (r = 0.01). Development: **+0.15 [+0.08, +0.25] and +0.13 [+0.02, +0.24]**. That is opposite to the claim's direction. It is most likely the earlier return decision selecting durable pitchers: managers send back fewer pitchers after a long sit.
 - **Pitches 11–20** (mark 5), and the result it must show: within ±0.10. This is the decay check.
 - **Selection** (report): development return-rate gap −4.9 [−6.9, −3.0] and −3.8 [−6.0, −1.7] points. The returners' previous-inning anomaly gap is −0.02 [−0.06, +0.02] and +0.02 [−0.02, +0.06] mph. Managers do pull more pitchers after long sits, but the ones they send back were not unusually fast in the previous inning. So the selection does not reach the baseline.
 
 The NOTES.md traps, one by one:
 
-- **The night:** the future and past sits share it (above).
+- **The night:** mark 3, the future sit, is the night control. Mark 4, the past sit, is mainly a selection read and would catch only a confound of about −0.25 mph or more (above).
 - **Teammates:** the trigger is set by teammates, not by the pitcher.
 - **Pull selection:** the selection report, the in-game baseline (which never uses the previous inning alone), and matching on pitch count and previous-inning length.
 - **Adaptivity:** no exposure or whiff feedback is involved.
@@ -118,8 +118,8 @@ The NOTES.md traps, one by one:
 
 ## What each outcome would mean
 
-- **PASS (all five).** Overturns Marchi's 2012 null with a measured size, in the pitch-clock era, on a season nothing was tuned on. The callout stands as written: about half a mile per hour on the first fastball back, gone within ten pitches.
-- **FAIL on mark 5 only (marks 1–4 met). This is the likeliest outcome.** The fact holds: the drop is real, about half a mile per hour, grows with the sit, and passes both same-night placebos. But "gone within ten pitches" is false: a residue of about 0.1 mph lasts into pitches 11–20. The honest label is **Describe**: true, but not a forecast. The callout must drop or soften the decay clause, for example "most of it gone within ten pitches". This build pre-registers that reading here, and it may not be reworded after the judge runs.
+- **PASS (all five).** Overturns Marchi's 2012 null with a measured size, in the pitch-clock era, on a season nothing was tuned on. The callout stands as written: about half a mile per hour on the first fastball back, most of it gone within ten pitches. Mark 5 passing does not show the drop is fully gone. In development, pitches 11–20 read −0.10 and −0.14 with intervals below zero, and with that residue mark 5 still passes about one time in three.
+- **FAIL on mark 5 only (marks 1–4 met). This is the likeliest outcome.** The fact holds: the drop is real, about half a mile per hour, grows with the sit, and passes its placebos. But "gone within ten pitches" is false: a residue of about 0.1 mph lasts into pitches 11–20. The honest label is **Describe**: true, but not a forecast. The callout must drop or soften the decay clause, for example "most of it gone within ten pitches". This build pre-registers that reading here, and it may not be reworded after the judge runs.
 - **FAIL on mark 1 by size (estimate between −0.30 and −0.15, interval below −0.15).** The effect is smaller in 2026. That fits the ABS caveat below. Describe it with the 2026 size; do not call it the development size.
 - **FAIL on mark 1 by sign, or an interval reaching −0.15. Or mark 2.** The fact did not carry to 2026. Report it as failed.
 - **FAIL on mark 3 (future placebo).** Something about the game, not the sit, drives the reading. Report it as confounded.
