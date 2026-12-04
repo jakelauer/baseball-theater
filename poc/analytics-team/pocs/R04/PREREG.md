@@ -120,6 +120,10 @@ From `power.py`, which simulates from the development standard errors. Those are
 1. **S1: next trip minus previous trip, within the same event.** This uses events that have both trips. Development gave −1.85 (−5.20, +1.45).
 2. **S2: same class minus other classes.** This is the swing residual on the homered or caught pitch's class, minus the other classes, in the next trip. It is describe-only, because the screen killed the class-specific claim. Development gave −1.52 (−6.57, +3.61).
 3. **S3: the author's original cells, without spray.** Development gave −3.47 (−4.80, −2.08). This read is confounded by pull direction: the home-run arm was pulled about 63 to 65 points more often.
+4. **S4: next trip minus all earlier trips tonight, within the same event** (`r04.earlier_trips_mean`). The baseline pools the pitches of every earlier trip that night, so it is steadier than S1's single previous trip. Development gave −3.09 (−6.19, −0.02); all earlier trips alone gave −0.01 (−1.90, +1.95).
+5. **S5: the previous-game placebo** (`r04.previous_game_mean`). This is the hitter's swing residual over his whole previous game this season, with games ordered by date. Development gave +0.11 (−0.78, +0.98). The judge also prints next trip minus previous game, which was −3.83 (−6.01, −1.51).
+
+**Amendment, 2026-12-04.** S4 and S5, and the gate's describe-only lines (game files against DONE's count, and the share of pitches with a known pitch type and class), were added after a CLEAN build adversary review (`verify/R04/ATTACK.md`, its improvements 1 and 2) and before any judge run. No 2025 value or 2026 file was opened. They are describe-only. The pass rule, the gate's pass logic and the primary metric are unchanged, and the dry run reproduces the frozen primary and placebo exactly. To support S5, `r04.py` now keeps each game's date; nothing in the primary uses it. The hashes below are the amended files'.
 
 ## Placebos and negative controls
 
@@ -160,22 +164,22 @@ The lead runs this once, after `$LAB/statsapi_raw_1_2026/DONE` exists and after 
 python3 poc/analytics-team/pocs/R04/judge.py 2025 2026
 ```
 
-It prints the gate, the primary and the placebo per season and pooled, then the three secondary reads, then a `RESULT ... PASS` or `FAIL` line. If the 2026 fetch is abandoned, the pre-registered fallback is `python3 poc/analytics-team/pocs/R04/judge.py 2025`.
+It prints the gate, the primary and the placebo per season and pooled, then the five secondary reads, then a `RESULT ... PASS` or `FAIL` line. If the 2026 fetch is abandoned, the pre-registered fallback is `python3 poc/analytics-team/pocs/R04/judge.py 2025`.
 
-**Dry run, on development seasons only.** It ran end to end in 28 seconds, with a 0.63 GB peak:
+**Dry run, on development seasons only.** Rerun after the amendment, it ran end to end in 30 seconds, with a 0.67 GB peak:
 
 ```bash
 python3 poc/analytics-team/pocs/R04/emulate_raw_feed.py 2024
 python3 poc/analytics-team/pocs/R04/judge.py 2023 2024 --raw 2024=poc/analytics-team/pocs/R04/scratch/raw_emul_2024
 ```
 
-It reads 2023 through the Savant path and 2024 through the raw-feed path. The raw path reproduced the Savant path's 2024 numbers exactly. It printed `RESULT PASS: estimate -4.02 [-6.04, -2.06]`, with each season negative and the placebo covering zero. A gate failure was also tested: the three sample feeds stood in as "2024", and the judge dropped them and printed `RESULT FALLBACK (season 2023 alone ...)`.
+It reads 2023 through the Savant path and 2024 through the raw-feed path. The raw path reproduced the Savant path's 2024 numbers exactly. It printed `RESULT PASS: estimate -4.02 [-6.04, -2.06]`, with each season negative and the placebo covering zero. S4 and S5 printed −3.09 (−6.19, −0.02) and +0.11 (−0.78, +0.98), the adversary's numbers exactly. The gate's new line printed 2,429 game files against DONE's count of 2,429, and a pitch type known on 0.996 of pitches. (The real fetcher writes `<N> games` into DONE; the emulator's DONE was given that line for this run.) A gate failure was also tested: the three sample feeds stood in as "2024", and the judge dropped them and printed `RESULT FALLBACK (season 2023 alone ...)`.
 
 **Frozen files, by SHA-256** (the judge also checks C04's `retreat.py` itself):
 
 | File | SHA-256 |
 |---|---|
-| `r04.py` | c312e187e1bd235756ce4b44ccebfd8f772b9289e57b10bd31171a2305e33306 |
+| `r04.py` | 9b49aa853152f92cf879a0fcd9eb503d2016af3cd115649db666008b040c42be |
 | `raw_feed.py` | ecf102feeb62ac3192ad0e05b2d986d916a99ff2f9574baacb59a2557caef9f2 |
-| `judge.py` | 8ce3f45adaacce307a9b7828607c22ff7ea051912472f9169fbc3b1a2d4334fb |
+| `judge.py` | b4a08e81f6834d0685d79cd63b0f7ec3fa41ed2b9b54766bd7add4b3b4ec7bf1 |
 | `../C04/retreat.py` (reused `spray_bin`) | f93dbf85e394d6ee0055dbf9dfaa05ec083065d452c2564018ff969d0afedaac |

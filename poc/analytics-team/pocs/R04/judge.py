@@ -37,10 +37,16 @@ print(f"frozen: EV >= {R.EV_MIN}, angle {R.LA_LO}-{R.LA_HI}, distance {R.D_LO}-{
       f"and >= {R.MIN_CELL} balls; bootstrap {R.B_DRAWS} draws over games within season, seed {R.SEED}")
 
 
-def gate(season, d, e, ref_n):
+def gate(season, d, e, ref_n, folder):
     """Usability checks for a season read from raw feeds. Returns (ok, list of lines)."""
+    # describe-only (added after the CLEAN build review; not part of the gate's pass logic): files against DONE's count
+    n_files = len([f for f in os.listdir(folder) if f.endswith(".json.gz")])
+    done = open(os.path.join(folder, "DONE")).read().split()
+    lines = [f"  describe {season}: game files {n_files:,} (parsed games {d.game_pk.nunique():,}) against DONE's count "
+             f"{done[0] if done else 'not written'}; pitch type known on {float(d.pitch_type.notna().mean()):.3f} of pitches, "
+             f"pitch class known on {float(d.grp.notna().mean()):.3f}"]
     c = d[d.events.notna() & d.events.isin(R.EVENTS) & (d.launch_speed >= R.EV_MIN) & d.launch_angle.between(R.LA_LO, R.LA_HI)]
-    lines, ok = [], True
+    ok = True
     for arm, m in (("home runs", c.events == "home_run"), ("fly outs and sac flies", c.events != "home_run")):
         fd = float(c.hit_distance_sc[m].notna().mean()) if m.any() else 0.0
         fc = float((c.hc_x[m].notna() & c.hc_y[m].notna()).mean()) if m.any() else 0.0
@@ -71,13 +77,14 @@ for season in sorted(a.seasons):
           f"{len(R.candidate_events(d)):,}; matched events {len(e):,} (home runs {int(e.hr.sum()):,}); with a next trip "
           f"{int(e.nx.notna().sum()):,}")
     if is_raw:
-        ok, lines = gate(season, d, e, ref_n)
+        ok, lines = gate(season, d, e, ref_n, raw_dirs.get(season) or R.RAW.format(season))
         print("\n".join(lines))
         if not ok:
             print(f"  season {season} FAILS the usability gate: dropped"); dropped.append(season); continue
     else:
         ref_n = ref_n or len(e)
     e["nx_same"], e["nx_other"] = R.class_split(d, e, pa)
+    e["earlier"] = R.earlier_trips_mean(d, e, pa); e["prev_game"] = R.previous_game_mean(d, e)
     eA = R.lottery(d, season, with_spray=False)
     tm = R.trip_means(d, "r")
     eA = R.attach_trip(eA, pa, tm, "nx"); eA["season"] = season
@@ -104,6 +111,13 @@ print(f"  S1 next minus previous trip, same event (events with both): {R.fmt(R.g
 sc = E[E.nx_same.notna() & E.nx_other.notna()].copy(); sc["spec"] = sc.nx_same - sc.nx_other
 print(f"  S2 same pitch class minus other classes, next trip: {R.fmt(R.game_bootstrap(sc, 'spec'))}  n={len(sc)}")
 print(f"  S3 author's cells (no spray), next trip: {R.fmt(R.game_bootstrap(EA, 'nx'))}  n={int(EA.nx.notna().sum())}")
+# S4 and S5 were added after the CLEAN build review (verify/R04/ATTACK.md improvement 1), before any judge run
+ea = E[E.nx.notna() & E.earlier.notna()].copy(); ea["did_all"] = ea.nx - ea.earlier
+print(f"  S4 next trip minus all earlier trips tonight, same event: {R.fmt(R.game_bootstrap(ea, 'did_all'))}  n={len(ea)}; "
+      f"all earlier trips alone {R.fmt(R.game_bootstrap(ea, 'earlier'))}")
+pg = E[E.nx.notna() & E.prev_game.notna()].copy(); pg["did_g"] = pg.nx - pg.prev_game
+print(f"  S5 previous-game placebo (whole game): {R.fmt(R.game_bootstrap(E, 'prev_game'))}  n={int(E.prev_game.notna().sum())}; "
+      f"next trip minus previous game, same event {R.fmt(R.game_bootstrap(pg, 'did_g'))}  n={len(pg)}")
 
 ok, parts = R.verdict(nx, pv)
 if fallback: parts.pop("each season negative", None)   # one season: its estimate is the pooled estimate

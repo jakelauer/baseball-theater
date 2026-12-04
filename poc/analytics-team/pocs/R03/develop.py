@@ -67,10 +67,11 @@ for y in SEASONS:
     row("PRIMARY: loud minus soft (<= -4, upper < 0)", o["primary"], o["n_primary"][2])
     print(f"      loud {o['n_primary'][0]:,}  soft {o['n_primary'][1]:,}  games {o['n_primary'][3]:,}")
     row("placebo: two pitches before the foul same class (|est| <= 2)", o["placebo2"], o["n_placebo2"])
+    row("placebo B2: two back same class as one back (|est| <= 2)", o["trans"], o["n_trans"])
     row("dose: loud minus medium (upper < 0)", o["loud_med"])
     row("dose: medium minus soft (est <= 0)", o["med_soft"])
     print(f"  conditions: gate_noev {o['c_gate_noev']}  primary {o['c_primary']}  placebo {o['c_placebo']} "
-          f"(gap {o['primary'][0] - o['placebo2'][0]:+.2f})  dose {o['c_dose']}  -> {o['verdict']}")
+          f"(gap B {o['primary'][0] - o['placebo2'][0]:+.2f}, B2 {o['primary'][0] - o['trans'][0]:+.2f})  dose {o['c_dose']}  -> {o['verdict']}")
     pw, parts, ses, corr = R.joint_power(o)
     print(f"  joint power at this season's estimates: {pw:.3f}  parts {({k: round(v, 3) for k, v in parts.items()})}")
     print(f"  one-season SEs: {({k: round(v, 2) for k, v in ses.items()})}")
@@ -126,7 +127,7 @@ print(f"\nvariants printed by this script (per season): {len(VARIANTS) // max(le
 
 # ---------------- pooled development estimates and the power quoted in PREREG.md
 if len(FROZEN) == 2:
-    keys = ["primary", "placebo2", "loud_med", "med_soft", "noev"]
+    keys = ["primary", "placebo2", "loud_med", "med_soft", "noev", "trans"]
     pooled = {}
     for k in keys:
         w = np.array([1 / FROZEN[y][k][1] ** 2 for y in FROZEN]); e = np.array([FROZEN[y][k][0] for y in FROZEN])

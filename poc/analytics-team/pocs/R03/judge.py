@@ -47,8 +47,10 @@ print("\nPoints of 'next pitch is the same class', 95% interval, standard errors
 row("GATE 2: no-exit-speed fouls minus soft (|estimate| <= 2.0)", o["noev"])
 row("PRIMARY: loud (>= 95) minus soft (<= 75) (<= -4.0, upper end < 0)", o["primary"], o["n_primary"][2])
 print(f"    loud {o['n_primary'][0]:,}  soft {o['n_primary'][1]:,}  games {o['n_primary'][3]:,}")
-row("PLACEBO: two pitches before the foul same class (|estimate| <= 2.0)", o["placebo2"], o["n_placebo2"])
+row("PLACEBO B: two pitches before the foul same class (|estimate| <= 2.0)", o["placebo2"], o["n_placebo2"])
 print(f"    primary minus placebo {o['primary'][0] - o['placebo2'][0]:+.2f} (must be <= -{R.PLACEBO_GAP:.1f})")
+row("PLACEBO B2: two back same class as one back, same rows (|estimate| <= 2.0)", o["trans"], o["n_trans"])
+print(f"    primary minus placebo B2 {o['primary'][0] - o['trans'][0]:+.2f} (must be <= -{R.PLACEBO_GAP:.1f})")
 row("DOSE: loud minus medium (upper end < 0)", o["loud_med"])
 row("DOSE: medium minus soft (estimate <= 0)", o["med_soft"])
 
@@ -58,13 +60,13 @@ n1_ok = abs(n1[0]) <= 2.0
 
 print("\nCONDITIONS")
 for k, lab in (("c_gate_noev", "gate 2, missing exit speed behaves like soft"), ("c_primary", "primary"),
-               ("c_placebo", "two-back placebo (band and gap)"), ("c_dose", "monotone dose")):
+               ("c_placebo", "placebos B and B2 (band and gap, each)"), ("c_dose", "monotone dose")):
     print(f"  {lab:48s} {'met' if o[k] else 'NOT MET'}")
 print(f"  {'negative control N1 (reported, not in the verdict)':48s} {'clean' if n1_ok else 'NOT CLEAN'}")
 p = o["primary"]
 print(f"\nRESULT {o['verdict']}: loud minus soft {p[0]:+.2f} points [{p[2]:+.2f}, {p[3]:+.2f}]; pass needs <= "
-      f"{R.PASS_MARK:+.1f} with upper end < 0, two-back placebo {o['placebo2'][0]:+.2f} within +-{R.PLACEBO_BAND:.0f} and "
-      f"at least {R.PLACEBO_GAP:.0f} above the primary, loud minus medium upper end {o['loud_med'][3]:+.2f} < 0, medium "
+      f"{R.PASS_MARK:+.1f} with upper end < 0, placebos B {o['placebo2'][0]:+.2f} and B2 "
+      f"{o['trans'][0]:+.2f} each within +-{R.PLACEBO_BAND:.0f} and at least {R.PLACEBO_GAP:.0f} above the primary, loud minus medium upper end {o['loud_med'][3]:+.2f} < 0, medium "
       f"minus soft {o['med_soft'][0]:+.2f} <= 0, fill {o['fill']:.3f} >= {R.FILL_MIN:.2f}, no-exit-speed minus soft "
       f"{o['noev'][0]:+.2f} within +-{R.NOEV_BAND:.0f}." + ("" if n1_ok else " Night control NOT CLEAN: read as confounded.")
       + f"  [{time.time() - t0:.0f}s]")

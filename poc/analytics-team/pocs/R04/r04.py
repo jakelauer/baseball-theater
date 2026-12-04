@@ -56,7 +56,7 @@ def c04_sha():
 # ---------------------------------------------------------------- loading
 SAV_COLS = ["game_type", "game_pk", "at_bat_number", "pitch_number", "inning", "inning_topbot", "batter", "pitcher",
             "stand", "pitch_type", "description", "events", "balls", "strikes", "zone", "plate_x", "plate_z", "sz_top",
-            "sz_bot", "launch_speed", "launch_angle", "hit_distance_sc", "hc_x", "hc_y"]
+            "sz_bot", "launch_speed", "launch_angle", "hit_distance_sc", "hc_x", "hc_y", "game_date"]
 DEV_COLS = ["bat_score", "fld_score", "n_thruorder_pitcher", "home_team"]   # development-only game-state controls
 
 
@@ -87,10 +87,12 @@ def load_raw(folder, require_done=True):
     """Raw live feeds -> the same frame (raw_feed.py does the parsing; checked against Savant in test_raw_feed.py)."""
     s = RF.load_raw_folder(folder, require_done=require_done)
     s["swing"] = swing_from_call(s.call).astype("float32")
-    return _tidy(s.drop(columns=["call", "date", "venue", "p_throws"]))
+    return _tidy(s.drop(columns=["call", "venue", "p_throws"]).rename(columns={"date": "game_date"}))
 
 
 def _tidy(s):
+    # game_date (YYYY-MM-DD) orders a batter's games for the describe-only previous-game read; nothing else uses it
+    s["game_date"] = pd.to_datetime(s.game_date).dt.strftime("%Y-%m-%d")
     for c in s.columns:
         if s[c].dtype == "float64": s[c] = s[c].astype("float32")
     for c in ("stand", "pitch_type"): s[c] = s[c].astype("category")
@@ -267,6 +269,32 @@ def class_split(d, e, pa):
     S = np.nan_to_num(S); same = np.where(S[:, 1] > 0, S[:, 0] / np.maximum(S[:, 1], 1), np.nan)
     on = A[:, 1] - S[:, 1]; other = np.where(on > 0, (A[:, 0] - S[:, 0]) / np.where(on > 0, on, 1), np.nan)
     return same, other
+
+
+# ---------------------------------------------------------------- describe-only baselines added after the CLEAN build review
+# (verify/R04/ATTACK.md section 2 and improvement 1; same definitions as verify/R04/attack.py). Not in the pass rule.
+def earlier_trips_mean(d, e, pa):
+    """Per event: the hitter's swing residual over every pitch before two strikes in ALL his earlier plate appearances
+    tonight, pooled by pitch (NaN for a first-trip event). A steadier same-night baseline than the single previous trip."""
+    tm = trip_means(d, "r"); tm = tm.assign(sum=tm["mean"] * tm["size"])
+    p2 = pa.merge(tm[["sum", "size"]].reset_index(), on=["game_pk", "at_bat_number"], how="left").fillna({"sum": 0, "size": 0})
+    p2 = p2.sort_values(["game_pk", "at_bat_number"])
+    g = p2.groupby(["game_pk", "batter"])
+    p2["cs"] = g["sum"].cumsum() - p2["sum"]; p2["cn"] = g["size"].cumsum() - p2["size"]
+    x = e[["game_pk", "at_bat_number"]].merge(p2[["game_pk", "at_bat_number", "cs", "cn"]], how="left", on=["game_pk", "at_bat_number"])
+    return np.where(x.cn > 0, x.cs / x.cn.where(x.cn > 0), np.nan)
+
+
+def previous_game_mean(d, e):
+    """Per event: the hitter's swing residual over every pitch before two strikes in his previous game this season
+    (games ordered by date, then game_pk for doubleheaders). A placebo set before tonight."""
+    m = (d.strikes < 2) & d.r.notna()
+    gt = d[m].groupby(["game_pk", "batter"]).r.agg(["sum", "size"]).reset_index()
+    gt = gt.merge(d.drop_duplicates("game_pk")[["game_pk", "game_date"]], on="game_pk").sort_values(["batter", "game_date", "game_pk"])
+    gb = gt.groupby("batter")
+    gt["prev_g"] = gb["sum"].shift(1) / gb["size"].shift(1)
+    y = e[["game_pk", "batter"]].merge(gt[["game_pk", "batter", "prev_g"]], how="left", on=["game_pk", "batter"])
+    return y.prev_g.to_numpy(float)
 
 
 # ---------------------------------------------------------------- development-only controls (not in the judge)

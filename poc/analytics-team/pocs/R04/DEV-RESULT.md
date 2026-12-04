@@ -83,6 +83,8 @@ In the author's cells, without spray, the pull share differed by +62.9 and +65.0
 | V12 | Within-cell regression, cell effects only | −3.82 | | |
 | V12 | Plus score, inning, times through and new pitcher | −4.03 (−5.88, −2.33), 200 draws | | |
 
+Added after the CLEAN build review and read by the judge as S4 and S5, from the 2023 Savant plus emulated 2024 dry run (identical to the adversary's numbers): next trip minus all earlier trips tonight −3.09 (−6.19, −0.02); previous-game placebo +0.11 (−0.78, +0.98); next trip minus previous game −3.83 (−6.01, −1.51). The adversary's own reads (about 45) are in `verify/R04/ATTACK.md`.
+
 **Count of variants.**
 
 - **Round 2 author:** 4 designs and about 14 cuts.
@@ -110,7 +112,12 @@ In the author's cells, without spray, the pull share differed by +62.9 and +65.0
 
 ## Threats (read these before trusting a pass)
 
-1. **Within-event contrast is weaker.** On events that have *both* a previous and a next trip, the next trip is −3.15. But the previous trip is −1.29, so next minus previous is only −1.85 (−5.20, +1.45). That subset leaves out the hitter's first trip of the game. Part of the headline gap, perhaps 1 point, could be a standing difference between the arms that the full-sample placebo (−0.34) does not show. The judge reports this read as S1.
+1. **The single-trip baseline is noisy, but the arms do not differ beforehand.** On events with both a previous and a next trip, next minus previous is only −1.85 (−5.20, +1.45), because that one previous trip happened to read −1.29. The build adversary (`verify/R04/ATTACK.md`, section 2) used steadier baselines, and the judge now reports them as S4 and S5:
+   - all earlier trips tonight, pooled by pitch: −0.01 (−1.90, +1.95), and next minus that, same event: −3.09 (−6.19, −0.02);
+   - the hitter's previous game: +0.11 (−0.78, +0.98), and next trip minus that, same event: −3.83 (−6.01, −1.51);
+   - the hitter's next game: −0.59 (−1.47, +0.38), so the drop fades by the next day.
+
+   So the earlier "perhaps 1 point of standing difference" is not supported. One real caveat remains: the effect looks larger on events in the hitter's first trip (−6.09) than in later trips (−3.09). The gap is not significant (about 3.0 points, SE about 2.2), and the first-trip events' previous-game placebo is flat (−0.19). The adversary also found the placebo rule (interval covers zero) is a weak guard: it catches a true standing gap of −1.3 only 24% of the time. The protection against a level difference rests on these development reads.
 2. **The home-run arm is still hit about 1.2 mph harder** inside the cells. The flat placebo says this did not make the arms differ beforehand. The screen's extra exit-speed bins shrank the gap to 0.4 mph and the result held.
 3. **Selection into a next trip.** A home run uses no out, so the home-run arm has a next trip 3.9 points more often. The game-state regression covers the inning and score side of this.
 4. **Winner's curse.** The headline cut was chosen after looking, in round 2. Expect the true size to be smaller than −4. Power is sized for −3, at 0.78.
