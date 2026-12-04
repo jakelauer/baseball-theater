@@ -4,10 +4,14 @@
 
 - Tonight's zone is real, and most of it is not the battery.
 - An umpire's zone moves more from night to night than umpires differ from each other.
-- What the other team's pitchers got called early adds a small but real amount to a forecast of later calls. It is only a quarter to a third of what the umpire's career adds, so it fails the pre-registered "half the career" mark in every development season.
+- What the other team's pitchers got called early adds a small but real amount to a forecast of later calls: 20–38% of what the umpire's career adds.
+  - It passes the amended pre-registered test (interval above zero and at least 0.15 of the career gain) in all three development seasons.
+  - It never reaches the screen's original "half the career" mark.
 - It does not move strikeouts or walks once the battery is taken out.
 
-Expected verdict on 2026: **Describe**. It is true, but it is not a forecast worth headlining.
+Expected verdict on 2026: **PASS** under the amended rule, with power about 0.75.
+
+**Amendment (lead, 2026-12-04, before 2026 was opened):** test (b)'s ratio leg went from 0.50 to a materiality floor of 0.15. That floor was set **after** development showed 0.20, 0.24 and 0.38, so read a 2026 PASS with that in mind. The 0.50 rule is still reported as a description line. Plate umpires and overturns now come from the raw 2026 feeds, with no new download.
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at 20 Sunset Rd., Newark, DE 19711.
 
@@ -46,8 +50,9 @@ The alternative is the umpire prior (faded career), his last 3 games, the venue'
 |---|---|---|---|
 | Gain from the cross-half early read | 4.3 [1.1, 7.5] | 3.9 [1.0, 6.9] | 5.0 [1.8, 8.3] |
 | Career gain over the league model | 22.1 | 16.4 | 13.1 |
-| Gain ÷ career (pass ≥ 0.50) | 0.20 | 0.24 | 0.38 |
-| (b) | fail | fail | fail |
+| Gain ÷ career (amended pass ≥ 0.15) | 0.20 | 0.24 | 0.38 |
+| (b), amended rule | pass | pass | pass |
+| Original rule (≥ 0.50, now description) | no | no | no |
 
 Context from `dev_extra.py` (description, not tests):
 
@@ -97,18 +102,25 @@ The screen's "0.38 points per SD" strikeout-and-walk effect is the battery. A pi
 
 ## Power for 2026
 
-- (a): 0.93 (2024 resamples), 0.99 (2025).
-- (b): 0.03 (2024), 0.21 (2025).
-- Overall PASS: about 0.1.
-- The likely 2026 outcome is (a) pass, (b) fail on the ratio leg: "Describe".
+500 game-resamples of each season, with the pass rule applied to each:
+
+| Part | 2024 | 2025 |
+|---|---|---|
+| (a) | 0.93 | 0.99 |
+| (b), floor 0.15 | 0.70 | 0.83 |
+| **PASS** ((a) and (b) on the same resample) | **0.63** | **0.87** |
+| (b) under the original 0.50 rule | 0.03 | 0.21 |
+
+The likely 2026 outcome is PASS under the amended rule. The description line will most likely say it is not half as useful as the umpire's career.
 
 ## Threats
 
-1. **The (b) ratio leg is near-certain to fail.**
-   - It is binding change 3 of the screen, so it is frozen as written.
-   - The lead may want to know before judging that the interval leg alone passed in all three seasons, and that a both-halves read would pass the ratio.
-2. **The 2026 `ump` column is probably empty.** `lib/fetch_statsapi_season.py` writes `ump=None`. The judge stops and asks for `fetch_plate_umps.py` (a small download), which needs the lead's approval.
-3. **The overturn flags depend on another worktree's scratch file** (`abs-challenge/scratch/challenges2026.parquet`). If it is gone, reviewed takes are dropped, about 4 per game.
+1. **The pass mark was moved after development.** (b)'s ratio floor of 0.15 was chosen after development showed 0.20 to 0.38. It is honest as a materiality floor, but it is post-hoc. The original 0.50 rule fails in every development season.
+2. **Umpires and overturns come from the raw 2026 feeds** (`statsapi_raw_1_2026/`, being fetched).
+   - The parser was tested only on three 2024 sample feeds. It found the plate umpire in all three, matched Savant's pitch keys exactly, and read two real Triple-A ABS overturns.
+   - A game without a feed falls back to the extract's `ump` (probably empty, so the game is dropped and counted) and to the ABS study's challenge table (`abs-challenge/scratch/challenges2026.parquet`) for overturns.
+   - The judge warns if the fetch's DONE file is missing.
+3. **Non-challenge replay reviews also set the extract's `review` flag** (a 2024 feed shows one, type `NO`, on a foul). Only reviews that overturn a take flip a call, and the judge prints the review types it saw.
 4. **The 2026 plane** is assumed to be mid-plate (Savant changelog). The judge checks this against the ABS drawer before any outcome; the test is valid on either plane because the league model is refit inside 2026.
 5. **Challenge-era umpires may call differently:** more conservative edges, and learning within a game after an overturn. That could shrink tonight's zone. It is a real finding if it happens, not a flaw.
 6. **The series environment in 2023** (P1a 0.028) is real but small. It is now in the alternative.

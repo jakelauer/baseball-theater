@@ -22,7 +22,8 @@ ap.add_argument("--final-pitcher", action="store_true"); ap.add_argument("--auto
 ap.add_argument("--la-jitter", action="store_true"); ap.add_argument("--swap", type=float, default=0.0)
 ap.add_argument("--pswap", type=float, default=0.0); ap.add_argument("--untyped", type=float, default=0.0)
 a = ap.parse_args(); assert a.season in (2023, 2024)
-rng = np.random.default_rng(11)
+ap2 = None
+rng = np.random.default_rng(int(os.environ.get("EMUL_SEED", "11")))
 SAV = "/home/user/baseball-theater/.claude/worktrees/poc-value-discovery/poc/value-discovery/data/savant_pitch/"
 CALL = {"ball": "B", "blocked_ball": "*B", "pitchout": "P", "called_strike": "C", "swinging_strike": "S",
         "swinging_strike_blocked": "W", "foul_tip": "T", "missed_bunt": "M", "foul": "F", "foul_bunt": "L",
