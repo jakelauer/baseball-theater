@@ -17,6 +17,10 @@
  * Neither path reaches the network on its own: the raw path fetches only
  * through the injected implementation, so a stubbed response records offline.
  *
+ * Baseball Savant's answers are recorded apart (`recordSavant`, ADR-031, S296):
+ * only through the private Savant package, into its own checkout's recordings,
+ * never `fixtures/`; without the package it records nothing and says so.
+ *
  * Every request names BT (S254): each recording call (`recordEndpoints`, and so
  * `recordRaw` and `recordStandingsDay`; `recordSearch`) builds its fetch through
  * `withBtUserAgent`, so it says `User-Agent: BT_USER_AGENT`, and the normalized path's
@@ -25,22 +29,26 @@
  * because getting around a block is what BT's terms rule out (`docs/v3/SAVANT-DATA.md`
  * § Terms of use).
  */
-import { mkdir, writeFile } from "node:fs/promises";
+import {
+	mkdir, readFile, writeFile,
+} from "node:fs/promises";
 import path from "node:path";
 import type { AtBat } from "@bt/domain/plays";
+import type { SavantPitch } from "@bt/domain/savant";
 import type { SearchFilters } from "@bt/domain/search";
 import type { GameSnapshot, StandingsSnapshot } from "@bt/domain/types";
 import type { Unversioned } from "@bt/domain/versioning";
 import { wholeFetchedGame } from "@bt/domain/game-state";
 import type { StandingsResponse } from "@bt/mlb-api";
 import { parseSearchResponse, parseStandingsResponse } from "@bt/mlb-api";
-import type { MlbStatsClient } from "@bt/ports";
+import type { MlbStatsClient, SavantPackage } from "@bt/ports";
 import {
-	finalStandingsUrl, gameRuleSettingsUrl, gameUniformsUrl, graphContentRequest, playMetricsUrl, playerOfTheGameUrl, savantGameFeedUrl, searchHighlightsRequest, seasonsUrl,
+	finalStandingsUrl, gameRuleSettingsUrl, gameUniformsUrl, graphContentRequest, playMetricsUrl, playerOfTheGameUrl, searchHighlightsRequest, seasonsUrl,
 	springStandingsUrl, standingsUrl, worldSeriesUrl,
 } from "../adapters/http/mlb.js";
 import { withBtUserAgent } from "../adapters/http/user-agent.js";
 import { searchFixtureName } from "../adapters/fixtures/fixture-client.js";
+import { composedSavant } from "../adapters/savant/savant.js";
 import { mapStandings } from "../mappers/standings.js";
 
 const DEFAULT_BASE_URL = "https://statsapi.mlb.com";
@@ -71,7 +79,8 @@ export interface RawEndpoint {
 /**
  * The `fixtures/raw/<endpoint>-<key>.json` names consumed by
  * `packages/mlb-api/src/coverage.test.ts`. Re-recording keeps that gate and
- * the S22 prerequisite regenerable instead of orphaning them.
+ * the S22 prerequisite regenerable instead of orphaning them. Savant's game feed
+ * is not among them: the private Savant package records it ({@link recordSavant}, ADR-031).
  */
 export function rawEndpoints(
 	target: RecorderTarget,
@@ -106,11 +115,6 @@ export function rawEndpoints(
 			// MLB's player of the game (S99), an mlb.com app feed: the URL the HTTP client asks.
 			name: `potg-${gamePk}`,
 			url: playerOfTheGameUrl(gamePk),
-		},
-		{
-			// Baseball Savant's per-pitch game feed (S103), on Savant's own host: the URL the HTTP client asks.
-			name: `savant-gf-${gamePk}`,
-			url: savantGameFeedUrl(gamePk),
 		},
 		{
 			// The uniforms each team wore (S101): the URL the HTTP client asks.
@@ -273,6 +277,45 @@ export async function recordEndpoints(
 	return written;
 }
 
+/** What {@link recordSavant} did: the recordings it wrote (paths), or why it wrote none. */
+export type SavantRecorded = { written: string[];
+	line: string; };
+
+/**
+ * Baseball Savant's answers for one game (S103), recorded only through the composed Savant package (ADR-031, S296) and
+ * only into its own checkout's recordings folder (`savantRecordingsDir`), never BT's `fixtures/`: the package sends its
+ * request through a fetch built here with `withBtUserAgent`, so it names BT and a refusal throws after its one request
+ * (law L19). Without the package (the stub), nothing is asked or written, and `line` says so in one line.
+ */
+export async function recordSavant(gamePk: number, options: Pick<RawRecorderOptions, "fetchImpl"> & { savant?: SavantPackage } = {}): Promise<SavantRecorded>
+{
+	const savant = options.savant ?? composedSavant;
+	const dir = savant.savantRecordingsDir();
+	if (savant.SAVANT_PACKAGE === "stub" || dir === null)
+	{
+		return {
+			written: [],
+			line: "skipped Savant: no private Savant package (ADR-031), so nothing was asked or recorded",
+		};
+	}
+	const doFetch = withBtUserAgent(options.fetchImpl ?? ((input, init) => fetch(input, init)));
+	const recordings = await savant.recordSavantGame(doFetch, gamePk);
+	await mkdir(dir, {
+		recursive: true,
+	});
+	const written: string[] = [];
+	for (const recording of recordings)
+	{
+		const file = path.join(dir, path.basename(recording.name));
+		await writeFile(file, recording.text);
+		written.push(file);
+	}
+	return {
+		written,
+		line: `recorded Savant into the private package's checkout: ${written.join(", ")}`,
+	};
+}
+
 /**
  * One highlight search (S5), recorded verbatim to `<outDir>/search-<words>.json`, or a filtered one's name (S72), by `searchFixtureName`,
  * the name `FixtureMlbStatsClient.searchHighlights` reads: the request the HTTP client makes
@@ -307,6 +350,26 @@ export async function recordSearch(query: string, outDir: string, options: Pick<
 	return name;
 }
 
+/**
+ * The `savant` projection a game file already holds, or undefined when there is no file or it holds none. A file that
+ * isn't JSON throws: a broken fixture stops a re-record rather than being overwritten.
+ */
+async function existingSavant(file: string): Promise<SavantPitch[] | undefined>
+{
+	let text: string;
+	try
+	{
+		text = await readFile(file, "utf8");
+	}
+	catch (error)
+	{
+		if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+		throw error;
+	}
+	const savant = (JSON.parse(text) as { savant?: unknown }).savant;
+	return Array.isArray(savant) && savant.length > 0 ? savant as SavantPitch[] : undefined;
+}
+
 async function writeJson(file: string, data: unknown): Promise<void>
 {
 	await writeFile(file, `${JSON.stringify(data, null, 2)}\n`);
@@ -322,6 +385,14 @@ async function writeJson(file: string, data: unknown): Promise<void>
  * Savant's figures for each pitch (`savant`, S103), asked of the client apart from
  * `fetchGame` as ingest asks them, so the Worker's bundled fixtures carry them without
  * the 3 MB raw recording.
+ *
+ * When that Savant read answers nothing (a checkout composing the stub, ADR-031; a
+ * refusal; Savant having nothing), the game file keeps the `savant` it already holds,
+ * as ingest keeps what it stored on a null read, so a re-record never drops the public
+ * figures (S296 AC 1(e)); it prints one line saying so, since they may no longer match
+ * the re-recorded plays until the game is recorded again with the private package. The
+ * existing game file is read before this writes anything (the schedule first among its
+ * files), so one that isn't JSON stops it with every normalized file as it was.
  */
 export async function recordNormalized(
 	client: MlbStatsClient,
@@ -330,6 +401,8 @@ export async function recordNormalized(
 ): Promise<string[]>
 {
 	const { date, gamePk } = target;
+	const gameFile = path.join(outDir, `game-${gamePk}.json`);
+	const keptSavant = await existingSavant(gameFile);
 	await mkdir(outDir, {
 		recursive: true,
 	});
@@ -350,8 +423,10 @@ export async function recordNormalized(
 	} = game;
 	// S103: Savant's figures projected into the game file, so the Worker's bundled fixtures carry them without the 3 MB
 	// recording (`FixtureClient.fetchSavantGameFeed` reads them back); never part of `fetchGame`.
-	const savant = await client.fetchSavantGameFeed(gamePk);
-	await writeJson(path.join(outDir, `game-${gamePk}.json`), savant ? {
+	const answered = await client.fetchSavantGameFeed(gamePk);
+	const savant = answered ?? keptSavant;
+	if (!answered && keptSavant) console.info(`kept the savant projection already in ${gameFile}: Savant's read answered nothing (the stub, a refusal or no data), so it may not match the re-recorded plays until the game is recorded with the private package (ADR-031)`);
+	await writeJson(gameFile, savant ? {
 		...rest,
 		savant,
 	} : rest);

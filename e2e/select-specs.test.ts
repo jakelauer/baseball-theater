@@ -142,7 +142,7 @@ describe("readGraph, isUnreadPath, flowSpecs", () =>
 {
 	it("reads functions' @bt dependencies from its package.json", () =>
 	{
-		expect(GRAPH.find((p) => p.dir === "functions")?.deps.slice().sort()).toEqual(["@bt/domain", "@bt/mlb-api", "@bt/ports"]);
+		expect(GRAPH.find((p) => p.dir === "functions")?.deps.slice().sort()).toEqual(["@bt/domain", "@bt/mlb-api", "@bt/ports", "@bt/savant"]);
 	});
 
 	it("keeps the designs and design checks out of the unread list", () =>
