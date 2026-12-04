@@ -66,7 +66,10 @@ def report(R, V, loc_ok=True):
     print(f"  (b) future diet, trip-2 units: later-PA half-gap {r05.fmt(f, 'f_dif')}; past half-gap in that model {f['l_dif'][0] * 100:+.2f}"
           f"   (fails only if interval below 0; a positive value is reported, not failed)")
     nb = R["neighbour"]
-    print(f"  (c) neighbour (previous hitter) half-gap: {r05.fmt(nb, 'nb_dif')}   (pass: interval within +-1.00)")
+    own = nb["l_dif"][0]; opp = np.sign(nb["nb_dif"][0]) != np.sign(own)
+    print(f"  (c) neighbour (previous hitter) half-gap: {r05.fmt(nb, 'nb_dif')}; own half-gap in that model {own * 100:+.2f}"
+          f"   (fails only if same sign and >= half the own size){'; opposite sign, unexplained' if opp else ''}")
+    print(f"      screen's literal band, interval within +-1.00 (reported, not gating): {'inside' if V['nb_band_literal'] else 'outside'}")
     c = R["cats"]
     print("DESCRIPTIVE")
     print(f"  four categories, shares of earlier looks vs taken outside the box: swung-in {r05.fmt(c, 's_swin')}")

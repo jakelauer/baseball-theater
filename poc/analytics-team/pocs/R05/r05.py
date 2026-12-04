@@ -270,7 +270,10 @@ def fmt(r, name, scale=100.0):
 # -------------------------------------------------------------------------------------- the frozen reads
 PASS_PRIMARY = -0.015      # share coefficient (all swung minus all taken, same dose) at most -1.5 whiff points
 PASS_SECONDARY = -0.007    # log half-gap at most -0.7 whiff points per log unit
-NB_BAND = 0.010            # neighbour placebo: interval within +-1.0 on the half-gap scale (screen change 5c)
+NB_BAND = 0.010            # the screen's literal neighbour band (change 5c): interval within +-1.0. Reported, NOT gating:
+                           # one season's neighbour se is about 0.7 points, so the interval is about +-1.37 wide and the
+                           # band fails with probability near 1 even when the true neighbour term is zero (DEV-RESULT).
+                           # Gating rule instead: c06.neighbour_ok, the lead's C06 rule (4 Dec 2026), on the half-gap scale.
 
 
 def analyze(d, loc=True, B=1000, seed=6):
@@ -319,7 +322,9 @@ def verdict(R):
       secondary log half-gap negative (same sign as the primary);
       placebo (a) other-type half-gap NOT (negative with interval below zero);
       placebo (b) future-diet half-gap NOT (negative with interval below zero); a positive one is reported, not failed;
-      placebo (c) neighbour half-gap interval inside [-0.010, +0.010].
+      placebo (c) neighbour half-gap passes c06.neighbour_ok against the hitter's own half-gap in the same model: it
+                  fails only if it has the SAME sign as the own half-gap and at least half its size (the lead's C06
+                  rule). The screen's literal band (interval within +-1.0) is printed beside it, not gating.
     """
     p = R["primary"]["shr"]; s = R["secondary"]["l_dif"]
     a = R["primary"]["o_dif"]; b = R["future"]["f_dif"]; c = R["neighbour"]["nb_dif"]
@@ -327,6 +332,7 @@ def verdict(R):
          "secondary same sign (negative)": s[0] < 0,
          "placebo (a) other types not significantly negative": not (a[2] < 0),
          "placebo (b) future diet not significantly negative": not (b[2] < 0),
-         "placebo (c) neighbour interval within +-1.0": (c[1] >= -NB_BAND) and (c[2] <= NB_BAND)}
+         "placebo (c) neighbour not same sign with >= half the own size": c06.neighbour_ok(R["neighbour"]["l_dif"][0], c[0])}
     sec = {"secondary <= -0.7": s[0] <= PASS_SECONDARY, "secondary interval below 0": s[2] < 0}
-    return {"gates": g, "pass": all(g.values()), "secondary_gates": sec, "secondary_pass": all(sec.values())}
+    band = (c[1] >= -NB_BAND) and (c[2] <= NB_BAND)
+    return {"gates": g, "pass": all(g.values()), "secondary_gates": sec, "secondary_pass": all(sec.values()), "nb_band_literal": band}

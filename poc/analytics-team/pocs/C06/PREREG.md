@@ -4,17 +4,25 @@ Frozen 4 December 2026, before anyone opens 2026 data. Built on Statcast 2023, 2
 
 The lead's pre-registration decisions (4 December 2026, 2026 still unopened) are applied here:
 
-1. The whiff model stays as the screen required, and its power of about 0.6 is accepted.
+1. The whiff model stays as the screen required, and its power (about 0.52 with the neighbour terms at 0, 0.60 at their development values) is accepted.
 2. The fixed-box swing read is promoted to a co-primary, with Holm at familywise α = 0.05.
 3. The neighbour-placebo gate is "not the same sign with at least half the size", for each co-primary.
 4. Lane and Riley are cited as related prior work.
+5. The build adversary's fixes (`verify/C06/ATTACK.md`, verdict FIX-BEFORE-JUDGING) are applied without changing the estimator, cells, covariates, pass marks or Holm rule:
+   - F1: the crash path now gives A's verdict, and any error exits 2;
+   - F2: A is worded per swing, with per-pitch reads printed;
+   - F3: power is reported with the neighbour terms at 0.
 
 ## Claim
 
 When a hitter gets a pitch type this pitcher has not shown him in his earlier plate appearances tonight, rather than one he has seen three or more times:
 
-- **(A)** he swings and misses more often;
+- **(A) per swing:** the swings he does take at it miss more often (whiff per swing);
 - **(B)** he swings less often at it when it is over the plate.
+
+**What A does and does not say.** Whiffs per *pitch* do not rise. In development, whiff per pitch was flat (+0.5, −0.5 and +0.5 points) while swings per pitch fell about 6 points and contact per pitch about 6 to 7 points (`verify/C06/ATTACK.md` F2). So most of A comes from fewer swings, which is B: the swings a hitter gives up on a first look are mostly ones that would have made contact, and the same whiffs are divided by fewer swings. A and B are largely one swing-decision finding seen twice. "Both pass" is therefore not two independent confirmations.
+
+Part of A goes beyond that arithmetic. Among swings inside the box, the in-zone proxy, a first look still misses more: +6.7 points [+1.8, +12.8] in 2025, and the adversary found +2.4 / +8.0 / +6.7 by the Savant zone. The judge prints whiff per pitch, contact per pitch, swing per pitch and in-box whiff per swing as pre-registered, non-gating reads.
 
 Both hold beyond the count, the matchup side, the pitcher's mix and form tonight, and the hitter's own skill. These are facts about outcomes, not claims about the cause. The pitcher chooses when to show a pitch, and that choice cannot be fully removed (see the instrument read, S1).
 
@@ -81,6 +89,7 @@ Code: `poc/analytics-team/pocs/C06/c06.py`. The judge runs it unchanged through 
 - **B's own gates**, on the coordinates actually used (B is INVALID if one fails; A is then tested alone at 97.5%, see below):
   - at least 95% of pitches located;
   - the share of located pitches in the fixed box within 0.466 ± 0.05 (the 2025 value);
+    This gate catches gross failures only. A mid-plate plane moves the 2025 share from 0.466 to just 0.450, but B itself barely moves at mid-plate (−14.2 against −13.0; adversary `plane_shift.py`). So the fallback to the extract's `px`/`pz` is harmless for B's verdict.
   - at least 3,000 treated and 3,000 control box pitches.
 
 ## Primary test: two co-primaries, Holm at familywise α = 0.05
@@ -101,27 +110,31 @@ Code: `poc/analytics-team/pocs/C06/c06.py`. The judge runs it unchanged through 
 - **Neighbour gate** (`c06.neighbour_ok`), for each co-primary:
   - The neighbour is the hitter faced just before this one (one lineup spot earlier). The term is "he had seen 0 of this type in his earlier trips", added to that co-primary's model (`c06.neighbour_dose`).
   - It **fails if the term has the same sign as the hitter's own effect in that model and is at least half its size**.
-  - An opposite-sign result passes the gate and is reported openly as unexplained.
+  - An opposite-sign result passes the gate.
 - **If B is INVALID** (its location gates failed), B's numbers play no part in Holm. A is tested alone on its **97.5%** interval, the conservative level, and B gets no verdict.
 - **Each co-primary gets its own PASS or FAIL.**
-- **Exit codes**: 0 both pass, 3 exactly one passes, 1 neither, 2 INVALID.
+- **Exit codes**: 0 both pass, 3 exactly one passes, 1 neither, 2 INVALID or error. **Any exception exits 2, "error, no verdict", never 1.**
 
 ## Power
 
 - Source: simulation from the 2025 game-bootstrap draws (`develop.py power`). Draws are re-centred on the assumed truths.
-- It applies the full frozen rule: Holm with normal critical values 2.24 then 1.96, P1, and both neighbour gates set at their pooled values (−3.6 on whiffs, +3.8 on box swings).
+- It applies the full frozen rule: Holm with normal critical values 2.24 then 1.96, P1, and both neighbour gates.
+- **Headline: the neighbour terms truly 0.** On development data the neighbour gate fails a true effect by chance about 1 time in 6: 7 of 42 lineup-offset placebo terms would have failed it (`verify/C06/ATTACK.md` F3).
+- **Sensitivity:** the neighbour terms at their pooled development values (−3.6 on whiffs, +3.8 on box swings), which are opposite to the own effects, so the gate almost never bites. That was the table first registered here; it overstated A's power by about 9 points.
 - It assumes 2026 is about the size of 2025.
 
-| True A (whiff) | True B (box swing) | A passes | B passes | Both | At least one |
-|---|---|---|---|---|---|
-| +5.7 | −10.9 | **0.60** | **1.00** | 0.60 | 1.00 |
-| +4.0 | −10.9 | 0.34 | 1.00 | 0.34 | 1.00 |
-| +3.0 | −10.9 | 0.20 | 1.00 | 0.20 | 1.00 |
-| +2.8 | −5.4 (both halved) | 0.16 | 0.64 | 0.12 | 0.67 |
-| +5.7 | −6.0 | 0.58 | 0.77 | 0.48 | 0.88 |
-| +5.7 | −5.0 | 0.57 | 0.60 | 0.38 | 0.79 |
+| True A (whiff) | True B (box swing) | Neighbour 0: A | B | Both | At least one | Neighbour at dev values: A | B |
+|---|---|---|---|---|---|---|---|
+| +5.7 | −10.9 | **0.52** | **0.98** | 0.50 | 0.99 | 0.60 | 1.00 |
+| +4.0 | −10.9 | 0.28 | 0.98 | 0.28 | 0.98 | 0.34 | 1.00 |
+| +3.0 | −10.9 | 0.16 | 0.98 | 0.16 | 0.98 | 0.20 | 1.00 |
+| +2.8 | −5.4 (both halved) | 0.13 | 0.54 | 0.08 | 0.59 | 0.16 | 0.64 |
+| +5.7 | −6.0 | 0.50 | 0.67 | 0.36 | 0.81 | 0.58 | 0.77 |
+| +5.7 | −5.0 | 0.48 | 0.50 | 0.27 | 0.71 | 0.57 | 0.60 |
 
-The +5.7 and −10.9 rows are the pooled 2023–25 estimates. A's power is limited by the screen's binding model (one season's se is about 2.3 points), and the lead accepted that. A FAIL on A with a positive estimate is weak evidence against it.
+The adversary's independent run gave the same headline: A 0.52, B 0.98. With a small same-sign neighbour term (+2.0 / −3.0) it gave A 0.38 and B 0.80.
+
+The +5.7 and −10.9 rows are the pooled 2023–25 estimates. A's power is limited by the screen's binding model (one season's se is about 2.3 points) and by the neighbour gate, and the lead accepted that. A FAIL on A with a positive estimate is weak evidence against it.
 
 ## Secondary reads (labelled; they do not affect PASS or FAIL)
 
@@ -136,13 +149,20 @@ The +5.7 and −10.9 rows are the pooled 2023–25 estimates. A's power is limit
 | Name | What | Must show | Gating |
 |---|---|---|---|
 | P1 | log(1 + other-type earlier dose) in A's model | interval includes 0, or size under half the same-type effect | yes, for A |
-| Neighbour, A | neighbour never shown it, in A's model | not the same sign with ≥ half the size (development: −3.6 against +5.7, opposite) | yes, for A |
-| Neighbour, B | neighbour never shown it, in B's model | not the same sign with ≥ half the size (development: +3.8 against −10.9, opposite) | yes, for B |
-| P2 | control units only: some other qualifying type never shown, against every other type shown 3+ | interval includes 0 | reported |
+| Neighbour, A | neighbour never shown it, in A's model | not the same sign with ≥ half the size (development: −3.6 against +5.7) | yes, for A |
+| Neighbour, B | neighbour never shown it, in B's model | not the same sign with ≥ half the size (development: +3.8 against −10.9) | yes, for B |
+| B other-type term | log(1 + other-type earlier dose) in B's model | reported beside B; development +4.5, +3.2, +3.8 per log unit (each interval above 0), about 40% of B's exposure slope, under half B's binary effect | reported |
+| A per pitch | whiff, contact and swing per pitch, and whiff per swing inside the box, on A's units | development: whiff per pitch flat, contact and swings down about 6–7 points | reported |
+| P2 | control units only: some other qualifying type never shown, against every other type shown 3+ | **uninformative**: about ±13 points wide every season, so it could not have failed; not cited as evidence | reported |
 | NC speed | pitch speed minus his mean for that exact type tonight | within ±0.1 mph | reported |
 | NC box | share of treated against control pitches inside the box | interval includes 0 | reported |
 
-**The neighbour placebo's opposite sign is unexplained.** In development, when the previous hitter had not seen the type, this hitter whiffed slightly *less* and swung in the box slightly *more*, the reverse of his own first-look effect. A pitcher-or-night confound would push the same way as the own effect, so this cannot fake the result. But it is reported openly, and the judge prints "opposite sign, unexplained" whenever it recurs.
+**What the neighbour placebo shows.** In development, when the previous hitter had not seen the type, this hitter whiffed per swing slightly less and swung in the box slightly more. That is opposite to his own first-look effect.
+- **It lies within the spread of lineup-offset placebos.** The same term built from the hitter 2–4 places earlier or 1–4 places later scatters from about −7 to +7 points in both directions (`verify/C06/ATTACK.md`).
+- **It is one small swing increase, seen twice** through the per-swing arithmetic. Per pitch it is about 0 on whiffs and +1 to +3.5 on swings.
+- **It is located in control units and in trip 2.** Matching exactly on trip roughly halves it in 2025.
+- **No mechanism was found** among the neighbour's side, side-specific usage, on-deck recency, the neighbour's PA length, dose or pitch location.
+- Its sign therefore carries no information either way. The gate stays as registered, and the judge prints the term with this description.
 
 ## Variants tried in development (total 14 primary-type specifications for A)
 
@@ -160,9 +180,9 @@ The +5.7 and −10.9 rows are the pooled 2023–25 estimates. A's power is limit
 
 ## What each outcome would mean
 
-- **Both PASS.** A fresh season shows that first looks are both taken more and missed more. The callouts may run in the fact wording below. The cause wording stays barred unless S1 is clearly positive.
+- **Both PASS.** A fresh season shows that first looks are taken more. When they are swung at, they are missed more often. Misses per pitch are unchanged. This is largely one swing-decision finding confirmed through two statistics, not two independent facts. The callouts may run in the fact wording below. The cause wording stays barred unless S1 is clearly positive.
 - **B PASSES, A FAILS with a positive estimate.** This is the most likely mixed result (A's power is about 0.6). The take-side fact is confirmed. The whiff side is the **"Describe" outcome**: a repeatable 2023–25 pattern, not a confirmed forecast.
-- **A PASSES, B FAILS.** The whiff fact is confirmed. The box result is noise, a location-plane problem, or the 2026 zone and challenge change shifting take behaviour.
+- **A PASSES, B FAILS.** The per-swing whiff fact is confirmed (misses per pitch still need the printed per-pitch read). The box result is noise, a location-plane problem, or the 2026 zone and challenge change shifting take behaviour.
 - **Both FAIL with estimates in the development direction.** Describe both, forecast neither.
 - **Either estimate on the wrong side of zero.** That part was noise or selection in development. Drop it.
 - **A gate fails** (P1 or a neighbour gate). The effect belongs to general exposure (P1) or to the pitcher and the night (neighbour), not to the hitter's own looks. That co-primary fails as stated.
@@ -170,7 +190,8 @@ The +5.7 and −10.9 rows are the pooled 2023–25 estimates. A's power is limit
 
 ## Callouts (fact wording only)
 
-- A: "He has not shown this hitter the slider tonight. First looks at a pitch type this late in a game draw more swings and misses than pitches the hitter has already seen."
+- A (per swing): "He has not shown this hitter the slider tonight. When hitters do swing at a pitch type they haven't seen yet tonight, they miss more often."
+- Never say first looks draw more swings and misses per pitch: they don't.
 - B: "Hitters tend to watch a new pitch go by, even over the plate."
 
 Never "plays like it is the first inning".
@@ -183,12 +204,19 @@ cd /home/user/baseball-theater/.claude/worktrees/poc-analytics-team && python3 p
 
 - Run it after `$LAB/statsapi_raw_1_2026/DONE` exists, so B uses the rebuilt front-of-plate locations.
 - It prints B's location source, the gates, the Holm order and levels, each co-primary's PASS or FAIL with its estimate and interval, the gating placebos, the reported checks and the secondary reads.
-- Exit codes: 0 both pass, 3 one passes, 1 neither, 2 INVALID.
+- Exit codes: 0 both pass, 3 one passes, 1 neither, 2 INVALID or error (any exception).
+- **Crash-path test (adversary F1).** `C06_RAW_DIR=poc/analytics-team/verify/C06/scratch/raw_nomatch python3 poc/analytics-team/pocs/C06/judge.py 2025`: one 2024 feed plus `DONE`, so 0 pitches match.
+  - All four B gates failed. No location fit was run.
+  - A was judged alone at 97.5%: +6.28 [+1.07, +11.92], PASS.
+  - B INVALID, exit code 3 (log `scratch/judge_nomatch_2025.log`).
+  - A missing input (`judge.py 2019`) prints "INVALID (error, no verdict)" and exits 2.
 - Dry run on 2025 (`python3 poc/analytics-team/pocs/C06/judge.py 2025`, log in `scratch/dryrun_2025.log`):
   - B first: −12.97 [−18.06, −8.49] at 97.5%. PASS.
   - Then A: +6.28 [+1.83, +11.03] at 95%. PASS.
-  - Both neighbour gates ok (opposite sign).
-  - Exit code 0, 13 seconds, 1 thread, under 1 GB.
+  - Both neighbour gates ok.
+  - Per pitch: whiff +0.51 [−0.81, +1.87], contact −7.15, swing −6.64; in-box whiff per swing +6.73 [+1.84, +12.78].
+  - B's other-type term +3.82 [+0.73, +7.34].
+  - Exit code 0, about 19 seconds, 1 thread, under 1 GB.
 
 ## Related prior work and what is new
 

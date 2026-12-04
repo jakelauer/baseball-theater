@@ -64,17 +64,20 @@ def stage_pooled():
     print(f"({time.time() - t0:.0f}s)")
 
 
-def power(se, truths, sec_ratio, se_sec, se_nb, sims=200000, seed=6):
+def power(se, truths, sec_ratio, se_sec, se_nb, nb_true=0.0, literal_band=False, sims=200000, seed=6):
     """Chance the frozen rule passes on one season, by simulation under normal sampling with the given se.
 
-    Primary ~ N(truth, se); secondary ~ N(truth * sec_ratio, se_sec) (independent: conservative for the joint pass);
-    placebos (a) and (b) assumed to pass (both were far from failing in development); neighbour ~ N(0, se_nb) with its
-    95% interval taken as +-1.96 se_nb. Returns {truth: (P(pass), P(primary part alone))}."""
+    Primary ~ N(truth, se); secondary (also the own half-gap the neighbour gate compares with) ~ N(truth * sec_ratio,
+    se_sec), drawn independently of the primary (conservative for the joint pass); placebos (a) and (b) assumed to
+    pass (in development both sat on the passing side by more than an interval half-width); neighbour ~ N(nb_true,
+    se_nb), judged by c06.neighbour_ok, or with `literal_band` by the screen's interval-within-+-1.0 band.
+    Returns {truth: (P(pass), P(primary part alone))}."""
     rng = np.random.default_rng(seed); out = {}
-    nb = rng.normal(0, se_nb, sims); nb_ok = (nb - 1.96 * se_nb >= -r05.NB_BAND) & (nb + 1.96 * se_nb <= r05.NB_BAND)
     for t in truths:
-        p = rng.normal(t, se, sims); s = rng.normal(t * sec_ratio, se_sec, sims)
+        p = rng.normal(t, se, sims); s = rng.normal(t * sec_ratio, se_sec, sims); nb = rng.normal(nb_true, se_nb, sims)
         prim = (p <= r05.PASS_PRIMARY) & (p + 1.96 * se < 0)
+        if literal_band: nb_ok = (nb - 1.96 * se_nb >= -r05.NB_BAND) & (nb + 1.96 * se_nb <= r05.NB_BAND)
+        else: nb_ok = ~((np.sign(nb) == np.sign(s)) & (np.abs(nb) >= 0.5 * np.abs(s)))
         out[t] = (float((prim & (s < 0) & nb_ok).mean()), float(prim.mean()))
     return out
 
@@ -87,12 +90,14 @@ def stage_power():
     se = np.mean([j["primary"]["shr"][3] for j in J.values()]); se_s = np.mean([j["secondary"]["l_dif"][3] for j in J.values()])
     se_nb = np.mean([j["neighbour"]["nb_dif"][3] for j in J.values()])
     ratio = P["secondary"]["l_dif"][0] / P["primary"]["shr"][0]
-    truths = [P["primary"]["shr"][0], -0.025, -0.020, -0.015, -0.010]
-    print(f"one-season se: primary {se * 100:.2f}, secondary {se_s * 100:.2f}, neighbour {se_nb * 100:.2f}; secondary/primary ratio {ratio:.2f}")
-    print(f"neighbour gate alone passes under a true zero with probability {power(se, [0], ratio, se_s, se_nb)[0][0] / max(power(se, [0], ratio, se_s, 1e-9)[0][0], 1e-12):.3f} (see below)")
-    for nb_se, lab in ((se_nb, "frozen rule (neighbour gate as the screen wrote it)"), (1e-9, "same, neighbour gate ignored")):
-        res = power(se, truths, ratio, se_s, nb_se)
-        print(lab + ": " + "; ".join(f"true {t * 100:+.2f} -> pass {a:.2f} (primary part alone {b:.2f})" for t, (a, b) in res.items()))
+    truths = [P["primary"]["shr"][0], -0.020, -0.015, -0.010, 0.0]
+    print(f"one-season se (mean of {sorted(J)}): primary {se * 100:.2f}, secondary {se_s * 100:.2f}, neighbour {se_nb * 100:.2f}; "
+          f"secondary/primary ratio {ratio:.2f} (pooled 2023-24)")
+    for kw, lab in (({}, "FROZEN rule, true neighbour 0"), ({"nb_true": P["neighbour"]["nb_dif"][0]}, "frozen rule, neighbour at its pooled value"),
+                    ({"se_nb": 1e-9}, "neighbour gate ignored"), ({"literal_band": True}, "screen's literal +-1.0 neighbour band, true neighbour 0")):
+        a = dict(se_nb=se_nb); a.update(kw)
+        res = power(se, truths, ratio, se_s, a.pop("se_nb"), **a)
+        print(lab + ":\n  " + "; ".join(f"true {t * 100:+.2f} -> pass {x:.2f} (primary part {y:.2f})" for t, (x, y) in res.items()))
 
 
 if __name__ == "__main__":
