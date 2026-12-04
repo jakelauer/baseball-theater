@@ -77,6 +77,8 @@ def load(year):
 
 
 # ---------------------------------------------------------------- league model
+KERNEL = np.array([1, 4, 6, 4, 1.]) / 16  # binomial, ~1 bin sd
+EB = None
 XB, HB = .1, .05  # 1.2 in by 5% of the batter's zone height
 
 
@@ -87,7 +89,7 @@ def _bins(d):
 
 
 def _smooth(a):
-    k = np.array([1, 4, 6, 4, 1.]) / 16  # binomial kernel, ~ 1 bin sd
+    k = KERNEL
     for ax in (0, 1):
         a = np.apply_along_axis(lambda v: np.convolve(v, k, mode='same'), ax, a)
     return a
@@ -109,8 +111,14 @@ def fit_league(tr, te):
         m = (tr.stand.values == st)
         N = np.zeros((40, 40)); S = np.zeros((40, 40))
         np.add.at(N, (ix[m], ih[m]), 1); np.add.at(S, (ix[m], ih[m]), tr.y.values[m])
-        N, S = _smooth(N), _smooth(S)
-        p = (S + .5 * 1.0) / (N + 1.0)  # shrink toward 50% by one pseudo-call: only matters in empty corners
+        if EB is None:
+            N, S = _smooth(N), _smooth(S)
+            p = (S + .5 * 1.0) / (N + 1.0)  # shrink toward 50% by one pseudo-call: only matters in empty corners
+        else:  # each bin keeps its own data, shrunk by EB pseudo-calls toward its lightly smoothed (1-2-1) neighbourhood
+            k3 = np.array([1, 2, 1.]) / 4
+            sm = lambda a: np.apply_along_axis(lambda v: np.convolve(v, k3, mode='same'), 1, np.apply_along_axis(lambda v: np.convolve(v, k3, mode='same'), 0, a))
+            ps = (sm(S) + .5) / (sm(N) + 1.0)
+            p = (S + EB * ps) / (N + EB)
         grid[st] = np.log(np.clip(p, .002, .998) / (1 - np.clip(p, .002, .998)))
 
     def base(d):
