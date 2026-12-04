@@ -38,6 +38,9 @@ OUTS = {"field_out", "sac_fly", "double_play", "sac_fly_double_play", "triple_pl
 HALF_LIFE_DAYS = 32.0  # pitcher norm fades with a half-life of about 30 team games (NOTES.md default own-norm rule)
 K_PITCHER = 50.0       # pitcher norm shrunk to the league share for that count and side with 50 pitches
 K_BASEOUT = 200.0      # league base-out shift shrunk to zero with 200 pitches per count x outs x base cell
+HR_RATE_TRIM = (0.10, 0.90)  # no-spray primary keeps only cells with pooled 2023-2024 HR rate strictly inside (build adversary fix 1)
+TYPE_VOID = 0.02       # judge is VOID if more than 2% of non-automatic pitches have a type outside GROUP
+TYPE_CHECK = {}        # filled by load_season: the pitch-type coverage of the last season loaded
 GROUPS = ("FB", "BR", "OS")
 GI = {g: i for i, g in enumerate(GROUPS)}
 EVC = {"single", "double", "triple", "home_run", "walk", "intent_walk", "hit_by_pitch", "strikeout",
@@ -63,7 +66,8 @@ def _savant(season):
         "ls": s.launch_speed.to_numpy(float), "la": s.launch_angle.to_numpy(float), "event": ev.to_numpy(),
         "last": ev.notna().to_numpy(), "venue": s.home_team.astype(str).to_numpy(), "inning": s.inning.to_numpy(),
         "top": (s.inning_topbot == "Top").to_numpy(), "hc_x": s.hc_x.to_numpy(float), "hc_y": s.hc_y.to_numpy(float),
-        "dre": s.delta_run_exp.to_numpy(float)})
+        "dre": s.delta_run_exp.to_numpy(float),
+        "auto": s.description.astype(str).str.startswith("automatic").to_numpy()})
     base = (s.on_1b.notna() * 1 + s.on_2b.notna() * 2 + s.on_3b.notna() * 4).to_numpy()
     pa = s.groupby(["game_pk", "at_bat_number"], sort=False)
     d["outs_start"] = pa.outs_when_up.transform("first").to_numpy()
@@ -111,7 +115,8 @@ def _statsapi(season, folder=None):
         "la": s.la.to_numpy(float), "event": ev.to_numpy(), "last": s["last"].to_numpy(),
         "venue": s.venue.astype(str).to_numpy(), "inning": s.inning.to_numpy(), "top": s.top.astype(bool).to_numpy(),
         "hc_x": np.nan, "hc_y": np.nan, "dre": np.nan, "outs_start": s.outs_start.to_numpy(),
-        "base_start": s.base_start.to_numpy(), "margin_after": s.margin_after.to_numpy(float)})
+        "base_start": s.base_start.to_numpy(), "margin_after": s.margin_after.to_numpy(float),
+        "auto": s.call.isin(["V", "A"]).to_numpy()})
 
 
 def load_season(season, statsapi_dir=None):
@@ -122,6 +127,10 @@ def load_season(season, statsapi_dir=None):
     the extract's format (the dry run uses a development season rebuilt in that format by emulate_statsapi.py)."""
     d = _statsapi(season, statsapi_dir) if (statsapi_dir or season > 2025) else _savant(season)
     d["grp"] = pd.Series(d.ptype).map(GROUP).to_numpy()
+    thrown = ~d["auto"].to_numpy()
+    outside = thrown & pd.isna(d.grp).to_numpy()
+    codes = pd.Series(d.ptype.to_numpy()[outside]).fillna("(none)").astype(str).value_counts().head(5)
+    TYPE_CHECK.clear(); TYPE_CHECK.update(share=float(outside.sum() / max(thrown.sum(), 1)), top=codes.to_dict())
     d = d[pd.notna(d.grp) & pd.notna(d.balls) & pd.notna(d.strikes)].reset_index(drop=True)
     d["balls"] = d.balls.astype(int); d["strikes"] = d.strikes.astype(int)
     for g in GROUPS: d["is_" + g] = (d.grp == g).astype(float)
@@ -364,10 +373,13 @@ def wdiff(T, col, size, m=None, k=100.0):
     return k * (np.average(x[a], weights=w[a]) - np.average(x[b], weights=w[b]))
 
 
-def game_boot(T, fn, B=1000, seed=4):
-    """Game-cluster bootstrap: returns (estimate, 2.5th, 97.5th percentile, draws)."""
+def game_boot(T, fn, B=1000, seed=4, cluster="game_pk"):
+    """Cluster bootstrap (games by default; `cluster="pitcher"` for the non-gating pitcher read).
+    Generator numpy.random.default_rng(seed); each draw takes rng.integers(0, n_clusters, n_clusters) clusters
+    with replacement, turns them into row multiplicities with np.bincount, and calls fn(multiplicities), which
+    recomputes the cell weights. Returns (estimate, 2.5th, 97.5th percentile, draws)."""
     rng = np.random.default_rng(seed)
-    gcode, games = pd.factorize(T.game_pk)
+    gcode, games = pd.factorize(T[cluster])
     est = fn(np.ones(len(T)))
     draws = np.empty(B)
     for b in range(B):
@@ -376,6 +388,34 @@ def game_boot(T, fn, B=1000, seed=4):
         except (ZeroDivisionError, np.linalg.LinAlgError): draws[b] = np.nan
     lo, hi = np.nanpercentile(draws, [2.5, 97.5])
     return est, lo, hi, draws
+
+
+def load_cells(spray, trim):
+    """Frozen matching cells. Each cell's hr_rate in frozen/ is the home-run share among ALL 0-1-out triggers
+    (home runs plus loud outs, 100+ mph, 15-45 degrees, with a spray bin for the spray file) in that cell, pooled
+    over 2023-2024, counted BEFORE dropping triggers with an empty window; cell = floor(exit speed / 2) x
+    floor(launch angle / 3) (x spray bin). The files keep 2% < hr_rate < 98%; `trim` keeps HR_RATE_TRIM only."""
+    c = pd.read_csv(os.path.join(FROZEN, "cells_spray.csv" if spray else "cells_nospray.csv"))
+    if trim: c = c[(c.hr_rate > HR_RATE_TRIM[0]) & (c.hr_rate < HR_RATE_TRIM[1])]
+    return c.cell.astype(str)
+
+
+def kish_ess(T, size="n_post"):
+    """Kish effective sample size of the loud-out arm under the real-sample weights (cell weight x size)."""
+    w = cell_weights(T._cell.to_numpy(), T.hr.to_numpy(), np.ones(len(T))) * T[size].to_numpy()
+    w = w[T.hr.to_numpy() == 0]
+    return float(w.sum() ** 2 / (w ** 2).sum())
+
+
+def drop_heaviest_outs(T, k=10, size="n_post"):
+    """T without the k loud outs carrying the largest weight (cell weight x size); cell weights are recomputed
+    on what remains."""
+    w = cell_weights(T._cell.to_numpy(), T.hr.to_numpy(), np.ones(len(T))) * T[size].to_numpy()
+    w = np.where(T.hr.to_numpy() == 0, w, -np.inf)
+    drop = np.argsort(-w, kind="stable")[:k]
+    S = T.drop(index=T.index[drop]).reset_index(drop=True)
+    S["_cell"] = pd.factorize(S._cell)[0]
+    return S
 
 
 def restrict(T, spray, cells, need="n_post"):
