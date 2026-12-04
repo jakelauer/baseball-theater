@@ -5,7 +5,7 @@
  * The content feed stays the source of videos; this only adds what it lacks. `null` when the
  * response has no content for `gamePk` or nothing to add, so the caller leaves both fields off.
  */
-import type { GameGraphContent } from "@bt/domain";
+import type { GameGraphContent } from "@bt/domain/types";
 import type { GraphContentResponse } from "@bt/mlb-api";
 
 export function mapGraphContent(response: GraphContentResponse, gamePk: number): GameGraphContent | null

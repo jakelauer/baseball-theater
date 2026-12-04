@@ -5,7 +5,7 @@ import { useReducedMotion } from "@mantine/hooks";
 import {
 	useEffect, useRef, useState,
 } from "react";
-import { highlightTitle } from "@bt/domain";
+import { highlightTitle } from "@bt/domain/highlights";
 import type { ClipViewSource } from "../../api/clipViews.js";
 import type { Video } from "./VideoCard.js";
 import { PlayInningPill } from "./PlayInningPill.js";

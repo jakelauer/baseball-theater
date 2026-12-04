@@ -1,5 +1,5 @@
 /** S18: the in-memory LiveGameHub — newer versions only, full state on connect when behind. */
-import type { GameSnapshot } from "@bt/domain";
+import type { GameSnapshot } from "@bt/domain/types";
 import {
 	describe, expect, it,
 } from "vitest";

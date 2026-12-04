@@ -6,7 +6,7 @@
  * out drops it with the rest of the account's data. Choosing a tier never changes the real tier
  * or touches Patreon.
  */
-import type { PatronTier } from "@bt/domain";
+import type { PatronTier } from "@bt/domain/types";
 import {
 	queryOptions, useMutation, useQuery, useQueryClient,
 } from "@tanstack/react-query";

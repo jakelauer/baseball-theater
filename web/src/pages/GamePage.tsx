@@ -22,10 +22,10 @@ import { useFooterMode } from "../layout/footerMode.js";
 import type { LayoutVariant } from "../layout/variant.js";
 import { NoticeSlot } from "../layout/NoticeSlot.js";
 import { useOfflineNotice, useSavedCopy } from "../pwa/offline.js";
-import type { Room } from "@bt/domain";
+import type { Room } from "@bt/domain/game-phase";
 import {
 	gamePhase, openingRoom, ROOMS, roomsForPhase,
-} from "@bt/domain";
+} from "@bt/domain/game-phase";
 import { roomLabel } from "../components/game/format.js";
 import { useSettings } from "../settings/store.js";
 

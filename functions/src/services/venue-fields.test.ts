@@ -5,7 +5,7 @@
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import type { GameSnapshot } from "@bt/domain";
+import type { GameSnapshot } from "@bt/domain/types";
 import type { VenueField, VenueFieldRepository } from "@bt/ports";
 import {
 	afterEach, describe, expect, it, vi,

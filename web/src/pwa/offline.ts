@@ -1,7 +1,7 @@
 import {
 	useEffect, useLayoutEffect, useState, useSyncExternalStore,
 } from "react";
-import { fetchedAgo } from "@bt/domain";
+import { fetchedAgo } from "@bt/domain/fetched-ago";
 import { formatMomentSince } from "../format/datetime.js";
 import type { Notice } from "../layout/NoticeSlot.js";
 

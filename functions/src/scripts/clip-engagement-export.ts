@@ -9,7 +9,7 @@
  */
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
-import { isCalendarDate } from "@bt/domain";
+import { isCalendarDate } from "@bt/domain/calendar-date";
 import type { ClipEngagementRepository } from "@bt/ports";
 import { openPostgres } from "../adapters/postgres/connect.js";
 import { localConnectionString } from "../adapters/postgres/local.js";

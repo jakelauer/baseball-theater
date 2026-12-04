@@ -8,8 +8,8 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AtBat } from "@bt/domain";
-import { DEFAULT_SETTINGS } from "@bt/domain";
+import type { AtBat } from "@bt/domain/plays";
+import { DEFAULT_SETTINGS } from "@bt/domain/settings";
 import { MantineProvider } from "@mantine/core";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {

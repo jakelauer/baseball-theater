@@ -7,7 +7,7 @@
  * age out after a set time"*). Nothing here is a webhook, a user token or a recurring read (S259's Notes: the full
  * connector is *"Not yet"*).
  */
-import type { PatreonSnapshotMember, PatreonSnapshotRow } from "@bt/domain";
+import type { PatreonSnapshotMember, PatreonSnapshotRow } from "@bt/domain/patreon-snapshot";
 
 /** One page of the campaign's members, and the cursor of the next (null on the last page). */
 export interface PatreonMembersPage

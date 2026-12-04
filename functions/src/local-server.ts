@@ -9,7 +9,7 @@
  * Postgres.
  */
 import { createServer } from "node:http";
-import { DEFAULT_CADENCE } from "@bt/domain";
+import { DEFAULT_CADENCE } from "@bt/domain/window";
 import {
 	FIXTURES_ROOT, FixtureMlbStatsClient, nodeFixtureFiles,
 } from "./adapters/fixtures/mlb.js";

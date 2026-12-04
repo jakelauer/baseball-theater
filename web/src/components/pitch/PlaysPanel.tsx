@@ -1,8 +1,14 @@
-import type { AtBat, TimelineRow } from "@bt/domain";
+import type { AtBat } from "@bt/domain/plays";
+import type { TimelineRow } from "@bt/domain/plays-room";
+import { highlightTitle } from "@bt/domain/highlights";
 import {
-	defaultPlaysInning, halfInningLabel, halfInningTeamLabel, inningHalves, linescoreCells, ordinal, playRows, rowScore, runsOnRow, scoreAfterLabel, scoringRowsByHalfInning,
-	atBatOfPlay, highlightTitle, videosByAtBat,
-} from "@bt/domain";
+	halfInningLabel, halfInningTeamLabel, ordinal,
+} from "@bt/domain/inning";
+import { linescoreCells } from "@bt/domain/linescore";
+import {
+	defaultPlaysInning, inningHalves, playRows, rowScore, runsOnRow, scoreAfterLabel, scoringRowsByHalfInning,
+} from "@bt/domain/plays-room";
+import { atBatOfPlay, videosByAtBat } from "@bt/domain/video-play-links";
 import {
 	Accordion, ActionIcon, Box, Group, Stack, Text, Tooltip, UnstyledButton,
 } from "@mantine/core";

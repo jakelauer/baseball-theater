@@ -168,6 +168,20 @@ export default tseslint.config(
 		},
 	},
 	{
+		// Domain by subpath (S228): the package has no barrel, so Vitest's import graph follows only the modules a
+		// file really imports, and a domain change re-runs only the tests that use it (the commit hook's selection,
+		// scripts/backlog-vault/test-selection.ts). A bare import would fail to resolve anyway; this names the fix.
+		files: ["**/*.{ts,tsx,js,mjs,cjs}"],
+		rules: {
+			"no-restricted-imports": ["error", {
+				paths: [{
+					name: "@bt/domain",
+					message: "Import the module's subpath (@bt/domain/<module>, the file under packages/domain/src/ that declares the name): a domain change then re-runs only the tests that import that module (S228).",
+				}],
+			}],
+		},
+	},
+	{
 		// Law P5 (ADR-028): no email or exported personal data in a log (S85).
 		files: ["web/src/**/*.{ts,tsx}", "functions/src/**/*.ts", "packages/*/src/**/*.ts"],
 		ignores: ["**/*.test.ts", "**/*.test.tsx"],

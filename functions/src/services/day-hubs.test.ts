@@ -4,10 +4,10 @@
  * before or after the write, once per refresh or fill; a game's ingest publishes a mend (a changed row under an
  * unchanged snapshot) to its registered hubs, a day hub among them. Memory stores and a fixed clock.
  */
-import type {
-	ScheduleDay, ScheduleGameSummary, Unversioned,
-} from "@bt/domain";
-import { addDays, mlbToday } from "@bt/domain";
+import type { ScheduleDay, ScheduleGameSummary } from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
+import { addDays } from "@bt/domain/calendar-date";
+import { mlbToday } from "@bt/domain/scoreboard-date";
 import {
 	beforeAll, describe, expect, it, vi,
 } from "vitest";

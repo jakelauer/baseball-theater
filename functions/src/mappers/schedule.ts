@@ -5,19 +5,11 @@
  * lets the recorded `fixtures/raw/` payloads stand in for the network in tests.
  */
 import type {
-	AbstractTeam,
-	GameDecisions,
-	GameStatusCode,
-	LinescoreSummary,
-	PlayerRef,
-	ProbablePitcher,
-	ScheduleDay,
-	ScheduleGameSummary,
-	ScheduleLive,
-	TeamRecord,
-	Unversioned,
-} from "@bt/domain";
-import { datesBetween, isLiveStatus } from "@bt/domain";
+	AbstractTeam, GameDecisions, GameStatusCode, LinescoreSummary, PlayerRef, ProbablePitcher, ScheduleDay, ScheduleGameSummary, ScheduleLive, TeamRecord,
+} from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
+import { datesBetween } from "@bt/domain/calendar-date";
+import { isLiveStatus } from "@bt/domain/window";
 import type {
 	Linescore,
 	LiveDecisions,

@@ -1,9 +1,12 @@
-import type {
-	FieldView, PitchEvent, TrajectoryPoint,
-} from "@bt/domain";
+import type { TrajectoryPoint } from "@bt/domain/coordinates";
+import type { FieldView } from "@bt/domain/field-chart";
+import type { PitchEvent } from "@bt/domain/plays";
 import {
-	battedBallChartRangeFt, fieldChart, fieldChartPoint, fieldLandmarks, pathUpTo, pitcherFigure, pitchFlight,
-} from "@bt/domain";
+	battedBallChartRangeFt, pathUpTo, pitchFlight,
+} from "@bt/domain/coordinates";
+import {
+	fieldChart, fieldChartPoint, fieldLandmarks, pitcherFigure,
+} from "@bt/domain/field-chart";
 import {
 	Box, Button, Group, Stack, Text,
 } from "@mantine/core";

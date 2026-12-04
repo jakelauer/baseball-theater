@@ -3,7 +3,7 @@
  * seeded from the committed fixtures, plus the registry's deletion case for the stores only
  * the in-memory doubles back here: data downloads (R2 in production) and the mailer.
  */
-import { downloadExpiresAt } from "@bt/domain";
+import { downloadExpiresAt } from "@bt/domain/downloads";
 import {
 	describe, expect, it,
 } from "vitest";

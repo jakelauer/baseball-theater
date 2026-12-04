@@ -8,7 +8,7 @@ import {
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { addDays } from "@bt/domain";
+import { addDays } from "@bt/domain/calendar-date";
 import { useScheduleMonth } from "../../api/scheduleMonth.js";
 import { formatDate } from "../../format/datetime.js";
 import type { LayoutVariant } from "../../layout/variant.js";

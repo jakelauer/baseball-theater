@@ -5,10 +5,12 @@
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import type { GameSnapshot, PlayerGameFacts } from "@bt/domain";
-import {
-	addDays, isBarrelByMlbRule, isBattedBall, mergeSavantPitches, PLAYER_FACTS_EXTRACTOR_VERSION, playerGameFacts, readSavantField,
-} from "@bt/domain";
+import type { PlayerGameFacts } from "@bt/domain/player-facts";
+import type { GameSnapshot } from "@bt/domain/types";
+import { addDays } from "@bt/domain/calendar-date";
+import { isBarrelByMlbRule, isBattedBall } from "@bt/domain/play-predicates";
+import { PLAYER_FACTS_EXTRACTOR_VERSION, playerGameFacts } from "@bt/domain/player-facts";
+import { mergeSavantPitches, readSavantField } from "@bt/domain/savant";
 import { parseSavantGameFeedResponse } from "@bt/mlb-api";
 import { sql } from "drizzle-orm";
 import {

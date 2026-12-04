@@ -5,10 +5,10 @@
  * don't want to end up spending a ton on compute"). Each run is the check and S233's batch gate (two statements), and,
  * only when due, the ranking: one statement (`PlayerPercentileRepository.rank`) that reads the season's facts once.
  */
-import type { PlayerPercentilesResponse } from "@bt/domain";
-import {
-	mlbToday, percentileMetric, servedSeason,
-} from "@bt/domain";
+import type { PlayerPercentilesResponse } from "@bt/domain/api-routes";
+import { percentileMetric } from "@bt/domain/percentiles";
+import { mlbToday } from "@bt/domain/scoreboard-date";
+import { servedSeason } from "@bt/domain/served-season";
 import type {
 	PlayerFactsRepository, PlayerPercentileRankResult, PlayerPercentileRepository,
 } from "@bt/ports";

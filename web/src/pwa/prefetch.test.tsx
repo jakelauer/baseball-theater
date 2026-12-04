@@ -13,7 +13,7 @@ import {
 import {
 	afterEach, beforeEach, describe, expect, it, vi,
 } from "vitest";
-import { DEFAULT_SETTINGS } from "@bt/domain";
+import { DEFAULT_SETTINGS } from "@bt/domain/settings";
 import { BACKGROUND_PREFETCH_MS } from "../api/freshness.js";
 import { createQueryClient } from "../api/queryClient.js";
 import { DEV_SIGN_IN_TOKEN } from "../session/session.js";

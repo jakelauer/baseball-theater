@@ -1,4 +1,4 @@
-import type { UserProfile } from "@bt/domain";
+import type { UserProfile } from "@bt/domain/types";
 import {
 	DOWNLOADS_STORE, MAIL_STORE, PATREON_SNAPSHOT_STORE, SETTINGS_STORE, USERS_STORE,
 } from "./personal-data.js";

@@ -1,9 +1,9 @@
 /**
  * S212 AC 5: the cron's re-check of recently finished games, against a counting fake MLB and the memory purger.
  */
-import type {
-	FetchedGame, GameSnapshot, Unversioned,
-} from "@bt/domain";
+import type { FetchedGame } from "@bt/domain/game-state";
+import type { GameSnapshot } from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
 import type { MlbStatsClient } from "@bt/ports";
 import {
 	describe, expect, it, vi,

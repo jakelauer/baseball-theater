@@ -3,8 +3,9 @@
  * the HTTP client and never inside the live feed's fetch (AC 3), pulled by the game's ingest object on its own bounded
  * cadence and merged in as it arrives (AC 5), and optional: a failing or empty Savant leaves the game as it was (AC 6).
  */
-import type { GameSnapshot, SavantPitch } from "@bt/domain";
-import { DEFAULT_CADENCE } from "@bt/domain";
+import type { SavantPitch } from "@bt/domain/savant";
+import type { GameSnapshot } from "@bt/domain/types";
+import { DEFAULT_CADENCE } from "@bt/domain/window";
 import {
 	afterEach, describe, expect, it, vi,
 } from "vitest";

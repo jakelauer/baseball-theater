@@ -18,7 +18,7 @@
  * left the API's count unchanged). Nothing here scrapes a stats site's pages (FEATURES' Multi-source knowledge
  * non-goals).
  */
-import { PERSON_ID_MAX } from "@bt/domain";
+import { PERSON_ID_MAX } from "@bt/domain/player-links";
 import type {
 	PlayerRegister, RegisterFileAnswer, RegisterRow,
 } from "@bt/ports";

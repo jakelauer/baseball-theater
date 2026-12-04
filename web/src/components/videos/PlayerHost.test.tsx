@@ -2,7 +2,7 @@
  * S70: the Video Player setting picks the host — the dialog by default and for signed-out
  * readers, the stage when chosen — and a change moves the player without a reload.
  */
-import type { AccountSettings } from "@bt/domain";
+import type { AccountSettings } from "@bt/domain/settings";
 import { Drawer, MantineProvider } from "@mantine/core";
 import {
 	act, cleanup, fireEvent, render, screen,

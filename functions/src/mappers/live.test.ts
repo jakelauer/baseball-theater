@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import type { AtBatAction } from "@bt/domain";
+import type { AtBatAction } from "@bt/domain/plays";
 import type { LiveGamePlay, LiveGamePlayEvent } from "@bt/mlb-api";
 import { parseGameContentResponse, parseLiveFeedResponse } from "@bt/mlb-api";
 import {

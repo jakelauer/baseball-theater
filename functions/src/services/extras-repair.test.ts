@@ -6,9 +6,11 @@
  * are printed, never asserted.
  */
 import type {
-	GameSnapshot, GameUniforms, PlayerOfTheGame, ScheduleDay, Unversioned,
-} from "@bt/domain";
-import { EXTRAS_REPAIR_LEASE_MS, toStoredScheduleDay } from "@bt/domain";
+	GameSnapshot, GameUniforms, PlayerOfTheGame, ScheduleDay,
+} from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
+import { EXTRAS_REPAIR_LEASE_MS } from "@bt/domain/extras-repair";
+import { toStoredScheduleDay } from "@bt/domain/game-state";
 import type { MlbStatsClient } from "@bt/ports";
 import { sql } from "drizzle-orm";
 import {

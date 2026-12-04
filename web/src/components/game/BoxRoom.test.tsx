@@ -17,7 +17,8 @@ import {
 import {
 	afterEach, describe, expect, it, vi,
 } from "vitest";
-import { DEFAULT_SETTINGS, contrastSafeTeamColor } from "@bt/domain";
+import { DEFAULT_SETTINGS } from "@bt/domain/settings";
+import { contrastSafeTeamColor } from "@bt/domain/team-colors";
 import type { GamePayload } from "../../api/game.js";
 import { createQueryClient } from "../../api/queryClient.js";
 import type { LayoutVariant } from "../../layout/variant.js";

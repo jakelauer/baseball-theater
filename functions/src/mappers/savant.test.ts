@@ -3,8 +3,8 @@
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import type { AtBat } from "@bt/domain";
-import { SAVANT_FIELDS } from "@bt/domain";
+import type { AtBat } from "@bt/domain/plays";
+import { SAVANT_FIELDS } from "@bt/domain/savant";
 import { parseSavantGameFeedResponse } from "@bt/mlb-api";
 import {
 	describe, expect, it,

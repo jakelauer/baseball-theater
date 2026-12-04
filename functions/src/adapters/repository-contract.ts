@@ -26,13 +26,21 @@
 import {
 	beforeEach, describe, expect, it,
 } from "vitest";
+import type { GameStateRow, StoredScheduleDay } from "@bt/domain/game-state";
+import type { PatreonSnapshotMember } from "@bt/domain/patreon-snapshot";
+import type { PlayerGamePitchTypeFacts } from "@bt/domain/pitch-type-facts";
+import type { PlayerGameFacts } from "@bt/domain/player-facts";
+import type { AtBat, AtBatAction } from "@bt/domain/plays";
 import type {
-	AtBat, AtBatAction, GameSnapshot, GameStateRow, PatreonSnapshotMember, PlayerGameFacts, PlayerGamePitchTypeFacts, ScheduleDay, StoredScheduleDay, UserProfile,
-} from "@bt/domain";
-import {
-	emptyPitchTypeCounts, entitlementsForTier, EXTRAS_REPAIR_LEASE_MS, GAME_RECHECK_CLAIM_LEASE_MS, LATE_ASKS_CLAIM_LEASE_MS, PLAYER_FACTS_EXTRACTOR_VERSION, projectGame,
-	SCHEDULE_MONTH_REFRESH_INTERVAL_MS,
-} from "@bt/domain";
+	GameSnapshot, ScheduleDay, UserProfile,
+} from "@bt/domain/types";
+import { entitlementsForTier } from "@bt/domain/entitlements";
+import { EXTRAS_REPAIR_LEASE_MS, LATE_ASKS_CLAIM_LEASE_MS } from "@bt/domain/extras-repair";
+import { GAME_RECHECK_CLAIM_LEASE_MS } from "@bt/domain/past-finished";
+import { emptyPitchTypeCounts } from "@bt/domain/pitch-type-facts";
+import { PLAYER_FACTS_EXTRACTOR_VERSION } from "@bt/domain/player-facts";
+import { projectGame } from "@bt/domain/projections";
+import { SCHEDULE_MONTH_REFRESH_INTERVAL_MS } from "@bt/domain/schedule-refresh";
 import type {
 	ClipEngagementRepository, ClipEngagementRow, ExtrasRepairRepository,
 	GameProjectionRepository, GameRepository, GameStateRepository, OwedEdgePurge, OwedEdgePurgeRepository, PatreonSnapshotRepository, PersonalDataStore,

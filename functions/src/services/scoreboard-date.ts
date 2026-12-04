@@ -1,5 +1,6 @@
-import type { ScoreboardDefaultDateResponse, SeasonCalendar } from "@bt/domain";
-import { defaultScoreboardDate, mlbToday } from "@bt/domain";
+import type { ScoreboardDefaultDateResponse } from "@bt/domain/api-routes";
+import type { SeasonCalendar } from "@bt/domain/scoreboard-date";
+import { defaultScoreboardDate, mlbToday } from "@bt/domain/scoreboard-date";
 import type { IngestDeps, SeasonCalendarSource } from "./ingest.js";
 
 /**

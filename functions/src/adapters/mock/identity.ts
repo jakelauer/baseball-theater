@@ -13,7 +13,7 @@
  * `POST /api/v1/sign-in` for a BT session.
  */
 import type { IdentityClaims, IdentityProvider } from "@bt/ports";
-import { MOCK_SIGN_IN_CREDENTIAL } from "@bt/domain";
+import { MOCK_SIGN_IN_CREDENTIAL } from "@bt/domain/api-routes";
 import { CredentialRefusedError } from "../../services/accounts.js";
 
 export { MOCK_SIGN_IN_CREDENTIAL };

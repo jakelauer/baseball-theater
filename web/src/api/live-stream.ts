@@ -7,8 +7,8 @@
  * socket, the reconnect with backoff and `?since=`, the polling fallback and the open state;
  * what differs is the address, the cache entry and what a skipped version means (`gaps`).
  */
-import type { Versioned } from "@bt/domain";
-import { applyIfNewer } from "@bt/domain";
+import type { Versioned } from "@bt/domain/versioning";
+import { applyIfNewer } from "@bt/domain/versioning";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import type { GamePayload } from "./game.js";
 import { gameKey } from "./game.js";

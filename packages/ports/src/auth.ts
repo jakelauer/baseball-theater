@@ -1,6 +1,6 @@
 import type {
 	Entitlements, PatronTier, UserProfile,
-} from "@bt/domain";
+} from "@bt/domain/types";
 
 /**
  * Who a sign-in proved the user to be, as the identity provider sees them

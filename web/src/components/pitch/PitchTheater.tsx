@@ -1,4 +1,4 @@
-import type { AtBat } from "@bt/domain";
+import type { AtBat } from "@bt/domain/plays";
 import {
 	Anchor, Group, Stack,
 } from "@mantine/core";

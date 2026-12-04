@@ -3,8 +3,8 @@
  * counting client (`recordedClient`): kept a day, the floor in the postseason window, and a
  * rejection never kept.
  */
-import type { SeasonCalendar } from "@bt/domain";
-import { CACHE_LIFETIME_FLOOR_MS } from "@bt/domain";
+import type { SeasonCalendar } from "@bt/domain/scoreboard-date";
+import { CACHE_LIFETIME_FLOOR_MS } from "@bt/domain/cache-lifetime";
 import {
 	describe, expect, it,
 } from "vitest";

@@ -4,7 +4,7 @@
  * clears it (owner, 2026-10-29: "Until seen once"; "Drop it (clear on any /me)").
  * Requests go straight to the Fetch handler so they can carry a `Cookie` header.
  */
-import { ACCOUNT_DELETION_PHRASE } from "@bt/domain";
+import { ACCOUNT_DELETION_PHRASE } from "@bt/domain/api-routes";
 import {
 	describe, expect, it,
 } from "vitest";

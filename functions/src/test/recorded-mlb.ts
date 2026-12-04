@@ -10,7 +10,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { datesBetween } from "@bt/domain";
+import { datesBetween } from "@bt/domain/calendar-date";
 import { HttpMlbStatsClient } from "../adapters/http/mlb.js";
 
 const RAW = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../fixtures/raw");

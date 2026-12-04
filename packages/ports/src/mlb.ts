@@ -1,21 +1,11 @@
+import type { FetchedGame } from "@bt/domain/game-state";
+import type { SavantPitch } from "@bt/domain/savant";
+import type { SeasonCalendar } from "@bt/domain/scoreboard-date";
+import type { SearchFilters, SearchHighlightsPage } from "@bt/domain/search";
 import type {
-	FetchedGame,
-	GameGraphContent,
-	GamePlayMetrics,
-	GameRecap,
-	MediaHighlight,
-	GameRuleSetting,
-	GameUniforms,
-	PlayerOfTheGame,
-	PlayerProfile,
-	SavantPitch,
-	ScheduleDay,
-	SearchFilters,
-	SearchHighlightsPage,
-	SeasonCalendar,
-	StandingsSnapshot,
-	Unversioned,
-} from "@bt/domain";
+	GameGraphContent, GamePlayMetrics, GameRecap, MediaHighlight, GameRuleSetting, GameUniforms, PlayerOfTheGame, PlayerProfile, ScheduleDay, StandingsSnapshot,
+} from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
 import type { GameDiffPatchResponse } from "@bt/mlb-api";
 
 /** How a caller asks {@link MlbStatsClient.fetchGame} for a game (B577). */

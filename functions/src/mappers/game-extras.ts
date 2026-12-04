@@ -6,10 +6,13 @@
  * play metrics and S94's video play refs and related articles, each only when there is one — so a
  * source that failed leaves its field off and the game is served as before.
  */
+import type { AtBat } from "@bt/domain/plays";
 import type {
-	AtBat, GameGraphContent, GamePlayMetrics, GameSnapshot, MediaHighlight, Unversioned,
-} from "@bt/domain";
-import { rankHighlightsByImpact, videoPlayLinks } from "@bt/domain";
+	GameGraphContent, GamePlayMetrics, GameSnapshot, MediaHighlight,
+} from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
+import { rankHighlightsByImpact } from "@bt/domain/impact";
+import { videoPlayLinks } from "@bt/domain/video-play-links";
 import type { GameEditorial } from "@bt/ports";
 
 export function withGameExtras<T extends { plays: AtBat[];

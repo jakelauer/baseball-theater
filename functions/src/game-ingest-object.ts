@@ -13,7 +13,7 @@
  * a hint counts only on the call that creates the object, so whichever caller came first would
  * otherwise decide where it lives.
  */
-import type { GameSnapshot } from "@bt/domain";
+import type { GameSnapshot } from "@bt/domain/types";
 import { inDatabaseScope } from "./adapters/postgres/connect.js";
 import type { HyperdriveBinding } from "./adapters/postgres/connect.js";
 import type { AlarmStore } from "./services/game-ingest.js";

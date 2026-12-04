@@ -21,7 +21,7 @@ import type { LayoutVariant } from "../layout/variant.js";
 import { createQueryClient } from "../api/queryClient.js";
 import { jsonResponse } from "../test/jsonResponse.js";
 import { GamePage } from "./GamePage.js";
-import type { OpensFirst } from "@bt/domain";
+import type { OpensFirst } from "@bt/domain/settings";
 import { hydrateSettings, resetSettings } from "../settings/store.js";
 import { resetVersionNotice } from "../api/versionNotice.js";
 import { findLoadedTopBar } from "../test/gameTopBar.js";

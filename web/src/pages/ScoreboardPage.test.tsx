@@ -19,7 +19,8 @@ import {
 import {
 	afterEach, beforeEach, describe, expect, it, vi,
 } from "vitest";
-import { contrastSafeTeamColor, formatGameTime } from "@bt/domain";
+import { formatGameTime } from "@bt/domain/game-time";
+import { contrastSafeTeamColor } from "@bt/domain/team-colors";
 import { createQueryClient } from "../api/queryClient.js";
 import { writeScheduleDay } from "../api/schedule.js";
 import type { ScheduleDayPayload } from "../api/schedule.js";

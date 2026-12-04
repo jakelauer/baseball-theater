@@ -5,7 +5,7 @@
  * so a mistyped command can't record something other than what was asked for (`--players` without
  * `--game` used to record the day's standings alone, silently dropping the players).
  */
-import { isCalendarDate } from "@bt/domain";
+import { isCalendarDate } from "@bt/domain/calendar-date";
 
 /** What the command records: a season's calendar and tables, one day's standings, or one game. */
 export type RecordFixturesArgs =

@@ -89,10 +89,11 @@
  * on one server connection and the next statement on another; nothing is set on production's
  * session, which a pooler could otherwise leave on a connection production's own clients reuse.
  */
-import type { GameSnapshot, VersionStamp } from "@bt/domain";
-import {
-	adoptAcrossStores, compareAcrossStores, gameStateSource, projectGame,
-} from "@bt/domain";
+import type { GameSnapshot } from "@bt/domain/types";
+import type { VersionStamp } from "@bt/domain/versioning";
+import { gameStateSource } from "@bt/domain/game-state";
+import { projectGame } from "@bt/domain/projections";
+import { adoptAcrossStores, compareAcrossStores } from "@bt/domain/versioning";
 import { sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import type { AppliedMigration } from "../adapters/postgres/migrate.js";

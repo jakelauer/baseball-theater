@@ -11,10 +11,10 @@ import {
 } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { ReleaseNotes } from "@bt/domain";
+import type { ReleaseNotes } from "@bt/domain/release-notes";
 import {
 	compareReleaseVersions, parseReleaseNotes, parseReleaseVersion,
-} from "@bt/domain";
+} from "@bt/domain/release-notes";
 import { format, resolveConfig } from "prettier";
 import { RELEASES_DIR } from "./release-check.js";
 

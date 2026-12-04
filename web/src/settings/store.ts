@@ -14,10 +14,12 @@
  * browser under its own non-personal key, `bt.videoQuality`, so it works signed in or out and
  * survives sign-out. It is left out of `bt.settings` and of `resetSettings`.
  */
+import type { StatsProvider } from "@bt/domain/player-links";
 import type {
-	AccountSettings, GameRowSlot, OpensFirst, StatsProvider, VideoPlayerMode,
-} from "@bt/domain";
-import { applyIfNewer, DEFAULT_SETTINGS } from "@bt/domain";
+	AccountSettings, GameRowSlot, OpensFirst, VideoPlayerMode,
+} from "@bt/domain/settings";
+import { DEFAULT_SETTINGS } from "@bt/domain/settings";
+import { applyIfNewer } from "@bt/domain/versioning";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import {

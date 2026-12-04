@@ -1,8 +1,8 @@
 import {
 	afterEach, beforeEach, describe, expect, it, vi,
 } from "vitest";
-import type { GameSnapshot } from "@bt/domain";
-import { mlbToday } from "@bt/domain";
+import type { GameSnapshot } from "@bt/domain/types";
+import { mlbToday } from "@bt/domain/scoreboard-date";
 import type { MlbStatsClient } from "@bt/ports";
 import { FixtureMlbStatsClient } from "../adapters/fixtures/mlb.js";
 import {

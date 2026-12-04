@@ -3,7 +3,7 @@
  * domain's half-inning words, from plain fields; `videoPlayLink` calls it. S172 AC 5: the spoken
  * name starts with the visible words, `Top 6: open play, top of 6th inning` (owner, 2026-11-22).
  */
-import type { AtBat } from "@bt/domain";
+import type { AtBat } from "@bt/domain/plays";
 import {
 	describe, expect, it,
 } from "vitest";

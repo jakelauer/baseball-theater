@@ -11,7 +11,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AtBat } from "@bt/domain";
+import type { AtBat } from "@bt/domain/plays";
 import { MantineProvider } from "@mantine/core";
 import type { ReactNode } from "react";
 import {

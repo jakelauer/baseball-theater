@@ -4,7 +4,7 @@ import {
 import {
 	IconCheck, IconCopy, IconExternalLink, IconPictureInPicture, IconSettings, IconShare, IconX,
 } from "@tabler/icons-react";
-import type { VideoQuality } from "@bt/domain";
+import type { VideoQuality } from "@bt/domain/video-quality";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 

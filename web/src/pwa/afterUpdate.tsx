@@ -3,7 +3,7 @@ import {
 } from "@mantine/core";
 import type { FloatingPosition } from "@mantine/core";
 import { useReducedMotion } from "@mantine/hooks";
-import { compareReleaseVersions, parseReleaseVersion } from "@bt/domain";
+import { compareReleaseVersions, parseReleaseVersion } from "@bt/domain/release-notes";
 import {
 	useEffect, useId, useState,
 } from "react";

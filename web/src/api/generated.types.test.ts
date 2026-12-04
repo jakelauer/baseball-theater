@@ -1,11 +1,11 @@
 import type {
-	ApiRequestFor, ApiRoute, ApiRouteWithBody, GameSnapshotResponse, MeDeleteResponse, ProbablePitcher,
-	MeDownloadFileResponse, MeDownloadResponse, MeResponse, ScheduleDayResponse, ScheduleMonthResponse, ScheduleMonthVersionsResponse, SettingsResponse,
-	TierOverrideResponse, TierOverrideSetResponse, VenueFieldSvgResponse,
-	DayDigestResponse, GamePitchTypesResponse, StandingsResponse,
-	PlayerPercentilesResponse,
-	PlayerProfilesResponse, ReleasesResponse, ScoreboardDefaultDateResponse, SearchHighlightsResponse, SignInConfigResponse, SignInResponse, StandingsPhaseAnswer, StandingsPhases,
-} from "@bt/domain";
+	ApiRequestFor, ApiRoute, ApiRouteWithBody, GameSnapshotResponse, MeDeleteResponse, MeDownloadFileResponse, MeDownloadResponse, MeResponse,
+	ScheduleDayResponse, ScheduleMonthResponse, ScheduleMonthVersionsResponse, SettingsResponse, TierOverrideResponse, TierOverrideSetResponse,
+	VenueFieldSvgResponse, DayDigestResponse, GamePitchTypesResponse, StandingsResponse, PlayerPercentilesResponse, PlayerProfilesResponse,
+	ReleasesResponse, ScoreboardDefaultDateResponse, SearchHighlightsResponse, SignInConfigResponse, SignInResponse, StandingsPhaseAnswer,
+	StandingsPhases,
+} from "@bt/domain/api-routes";
+import type { ProbablePitcher } from "@bt/domain/types";
 import {
 	describe, expect, it,
 } from "vitest";

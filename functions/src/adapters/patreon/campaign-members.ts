@@ -20,7 +20,7 @@
  * `www.patreon.com` only, so law L19's `NOT_MLB` list names this file.
  */
 import { BT_USER_AGENT } from "../http/user-agent.js";
-import type { PatreonSnapshotMember, PatreonSnapshotTier } from "@bt/domain";
+import type { PatreonSnapshotMember, PatreonSnapshotTier } from "@bt/domain/patreon-snapshot";
 import type { PatreonCampaignMembers, PatreonMembersAnswer } from "@bt/ports";
 
 /**

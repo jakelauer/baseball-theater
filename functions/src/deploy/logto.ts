@@ -17,8 +17,8 @@
  * - the sign-in experience: email, with a one-time code and no password, for sign-up and
  *   sign-in (ADR-019; FEATURES, Modern membership: "Code if I have to choose").
  */
-import type { LogtoAppUris } from "@bt/domain";
-import { logtoAppUris } from "@bt/domain";
+import type { LogtoAppUris } from "@bt/domain/sign-in";
+import { logtoAppUris } from "@bt/domain/sign-in";
 import type { LogtoManagementApi } from "../adapters/logto/admin.js";
 import type { WranglerConfig } from "./bootstrap.js";
 

@@ -16,10 +16,15 @@
  * inside the poll's fetch, so a slow or failing Savant never delays a pitch, and a pull that fails to store is logged,
  * never thrown, so the poll's own work (arming the next alarm, or ending the run) always happens.
  */
-import type { CadenceParams, GameSnapshot } from "@bt/domain";
+import type { GameSnapshot } from "@bt/domain/types";
+import type { CadenceParams } from "@bt/domain/window";
+import { wholeFetchedGame } from "@bt/domain/game-state";
+import { playerOfTheGameComplete } from "@bt/domain/player-of-the-game";
+import { savantPullDue } from "@bt/domain/savant";
+import { suspendedSince } from "@bt/domain/versioning";
 import {
-	DEFAULT_CADENCE, isFinalStatus, isGameInActiveWindow, isSuspendedStatus, playerOfTheGameComplete, savantPullDue, suspendedSince, wholeFetchedGame,
-} from "@bt/domain";
+	DEFAULT_CADENCE, isFinalStatus, isGameInActiveWindow, isSuspendedStatus,
+} from "@bt/domain/window";
 import type { DurableStore } from "./hub-leases.js";
 import { HubLeases } from "./hub-leases.js";
 import type { IngestDeps } from "./ingest.js";

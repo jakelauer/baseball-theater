@@ -6,10 +6,9 @@ import {
 	Component, lazy, Suspense, useState,
 } from "react";
 import { Link } from "react-router-dom";
-import {
-	countShorthand, gamePhase, roomsForPhase, slotOccupant,
-} from "@bt/domain";
-import type { GameRowSlot as GameRowSlotSetting } from "@bt/domain";
+import { gamePhase, roomsForPhase } from "@bt/domain/game-phase";
+import { countShorthand, slotOccupant } from "@bt/domain/slot-occupant";
+import type { GameRowSlot as GameRowSlotSetting } from "@bt/domain/settings";
 import { BaseDiamond } from "../game/BaseDiamond.js";
 import { roomLabel, shortPlayerName } from "../game/format.js";
 import { HiddenValue } from "../HiddenValue.js";

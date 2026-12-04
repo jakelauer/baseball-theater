@@ -3,10 +3,13 @@ import {
 } from "@mantine/core";
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import {
-	formatGameTime, gamePhase, gameStatusMarker, inningShortLabel, probableLine, slotOccupant, teamRecordLabel,
-} from "@bt/domain";
-import type { GamePhase } from "@bt/domain";
+import { gamePhase } from "@bt/domain/game-phase";
+import { gameStatusMarker } from "@bt/domain/game-status-marker";
+import { formatGameTime } from "@bt/domain/game-time";
+import { inningShortLabel } from "@bt/domain/inning";
+import { probableLine, slotOccupant } from "@bt/domain/slot-occupant";
+import { teamRecordLabel } from "@bt/domain/team-record";
+import type { GamePhase } from "@bt/domain/game-phase";
 import type { ScheduleDayPayload } from "../../api/schedule.js";
 import { viewerTimeZone } from "../../format/datetime.js";
 import { useSettings } from "../../settings/store.js";

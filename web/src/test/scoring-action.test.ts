@@ -5,8 +5,8 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AtBat } from "@bt/domain";
-import { playRows, runsOnRow } from "@bt/domain";
+import type { AtBat } from "@bt/domain/plays";
+import { playRows, runsOnRow } from "@bt/domain/plays-room";
 import {
 	describe, expect, it,
 } from "vitest";

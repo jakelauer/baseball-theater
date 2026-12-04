@@ -3,12 +3,15 @@ import {
 	SimpleGrid, Stack, Text, Title,
 } from "@mantine/core";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import type {
-	SeasonPhaseName, StandingsDivision, StandingsViews,
-} from "@bt/domain";
+import type { StandingsViews } from "@bt/domain/standings-phase";
+import type { SeasonPhaseName, StandingsDivision } from "@bt/domain/types";
+import { BACKFILL_EARLIEST_DATE } from "@bt/domain/backfill";
+import { isCalendarDate } from "@bt/domain/calendar-date";
+import { mlbToday } from "@bt/domain/scoreboard-date";
 import {
-	BACKFILL_EARLIEST_DATE, championBoxShows, clinchLegend, isCalendarDate, mlbToday, SEASON_PHASES, standingsHasNoTeams, standingsViews,
-} from "@bt/domain";
+	championBoxShows, clinchLegend, standingsHasNoTeams, standingsViews,
+} from "@bt/domain/standings-phase";
+import { SEASON_PHASES } from "@bt/domain/types";
 import { useStandings } from "../api/standings.js";
 import type { StandingsPayload } from "../api/standings.js";
 import { ViewState } from "../components/ViewState.js";

@@ -12,8 +12,9 @@ import {
 } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { SourceStreak, SourceStretch } from "@bt/domain";
-import { GIVE_UP_AFTER_DAYS, isCalendarDate } from "@bt/domain";
+import type { SourceStreak, SourceStretch } from "@bt/domain/backfill";
+import { GIVE_UP_AFTER_DAYS } from "@bt/domain/backfill";
+import { isCalendarDate } from "@bt/domain/calendar-date";
 import type {
 	BackfillState, ExtraSource, ResumeStore,
 } from "./backfill.js";

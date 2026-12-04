@@ -27,14 +27,11 @@
  */
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type {
-	AtBat,
-	GameSnapshot,
-	SearchFilters,
-	StandingsSnapshot,
-	Unversioned,
-} from "@bt/domain";
-import { wholeFetchedGame } from "@bt/domain";
+import type { AtBat } from "@bt/domain/plays";
+import type { SearchFilters } from "@bt/domain/search";
+import type { GameSnapshot, StandingsSnapshot } from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
+import { wholeFetchedGame } from "@bt/domain/game-state";
 import type { StandingsResponse } from "@bt/mlb-api";
 import { parseSearchResponse, parseStandingsResponse } from "@bt/mlb-api";
 import type { MlbStatsClient } from "@bt/ports";

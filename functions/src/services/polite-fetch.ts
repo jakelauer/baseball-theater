@@ -19,7 +19,7 @@
  * request reaches this, and the headers are passed through unchanged. The clock is injected,
  * so the tests run on a fake one.
  */
-import { yearsBefore } from "@bt/domain";
+import { yearsBefore } from "@bt/domain/calendar-date";
 
 /** At most this many requests to one host at once (owner: "2 request threads per domain"). */
 export const MAX_IN_FLIGHT_PER_HOST = 2;

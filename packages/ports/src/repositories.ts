@@ -6,10 +6,19 @@
  * JSON, reads return copies, and an upsert whose `version` is not newer than
  * the stored one is a no-op (ADR-022 apply-if-newer).
  */
+import type { ClipViewEvent } from "@bt/domain/clip-views";
+import type { ExtrasHeld, ExtrasRepairState } from "@bt/domain/extras-repair";
 import type {
-	AccountSettings, ClipViewEvent, ExtrasHeld, ExtrasRepairState, GameProjection, GameRecheckCandidate, GameSnapshot, GameStateFields, GameStateRow, PitchTypeCounts,
-	PlayerFactsRole, PlayerGameFacts, PlayerGamePitchTypeFacts, ScheduleDayTally, ScheduleMonthCheck, StoredScheduleDay,
-} from "@bt/domain";
+	GameStateFields, GameStateRow, StoredScheduleDay,
+} from "@bt/domain/game-state";
+import type { GameRecheckCandidate } from "@bt/domain/past-finished";
+import type { PitchTypeCounts, PlayerGamePitchTypeFacts } from "@bt/domain/pitch-type-facts";
+import type { PlayerFactsRole, PlayerGameFacts } from "@bt/domain/player-facts";
+import type { ScheduleDayTally } from "@bt/domain/schedule-month";
+import type { ScheduleMonthCheck } from "@bt/domain/schedule-refresh";
+import type { AccountSettings } from "@bt/domain/settings";
+import type { GameProjection } from "@bt/domain/store";
+import type { GameSnapshot } from "@bt/domain/types";
 import type { ReplayPatchEntry } from "@bt/mlb-api";
 
 /**

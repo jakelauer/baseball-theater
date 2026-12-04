@@ -5,12 +5,13 @@ import {
 	IconArrowsSort, IconChevronDown, IconChevronRight, IconSearch,
 } from "@tabler/icons-react";
 import { useState } from "react";
+import { clipShownPosition } from "@bt/domain/clip-views";
 import {
-	clipShownPosition, countHighlightFacets, filterHighlights, groupHighlights, groupHighlightsByTeam, HIGHLIGHT_GROUPS, sortHighlights,
-} from "@bt/domain";
+	countHighlightFacets, filterHighlights, groupHighlights, groupHighlightsByTeam, HIGHLIGHT_GROUPS, sortHighlights,
+} from "@bt/domain/highlights";
 import type {
 	HighlightFacetCounts, HighlightGroup, HighlightSort,
-} from "@bt/domain";
+} from "@bt/domain/highlights";
 import type { GamePayload } from "../../api/game.js";
 import type { LayoutVariant } from "../../layout/variant.js";
 import { useScoresHidden } from "../../settings/useScoresHidden.js";

@@ -5,7 +5,7 @@ import { useReducedMotion } from "@mantine/hooks";
 import { IconChevronLeft } from "@tabler/icons-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { gameStatusMarker } from "@bt/domain";
+import { gameStatusMarker } from "@bt/domain/game-status-marker";
 import { formatDate } from "../../format/datetime.js";
 import type { LayoutVariant } from "../../layout/variant.js";
 import { LiveIndicator } from "./LiveIndicator.js";

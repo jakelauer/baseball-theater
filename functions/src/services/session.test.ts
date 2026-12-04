@@ -1,4 +1,4 @@
-import { entitlementsForTier } from "@bt/domain";
+import { entitlementsForTier } from "@bt/domain/entitlements";
 import type { UserRepository } from "@bt/ports";
 import {
 	describe, expect, it, vi,

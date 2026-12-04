@@ -1,5 +1,6 @@
-import type { SearchFilters, SearchHighlightsResponse } from "@bt/domain";
-import { hasSearchFilters, mlbSearchText } from "@bt/domain";
+import type { SearchHighlightsResponse } from "@bt/domain/api-routes";
+import type { SearchFilters } from "@bt/domain/search";
+import { hasSearchFilters, mlbSearchText } from "@bt/domain/search";
 import type { MlbStatsClient } from "@bt/ports";
 
 /**

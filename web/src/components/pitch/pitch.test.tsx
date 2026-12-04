@@ -9,7 +9,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AtBat, PitchEvent } from "@bt/domain";
+import type { AtBat, PitchEvent } from "@bt/domain/plays";
 import { MantineProvider } from "@mantine/core";
 import {
 	act, cleanup, fireEvent, render, screen, within,

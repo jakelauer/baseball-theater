@@ -5,10 +5,12 @@
  * personal stores it backs. The in-memory doubles and the Postgres adapter (S50) both call
  * `describeStorageContract`, so their case counts match by construction.
  */
-import type {
-	AccountSettings, GameProjection, GameSnapshot, StoredScheduleDay,
-} from "@bt/domain";
-import { entitlementsForTier, projectGame } from "@bt/domain";
+import type { StoredScheduleDay } from "@bt/domain/game-state";
+import type { AccountSettings } from "@bt/domain/settings";
+import type { GameProjection } from "@bt/domain/store";
+import type { GameSnapshot } from "@bt/domain/types";
+import { entitlementsForTier } from "@bt/domain/entitlements";
+import { projectGame } from "@bt/domain/projections";
 import type {
 	GameProjectionRepository, GameRepository, PatreonSnapshotRepository, ReplayArtifact, ReplayArtifactRepository, ScheduleRepository, SettingsRepository,
 	UserRepository, VenueField, VenueFieldRepository,

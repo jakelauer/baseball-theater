@@ -18,17 +18,13 @@ import { fileURLToPath } from "node:url";
 import {
 	afterEach, describe, expect, it, vi,
 } from "vitest";
+import type { AtBat } from "@bt/domain/plays";
+import type { SearchHighlightsPage } from "@bt/domain/search";
 import type {
-	AtBat,
-	GameSnapshot,
-	MediaHighlight,
-	PlayerProfile,
-	SearchHighlightsPage,
-	ScheduleDay,
-	StandingsSnapshot,
-	Unversioned,
-} from "@bt/domain";
-import { datesBetween } from "@bt/domain";
+	GameSnapshot, MediaHighlight, PlayerProfile, ScheduleDay, StandingsSnapshot,
+} from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
+import { datesBetween } from "@bt/domain/calendar-date";
 import type { GameDiffPatchResponse } from "@bt/mlb-api";
 import { parseStandingsResponse } from "@bt/mlb-api";
 import type { MlbStatsClient } from "@bt/ports";

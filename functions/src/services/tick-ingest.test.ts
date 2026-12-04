@@ -9,16 +9,13 @@
 import {
 	describe, expect, it,
 } from "vitest";
+import type { FetchedGame } from "@bt/domain/game-state";
+import type { SearchHighlightsPage } from "@bt/domain/search";
 import type {
-	FetchedGame,
-	MediaHighlight,
-	Unversioned,
-	PlayerProfile,
-	SearchHighlightsPage,
-	ScheduleDay,
-	StandingsSnapshot,
-} from "@bt/domain";
-import { datesBetween } from "@bt/domain";
+	MediaHighlight, PlayerProfile, ScheduleDay, StandingsSnapshot,
+} from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
+import { datesBetween } from "@bt/domain/calendar-date";
 import type { MlbStatsClient } from "@bt/ports";
 import { FixtureMlbStatsClient } from "../adapters/fixtures/mlb.js";
 import {

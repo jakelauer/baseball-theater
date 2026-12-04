@@ -14,9 +14,8 @@ import {
 	parseLiveFeedResponse, parseRecordedReplayWalk, reconstructReplay,
 } from "@bt/mlb-api";
 import type { LiveFeedResponse } from "@bt/mlb-api";
-import type {
-	GameSnapshot, ScheduleGameSummary, Unversioned,
-} from "@bt/domain";
+import type { GameSnapshot, ScheduleGameSummary } from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
 import { mapLiveFeed, mapLiveFeedSummary } from "../mappers/live.js";
 import { rawEndpoints } from "./recorder.js";
 import type { RecorderTarget } from "./recorder.js";

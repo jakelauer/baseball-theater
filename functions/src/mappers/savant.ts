@@ -5,7 +5,7 @@
  * live feed (the flight, the strike zone, the count) and of the box score are never read here, so each value keeps one
  * source (ADR-025). A row Savant leaves a figure off keeps it absent, never zero: it may arrive in a later pull.
  */
-import type { SavantPitch } from "@bt/domain";
+import type { SavantPitch } from "@bt/domain/savant";
 import type { SavantFeedPitch, SavantGameFeedResponse } from "@bt/mlb-api";
 
 /** Savant's expected average as a number: ".780" is 0.78; anything that isn't a number is absent. */

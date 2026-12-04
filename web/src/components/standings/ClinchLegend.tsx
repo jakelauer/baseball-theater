@@ -1,5 +1,5 @@
 import { Stack, Text } from "@mantine/core";
-import type { ClinchLegendLine } from "@bt/domain";
+import type { ClinchLegendLine } from "@bt/domain/standings-phase";
 
 /**
  * The clinch legend under the last Standings table (standings-search-settings A9 `clinch-legend`):

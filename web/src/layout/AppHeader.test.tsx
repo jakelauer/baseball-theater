@@ -9,7 +9,7 @@ import { MemoryRouter, useLocation } from "react-router-dom";
 import {
 	afterEach, beforeEach, describe, expect, it, vi,
 } from "vitest";
-import { MOCK_SIGN_IN_CREDENTIAL } from "@bt/domain";
+import { MOCK_SIGN_IN_CREDENTIAL } from "@bt/domain/api-routes";
 import { createQueryClient } from "../api/queryClient.js";
 import type { Session } from "../session/session.js";
 import { DEV_SIGN_IN_TOKEN, SessionContext } from "../session/session.js";

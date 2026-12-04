@@ -5,9 +5,9 @@
  * also exercises through `inDatabaseScope`.
  */
 import { readFileSync } from "node:fs";
-import {
-	DEFAULT_SETTINGS, entitlementsForTier, MOCK_SIGN_IN_CREDENTIAL,
-} from "@bt/domain";
+import { MOCK_SIGN_IN_CREDENTIAL } from "@bt/domain/api-routes";
+import { entitlementsForTier } from "@bt/domain/entitlements";
+import { DEFAULT_SETTINGS } from "@bt/domain/settings";
 import { sql } from "drizzle-orm";
 import {
 	afterEach, describe, expect, it, vi,

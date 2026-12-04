@@ -1,5 +1,5 @@
-import type { AtBat } from "@bt/domain";
-import { winProbabilitySeries } from "@bt/domain";
+import type { AtBat } from "@bt/domain/plays";
+import { winProbabilitySeries } from "@bt/domain/win-probability";
 import {
 	Box, Group, Stack, Text,
 } from "@mantine/core";

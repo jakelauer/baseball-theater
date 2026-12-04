@@ -1,4 +1,4 @@
-import { baseRunners } from "@bt/domain";
+import { baseRunners } from "@bt/domain/live";
 import type { GamePayload } from "../../api/game.js";
 
 const BASES = [

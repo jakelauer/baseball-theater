@@ -1,5 +1,5 @@
-import type { PatronTier } from "@bt/domain";
-import { PATRON_TIERS } from "@bt/domain";
+import type { PatronTier } from "@bt/domain/types";
+import { PATRON_TIERS } from "@bt/domain/entitlements";
 import { Radio, Stack } from "@mantine/core";
 import { useSetTierOverride, useTierOverride } from "../../api/tierOverride.js";
 

@@ -6,8 +6,9 @@
  * none left maps to null, so the game is served without the field.
  */
 import type {
-	GameRuleSetting, GameRuleSettingUnit, GameSnapshot, Unversioned,
-} from "@bt/domain";
+	GameRuleSetting, GameRuleSettingUnit, GameSnapshot,
+} from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
 import type { GameRuleSettingsResponse } from "@bt/mlb-api";
 
 /** MLB's `valueType` → BT's unit; a type not listed here leaves its setting out. */

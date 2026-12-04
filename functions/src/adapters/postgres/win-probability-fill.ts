@@ -24,8 +24,9 @@
  * fails or loses a race cost at most one extra purge. Two statements rather than one transaction, since the deploy's
  * connection may go through Neon's pooler and nothing else here needs one.
  */
-import type { GamePlayMetrics } from "@bt/domain";
-import { addDays, scoreboardWinProbability } from "@bt/domain";
+import type { GamePlayMetrics } from "@bt/domain/types";
+import { addDays } from "@bt/domain/calendar-date";
+import { scoreboardWinProbability } from "@bt/domain/win-probability";
 import { sql } from "drizzle-orm";
 import { PAST_EDGE_TTL_S } from "../../handlers/cache-control.js";
 import { gameEdgePaths } from "../../services/edge-purge.js";

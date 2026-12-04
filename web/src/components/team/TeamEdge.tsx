@@ -1,5 +1,5 @@
 import { Box } from "@mantine/core";
-import { contrastSafeTeamColor } from "@bt/domain";
+import { contrastSafeTeamColor } from "@bt/domain/team-colors";
 
 /**
  * A team's 4px edge bar (S61; S31 `Rich Scoreboard Module`, collapsed bar): team

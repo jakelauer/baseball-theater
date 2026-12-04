@@ -13,11 +13,13 @@
  */
 import { fileURLToPath } from "node:url";
 import {
-	ApiMediaTypes, ApiRequestBodies, ApiRoutes, CLIP_SHOWN_POSITION_MAX, NO_CONTENT_RESPONSE, PERSON_IDS_PATTERN,
-} from "@bt/domain";
+	ApiMediaTypes, ApiRequestBodies, ApiRoutes, NO_CONTENT_RESPONSE,
+} from "@bt/domain/api-routes";
+import { CLIP_SHOWN_POSITION_MAX } from "@bt/domain/clip-views";
+import { PERSON_IDS_PATTERN } from "@bt/domain/player-links";
 import type {
 	ApiRequestTypes, ApiResponseTypes, ApiRoute,
-} from "@bt/domain";
+} from "@bt/domain/api-routes";
 import { format, resolveConfig } from "prettier";
 import { createGenerator } from "ts-json-schema-generator";
 

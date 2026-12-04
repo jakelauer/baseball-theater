@@ -6,23 +6,13 @@
  * `./content.ts`.
  */
 import type {
-	AtBat,
-	AtBatAction,
-	AtBatChallenge,
-	AutomaticCall,
-	BoxscoreBatter,
-	BoxscoreInfoGroup,
-	BoxscoreInfoLine,
-	BoxscorePitcher,
-	BoxscoreTeam,
-	GameBoxscore,
-	GameLive,
-	GameSnapshot,
-	PitchEvent,
-	ScheduleGameSummary,
-	Unversioned,
-} from "@bt/domain";
-import { isLiveStatus } from "@bt/domain";
+	AtBat, AtBatAction, AtBatChallenge, AutomaticCall, PitchEvent,
+} from "@bt/domain/plays";
+import type {
+	BoxscoreBatter, BoxscoreInfoGroup, BoxscoreInfoLine, BoxscorePitcher, BoxscoreTeam, GameBoxscore, GameLive, GameSnapshot, ScheduleGameSummary,
+} from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
+import { isLiveStatus } from "@bt/domain/window";
 import type {
 	LiveBoxscore,
 	LiveBoxscoreInfoLabel,
