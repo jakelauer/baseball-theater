@@ -27,3 +27,4 @@
 - **Planted effects test power, not bias.** Recovering a planted shift proves nothing about confounding.
 - **The 2026 extract has pitch events only.** No wild pitches, passed balls, steals, pickoffs, mid-plate-appearance caught stealings or most errors.
 - **Umpires call at mid-plate** (from C26). For called-pitch work on 2023–25 Statcast, rebuild height at mid-plate from the 9-parameter path (release_pos_*, vx0/vy0/vz0, ax/ay/az) instead of using front-of-plate `plate_z`. It improves a top-edge call model by about 72e-4 log loss per take and matches the 2026 and challenge-system plane. This applies to C11.
+- **Cross-day familiarity is tiny** (from C17 and C25). Familiarity with a look across games is roughly 20 times smaller than within one game (C06, about 6 whiff points). Require a future-diet placebo to be null, not just smaller. Stop spending substitutes on cross-day exposure.
