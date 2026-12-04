@@ -135,7 +135,6 @@ def pre_pa_usage(s):
     """Night placebo input: for each pitch, over the same pitcher's last WINDOW classed pitches tonight that came
     BEFORE this pitch's plate appearance, the mean of [class == this pitch's class] minus that pitch's own norm for
     this class. Returns (mean deviation, count); NaN mean when the count is 0."""
-    pos = s.groupby([s.game_pk, s.pitcher], sort=False).cumcount().to_numpy()
     ok = s.cls.notna().to_numpy() & np.isfinite(s["norm_FB"].to_numpy())
     pa_first = s.groupby([s.game_pk, s.at_bat_number], sort=False).cumcount().to_numpy() == 0
     out_m = np.full(len(s), np.nan); out_n = np.zeros(len(s))
@@ -156,7 +155,6 @@ def pre_pa_usage(s):
         m = (s.cls == c).to_numpy()
         out_m[m] = np.where(win_n[m] > 0, win_sum[m] / np.maximum(win_n[m], 1), np.nan)
         out_n[m] = win_n[m]
-    _ = pos
     return out_m, out_n
 
 
@@ -412,6 +410,122 @@ def joint_power(o, shift=None, n_sim=20000, seed=11):
              "gate_noev": float((np.abs(ne) <= NOEV_BAND).mean())}
     corr = C / np.outer(se, se)
     return float(ok.mean()), parts, dict(zip(keys, se)), corr
+
+
+# ---------------------------------------------------------------- secondary reads (at most 3) and negative control
+def _ls(f):
+    return f[f.arm.isin(["loud", "soft"])].reset_index(drop=True)
+
+
+def _primary_on(L, y):
+    X = np.column_stack([(L.arm == "loud").to_numpy(float), history(L)])
+    return fe_ols(L[y], X, [L.st, L.pitcher, L.batter], L.game_pk)
+
+
+def s1_exact_type(f):
+    """S1: primary specification, outcome = next pitch is the same exact pitch type."""
+    return coef(_primary_on(_ls(f), "rep_t"))
+
+
+def s2_class(f, c):
+    """S2: primary specification within one fouled class (FB, BR or OS): the site's pitch-class splits."""
+    L = _ls(f); L = L[L.cls == c]
+    return coef(_primary_on(L, "rep")), len(L)
+
+
+def s3_h3_placebo(f):
+    """S3: H3's pre-foul placebo (see m_placebo1_h3)."""
+    return coef(m_placebo1_h3(f)[0])
+
+
+def n1_night(f):
+    """N1 negative control (NOTES 'the night is a confound', 'adaptivity'): the fouled class's usage against its
+    earlier-days norm over the pitcher's last 15 pitches tonight BEFORE this plate appearance, loud minus soft,
+    primary specification, units with at least 5 such pitches. It shares the night's confounding and is set
+    before the foul, so it must sit near zero."""
+    L = _ls(f); L = L[L.pre_n >= WINDOW_MIN]
+    return coef(_primary_on(L, "pre_dev")), len(L)
+
+
+# ---------------------------------------------------------------- describe-only (registered as such)
+def d_next_result(f, arm_, what):
+    """After `arm_` fouls: next-pitch result when the battery repeats the class minus when it switches.
+    what = 'k' (strikeout on the next pitch), 'whiff' (swinging strike or foul tip), 'rv' (Savant delta_run_exp
+    of the next pitch, batting side, per 100 pitches). Strata + pitcher FE + history; not causal."""
+    A = f[f.arm == arm_].reset_index(drop=True)
+    y = {"k": A.nx_event.isin(["strikeout", "strikeout_double_play"]).astype(float),
+         "whiff": A.nx_desc.isin(WHIFF).astype(float), "rv": A.nx_dre.astype(float)}[what]
+    m = y.notna().to_numpy(); A = A[m]; y = y[m]
+    r = fe_ols(y, np.column_stack([A.rep.to_numpy(float), history(A)]), [A.st, A.pitcher], A.game_pk)
+    return coef(r), r["n"]
+
+
+def d_batspeed_hold(f):
+    """Loud minus soft, primary specification plus bat-speed quintile dummies (fouls with bat tracking)."""
+    S = _ls(f); S = S[S.bat_speed.notna()]
+    X = np.column_stack([(S.arm == "loud").to_numpy(float), dummies(pd.qcut(S.bat_speed, 5, labels=False)), history(S)])
+    r = fe_ols(S.rep, X, [S.st, S.pitcher, S.batter], S.game_pk); return coef(r), r["n"]
+
+
+def d_batspeed_within(f, arm_):
+    """Within loud (or soft) fouls: top 40% bat speed minus the rest (strata + pitcher FE + history)."""
+    S = _ls(f); S = S[S.bat_speed.notna()]
+    fast = (S.bat_speed >= S.bat_speed.quantile(.6)).to_numpy(float); m = (S.arm == arm_).to_numpy()
+    T = S[m]
+    r = fe_ols(T.rep, np.column_stack([fast[m], history(T)]), [T.st, T.pitcher], T.game_pk); return coef(r), r["n"]
+
+
+def _depth(f):
+    C = f[f.intercept_ball_minus_batter_pos_y_inches.notna() & f.arm.isin(["loud", "med", "soft"])].reset_index(drop=True)
+    C["dq"] = pd.qcut(C.intercept_ball_minus_batter_pos_y_inches, 5, labels=False)   # 0 = deepest (latest) contact
+    return C
+
+
+def d_depth(f):
+    """Niesen's 'where the ball met the bat': deepest-contact fifth minus the rest, holding exit-speed bin
+    (<=75, 75-85, 85-95, 95+), primary specification, loud/medium/soft fouls with contact depth."""
+    C = _depth(f); evd = dummies(pd.cut(C.launch_speed, [0, 75, 85, 95, 200], labels=False))
+    r = fe_ols(C.rep, np.column_stack([(C.dq == 0).to_numpy(float), evd, history(C)]), [C.st, C.pitcher, C.batter], C.game_pk)
+    return coef(r), r["n"]
+
+
+def d_loud_hold_depth(f):
+    """Loud (>= 95) minus every other measured foul, holding contact-depth quintile, primary specification."""
+    C = _depth(f)
+    X = np.column_stack([(C.launch_speed >= LOUD_MIN).to_numpy(float), dummies(C.dq), history(C)])
+    r = fe_ols(C.rep, X, [C.st, C.pitcher, C.batter], C.game_pk); return coef(r), r["n"]
+
+
+def d_dose7(f):
+    """The seven-bin dose table: [(label, (est, se, lo, hi), n)] each bin minus soft, primary specification."""
+    r, L = m_dose7(f)
+    return [(lab, coef(r, j), int((L.dose == lab).sum())) for j, lab in enumerate(DOSE_LABELS)]
+
+
+def print_reads(f, row):
+    """Print the secondary reads, the negative control and the describe-only extras through `row(label, t, n)`.
+    develop.py and judge.py both call this, so the judge reports exactly what development reported."""
+    print("\nSECONDARY READS (not judged)")
+    row("S1 outcome = same exact pitch type", s1_exact_type(f))
+    for c in GROUPS:
+        t, n = s2_class(f, c); row(f"S2 pitch-class split: {c}", t, n)
+    row("S3 H3 pre-foul placebo (selection on the previous pitch, absorbed by the stratum)", s3_h3_placebo(f))
+    print("\nNEGATIVE CONTROL (must show |estimate| <= 2.0)")
+    t, n = n1_night(f); row("N1 night: fouled class use vs norm, last 15 pitches before the PA", t, n)
+    print("\nDESCRIBE-ONLY")
+    print("  seven-bin dose, each minus soft (<= 75 mph), points +- 95% half-width:")
+    print("    " + "  ".join(f"{lab}: {t[0]:+.1f}+-{1.96 * t[1]:.1f} (n {n:,})" for lab, t, n in d_dose7(f)))
+    for arm_ in ("loud", "soft"):
+        for w, lab in (("k", "strikeout on next pitch"), ("whiff", "whiff on next pitch"), ("rv", "next-pitch run value, batting side")):
+            t, n = d_next_result(f, arm_, w); row(f"after {arm_}: repeat minus switch, {lab}", t, n)
+    if f.bat_speed.notna().mean() > 0.2:
+        t, n = d_batspeed_hold(f); row("loud minus soft holding bat-speed quintile", t, n)
+        for arm_ in ("loud", "soft"):
+            t, n = d_batspeed_within(f, arm_); row(f"top-40% bat speed minus rest, within {arm_} fouls", t, n)
+    if f.intercept_ball_minus_batter_pos_y_inches.notna().mean() > 0.2:
+        t, n = d_depth(f); row("deepest-contact fifth minus rest, holding exit-speed bin", t, n)
+        t, n = d_loud_hold_depth(f); row("loud minus rest, holding contact-depth quintile", t, n)
+    return t
 
 
 # ---------------------------------------------------------------- one call per season

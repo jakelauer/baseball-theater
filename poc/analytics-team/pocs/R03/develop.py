@@ -95,21 +95,12 @@ for y in SEASONS:
               ("J NOTES night: D + pitcher-game FE", np.hstack([loud(L), h]), [L.st, L.batter, L.pitcher.astype(str) + "_" + L.game_pk.astype(str)])]
     for lab, X, fe in ladder:
         r = R.fe_ols(L.rep, X, fe, L.game_pk); row(lab, R.coef(r), r["n"])
-    r = R.fe_ols(L.rep_t, np.hstack([loud(L), h]), fe3, L.game_pk); row("S1 outcome = exact pitch type (secondary)", R.coef(r))
     m = L.ptype.isin(R.SCREEN_CLASSES) & L.nx_type.isin(R.SCREEN_CLASSES)
     Lm = L[m]; r = R.fe_ols(Lm.rep, np.hstack([loud(Lm), R.history(Lm)]), [Lm.st, Lm.pitcher, Lm.batter], Lm.game_pk)
     row("D with the screen's class list (FA/KN/EP dropped)", R.coef(r), r["n"])
-    for c in R.GROUPS:
-        Lc = L[L.cls == c]; r = R.fe_ols(Lc.rep, np.hstack([loud(Lc), R.history(Lc)]), [Lc.st, Lc.pitcher, Lc.batter], Lc.game_pk)
-        row(f"S2 class split: {c} (secondary)", R.coef(r), r["n"])
-
-    print("\nPLACEBOS AND NEGATIVE CONTROLS")
-    r, _ = R.m_placebo1_h3(f); row("S3 H3 pre-foul placebo, no prev stratum (selection, absorbed)", R.coef(r), r["n"])
     Ln = L[L.pre_n >= R.WINDOW_MIN]
-    r = R.fe_ols(Ln.pre_dev, np.hstack([loud(Ln), R.history(Ln)]), [Ln.st, Ln.pitcher, Ln.batter], Ln.game_pk)
-    row("N1 night: fouled class use vs norm, last 15 pitches before PA", R.coef(r), r["n"])
     r = R.fe_ols(Ln.pre_dev, np.hstack([loud(Ln), R.history(Ln)]), [Ln.st, Ln.pitcher, Ln.batter, Ln.game_pk], Ln.game_pk)
-    row("N1 with game FE", R.coef(r), r["n"])
+    row("N1 night control with game FE (dev only)", R.coef(r), r["n"])
     # balance within strata (cell-weighted loud minus soft)
     print("  balance, loud minus soft within strata (cell-weighted):")
     bev = f.groupby("batter").launch_speed.mean()   # batter's mean foul EV this season (describe only)
@@ -120,37 +111,7 @@ for y in SEASONS:
         n1, n0 = t[("size", "loud")], t[("size", "soft")]; w = n1 * n0 / (n1 + n0)
         print(f"     {c:10s} {((t[('mean', 'loud')] - t[('mean', 'soft')]) * w).sum() / w.sum():+.3f}  (soft mean {x[x.arm == 'soft'][c].mean():.3f})")
 
-    # ---------------- describe-only
-    print("\nDESCRIBE-ONLY")
-    r, Ld = R.m_dose7(f)
-    print("  seven-bin dose (each minus soft <= 75), primary spec: " +
-          "  ".join(f"{lab}: {100 * r['b'][j]:+.1f}+-{196 * r['se'][j]:.1f}" for j, lab in enumerate(R.DOSE_LABELS)))
-    print("  bin sizes: " + "  ".join(f"{lab}: {(Ld.dose == lab).sum():,}" for lab in R.DOSE_LABELS))
-    for arm_ in ("loud", "soft"):
-        A = f[f.arm == arm_].reset_index(drop=True)
-        A["k_next"] = A.nx_event.isin(["strikeout", "strikeout_double_play"]).astype(float)
-        A["wh_next"] = A.nx_desc.isin(R.WHIFF).astype(float)
-        for yv, lab in (("k_next", "strikeout on next pitch"), ("wh_next", "whiff on next pitch"), ("nx_dre", "next pitch run value (bat side)")):
-            B = A[A[yv].notna()]
-            r = R.fe_ols(B[yv], np.column_stack([B.rep.to_numpy(float), R.history(B)]), [B.st, B.pitcher], B.game_pk)
-            row(f"after {arm_}: repeat minus switch, {lab}", R.coef(r), r["n"])
-    S = L[L.bat_speed.notna()].reset_index(drop=True)
-    if len(S) > 3000:
-        X = np.hstack([loud(S), R.dummies(pd.qcut(S.bat_speed, 5, labels=False)), R.history(S)])
-        r = R.fe_ols(S.rep, X, [S.st, S.pitcher, S.batter], S.game_pk); row("loud minus soft holding bat-speed quintile", R.coef(r), r["n"])
-        S["fast"] = (S.bat_speed >= S.bat_speed.quantile(.6)).astype(float)
-        for arm_ in ("loud", "soft"):
-            T = S[S.arm == arm_]
-            r = R.fe_ols(T.rep, np.column_stack([T.fast, R.history(T)]), [T.st, T.pitcher], T.game_pk)
-            row(f"top-40% bat speed minus rest, within {arm_} fouls", R.coef(r), r["n"])
-    C = f[f.intercept_ball_minus_batter_pos_y_inches.notna() & f.arm.isin(["loud", "med", "soft"])].reset_index(drop=True)
-    if len(C) > 5000:
-        C["dq"] = pd.qcut(C.intercept_ball_minus_batter_pos_y_inches, 5, labels=False)
-        evd = R.dummies(pd.cut(C.launch_speed, [0, 75, 85, 95, 200], labels=False))
-        X = np.column_stack([(C.dq == 0).to_numpy(float), evd, R.history(C)])
-        r = R.fe_ols(C.rep, X, [C.st, C.pitcher, C.batter], C.game_pk); row("deepest-contact fifth minus rest, holding EV bin", R.coef(r), r["n"])
-        X = np.column_stack([(C.launch_speed >= R.LOUD_MIN).to_numpy(float), R.dummies(C.dq), R.history(C)])
-        r = R.fe_ols(C.rep, X, [C.st, C.pitcher, C.batter], C.game_pk); row("loud minus rest, holding contact-depth quintile", R.coef(r), r["n"])
+    R.print_reads(f, row)   # S1-S3, N1 and the describe-only extras, exactly as judge.py prints them
     # split-half across pitchers (is there a personal trait? framing only)
     rng = np.random.default_rng(3); Lh = L.copy(); Lh["h"] = rng.integers(0, 2, len(Lh))
     Lh["res"] = Lh.rep - Lh.groupby("st").rep.transform("mean")
