@@ -100,12 +100,15 @@ def run(season, mock=False, umps_csv=None, n_boot=1000):
         say("S3 final calls: identical to original calls in this season (no challenges)")
 
     say("--- placebos and negative controls")
-    p1 = zone.placebo_neighbor(G, "park", n_boot)
+    p1a = zone.placebo_neighbor(G, "series", n_boot)
+    p1b = zone.placebo_neighbor(G, "park_other", n_boot)
     p2 = zone.placebo_neighbor(G, "ump", n_boot)
     n1 = zone.negative_velocity(vel, G, n_boot)
-    out["P1_park"], out["P2_ump"], out["N1_velocity"] = p1, p2, n1
-    say(f"P1 same park, next day, other umpire: cross {p1['cross']:.4f} CI {r4(p1['ci'])} [pairs {p1['pairs']}] "
-        f"(expect < 0.5 x primary = {0.5 * a['cross']:.4f}) -> {'ok' if p1['cross'] < 0.5 * a['cross'] else 'FLAG'}")
+    out["P1a_series"], out["P1b_park_other_series"], out["P2_ump"], out["N1_velocity"] = p1a, p1b, p2, n1
+    say(f"P1a same series, next game, other plate umpire (series environment): cross {p1a['cross']:.4f} CI {r4(p1a['ci'])} "
+        f"[pairs {p1a['pairs']}] (expect < primary {a['cross']:.4f}) -> {'ok' if p1a['cross'] < a['cross'] else 'FLAG'}")
+    say(f"P1b same venue within 4 days, other series and umpire (venue, tracking): cross {p1b['cross']:.4f} CI {r4(p1b['ci'])} "
+        f"[pairs {p1b['pairs']}] (expect < 0.5 x primary = {0.5 * a['cross']:.4f}) -> {'ok' if p1b['cross'] < 0.5 * a['cross'] else 'FLAG'}")
     say(f"P2 same umpire, his next game: cross {p2['cross']:.4f} CI {r4(p2['ci'])} [pairs {p2['pairs']}] "
         f"(expect < primary {a['cross']:.4f}) -> {'ok' if p2['cross'] < a['cross'] else 'FLAG'}")
     say(f"N1 late pitch speed vs own norm: cov {n1['cov']:.5f} CI {r4(n1['ci'])}, corr {n1['corr']:.3f} [games {n1['games']}] "

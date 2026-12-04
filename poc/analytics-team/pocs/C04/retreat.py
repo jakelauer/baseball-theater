@@ -73,7 +73,7 @@ def _savant(season):
     return d
 
 
-def _statsapi(season):
+def _statsapi(season, folder=None):
     """2026 Stats API extract -> the same tidy frame.
 
     The extract stores, per play, the eventType (`event`, repeated on every pitch row), the post-play runners
@@ -85,7 +85,8 @@ def _statsapi(season):
     """
     cols = ["game_pk", "game_date", "venue", "at_bat", "inning", "top", "pitcher", "stand", "event", "rbi", "on1", "on2",
             "on3", "outs_end", "pitch_n", "last", "balls", "strikes", "pitch_type", "call", "ls", "la"]
-    fs = sorted(glob.glob(os.path.join(STATSAPI.format(season), "*.parquet")))
+    fs = sorted(glob.glob(os.path.join(folder or STATSAPI.format(season), "*.parquet")))
+    if not fs: raise FileNotFoundError(f"no Stats API extract for {season}")
     s = pd.concat([pd.read_parquet(f).reindex(columns=cols) for f in fs], ignore_index=True)
     s = s.sort_values(["game_pk", "at_bat", "pitch_n"]).reset_index(drop=True)
     s["last"] = s["last"].astype(bool)
@@ -113,12 +114,13 @@ def _statsapi(season):
         "base_start": s.base_start.to_numpy(), "margin_after": s.margin_after.to_numpy(float)})
 
 
-def load_season(season):
+def load_season(season, statsapi_dir=None):
     """One tidy per-pitch frame for a regular season, grouped pitch types only (FB, BR, OS; pitchouts etc. dropped).
 
     2023-2025 read the Savant export; 2026 reads the Stats API extract. Same columns either way; `hc_x`, `hc_y`
-    and `dre` are NaN for 2026 (not in the extract)."""
-    d = _savant(season) if season <= 2025 else _statsapi(season)
+    and `dre` are NaN for 2026 (not in the extract). `statsapi_dir` forces the Stats API branch on a folder in
+    the extract's format (the dry run uses a development season rebuilt in that format by emulate_statsapi.py)."""
+    d = _statsapi(season, statsapi_dir) if (statsapi_dir or season > 2025) else _savant(season)
     d["grp"] = pd.Series(d.ptype).map(GROUP).to_numpy()
     d = d[pd.notna(d.grp) & pd.notna(d.balls) & pd.notna(d.strikes)].reset_index(drop=True)
     d["balls"] = d.balls.astype(int); d["strikes"] = d.strikes.astype(int)
@@ -387,9 +389,10 @@ def restrict(T, spray, cells, need="n_post"):
     return T
 
 
-def season_triggers(season, rv_table=None, with_prev=True):
-    """Everything per season that the tests need: the trigger table with all window statistics."""
-    d = load_season(season)
+def season_triggers(season, rv_table=None, with_prev=True, statsapi_dir=None):
+    """Everything per season that the tests need: the trigger table with all window statistics. Last season's
+    pitches (Savant, 2023 onward) feed the usage norm; for 2026 that is the 2025 Savant export."""
+    d = load_season(season, statsapi_dir)
     prev = None
     if with_prev and season - 1 >= 2023 and os.path.exists(os.path.join(SAVANT, f"{season - 1}.parquet")):
         prev = load_season(season - 1)[["date", "pitcher", "balls", "strikes", "stand", "outs_start", "base_start"]

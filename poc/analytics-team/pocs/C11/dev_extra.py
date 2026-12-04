@@ -32,10 +32,10 @@ def early_read(G, h, src, tau=zone.FROZEN["tau_game2_cross"]):
 def gain(tk, G, src, prior_col="prior"):
     t = tk[(tk.inning >= 4) & (tk.inning <= 9) & (tk.p > zone.EDGE[0]) & (tk.p < zone.EDGE[1])][["game_pk", "half", "y", "p", "margin"]]
     ex = pd.concat([pd.DataFrame({"game_pk": G.game_pk, "half": h, "early": early_read(G, h, src)}) for h in "TB"])
-    t = t.merge(ex, on=["game_pk", "half"]).merge(G[["game_pk", prior_col, "ump3", "park3"]].rename(columns={prior_col: "prior"}), on="game_pk")
+    t = t.merge(ex, on=["game_pk", "half"]).merge(G[["game_pk", prior_col, "ump3", "park3", "ser"]].rename(columns={prior_col: "prior"}), on="game_pk")
     t["mg"] = np.minimum(t.margin, 8) / 8
     t["lo"] = np.log(t.p / (1 - t.p))
-    alt = ["prior", "ump3", "park3", "mg"]
+    alt = zone.ALT["th"]
     l_lg, l_car = zone.crossfit_ll(t, []), zone.crossfit_ll(t, ["prior"])
     l_alt, l_full = zone.crossfit_ll(t, alt), zone.crossfit_ll(t, alt + ["early"])
     return {"gain_e4": 1e4 * float((l_alt - l_full).mean()), "career_gain_e4": 1e4 * float((l_lg - l_car).mean()),

@@ -101,7 +101,8 @@ def tests(plane):
         R["b_overall"] = zone.test_b(tk, G, "th")
         R["b_tilt"] = zone.test_b(tk, G, "tl")
         R["c_kbb"] = zone.test_c(pas[s], G)
-        R["placebo_park_next_day"] = zone.placebo_neighbor(G, "park")
+        R["placebo_series_next_game"] = zone.placebo_neighbor(G, "series")
+        R["placebo_park_other_series"] = zone.placebo_neighbor(G, "park_other")
         R["placebo_ump_next_game"] = zone.placebo_neighbor(G, "ump")
         R["neg_velocity"] = zone.negative_velocity(vels[s], G)
         # description: decay through the game (cross-half, loo reference)
@@ -122,7 +123,7 @@ def tests(plane):
             da = zone.cov_pairs(G, "th")
             R["power_a"] = power_a(da, R["a_overall"]["boot_sd"])
             t = zone.late_calls(tk, G, "th")
-            alt = ["prior", "ump3", "park3", "mg"]
+            alt = zone.ALT["th"]
             for c, cols in (("l_lg", []), ("l_car", ["prior"]), ("l_alt", alt), ("l_full", alt + ["early"])):
                 t[c] = zone.crossfit_ll(t, cols)
             g = t.groupby("game_pk")[["l_lg", "l_car", "l_alt", "l_full"]].sum()
