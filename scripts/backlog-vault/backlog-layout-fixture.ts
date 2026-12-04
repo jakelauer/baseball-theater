@@ -362,3 +362,28 @@ export function newestRecord(layout: Layout, id: string, kind: string): string |
 	}).map(String).filter((p) => p.endsWith(`-${id}-${kind}.md`)).sort((a, b) => (a.split("/").at(-1)! < b.split("/").at(-1)! ? -1 : 1));
 	return all.at(-1) === undefined ? undefined : `audit/${all.at(-1)}`;
 }
+
+/**
+ * A time zone whose calendar date differs from UTC's at `now` (B938, #938): UTC+14 from 11:00 UTC on (its date is
+ * tomorrow's from 10:00), UTC−12 before then (yesterday's until 12:00), so whatever the hour local and UTC dates
+ * disagree, and the chosen zone's own midnight is at least an hour away, so a test's date doesn't turn mid-run. A
+ * test that runs `scripts/audit.sh` with `TZ` set to it reproduces, on any machine at any time of day, the
+ * evening-on-Pacific-time mismatch the issue saw; CI runs in UTC, where the two dates always agree and a test mixing
+ * them passes by luck.
+ */
+export function offDateZone(now = new Date()): string
+{
+	return now.getUTCHours() >= 11 ? "Etc/GMT-14" : "Etc/GMT+12";
+}
+
+/**
+ * The date `scripts/audit.sh` heads an entry with when it runs under `TZ=zone`: the local date (`TODAY`, from
+ * `date +%Y-%m-%d`), as the whole ledger is headed, not the UTC date its fragment folder and `Captured (UTC)` stamp
+ * use. `answers --review <date>` looks a review up by that heading, so a test passes this date, never the UTC one.
+ */
+export function ledgerDate(zone: string, now = new Date()): string
+{
+	return now.toLocaleDateString("en-CA", {
+		timeZone: zone,
+	});
+}

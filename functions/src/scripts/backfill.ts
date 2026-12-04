@@ -1,5 +1,5 @@
 /**
- * `pnpm mlb:backfill [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--gap-ms N] [--old-gap-ms N]
+ * `pnpm mlb:backfill [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--gap-ms N] [--old-gap-ms N] [--remap]
  * [--allow-production]` (S122): hydrates every game between the two dates into the database
  * `BT_DATABASE_URL` names, else the local Docker Postgres (`localConnectionString`, as
  * `pnpm db:seed`), migrating it first. It asks live MLB through `HttpMlbStatsClient` paced by
@@ -75,7 +75,7 @@ const { db, close } = await openPostgres(url);
 try
 {
 	await migratePostgres(db);
-	say(`${where} (${check.why}): ${args.from} back from ${args.to}, newest first; gaps ${args.recentGapMs} ms, ${args.oldGapMs} ms for games over 10 years old`);
+	say(`${where} (${check.why}): ${args.from} back from ${args.to}, newest first${args.remap ? ", re-mapping stored final games (S292)" : ""}; gaps ${args.recentGapMs} ms, ${args.oldGapMs} ms for games over 10 years old`);
 	const result = await runBackfill({
 		mlb: new HttpMlbStatsClient({
 			fetchImpl: polite.fetch,
@@ -88,8 +88,9 @@ try
 		pace: (day) => polite.setDay(day),
 		log: say,
 		signal: controller.signal,
+		remap: args.remap,
 	}, args);
-	say(`${result.stopped ? "stopped" : "done"}: ${result.days} days visited, ${result.alreadyComplete} already complete, ${result.gamesStored} games stored, ${result.repaired} repaired`);
+	say(`${result.stopped ? "stopped" : "done"}: ${result.days} days visited, ${result.alreadyComplete} already complete, ${result.gamesStored} games stored${args.remap ? ` (${result.remapped} re-mapped)` : ""}, ${result.repaired} repaired`);
 	if (result.incomplete.length > 0) say(`${result.incomplete.length} days left incomplete, checked again next run: ${result.incomplete.slice(0, 10).join(", ")}${result.incomplete.length > 10 ? ", …" : ""}`);
 	for (const [source, day] of Object.entries(result.givenUp)) say(`given up: ${source} (from ${day} back)`);
 	for (const line of formatSizeReport(await gameTableSizes(db))) say(line);

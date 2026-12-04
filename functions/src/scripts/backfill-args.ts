@@ -2,25 +2,28 @@
  * `pnpm mlb:backfill`'s arguments (S122), parsed apart from the command so they can be tested
  * without running it: `--from` and `--to` (`YYYY-MM-DD`, `--to` defaulting to MLB's today and
  * `--from` to a year before it; both must be real calendar dates, and `--to` no later than MLB's
- * today, since a later day has no final games to store), `--gap-ms` / `--old-gap-ms` overriding the pacer's gaps, and
- * `--allow-production`. Both `--flag value` and `--flag=value` are read.
+ * today, since a later day has no final games to store), `--gap-ms` / `--old-gap-ms` overriding the pacer's gaps,
+ * `--remap` (S292: fetch each final game already stored in the range again and re-map it, `runBackfill`'s **Re-map**),
+ * and `--allow-production`. Both `--flag value` and `--flag=value` are read.
  */
 import {
 	BACKFILL_EARLIEST_DATE, defaultBackfillRange, isCalendarDate,
 } from "@bt/domain";
 import { OLD_GAP_MS, RECENT_GAP_MS } from "../services/polite-fetch.js";
 
-/** What the command runs with: the range (already clamped to 1901-04-18), the pacer's gaps, and the production override. */
+/** What the command runs with: the range (already clamped to 1901-04-18), the pacer's gaps, the re-map (S292), and the production override. */
 export type BackfillArgs = {
 	from: string;
 	to: string;
 	recentGapMs: number;
 	oldGapMs: number;
+	/** S292: re-map the stored final games in the range (`--remap`). */
+	remap: boolean;
 	allowProduction: boolean;
 };
 
 /** Printed with every argument error, so a mistyped command shows what it takes. */
-export const BACKFILL_USAGE = "usage: pnpm mlb:backfill [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--gap-ms N] [--old-gap-ms N] [--allow-production]";
+export const BACKFILL_USAGE = "usage: pnpm mlb:backfill [--from YYYY-MM-DD] [--to YYYY-MM-DD] [--gap-ms N] [--old-gap-ms N] [--remap] [--allow-production]";
 
 const VALUE_FLAGS = new Set(["--from", "--to", "--gap-ms", "--old-gap-ms"]);
 
@@ -29,12 +32,18 @@ export function parseBackfillArgs(argv: string[], today: string): BackfillArgs
 {
 	const values = new Map<string, string>();
 	let allowProduction = false;
+	let remap = false;
 	for (let i = 0; i < argv.length; i++)
 	{
 		const arg = argv[i]!;
 		if (arg === "--allow-production")
 		{
 			allowProduction = true;
+			continue;
+		}
+		if (arg === "--remap")
+		{
+			remap = true;
 			continue;
 		}
 		const [flag = "", inline] = arg.split(/=(.*)/s, 2);
@@ -68,6 +77,7 @@ export function parseBackfillArgs(argv: string[], today: string): BackfillArgs
 		to: range.to,
 		recentGapMs: gap("--gap-ms", RECENT_GAP_MS),
 		oldGapMs: gap("--old-gap-ms", OLD_GAP_MS),
+		remap,
 		allowProduction,
 	};
 }

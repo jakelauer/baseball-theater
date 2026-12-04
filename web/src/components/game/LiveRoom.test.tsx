@@ -102,6 +102,54 @@ async function throwPitch(client: ReturnType<typeof createQueryClient>): Promise
 	});
 }
 
+/**
+ * Each replay's first frame lands ten seconds in, so an arrival's replay ends at once and its dot is drawn.
+ * After `hold()` frames wait instead, until `release()` runs them, so a test can see the ball in the air:
+ * it is there only until the first frame, and a frame on a timer could run before the test looks under load
+ * (#941, #892).
+ */
+function fastReplays()
+{
+	let holding = false;
+	let ids = 0;
+	const held = new Map<number, FrameRequestCallback>();
+	const timers = new Map<number, ReturnType<typeof setTimeout>>();
+	vi.stubGlobal("requestAnimationFrame", (tick: FrameRequestCallback) =>
+	{
+		const id = ++ids;
+		if (holding) held.set(id, tick);
+		else timers.set(id, setTimeout(() =>
+		{
+			timers.delete(id);
+			tick(performance.now() + 10_000);
+		}, 0));
+		return id;
+	});
+	vi.stubGlobal("cancelAnimationFrame", (id: number) =>
+	{
+		held.delete(id);
+		clearTimeout(timers.get(id));
+		timers.delete(id);
+	});
+	return {
+		hold()
+		{
+			holding = true;
+		},
+		/** Stops holding and runs every held frame, ten seconds in. */
+		async release()
+		{
+			holding = false;
+			const ticks = [...held.values()];
+			held.clear();
+			await act(async () =>
+			{
+				for (const tick of ticks) tick(performance.now() + 10_000);
+			});
+		},
+	};
+}
+
 afterEach(() =>
 {
 	cleanup();
@@ -259,8 +307,13 @@ describe("the Live pitch theater (S64)", () =>
 		expect(within(panel).queryByText(/Top-down/)).toBeNull();
 	});
 
-	it("live: a new pitch arriving jumps to it and replays it in the zone; the pitch there on opening doesn't", async () =>
+	it("live: a new pitch arriving jumps to it and replays it in the zone; the pitch there on opening doesn't (#892)", async () =>
 	{
+		// Frames held from the start, so a replay on opening would keep its ball in the air, and the arrival's stays
+		// there until the test has looked (#892: with real frames it lands within its flight, under a second, and a
+		// busy machine could take longer than that to look).
+		const frames = fastReplays();
+		frames.hold();
 		const client = createQueryClient();
 		const panel = await livePanel("mobile", client);
 		expect(within(panel).queryByTestId("zone-ball")).toBeNull();
@@ -268,7 +321,12 @@ describe("the Live pitch theater (S64)", () =>
 		await throwPitch(client);
 		await waitFor(() => expect(rows(panel)[0]).toHaveTextContent(/^6 · /));
 		expect(rows(panel).map((row) => row.dataset.expanded)).toEqual(["true", "false", "false", "false", "false", "false"]);
-		await waitFor(() => expect(within(panel).getByTestId("zone-ball")).toBeInTheDocument());
+		// A busy machine: time passes between the arrival and the look, longer than the pitch's flight (#892).
+		await act(() => new Promise((resolve) => setTimeout(resolve, 1_000)));
+		// It replays in the zone: its ball is in the air, then lands.
+		expect(within(panel).getByTestId("zone-ball")).toBeInTheDocument();
+		await frames.release();
+		await waitFor(() => expect(within(panel).queryByTestId("zone-ball")).toBeNull());
 	});
 
 	it("an open pitch closes when its header is tapped, leaving none open (#522)", async () =>
@@ -590,13 +648,6 @@ describe("S204: Live keeps its newest pitch open (game-rooms A9)", () =>
 		};
 	}
 
-	/** Each replay's first frame lands ten seconds in, so an arrival's replay ends at once and its dot is drawn. */
-	function fastReplays(): void
-	{
-		vi.stubGlobal("requestAnimationFrame", (tick: FrameRequestCallback) => setTimeout(() => tick(performance.now() + 10_000), 0));
-		vi.stubGlobal("cancelAnimationFrame", (id: number) => clearTimeout(id));
-	}
-
 	/** Renders the Live room at mobile on `client`, its fetch serving `game`, and returns the tab panel. */
 	async function mount(client: ReturnType<typeof createQueryClient>, game: GamePayload): Promise<HTMLElement>
 	{
@@ -619,13 +670,14 @@ describe("S204: Live keeps its newest pitch open (game-rooms A9)", () =>
 	/** A room on the live moment, with `serve` to push a newer game and `remount` to leave the room and come back. */
 	async function room()
 	{
-		fastReplays();
+		const frames = fastReplays();
 		const client = createQueryClient();
 		let version = 1;
 		let current = moment(version, 0);
 		let panel = await mount(client, current);
 		return {
 			panel: () => panel,
+			frames,
 			async serve(extra: number, newBatter = false)
 			{
 				version += 1;
@@ -686,9 +738,14 @@ describe("S204: Live keeps its newest pitch open (game-rooms A9)", () =>
 	{
 		const live = await room();
 		await expectOpen(live.panel(), 5);
+		live.frames.hold();
 		await live.serve(1);
+		// A busy machine: time passes between the arrival and the look (#941, where a full run's load let the
+		// replay land, and its ball go, before the look). Held frames keep the ball in the air however long it is.
+		await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
 		// It replays in the zone: its ball is in the air.
-		await waitFor(() => expect(within(live.panel()).getByTestId("zone-ball")).toBeInTheDocument());
+		expect(within(live.panel()).getByTestId("zone-ball")).toBeInTheDocument();
+		await live.frames.release();
 		await expectOpen(live.panel(), 6);
 	});
 

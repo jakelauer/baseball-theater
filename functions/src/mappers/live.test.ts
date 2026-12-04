@@ -8,7 +8,7 @@ import {
 } from "vitest";
 import { mapContentHighlights, mapRecap } from "./content.js";
 import {
-	mapAtBat, mapBoxscore, mapBoxscoreBatting, mapBoxscorePitching, mapLive, mapLiveFeed, mapPitchEvent, mapPlays,
+	LIVE_FEED_FIELDS, mapAtBat, mapBoxscore, mapBoxscoreBatting, mapBoxscorePitching, mapLive, mapLiveFeed, mapPitchEvent, mapPlays,
 } from "./live.js";
 
 const rawDir = fileURLToPath(new URL("../../../fixtures/raw/", import.meta.url));
@@ -1008,5 +1008,124 @@ describe("mapLive (S63)", () =>
 			batterId: null,
 			pitcherId: null,
 		});
+	});
+});
+
+describe("S292 AC 1: mapAtBat keeps the at-bat's automatic balls and strikes", () =>
+{
+	it("S292 AC 1: 823823's at-bat 2 keeps its AB (index 6, a strike, 2–3) after its four pitches, mapped as before", () =>
+	{
+		const game = snapshot();
+		const atBat = game.plays.find((play) => play.about.atBatIndex === 2)!;
+		expect(atBat.automaticCalls).toEqual([{
+			index: 6,
+			pitchesBefore: 4,
+			call: "AB",
+			description: "Automatic Strike - Batter Timeout Violation",
+			kind: "strike",
+			count: {
+				balls: 2,
+				strikes: 3,
+				outs: 0,
+			},
+		}]);
+		const raw = parseLiveFeedResponse(readRaw("live-823823.json")).liveData.plays.allPlays.find((play) => play.atBatIndex === 2)!;
+		expect(atBat.pitches).toEqual(raw.playEvents.filter((event) => event.isPitch).map(mapPitchEvent));
+		expect(atBat.pitches.map((pitch) => pitch.details.call)).toEqual(["C", "B", "B", "C"]);
+		// The game's other at-bats have none, and carry no empty list.
+		expect(game.plays.filter((play) => "automaticCalls" in play).map((play) => play.about.atBatIndex)).toEqual([2]);
+	});
+
+	it("S292 AC 1: a no_pitch event with neither flag (N, \"No Pitch\", as 189236 has) is not kept", () =>
+	{
+		const game = mapLiveFeed(parseLiveFeedResponse(readRaw("live-189236.json")), FETCHED_AT);
+		const raw = parseLiveFeedResponse(readRaw("live-189236.json")).liveData.plays.allPlays;
+		expect(raw.some((play) => play.playEvents.some((event) => event.type === "no_pitch" && event.details?.code === "N"))).toBe(true);
+		expect(game.plays.filter((play) => play.automaticCalls !== undefined)).toEqual([]);
+	});
+
+	it("S292 AC 1: a hand-written automatic ball (VP) between two pitches maps as a ball, placed after the first", () =>
+	{
+		const raw = parseLiveFeedResponse(readRaw("live-823823.json")).liveData.plays.allPlays.find((play) => play.atBatIndex === 2)!;
+		const [first, second] = raw.playEvents.filter((event) => event.isPitch);
+		const vp: LiveGamePlayEvent = {
+			index: 1,
+			isPitch: false,
+			type: "no_pitch",
+			details: {
+				call: {
+					code: "VP",
+					description: "Automatic Ball - Pitcher Pitch Timer Violation",
+				},
+				code: "VP",
+				description: "Automatic Ball - Pitcher Pitch Timer Violation",
+				isBall: true,
+				isStrike: false,
+			},
+			count: {
+				balls: 1,
+				strikes: 1,
+				outs: 0,
+			},
+		} as LiveGamePlayEvent;
+		const play: LiveGamePlay = {
+			...raw,
+			playEvents: [first!, vp, second!],
+		};
+		const atBat = mapAtBat(play, {
+			away: 0,
+			home: 0,
+		});
+		expect(atBat.automaticCalls).toEqual([{
+			index: 1,
+			pitchesBefore: 1,
+			call: "VP",
+			description: "Automatic Ball - Pitcher Pitch Timer Violation",
+			kind: "ball",
+			count: {
+				balls: 1,
+				strikes: 1,
+				outs: 0,
+			},
+		}]);
+		expect(atBat.pitches).toHaveLength(2);
+	});
+
+	it("S292 AC 1: an automatic call MLB flags both a ball and a strike maps as a strike", () =>
+	{
+		const raw = parseLiveFeedResponse(readRaw("live-823823.json")).liveData.plays.allPlays.find((play) => play.atBatIndex === 2)!;
+		const [first] = raw.playEvents.filter((event) => event.isPitch);
+		const both = {
+			index: 1,
+			isPitch: false,
+			type: "no_pitch",
+			details: {
+				code: "AC",
+				description: "Automatic Strike",
+				isBall: true,
+				isStrike: true,
+			},
+			count: {
+				balls: 0,
+				strikes: 2,
+				outs: 0,
+			},
+		} as LiveGamePlayEvent;
+		const atBat = mapAtBat({
+			...raw,
+			playEvents: [first!, both],
+		}, {
+			away: 0,
+			home: 0,
+		});
+		expect(atBat.automaticCalls?.map((call) => call.kind)).toEqual(["strike"]);
+	});
+});
+
+describe("S292 AC 5: the fields the backfill's re-map takes from the feed", () =>
+{
+	it("S292 AC 5: LIVE_FEED_FIELDS is every field mapLiveFeed sets but highlights, fetchedAt and windowMode", () =>
+	{
+		expect(Object.keys(snapshot()).filter((key) => !["highlights", "fetchedAt", "windowMode"].includes(key)).sort()).toEqual([...LIVE_FEED_FIELDS].sort());
 	});
 });

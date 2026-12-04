@@ -15,7 +15,7 @@ import {
 import { recordsInGit } from "./backlog-dir.ts";
 import type { Layout } from "./backlog-layout-fixture.ts";
 import {
-	commitIn, cut, gitIn, inlineLayout, newestRecord, passingGrader, runIn, separateLayout, shellIn, storyBody, writeIn,
+	commitIn, cut, gitIn, inlineLayout, newestRecord, ledgerDate, offDateZone, passingGrader, runIn, separateLayout, shellIn, storyBody, writeIn,
 } from "./backlog-layout-fixture.ts";
 import { FakeGithub } from "./github-fake.ts";
 import { ledgerBase } from "./ledger.ts";
@@ -74,9 +74,9 @@ function record(l: Layout, kind: "create" | "edit" | "migration" | "snapshot", i
 }
 
 /** A review entry written through audit.sh (so it carries what the layout's writers write). */
-function review(l: Layout, kind: "review" | "parity" = "review"): void
+function review(l: Layout, kind: "review" | "parity" = "review", extra: Record<string, string | undefined> = {}): void
 {
-	const r = runIn(l, "bash", ["scripts/audit.sh", kind, "--verdict", "continue", "--trigger", "t", "--findings", "query: next 3 → none"]);
+	const r = runIn(l, "bash", ["scripts/audit.sh", kind, "--verdict", "continue", "--trigger", "t", "--findings", "query: next 3 → none"], extra);
 	expect(r.status, r.stderr).toBe(0);
 }
 
@@ -507,10 +507,15 @@ describe("S293 AC 4: explicit rows", () =>
 		// On the shared layout, after its story runs (reviews read the product HEAD whatever the backlog holds).
 		const l = shared.l;
 		const head = gitIn(l.product, "rev-parse", "HEAD");
-		review(l, "review");
-		review(l, "parity");
-		const today = new Date().toISOString().slice(0, 10);
-		const answers = runIn(l, "bash", ["scripts/audit.sh", "answers", "backlog", "--review", today, "--answers", "owner: yes"]);
+		// Local and UTC dates disagree whatever the hour (#938), so the review's heading date is the local one. The
+		// layout is shared, so the zone goes on these calls only.
+		const tz = {
+			TZ: offDateZone(),
+		};
+		review(l, "review", tz);
+		review(l, "parity", tz);
+		const today = ledgerDate(tz.TZ);
+		const answers = runIn(l, "bash", ["scripts/audit.sh", "answers", "backlog", "--review", today, "--answers", "owner: yes"], tz);
 		expect(answers.status, answers.stderr).toBe(0);
 		const skip = runIn(l, "bash", ["scripts/audit.sh", "skip", "parity", "--answers", "owner: no"]);
 		expect(skip.status, skip.stderr).toBe(0);

@@ -17,11 +17,14 @@ import type { GameSnapshot } from "./types.js";
 /**
  * The version of the extraction (S233 AC 4): raised whenever it gains a fact or a table. 2 since S230 (AC 2), which added
  * the results by pitch type (`playerGamePitchTypeFacts`, `player_game_pitch_type_facts`) to the same write; 3 since S237
- * (AC 1a), which added each row's barrel count (`barrels`, {@link isBarrelByMlbRule}). A stored
+ * (AC 1a), which added each row's barrel count (`barrels`, {@link isBarrelByMlbRule}); 4 since S292, which counts each
+ * pitch at the count in force, automatic balls and strikes included (`twoStrikePitches`), so every kept game's two-strike
+ * pitches and put-aways are counted again (a game stored before S292 counts from its pitches alone until the backfill's
+ * `--remap` fetches it again, and that rewrite is re-extracted by its newer snapshot version). A stored
  * game extracted at a lower version is due again, and the sweep starts a new pass at once, so every game is
  * re-extracted before a daily batch runs on the new facts.
  */
-export const PLAYER_FACTS_EXTRACTOR_VERSION = 3;
+export const PLAYER_FACTS_EXTRACTOR_VERSION = 4;
 
 /**
  * The pitch codes BT counts as curveballs for curveball spin (BT's rule): MLB's curveball (`CU`), knuckle curve (`KC`)
