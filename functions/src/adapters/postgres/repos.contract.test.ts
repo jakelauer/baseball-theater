@@ -24,8 +24,8 @@ import { memoryScheduleStores } from "../memory/repos.js";
 import {
 	describeClipEngagementContract, describeGameActionsContract, describeGameHighlightContract,
 	describeExtrasRepairContract, describeGameRecheckContract, describeGameStateContract,
-	describeLateAsksMarkContract, describeOwedEdgePurgeContract, describePlayerFactsContract,
-	describePlayerIdContract, describeServedBaseContract, withOneAtBat,
+	describeLateAsksMarkContract, describeOwedEdgePurgeContract, describePatreonSnapshotContract, describePlayerFactsContract,
+	describePlayerIdContract, describePlayerPercentileContract, describeServedBaseContract, withOneAtBat,
 } from "../repository-contract.js";
 import { contractGame, describeStorageContract } from "../storage-contract.js";
 import type { PostgresDb } from "./repos.js";
@@ -35,10 +35,12 @@ import {
 	PostgresExtrasRepairRepository,
 	PostgresOwedEdgePurgeRepository,
 	PostgresGameProjectionRepository,
+	PostgresPatreonSnapshotRepository,
 	PostgresPlayerFactsRepository,
 	PostgresGameRepository,
 	PostgresGameStateRepository,
 	PostgresPlayerIdRepository,
+	PostgresPlayerPercentileRepository,
 	PostgresReplayArtifactRepository,
 	PostgresVenueFieldRepository,
 	PostgresScheduleRepository,
@@ -52,14 +54,22 @@ const migrated = migrate(db as Parameters<typeof migrate>[0], {
 	migrationsFolder: fileURLToPath(new URL("./migrations", import.meta.url)),
 });
 
-/** Every table the migrations create, emptied between cases. */
-const TABLES = ["schedule_days", "game_states", "schedule_months", "game_rechecks", "owed_edge_purges", "games", "game_projections", "replay_artifacts", "venue_fields", "identity_links", "entitlements", "users", "account_settings", "deletion_log", "player_ids", "player_register_files", "clip_engagement", "extras_repair", "player_game_facts", "player_facts_games", "player_facts_sweep"];
+/** Every table the migrations create, emptied between cases (the test below holds the list to the migrated database). */
+const TABLES = ["schedule_days", "game_states", "schedule_months", "game_rechecks", "owed_edge_purges", "games", "game_projections", "replay_artifacts", "venue_fields", "identity_links", "entitlements", "tier_overrides", "users", "account_settings", "deletion_log", "player_ids", "player_register_files", "clip_engagement", "extras_repair", "player_game_facts", "player_facts_games", "player_facts_sweep", "player_game_pitch_type_facts", "game_pitch_type_totals", "player_pitch_type_results", "player_pitch_type_aggregations", "player_percentiles", "player_percentile_rankings", "patreon_members", "patreon_snapshot"];
 
 /** Empties every table, after the migrations have run. */
 function emptied(): Promise<unknown>
 {
 	return migrated.then(() => db.execute(sql.raw(`TRUNCATE ${TABLES.join(", ")} RESTART IDENTITY CASCADE`)));
 }
+
+it("TABLES names every table the migrations create, so each case starts from empty tables", async () =>
+{
+	await migrated;
+	// drizzle's own journal lives in the `drizzle` schema, so `public` holds only the migrations' tables.
+	const { rows } = await db.execute(sql`SELECT tablename FROM pg_tables WHERE schemaname = 'public'`) as unknown as { rows: { tablename: string }[] };
+	expect(rows.map((row) => row.tablename).sort()).toEqual([...TABLES].sort());
+});
 
 /** `repo` with every method held until `ready` settles. */
 function gated<T extends object>(repo: T, ready: Promise<unknown>): T
@@ -114,7 +124,11 @@ describeStorageContract("Postgres", {
 	venueFields: fresh((d) => new PostgresVenueFieldRepository(d)),
 	users: together((d) => new PostgresUserRepository(d)),
 	settings: together((d) => new PostgresSettingsRepository(d)),
+	patreonSnapshot: together((d) => new PostgresPatreonSnapshotRepository(d)),
 });
+
+// S298 AC 4–6: the Patreon members snapshot's store on PGlite with the committed migration, the cases the double runs.
+describePatreonSnapshotContract("PostgresPatreonSnapshotRepository", fresh((d) => new PostgresPatreonSnapshotRepository(d)));
 
 describeGameStateContract("PostgresGameStateRepository", fresh((d) => new PostgresGameStateRepository(d)));
 
@@ -487,6 +501,16 @@ describeExtrasRepairContract("PostgresExtrasRepairRepository", () =>
 		repair: gated(new PostgresExtrasRepairRepository(db), ready),
 	};
 }, contractGame);
+
+// S237 AC 6–7: BT's own percentile rankings on PGlite, ranked by the real statement from the stored facts.
+describePlayerPercentileContract("PostgresPlayerPercentileRepository", () =>
+{
+	const ready = emptied();
+	return {
+		playerFacts: gated(new PostgresPlayerFactsRepository(db), ready),
+		percentiles: gated(new PostgresPlayerPercentileRepository(db), ready),
+	};
+});
 
 // S233 AC 4: BT's own player facts on PGlite with the committed migration, the cases the memory double runs.
 describePlayerFactsContract("PostgresPlayerFactsRepository", () =>

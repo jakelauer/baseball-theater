@@ -13,7 +13,9 @@ import {
 	isAtBat, isBattedBall, isHardHit, isHit, isPlateAppearance, isStrikeout, isWalk, totalBases,
 } from "./play-predicates.js";
 import type { PlayerFactsRole } from "./player-facts.js";
-import type { AtBat, PitchEvent } from "./plays.js";
+import type {
+	AtBat, AutomaticCall, PitchEvent,
+} from "./plays.js";
 import type { GameSnapshot } from "./types.js";
 
 /**
@@ -110,15 +112,24 @@ function pitchTypeOf(pitch: PitchEvent): string
 }
 
 /**
- * The count after a pitch, from the count before it and its call (S230 AC 1), or null when the call doesn't say: a ball
- * (a hit-by-pitch among them) adds a ball; a called strike (`C`) and every swinging strike ({@link isSwingingStrike}:
- * foul tips and missed bunts too) add a strike; a foul bunt (`L`) adds a strike at any count; any other foul adds one
- * below two strikes; a ball in play changes nothing. A strike with any other call is not read.
+ * The count after a pitch or an automatic call, from the count before it and its call (S230 AC 1; S292), or null when
+ * the call doesn't say: an automatic ball adds a ball and an automatic strike a strike (S292); for a pitch, a ball (a
+ * hit-by-pitch among them) adds a ball; a called strike (`C`) and every swinging strike ({@link isSwingingStrike}: foul
+ * tips and missed bunts too) add a strike; a foul bunt (`L`) adds a strike at any count; any other foul adds one below
+ * two strikes; a ball in play changes nothing. A strike with any other call is not read.
  */
 function countAfter(before: { balls: number;
-	strikes: number; }, pitch: PitchEvent): { balls: number;
+	strikes: number; }, event: PitchEvent | AutomaticCall): { balls: number;
 		strikes: number; } | null
 {
+	if ("kind" in event) return event.kind === "ball" ? {
+		balls: before.balls + 1,
+		strikes: before.strikes,
+	} : {
+		balls: before.balls,
+		strikes: before.strikes + 1,
+	};
+	const pitch = event;
 	const outcome = pitchOutcome(pitch);
 	if (outcome === "inPlay") return before;
 	if (outcome === "ball") return {
@@ -136,27 +147,45 @@ function countAfter(before: { balls: number;
 }
 
 /**
- * Whether each pitch of a plate appearance was thrown with two strikes (S230 AC 1). MLB's `count` on a pitch is the
- * count after it, so the count before a pitch is the previous pitch's (0–0 for the first). It holds only when that
- * count and the pitch's call give the pitch's own reported count ({@link countAfter}); when they don't (an automatic
- * ball or strike in between), the count before it is unknown and the pitch is no two-strike pitch.
+ * Whether each pitch of a plate appearance was thrown with two strikes, at the count in force when it was thrown (S230
+ * AC 1; S292, owner, 2026-12-01: "All pitches should be counted as thrown at the count that is actually active at the
+ * time in the game."). The at-bat's pitches and automatic calls ({@link AutomaticCall}) are walked together in MLB's
+ * order from 0–0, each call placed before the pitch its `pitchesBefore` names. MLB's `count` on an event is the count
+ * after it, so the count before an event is the previous event's, pitch or automatic call. It holds only when that count
+ * and the event's call give the event's own reported count ({@link countAfter}); when they don't, the count before it
+ * is unknown and, for a pitch, the pitch is no two-strike pitch. A disagreeing pitch voids only itself: its reported
+ * count is the next event's count before, as S230 reads a pitch after a pitch (so an at-bat of pitches alone counts as
+ * S230 counted it). A disagreeing automatic call voids the next event too (S292 AC 2: "a reported count that disagrees
+ * still leaves the next count unknown"), and an unknown count carries through calls until a pitch reports one again.
+ * An at-bat stored without its automatic calls (before S292, until the backfill's re-map reaches it) is counted from its
+ * pitches alone, exactly as S230 counted it.
  */
-function twoStrikePitches(pitches: readonly PitchEvent[]): boolean[]
+function twoStrikePitches(play: Pick<AtBat, "pitches" | "automaticCalls">): boolean[]
 {
+	const calls = [...play.automaticCalls ?? []].sort((a, b) => a.index - b.index);
 	let before = {
 		balls: 0,
 		strikes: 0,
 	};
-	return pitches.map((pitch) =>
+	// Whether `before` can be trusted: false only after an automatic call that was itself unknown.
+	let beforeKnown = true;
+	const step = (event: PitchEvent | AutomaticCall) =>
 	{
-		const after = countAfter(before, pitch);
-		const known = after !== null && after.balls === pitch.count.balls && after.strikes === pitch.count.strikes;
+		const after = countAfter(before, event);
+		const known = beforeKnown && after !== null && after.balls === event.count.balls && after.strikes === event.count.strikes;
 		const twoStrikes = known && before.strikes === 2;
 		before = {
-			balls: pitch.count.balls,
-			strikes: pitch.count.strikes,
+			balls: event.count.balls,
+			strikes: event.count.strikes,
 		};
+		beforeKnown = "kind" in event ? known : true;
 		return twoStrikes;
+	};
+	let next = 0;
+	return play.pitches.map((pitch, index) =>
+	{
+		for (; next < calls.length && calls[next]!.pitchesBefore <= index; next++) step(calls[next]!);
+		return step(pitch);
 	});
 }
 
@@ -211,7 +240,7 @@ export function playerGamePitchTypeFacts(snapshot: Pick<GameSnapshot, "plays">):
 	for (const play of snapshot.plays)
 	{
 		const players: [number, PlayerFactsRole][] = [[play.matchup.batter.id, "batter"], [play.matchup.pitcher.id, "pitcher"]];
-		const twoStrikes = twoStrikePitches(play.pitches);
+		const twoStrikes = twoStrikePitches(play);
 		const decider = isPlateAppearance(play) ? decidingPitch(play) : null;
 		play.pitches.forEach((pitch, index) =>
 		{

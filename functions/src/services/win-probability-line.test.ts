@@ -13,7 +13,7 @@ import {
 } from "vitest";
 import { createDevAccountData, createDevAuth } from "../adapters/fixtures/auth.js";
 import { FixtureMlbStatsClient } from "../adapters/fixtures/mlb.js";
-import { InMemorySettingsRepository } from "../adapters/memory/repos.js";
+import { InMemoryPatreonSnapshotRepository, InMemorySettingsRepository } from "../adapters/memory/repos.js";
 import { handleApiRequest } from "../handlers/api.js";
 import { memoryDeps } from "../test/past-data.js";
 import { readScheduleDay } from "./game-state.js";
@@ -69,6 +69,7 @@ function api(ingest: IngestDeps)
 		account: createDevAccountData({
 			users: auth.users,
 			settings,
+			patreonSnapshot: new InMemoryPatreonSnapshotRepository(),
 		}),
 	};
 	return async (path: string) =>

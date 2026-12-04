@@ -104,6 +104,10 @@ async function production(migrated?: PostgresDb): Promise<PostgresDb>
 	await db.execute(sql`INSERT INTO account_settings (uid, favorite_team_ids, opens_first, game_row_slot, collapse_non_favorites, hide_scores, video_player, version)
 		VALUES ('u1', '{147}', 'scoreboard', 'score', false, false, 'inline', 1)`);
 	await db.execute(sql`INSERT INTO deletion_log (uid, deleted_at) VALUES ('gone', 'then')`);
+	// S298: a hand-written Patreon member (personal) and the snapshot read's progress (none, never copied).
+	await db.execute(sql`INSERT INTO patreon_members (patreon_user_id, tiers, patron_status, campaign_lifetime_support_cents, pledge_relationship_start, read_at)
+		VALUES ('patreon-hand-written', '[]', 'former_patron', 500, NULL, '2026-12-03T00:00:00.000Z')`);
+	await db.execute(sql`INSERT INTO patreon_snapshot (id, cursor, completed_at, member_count) VALUES (1, 'cursor-prod', '2026-12-03T00:00:00.000Z', 1)`);
 	return db;
 }
 
@@ -259,8 +263,8 @@ describe("copyBaseballData (S117)", () =>
 		await forbid(target, PERSONAL_TABLES, ["INSERT", "UPDATE", "DELETE", "TRUNCATE"]);
 		const copies = await copy(source, target);
 		expect(copies.map((entry) => entry.table)).toEqual(["schedule_days", "game_states", "schedule_months", "game_rechecks", "owed_edge_purges", "games", "extras_repair", "game_projections", "replay_artifacts", "player_game_facts", "player_facts_games", "player_facts_sweep", "player_game_pitch_type_facts", "game_pitch_type_totals", "player_pitch_type_results",
-			"player_pitch_type_aggregations", "player_ids", "player_register_files", "clip_engagement", "venue_fields"]);
-		expect(PERSONAL_TABLES.sort()).toEqual(["account_settings", "deletion_log", "entitlements", "identity_links", "tier_overrides", "users"]);
+			"player_pitch_type_aggregations", "player_percentiles", "player_percentile_rankings", "player_ids", "player_register_files", "clip_engagement", "venue_fields", "patreon_snapshot"]);
+		expect(PERSONAL_TABLES.sort()).toEqual(["account_settings", "deletion_log", "entitlements", "identity_links", "patreon_members", "tier_overrides", "users"]);
 		for (const table of COPIED_TABLES) expect(await dump(target, table)).toEqual(await dump(source, table));
 		for (const table of PERSONAL_TABLES) expect(await dump(target, table)).toEqual([]);
 	});
@@ -307,6 +311,44 @@ describe("copyBaseballData (S117)", () =>
 		expect(NEVER_COPIED_WHY).toMatch(/extras repair walk/);
 		for (const table of ["player_game_facts", "player_facts_games", "player_facts_sweep"])
 		{
+			expect(NEVER_COPIED_WHY).toContain(table);
+			expect(COPY_RULES[table]).toBe("neverCopied");
+		}
+	});
+
+	it("S298 AC 7: the Patreon members table is personal, never listed or written, and the snapshot's progress is never copied", async () =>
+	{
+		const source = await production();
+		const { db: target } = await openDb();
+		await forbid(target, ["patreon_members", "patreon_snapshot"], ["INSERT", "UPDATE", "DELETE", "TRUNCATE"]);
+		const watched = watchTarget(source);
+		const copies = await copy(watched.db, target);
+		expect(copies.some((entry) => entry.table === "patreon_members")).toBe(false);
+		expect(COPY_RULES.patreon_members).toBeUndefined();
+		expect(copies.find((entry) => entry.table === "patreon_snapshot")).toMatchObject({
+			read: 0,
+			written: 0,
+			skipped: NEVER_COPIED_WHY,
+		});
+		expect(COPY_RULES.patreon_snapshot).toBe("neverCopied");
+		expect(NEVER_COPIED_WHY).toContain("patreon_snapshot");
+		expect(watched.statements.some((text) => /patreon_(members|snapshot)/.test(text))).toBe(false);
+		expect(await dump(target, "patreon_members")).toEqual([]);
+		expect(await dump(target, "patreon_snapshot")).toEqual([]);
+	});
+
+	it("S237 AC 7: the percentile ranking tables are never copied, with a reason that names them", async () =>
+	{
+		const source = await production();
+		const { db: target } = await openDb();
+		const copies = await copy(source, target);
+		for (const table of ["player_percentiles", "player_percentile_rankings"])
+		{
+			expect(copies.find((entry) => entry.table === table)).toMatchObject({
+				read: 0,
+				written: 0,
+				skipped: NEVER_COPIED_WHY,
+			});
 			expect(NEVER_COPIED_WHY).toContain(table);
 			expect(COPY_RULES[table]).toBe("neverCopied");
 		}
@@ -378,7 +420,7 @@ describe("copyBaseballData (S117)", () =>
 		await source.execute(sql`RESET ROLE`);
 		// schedule_months (S194), game_rechecks and owed_edge_purges (S212), player_ids and player_register_files (S209), and
 		// venue_fields (S105) and clip_engagement (S174) are never copied, so they are never read.
-		expect(copies.map((entry) => entry.read)).toEqual([2, 0, 0, 0, 0, 3, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+		expect(copies.map((entry) => entry.read)).toEqual([2, 0, 0, 0, 0, 3, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 		for (const table of COPIED_TABLES) expect(await dump(target, table)).toEqual(await dump(source, table));
 	});
 
@@ -389,8 +431,8 @@ describe("copyBaseballData (S117)", () =>
 		await copy(source, target);
 		const before = await Promise.all(baseballTables().map((table) => dump(target, table)));
 		const again = await copy(source, target);
-		expect(again.map((entry) => entry.written)).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
-		expect(again.map((entry) => entry.read)).toEqual([2, 0, 0, 0, 0, 3, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+		expect(again.map((entry) => entry.written)).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+		expect(again.map((entry) => entry.read)).toEqual([2, 0, 0, 0, 0, 3, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 		expect(await Promise.all(baseballTables().map((table) => dump(target, table)))).toEqual(before);
 	});
 

@@ -9,6 +9,7 @@ import type {
 	AtBat,
 	AtBatAction,
 	AtBatChallenge,
+	AutomaticCall,
 	BoxscoreBatter,
 	BoxscoreInfoGroup,
 	BoxscoreInfoLine,
@@ -179,6 +180,51 @@ function mapActions(play: LiveGamePlay, before: ScoreBefore): AtBatAction[] | un
 }
 
 /**
+ * Whether a play event is an automatic ball or strike (S292; `AutomaticCall` says why BT keeps them): an event that is
+ * not a pitch and that MLB marks a ball or a strike (`details.isBall` / `details.isStrike`). Every automatic code in MLB's
+ * `pitchCodes` list (`A`, `AB`, `AC`, `V`, `VB`, `VC`, `VP`, `VS`) carries one of the flags, and `N` ("No Pitch")
+ * neither. The one place this is decided.
+ */
+export function isAutomaticCall(event: LiveGamePlayEvent): boolean
+{
+	return !event.isPitch && (event.details?.isStrike === true || event.details?.isBall === true);
+}
+
+/**
+ * The at-bat's automatic balls and strikes in MLB's order (S292), each with how many of the at-bat's pitches came
+ * before it, so the count walk (`twoStrikePitches`) can place it among the stored pitches, which carry no MLB `index`.
+ * A call MLB flags both ways is read as a strike. `undefined`, never `[]`, when there is none, so a game with none
+ * hashes as before and is never rewritten for this field.
+ */
+function mapAutomaticCalls(play: LiveGamePlay): AutomaticCall[] | undefined
+{
+	const calls: AutomaticCall[] = [];
+	let pitchesBefore = 0;
+	for (const event of play.playEvents)
+	{
+		if (event.isPitch)
+		{
+			pitchesBefore++;
+			continue;
+		}
+		if (!isAutomaticCall(event)) continue;
+		calls.push({
+			index: event.index,
+			pitchesBefore,
+			call: event.details?.call?.code ?? event.details?.code ?? "",
+			description: event.details?.call?.description ?? event.details?.description ?? "",
+			kind: event.details?.isStrike === true ? "strike" : "ball",
+			count: {
+				balls: event.count?.balls ?? 0,
+				strikes: event.count?.strikes ?? 0,
+				outs: event.count?.outs ?? 0,
+			},
+		});
+	}
+	return calls.length > 0 ? calls : undefined;
+}
+
+/**
  * One at-bat. `before` is the game's score just before it (S266), which its caller carries through the game's plays in
  * order (`mapPlays`; 0–0 before the game's first at-bat). It is required, so no caller can measure from a score it
  * didn't mean.
@@ -187,6 +233,7 @@ export function mapAtBat(play: LiveGamePlay, before: ScoreBefore): AtBat
 {
 	const challenge = mapChallenge(play);
 	const actions = mapActions(play, before);
+	const automaticCalls = mapAutomaticCalls(play);
 	return {
 		about: {
 			atBatIndex: play.about.atBatIndex,
@@ -227,6 +274,9 @@ export function mapAtBat(play: LiveGamePlay, before: ScoreBefore): AtBat
 		},
 		...actions && {
 			actions,
+		},
+		...automaticCalls && {
+			automaticCalls,
 		},
 	};
 }
@@ -403,6 +453,14 @@ export function mapLive(feed: LiveFeedResponse): GameLive | null
 		pitcherId: matchup?.pitcher?.id ?? null,
 	};
 }
+
+/**
+ * The game fields the live feed alone decides (S292): every field {@link mapLiveFeed} sets but `highlights` (always `[]`
+ * there, since videos come from the content endpoint), `fetchedAt` and `windowMode` (the caller's). The backfill's
+ * re-map (`remapGame`) lays exactly these over a stored game and keeps the rest as stored; `live.test.ts` holds the list
+ * to what `mapLiveFeed` returns, so a field the mapper gains is re-mapped too.
+ */
+export const LIVE_FEED_FIELDS = ["gamePk", "gameDate", "officialDate", "startTime", "status", "teams", "venue", "linescore", "plays", "boxscore", "live"] as const satisfies readonly (keyof GameSnapshot)[];
 
 /**
  * Maps the live feed onto a `GameSnapshot`. Highlights come from the content

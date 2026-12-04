@@ -7,7 +7,7 @@
  */
 import { isSwing, isSwingingStrike } from "./pitch-outcome.js";
 import {
-	isBattedBall, isHardHit, isPlateAppearance, isStrikeout, isWalk,
+	isBarrelByMlbRule, isBattedBall, isHardHit, isPlateAppearance, isStrikeout, isWalk,
 } from "./play-predicates.js";
 import type { PitchEvent } from "./plays.js";
 import { readSavantField } from "./savant.js";
@@ -16,11 +16,15 @@ import type { GameSnapshot } from "./types.js";
 
 /**
  * The version of the extraction (S233 AC 4): raised whenever it gains a fact or a table. 2 since S230 (AC 2), which added
- * the results by pitch type (`playerGamePitchTypeFacts`, `player_game_pitch_type_facts`) to the same write. A stored
+ * the results by pitch type (`playerGamePitchTypeFacts`, `player_game_pitch_type_facts`) to the same write; 3 since S237
+ * (AC 1a), which added each row's barrel count (`barrels`, {@link isBarrelByMlbRule}); 4 since S292, which counts each
+ * pitch at the count in force, automatic balls and strikes included (`twoStrikePitches`), so every kept game's two-strike
+ * pitches and put-aways are counted again (a game stored before S292 counts from its pitches alone until the backfill's
+ * `--remap` fetches it again, and that rewrite is re-extracted by its newer snapshot version). A stored
  * game extracted at a lower version is due again, and the sweep starts a new pass at once, so every game is
  * re-extracted before a daily batch runs on the new facts.
  */
-export const PLAYER_FACTS_EXTRACTOR_VERSION = 2;
+export const PLAYER_FACTS_EXTRACTOR_VERSION = 4;
 
 /**
  * The pitch codes BT counts as curveballs for curveball spin (BT's rule): MLB's curveball (`CU`), knuckle curve (`KC`)
@@ -56,6 +60,8 @@ export type PlayerGameFacts = {
 	launchSpeedSum: number;
 	launchSpeedMax: number | null;
 	hardHitBalls: number;
+	/** Batted balls that are barrels by MLB's published rule ({@link isBarrelByMlbRule}, S237 AC 1a), not Savant's own `isBarrel` flag. */
+	barrels: number;
 	pitches: number;
 	swings: number;
 	whiffs: number;
@@ -92,6 +98,7 @@ function emptyFacts(playerId: number, role: PlayerFactsRole, teamId: number): Pl
 		launchSpeedSum: 0,
 		launchSpeedMax: null,
 		hardHitBalls: 0,
+		barrels: 0,
 		pitches: 0,
 		swings: 0,
 		whiffs: 0,
@@ -146,6 +153,7 @@ function addPitch(row: PlayerGameFacts, pitch: PitchEvent, batSpeed: number | nu
 		row.launchSpeedSum += speed;
 		row.launchSpeedMax = Math.max(row.launchSpeedMax ?? speed, speed);
 		if (isHardHit(pitch)) row.hardHitBalls++;
+		if (isBarrelByMlbRule(speed, pitch.hitData!.launchAngle)) row.barrels++;
 	}
 	const type = pitch.details.type ?? "";
 	const speed = measured(pitch.pitchData?.startSpeed);

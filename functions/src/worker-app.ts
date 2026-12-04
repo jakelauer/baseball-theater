@@ -24,6 +24,7 @@ import { LogtoIdentityProvider } from "./adapters/logto/identity.js";
 import { MockIdentityProvider } from "./adapters/mock/identity.js";
 import { ChadwickPlayerRegister } from "./adapters/http/chadwick-register.js";
 import { HttpMlbStatsClient } from "./adapters/http/mlb.js";
+import { HttpPatreonCampaignMembers } from "./adapters/patreon/campaign-members.js";
 import type { MlbOverlaySource } from "./adapters/overlay-mlb.js";
 import { overlayMlbClient, storeOverlay } from "./adapters/overlay-mlb.js";
 import { scopedDatabase } from "./adapters/postgres/connect.js";
@@ -36,7 +37,9 @@ import {
 	PostgresScheduleRepository,
 	PostgresOwedEdgePurgeRepository,
 	PostgresClipEngagementRepository,
+	PostgresPatreonSnapshotRepository,
 	PostgresPitchTypeResultsRepository,
+	PostgresPlayerPercentileRepository,
 	PostgresPlayerFactsRepository,
 	PostgresPlayerIdRepository,
 	PostgresSettingsRepository,
@@ -52,6 +55,7 @@ import type { AuthDeps } from "./services/accounts.js";
 import { dayHubName, dayHubNotifier } from "./services/day-hubs.js";
 import type { EdgePurge } from "./services/edge-purge.js";
 import type { IngestDeps } from "./services/ingest.js";
+import type { PatreonSnapshotDeps } from "./services/patreon-snapshot.js";
 import { RefreshCoordinator } from "./services/refresh.js";
 import { SESSION_KEY_SECRET } from "./services/session.js";
 
@@ -105,6 +109,14 @@ export type WorkerEnv = {
 	 */
 	BT_CF_PURGE_TOKEN?: string;
 	BT_CF_ZONE_ID?: string;
+	/**
+	 * The Patreon creator's access token and BT's campaign id (S298 AC 8): Worker secrets the owner sets with
+	 * `wrangler secret`, in production only, never set or deployed by an agent. Where both are set, the cron's
+	 * `patreon-snapshot` job reads the campaign's members once (`runPatreonSnapshot`); with either missing it asks
+	 * Patreon nothing. The owner may delete the token once the snapshot's completion is logged.
+	 */
+	PATREON_CREATOR_TOKEN?: string;
+	PATREON_CAMPAIGN_ID?: string;
 	/** `"1"` lets the cron tick ingest in local dev (ADR-002 cadence; off by default, as `local-server.ts`). */
 	BT_INGEST_TICK?: string;
 	/**
@@ -123,11 +135,25 @@ export type WorkerEnv = {
 	HYPERDRIVE?: HyperdriveBinding;
 };
 
-/** Everything a request or a cron tick needs: the handler's context plus the ingest loop's deps. */
+/**
+ * Everything a request or a cron tick needs: the handler's context plus the ingest loop's deps, and the Patreon members
+ * snapshot job's (S298), whose store the account data's registry shares.
+ */
 export type WorkerApp = {
 	context: ApiContext;
 	ingest: IngestDeps;
+	patreon: PatreonSnapshotDeps;
 };
+
+/**
+ * The creator's read of BT's Patreon campaign members (S298 AC 5): only where both the token and the campaign id are set
+ * (Worker secrets the owner sets in production), else none, and the snapshot job asks Patreon nothing.
+ */
+export function patreonCampaignMembersFor(env: WorkerEnv, options: WorkerAppOptions = {}): HttpPatreonCampaignMembers | undefined
+{
+	if (!env.PATREON_CREATOR_TOKEN || !env.PATREON_CAMPAIGN_ID) return undefined;
+	return new HttpPatreonCampaignMembers(env.PATREON_CREATOR_TOKEN, env.PATREON_CAMPAIGN_ID, options.fetch);
+}
 
 /**
  * Fixtures are the default so local dev and tests never touch the network; `BT_USE_LIVE_MLB=1`
@@ -222,6 +248,8 @@ export function createWorkerApp(env: WorkerEnv, db: PostgresDb, options: WorkerA
 		playerFacts: new PostgresPlayerFactsRepository(db),
 		// S230: BT's results by pitch type, which the cron's `pitch-type-results` job keeps and the pitch-types route reads.
 		pitchTypes: new PostgresPitchTypeResultsRepository(db),
+		// S237: BT's own percentile rankings, which the cron's `player-percentiles` job keeps and the percentiles route reads.
+		percentiles: new PostgresPlayerPercentileRepository(db),
 		...live && {
 			playerRegister: new ChadwickPlayerRegister(options.fetch ? (input, init) => options.fetch!(String(input), init) : undefined),
 			playerXrefs: live,
@@ -255,11 +283,15 @@ export function createWorkerApp(env: WorkerEnv, db: PostgresDb, options: WorkerA
 		},
 	};
 	const settings = new PostgresSettingsRepository(db);
+	// S298: the Patreon members snapshot, which the cron's job fills and the account data's registry exports and deletes.
+	const patreonSnapshot = new PostgresPatreonSnapshotRepository(db);
 	const devAccount = createDevAccountData({
 		users: auth.users,
 		settings,
+		patreonSnapshot,
 	}, secrets, new PostgresDeletionLog(db));
 	const admin = logtoAdmin(env, options);
+	const members = patreonCampaignMembersFor(env, options);
 	// Deletion reaches each provider through its admin; without Logto's (everywhere but production)
 	// a deletion still removes every BT row and leaves the provider account alone (S116 AC 4).
 	const account = {
@@ -284,6 +316,12 @@ export function createWorkerApp(env: WorkerEnv, db: PostgresDb, options: WorkerA
 			},
 		},
 		ingest,
+		patreon: {
+			snapshot: patreonSnapshot,
+			...members && {
+				members,
+			},
+		},
 	};
 }
 

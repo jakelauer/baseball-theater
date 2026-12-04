@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { GameSnapshot, PlayerGameFacts } from "@bt/domain";
 import {
-	addDays, mergeSavantPitches, PLAYER_FACTS_EXTRACTOR_VERSION, playerGameFacts,
+	addDays, isBarrelByMlbRule, isBattedBall, mergeSavantPitches, PLAYER_FACTS_EXTRACTOR_VERSION, playerGameFacts, readSavantField,
 } from "@bt/domain";
 import { parseSavantGameFeedResponse } from "@bt/mlb-api";
 import { sql } from "drizzle-orm";
@@ -966,12 +966,13 @@ describe.each(ADAPTERS)("the batch gate on %s (S233 AC 7)", (_label, open) =>
 describe("playerGameFacts on fixture game 823823 with S103's Savant figures (S233 AC 2)", () =>
 {
 	let rows: PlayerGameFacts[];
+	let snapshot: GameSnapshot;
 
 	beforeAll(async () =>
 	{
 		const { game } = await new FixtureMlbStatsClient().fetchGame(823823);
 		const pulled = mapSavantGameFeed(parseSavantGameFeedResponse(JSON.parse(readFileSync(`${FIXTURES}raw/savant-gf-823823.json`, "utf8"))), 1) ?? [];
-		const snapshot: GameSnapshot = {
+		snapshot = {
 			...game,
 			version: 1,
 			lastChangedAt: "2025-09-06T03:00:00.000Z",
@@ -995,6 +996,7 @@ describe("playerGameFacts on fixture game 823823 with S103's Savant figures (S23
 			launchSpeedSum: 221.3,
 			launchSpeedMax: 111.5,
 			hardHitBalls: 2,
+			barrels: 1,
 			pitches: 23,
 			swings: 8,
 			whiffs: 2,
@@ -1021,6 +1023,7 @@ describe("playerGameFacts on fixture game 823823 with S103's Savant figures (S23
 			launchSpeedSum: 1428.6,
 			launchSpeedMax: 111.5,
 			hardHitBalls: 7,
+			barrels: 2,
 			pitches: 100,
 			swings: 47,
 			whiffs: 5,
@@ -1047,6 +1050,7 @@ describe("playerGameFacts on fixture game 823823 with S103's Savant figures (S23
 			launchSpeedSum: 1054.4,
 			launchSpeedMax: 107.4,
 			hardHitBalls: 6,
+			barrels: 0,
 			pitches: 88,
 			swings: 35,
 			whiffs: 5,
@@ -1079,11 +1083,61 @@ describe("playerGameFacts on fixture game 823823 with S103's Savant figures (S23
 		}
 	});
 
+	it("S237 AC 1a: BT's barrel count by MLB's rule beside S103's recorded Savant isBarrel flags (recorded, not graded: SAVANT-DATA lists any disagreement)", () =>
+	{
+		const disagreements: string[] = [];
+		let ours = 0;
+		let savants = 0;
+		for (const play of snapshot.plays)
+		{
+			for (const pitch of play.pitches)
+			{
+				if (!isBattedBall(pitch)) continue;
+				const barrel = isBarrelByMlbRule(pitch.hitData!.launchSpeed, pitch.hitData!.launchAngle);
+				const flag = readSavantField(snapshot.savant, pitch.playId, "isBarrel");
+				const savant = flag.arrived && flag.value === true;
+				if (barrel) ours++;
+				if (savant) savants++;
+				if (barrel !== savant) disagreements.push(`${pitch.playId}: ${pitch.hitData!.launchSpeed} mph at ${pitch.hitData!.launchAngle}°, BT ${barrel}, Savant ${flag.arrived ? String(flag.value) : "no figure"}`);
+			}
+		}
+		console.info(`S237 AC 1a: 823823's barrels: BT ${ours} by MLB's rule, Savant ${savants}; disagreements: ${disagreements.length === 0 ? "none" : disagreements.join("; ")}`);
+		// The batters' rows count the same barrels the plays hold (a pitcher's row counts those he allowed).
+		expect(rows.filter((row) => row.role === "batter").reduce((sum, row) => sum + row.barrels, 0)).toBe(ours);
+		expect(rows.filter((row) => row.role === "pitcher").reduce((sum, row) => sum + row.barrels, 0)).toBe(ours);
+	});
+
 	it("S233 AC 2: a row per player and role, every one a count or a sum", () =>
 	{
 		const keys = rows.map((row) => `${row.role}:${row.playerId}`);
 		expect(new Set(keys).size).toBe(keys.length);
 		expect(rows.filter((row) => row.role === "pitcher").reduce((sum, row) => sum + row.pitches, 0))
 			.toBe(rows.filter((row) => row.role === "batter").reduce((sum, row) => sum + row.pitches, 0));
+	});
+});
+
+describe("S292 AC 4: the extractor version rises so every kept game is extracted again", () =>
+{
+	it("S292 AC 4: PLAYER_FACTS_EXTRACTOR_VERSION is 4, and a game extracted at 3 is due again and extracted by the new pass", async () =>
+	{
+		expect(PLAYER_FACTS_EXTRACTOR_VERSION).toBe(4);
+		const w = world(memoryStores());
+		const t0 = noon("2026-01-20");
+		await storeFactsGame(w, contractGame, 2921, "2025-12-20", {
+			gameType: "R",
+		});
+		const ended = await untilPassEnds(w, t0, PLAYER_FACTS_EXTRACTOR_VERSION - 1);
+		expect((await w.playerFacts.gameRecord(2921))?.extractorVersion).toBe(3);
+		// Due again at the current version (extractDuePlayerFacts claims through playerFactsDueQuery, whose default is the
+		// constant): the new pass starts at once and extracts it, with none finished until it ends.
+		let t = ended + MINUTE;
+		let found = false;
+		for (let i = 0; i < 900 && !found; i++, t += MINUTE)
+		{
+			await w.run(t);
+			found = (await w.playerFacts.gameRecord(2921))?.extractorVersion === PLAYER_FACTS_EXTRACTOR_VERSION;
+		}
+		expect(playerFactsDueQuery(new Date(t)).extractorVersion).toBe(4);
+		expect((await w.playerFacts.gameRecord(2921))?.extractorVersion).toBe(PLAYER_FACTS_EXTRACTOR_VERSION);
 	});
 });

@@ -176,6 +176,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/players/percentiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** BT's own percentile rankings (S237) for each asked player that has any, for the served season (the current one once its first ranking is written, else the one before): per metric (exit velocity, max exit velocity, hard-hit %, barrel % by MLB's published rule, strikeout %, walk %, whiff %, chase % and bat speed for batters; four-seam speed and spin, curveball spin, extension, strikeout %, walk %, whiff %, chase %, exit velocity and hard-hit % allowed for pitchers), its label, side and pool rule, BT's value and a percentile from 1 to 100 among the metric's pool (`pool`). The figures are BT's own, ranked from the games BT stores rather than fetched from Baseball Savant, so they may differ slightly from Savant's (`source: "bt"`). A player with none is left out. Cacheable for a day: rankings change at most daily. */
+        get: operations["getPlayerPercentiles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/players/profiles": {
         parameters: {
             query?: never;
@@ -391,6 +408,8 @@ export interface components {
             };
             /** @description The runs that scored during the at-bat rather than on its result (S266), in their order within it; absent (never `[]`) when there were none, and on games stored before S266 until they are ingested again. */
             actions?: components["schemas"]["AtBatAction"][];
+            /** @description The at-bat's automatic balls and strikes (S292;  {@link  AutomaticCall } ), in MLB's order; absent (never `[]`) when there were none, so a game with none hashes as before, and on games stored before S292 until they are fetched again (the backfill's `--remap`), whose pitches are counted from pitches alone until then. */
+            automaticCalls?: components["schemas"]["AutomaticCall"][];
             /** @description The challenge made during the at-bat (S95); absent when there was none, and on older recordings. */
             challenge?: components["schemas"]["AtBatChallenge"];
             count: {
@@ -474,6 +493,28 @@ export interface components {
             leadChange: boolean;
             scoring: boolean;
             strikeout: boolean;
+        };
+        /** @description A ball or strike MLB called without a pitch (S292): the pitch clock's and the batter timeout's automatic calls, sent as a play event between the pitches (`type: "no_pitch"`, `isPitch: false`) with its call (`details.isStrike` or `details.isBall`) and the count after it. MLB's automatic strikes (`A`, `AB`, `AC`) and balls (`V`, `VB`, `VC`, `VP`, `VS`) all carry one of the two flags; a `no_pitch` event with neither (`N`, "No Pitch") is not one. Which events count is decided once, by `isAutomaticCall` in `functions/src/mappers/live.ts`. Kept so each pitch is counted at the count in force when it was thrown (`twoStrikePitches` in `pitch-type-facts.ts`; owner, 2026-12-01: "All pitches should be counted as thrown at the count that is actually active at the time in the game."). */
+        AutomaticCall: {
+            /** @description MLB's call code (`AB`, `VP`, …), or "" when it sent none. */
+            call: string;
+            /** @description The count after the call, as MLB reports it. */
+            count: {
+                balls: number;
+                outs: number;
+                strikes: number;
+            };
+            /** @description MLB's words for the call (`Automatic Strike - Batter Timeout Violation`), or "" when it sent none. */
+            description: string;
+            /** @description The event's place among the at-bat's play events (MLB's `index`), pitches included. */
+            index: number;
+            /**
+             * @description Whether MLB called a ball or a strike.
+             * @enum {string}
+             */
+            kind: "ball" | "strike";
+            /** @description How many of the at-bat's pitches came before it. A stored pitch carries no MLB `index` (adding one would change every stored game's hash), so this is what places the call among `pitches` in MLB's order. */
+            pitchesBefore: number;
         };
         /** @description One batter's line in the box score (S2; the ratified Box frames' columns). */
         BoxscoreBatter: {
@@ -970,6 +1011,38 @@ export interface components {
                 mlb: string | null;
                 savant: string | null;
             };
+        };
+        /** @description One of a player's percentiles (S237 AC 6): the metric (a `PERCENTILE_METRICS` id) with its label, side and pool rule, BT's value of it and the percentile, 1 to 100. */
+        PlayerPercentileResponse: {
+            label: string;
+            metric: string;
+            /** @description 1 to 100: the share of the rest of the pool (every other player in it) ranked below the player, 0 shown as 1. */
+            percentile: number;
+            /** @description Who the metric ranks, in words (its pool's rule). */
+            pool: string;
+            side: components["schemas"]["PlayerFactsRole"];
+            /**
+             * @description Always `"bt"`: BT ranks players itself, so a figure may differ slightly from Savant's.
+             * @constant
+             */
+            source: "bt";
+            /** @description BT's value of the metric for the season (a percentage, an average or a maximum). */
+            value: number;
+        };
+        /** @description A player's percentiles (S237 AC 6), by metric id. */
+        PlayerPercentilesEntry: {
+            percentiles: components["schemas"]["PlayerPercentileResponse"][];
+            personId: number;
+        };
+        /** @description The answer of `GET /api/v1/players/percentiles?personIds=…` (S237 AC 6): BT's own percentile rankings for the served season (`servedSeason` over the newest ranked season), each asked player that has any, by ascending id; a player with none is left out. */
+        PlayerPercentilesResponse: {
+            players: components["schemas"]["PlayerPercentilesEntry"][];
+            season: number;
+            /**
+             * @description Always `"bt"`: the figures are BT's own, computed from the games it stores, so they may differ slightly from Savant's.
+             * @constant
+             */
+            source: "bt";
         };
         /** @description The answer of `GET /api/v1/players/profiles?personIds=…` (S209 AC 3): the pages of each asked player BT has a row for, by ascending MLB id; a player with no row is left out. */
         PlayerProfilesResponse: {
@@ -2008,6 +2081,47 @@ export interface operations {
             };
             /** @description `not_found`: this deployment offers no tier override (production, previews, local dev). */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description `version_unsupported`: this API version has been retired (ADR-015); the client should reload to update. */
+            426: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    getPlayerPercentiles: {
+        parameters: {
+            query: {
+                /** @description 1 to 100 MLB person ids (MLBAM), comma-separated; repeats count once. */
+                personIds: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayerPercentilesResponse"];
+                };
+            };
+            /** @description `personIds` is missing, malformed, or names more than 100 players. */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

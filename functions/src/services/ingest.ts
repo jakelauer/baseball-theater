@@ -10,6 +10,7 @@ import {
 } from "@bt/domain";
 import type {
 	BackgroundWork, ExtrasRepairRepository, GameProjectionRepository, GameRepository, GameStateRepository, MlbStatsClient, PitchTypeResultsRepository, PlayerFactsRepository,
+	PlayerPercentileRepository,
 	PlayerIdRepository, PlayerRegister, PlayerXrefSource,
 	ScheduleRepository, VenueFieldRepository,
 } from "@bt/ports";
@@ -97,6 +98,12 @@ export type IngestDeps = {
 	 * tests), the step never runs and the route answers 404.
 	 */
 	pitchTypes?: PitchTypeResultsRepository;
+	/**
+	 * BT's own percentile rankings (S237): the cron's ranking step keeps them from the player facts
+	 * (`runPlayerPercentiles`), `pnpm db:seed` ranks the seeded season, and the percentiles route reads them. Absent (most
+	 * tests), the step never runs and the route answers no player.
+	 */
+	percentiles?: PlayerPercentileRepository;
 	/**
 	 * The player-id job's sources (S209 AC 1): the Chadwick register and MLB's cross-references, both set with live MLB
 	 * data only (`createWorkerApp`), so local fixture runs and tests never fetch the register; absent, the job never runs.

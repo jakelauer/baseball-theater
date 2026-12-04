@@ -671,3 +671,66 @@ export interface PitchTypeResultsRepository {
 	/** A game's row, or null. */
 	gameTotals(gamePk: number): Promise<PitchTypeGameTotals | null>;
 }
+
+/** A season's ranking state (S237 AC 2–3, `player_percentile_rankings`): the facts watermark it last ranked, and when (ISO instants). */
+export type PlayerPercentileState = {
+	season: number;
+	watermark: string;
+	rankedAt: string;
+};
+
+/**
+ * What the ranking step's check (statement 1, S237 AC 3) reads in one statement: the newest season with player facts
+ * (`max(season)` on `player_game_facts`' season index, `servedSeason`'s input) and the state rows of `year` and the year
+ * before, by key.
+ */
+export type PlayerPercentileCheckReading = {
+	newestFactsSeason: number | null;
+	states: PlayerPercentileState[];
+};
+
+/** One ranking (S237 AC 2): the season, the watermark the gate answered, when it runs, and the state row as the check read it (null: the season's first). */
+export type PlayerPercentileRankWrite = {
+	season: number;
+	watermark: string;
+	at: string;
+	read: PlayerPercentileState | null;
+};
+
+/** What a ranking did: whether it won its state row, the rows it upserted (changed or new) and the season's rows it deleted. */
+export type PlayerPercentileRankResult = {
+	written: boolean;
+	rows: number;
+	removed: number;
+};
+
+/** One stored percentile (S237 AC 2): BT's value of the metric (a `PERCENTILE_METRICS` id) and its percentile, 1 to 100. */
+export type PlayerPercentileRow = {
+	season: number;
+	personId: number;
+	metric: string;
+	value: number;
+	percentile: number;
+};
+
+/**
+ * BT's own percentile rankings (S237): a season's rows in `player_percentiles`, replaced together with its state row in
+ * `player_percentile_rankings` by one ranking, or not at all. Written only by the cron's ranking step and the seed; read by
+ * the percentiles route, which never ranks.
+ */
+export interface PlayerPercentileRepository {
+	/** The check (statement 1, S237 AC 3) for `year` (`mlbToday`'s year): keyed and index reads only. */
+	check(year: number): Promise<PlayerPercentileCheckReading>;
+	/**
+	 * The ranking (S237 AC 2), one statement: written only when its state row's compare-and-set on `read` (or, for a
+	 * season's first, its insert) wins; then the season's rows are the new ranking's, upserted, and the keys it no longer
+	 * holds deleted.
+	 */
+	rank(write: PlayerPercentileRankWrite): Promise<PlayerPercentileRankResult>;
+	/** The newest season with a stored percentile (`max(season)` on the primary key), or null: `servedSeason`'s input for the route. */
+	newestSeason(): Promise<number | null>;
+	/** `season`'s rows for `personIds` (each id once; an id past `PERSON_ID_MAX` is left out, never queried), by person id then metric. */
+	percentilesOf(season: number, personIds: readonly number[]): Promise<PlayerPercentileRow[]>;
+	/** A season's state row, or null. */
+	state(season: number): Promise<PlayerPercentileState | null>;
+}

@@ -12,7 +12,7 @@ import {
 } from "../adapters/fixtures/auth.js";
 import { FixtureMlbStatsClient } from "../adapters/fixtures/mlb.js";
 import {
-	InMemoryGameProjectionRepository, InMemoryGameRepository, InMemorySettingsRepository, memoryScheduleStores,
+	InMemoryGameProjectionRepository, InMemoryGameRepository, InMemoryPatreonSnapshotRepository, InMemorySettingsRepository, memoryScheduleStores,
 } from "../adapters/memory/repos.js";
 import { toNodeListener } from "../adapters/node/http.js";
 import { signIn } from "../services/accounts.js";
@@ -34,6 +34,7 @@ async function withServer(run: (base: string, ctx: ApiContext) => Promise<void>)
 		account: createDevAccountData({
 			users: auth.users,
 			settings,
+			patreonSnapshot: new InMemoryPatreonSnapshotRepository(),
 		}),
 	};
 	const server = createServer(toNodeListener((request) => handleApiRequest(request, ctx)));

@@ -15,7 +15,7 @@ import {
 	InMemoryGameStateRepository,
 	InMemoryGameRepository,
 	InMemoryScheduleRepository,
-	InMemorySettingsRepository,
+	InMemoryPatreonSnapshotRepository, InMemorySettingsRepository,
 } from "../adapters/memory/repos.js";
 import { handleApiRequest } from "./api.js";
 import { edgeCacheControl } from "./cache-control.js";
@@ -60,6 +60,7 @@ async function withServer(run: (base: string) => Promise<void>, now?: () => Date
 		account: createDevAccountData({
 			users: auth.users,
 			settings,
+			patreonSnapshot: new InMemoryPatreonSnapshotRepository(),
 		}),
 	})));
 

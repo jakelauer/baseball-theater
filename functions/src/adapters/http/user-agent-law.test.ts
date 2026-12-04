@@ -76,6 +76,10 @@ export const NOT_MLB: Record<string, { hosts: string;
 		hosts: "GitHub (the Chadwick Bureau register)",
 		why: "the player ID register is published on GitHub, not by MLB",
 	},
+	"adapters/patreon/campaign-members.ts": {
+		hosts: "Patreon's API (www.patreon.com)",
+		why: "reads BT's own Patreon campaign members with the creator's token (S298), not MLB",
+	},
 	"adapters/cloudflare/edge-cache-purger.ts": {
 		hosts: "Cloudflare's API (api.cloudflare.com)",
 		why: "purges BT's own edge cache",

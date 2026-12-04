@@ -1,6 +1,6 @@
 import type { UserProfile } from "@bt/domain";
 import {
-	DOWNLOADS_STORE, MAIL_STORE, SETTINGS_STORE, USERS_STORE,
+	DOWNLOADS_STORE, MAIL_STORE, PATREON_SNAPSHOT_STORE, SETTINGS_STORE, USERS_STORE,
 } from "./personal-data.js";
 
 /**
@@ -81,6 +81,10 @@ export const DATA_CLASSIFICATION = {
 			kind: "none",
 			why: "BT's own results by pitch type from stored MLB games (counts per player, role, pitch type and game, the current season's totals before each game, an earlier season's totals) and the step's state rows (S230); public facts about players, no user data",
 		},
+		InMemoryPlayerPercentileRepository: {
+			kind: "none",
+			why: "BT's own percentile rankings of players (per season, player and metric, BT's value and its percentile) and the ranking's state per season (S237); public facts about players, no user data",
+		},
 		InMemoryPlayerIdRepository: {
 			kind: "none",
 			why: "MLB person ids and their FanGraphs and Baseball-Reference ids (S209), public facts about players; no user data",
@@ -112,6 +116,12 @@ export const DATA_CLASSIFICATION = {
 		InMemoryMailer: {
 			kind: "personal",
 			deletedBy: MAIL_STORE,
+		},
+		// S298: the Patreon members snapshot (Patreon user ids, tiers, status, lifetime support, pledge start), most of it
+		// about people who are not BT users: deleted by S259's claim, the age-out, and for a BT user through their account.
+		InMemoryPatreonSnapshotRepository: {
+			kind: "personal",
+			deletedBy: PATREON_SNAPSHOT_STORE,
 		},
 		// The Postgres adapter (S50) backs the same ports under the same registered stores.
 		PostgresScheduleRepository: {
@@ -150,6 +160,10 @@ export const DATA_CLASSIFICATION = {
 			kind: "none",
 			why: "BT's own results by pitch type from stored MLB games (counts per player, role, pitch type and game, the current season's totals before each game, an earlier season's totals) and the step's state rows (S230); public facts about players, no user data",
 		},
+		PostgresPlayerPercentileRepository: {
+			kind: "none",
+			why: "BT's own percentile rankings of players (per season, player and metric, BT's value and its percentile) and the ranking's state per season (S237); public facts about players, no user data",
+		},
 		PostgresPlayerIdRepository: {
 			kind: "none",
 			why: "MLB person ids and their FanGraphs and Baseball-Reference ids (S209), public facts about players; no user data",
@@ -173,6 +187,10 @@ export const DATA_CLASSIFICATION = {
 		PostgresDeletionLog: {
 			kind: "retained",
 			why: "deleted uids and times only, re-applied after a backup restore (ADR-028)",
+		},
+		PostgresPatreonSnapshotRepository: {
+			kind: "personal",
+			deletedBy: PATREON_SNAPSHOT_STORE,
 		},
 	},
 	/**
@@ -244,6 +262,14 @@ export const DATA_CLASSIFICATION = {
 			kind: "none",
 			why: "per season and kind (current, earlier), the facts watermark and time the results-by-pitch-type step last ran at, the today step's watermark and date, the resume date of a pass not yet through and when any write last set the row (S230); no user data",
 		},
+		player_percentiles: {
+			kind: "none",
+			why: "per season, MLB player (person_id) and metric, BT's value of the metric from its own player facts and the player's percentile among the metric's pool (S237); public facts about players, no user data",
+		},
+		player_percentile_rankings: {
+			kind: "none",
+			why: "per season, the facts watermark the percentile ranking last ranked and when (S237); no user data",
+		},
 		player_ids: {
 			kind: "none",
 			why: "per MLB player (person_id), their FanGraphs and Baseball-Reference ids (fangraphs_id, bbref_id) and the Chadwick register file the row came from (register_file), S209; public facts about players, no user data",
@@ -285,6 +311,16 @@ export const DATA_CLASSIFICATION = {
 		deletion_log: {
 			kind: "retained",
 			why: "deleted uids and times only, re-applied after a backup restore (ADR-028)",
+		},
+		// S298: one row per Patreon campaign member who ever paid (patreon_user_id, tiers, patron_status,
+		// campaign_lifetime_support_cents, pledge_relationship_start, read_at); ADR-028's `BT database: Patreon members snapshot`.
+		patreon_members: {
+			kind: "personal",
+			deletedBy: PATREON_SNAPSHOT_STORE,
+		},
+		patreon_snapshot: {
+			kind: "none",
+			why: "one row: the Patreon members snapshot read's paging cursor (Patreon's opaque page token), when it completed and how many members it kept (completed_at, member_count), until when a 429 asked BT to wait (not_before), and the status that refused it (refused_status) with a digest of the credentials it refused (refused_fingerprint: 16 hex characters of SHA-256 over the campaign id and token, neither recoverable from it), S298; counts, times and that digest, no member's data",
 		},
 	},
 	/** Typed as every key of `UserProfile`, so adding a field without a label doesn't compile either. */
@@ -361,6 +397,12 @@ export const DATA_CLASSIFICATION = {
 		postgres: {
 			kind: "personal",
 			deletedBy: USERS_STORE,
+		},
+		// S298: reads BT's Patreon campaign members with the creator's token (the HTTP adapter) or hand-written answers
+		// (the double); keeps nothing itself, and what it reads is kept in the snapshot, which this store deletes.
+		patreon: {
+			kind: "personal",
+			deletedBy: PATREON_SNAPSHOT_STORE,
 		},
 	},
 } satisfies Record<string, Record<string, DataLabel>>;

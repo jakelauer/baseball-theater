@@ -20,13 +20,14 @@
  * field repository's keep rule (S105): a later ask that got no drawing never replaces a kept one. Case (r) is the clip
  * engagement repository's counting (S174): one row per key, raised by one per record, two at once ending at 2.
  * Case (t) is the game repository's keeping of an at-bat's actions (S266): written by `upsert` or `upsertMany`, they
- * read back as written.
+ * read back as written. Case (u) is the Patreon members snapshot's store (S298): keyed by Patreon user id, a take that
+ * reads and deletes once, an upsert that keeps the first read time, the age-out's delete and the read's progress.
  */
 import {
 	beforeEach, describe, expect, it,
 } from "vitest";
 import type {
-	AtBat, AtBatAction, GameSnapshot, GameStateRow, PlayerGameFacts, PlayerGamePitchTypeFacts, ScheduleDay, StoredScheduleDay, UserProfile,
+	AtBat, AtBatAction, GameSnapshot, GameStateRow, PatreonSnapshotMember, PlayerGameFacts, PlayerGamePitchTypeFacts, ScheduleDay, StoredScheduleDay, UserProfile,
 } from "@bt/domain";
 import {
 	emptyPitchTypeCounts, entitlementsForTier, EXTRAS_REPAIR_LEASE_MS, GAME_RECHECK_CLAIM_LEASE_MS, LATE_ASKS_CLAIM_LEASE_MS, PLAYER_FACTS_EXTRACTOR_VERSION, projectGame,
@@ -34,8 +35,9 @@ import {
 } from "@bt/domain";
 import type {
 	ClipEngagementRepository, ClipEngagementRow, ExtrasRepairRepository,
-	GameProjectionRepository, GameRepository, GameStateRepository, OwedEdgePurge, OwedEdgePurgeRepository, PersonalDataStore, PlayerFactsRepository,
-	PlayerFactsWrite, PlayerIdRepository, PlayerIdRow,
+	GameProjectionRepository, GameRepository, GameStateRepository, OwedEdgePurge, OwedEdgePurgeRepository, PatreonSnapshotRepository, PersonalDataStore,
+	PlayerFactsRepository,
+	PlayerFactsWrite, PlayerIdRepository, PlayerIdRow, PlayerPercentileRepository, PlayerPercentileRow,
 	ScheduleRepository, UserRepository, VenueField, VenueFieldRepository,
 } from "@bt/ports";
 import { playerFactsDueQuery } from "../services/player-facts.js";
@@ -1708,6 +1710,7 @@ export function factsRow(playerId: number, pitches: number, role: PlayerGameFact
 		launchSpeedSum: 0,
 		launchSpeedMax: null,
 		hardHitBalls: 0,
+		barrels: 0,
 		pitches,
 		swings: 0,
 		whiffs: 0,
@@ -2041,6 +2044,31 @@ export function describePlayerFactsContract(label: string, create: () => PlayerF
 			});
 		});
 
+		it("S237 AC 1a: barrels join the change comparison: a re-extraction whose only difference is the barrel count moves extractedAt, one storing the same count leaves it", async () =>
+		{
+			const { playerFacts } = create();
+			const at = (minutes: number) => new Date(Date.parse(T) + minutes * 60_000).toISOString();
+			const barrels = (count: number): PlayerGameFacts => ({
+				...factsRow(1, 4),
+				barrels: count,
+			});
+			await playerFacts.replaceGameFacts(write(1, [barrels(1)], {
+				at: at(0),
+			}));
+			expect(await playerFacts.factsOf(71)).toEqual([barrels(1)]);
+			// The same count again (a newer game version): stored as it was, extractedAt kept.
+			expect(await playerFacts.replaceGameFacts(write(2, [barrels(1)], {
+				at: at(1),
+			}))).toBe(true);
+			expect((await playerFacts.gameRecord(71))?.extractedAt).toBe(at(0));
+			// Only the barrel count differs: it moves, and the new count is stored.
+			expect(await playerFacts.replaceGameFacts(write(3, [barrels(2)], {
+				at: at(2),
+			}))).toBe(true);
+			expect((await playerFacts.gameRecord(71))?.extractedAt).toBe(at(2));
+			expect(await playerFacts.factsOf(71)).toEqual([barrels(2)]);
+		});
+
 		it("S233 AC 4: an instant that isn't a toISOString one is refused, writing nothing", async () =>
 		{
 			const stores = create();
@@ -2111,6 +2139,296 @@ export function describePlayerFactsContract(label: string, create: () => PlayerF
 				extractorVersion: 1,
 				triedAt: later,
 			});
+		});
+	});
+}
+
+/** The stores the percentile contract (S237) composes: the facts it ranks, the rankings, and a double's staged ranking. */
+export type PlayerPercentileStores = {
+	playerFacts: PlayerFactsRepository;
+	percentiles: PlayerPercentileRepository;
+	/**
+	 * The in-memory double never ranks (no TypeScript copy of the formula, S237 AC 2): it stages the rows a ranking of
+	 * `season` writes. Absent for Postgres, whose statement ranks the stored facts itself.
+	 */
+	stage?: (season: number, rows: Omit<PlayerPercentileRow, "season">[]) => void;
+};
+
+/**
+ * Case (S237 AC 6–7): BT's own percentile rankings, for any `PlayerPercentileRepository` adapter. A ranking replaces the
+ * season's rows and its state row together, or neither: only when its state row's compare-and-set (or a season's first
+ * insert) wins. The route's reads: the newest ranked season, and the asked ids' rows, each once, an id past
+ * `PERSON_ID_MAX` (2147483648) answering no row rather than failing. Two batters' max exit velocities (a pool of every
+ * batter with a batted ball) rank them 1 and 100; with one left the pool ranks no one, and both rows are deleted.
+ */
+export function describePlayerPercentileContract(label: string, create: () => PlayerPercentileStores): void
+{
+	describe(`${label} — player percentile contract (S237)`, () =>
+	{
+		const T = "2026-07-10T16:00:00.000Z";
+		const LATER = "2026-07-11T16:00:00.000Z";
+		const batter = (playerId: number, launchSpeedMax: number | null): PlayerGameFacts => ({
+			...factsRow(playerId, 4),
+			battedBalls: launchSpeedMax === null ? 0 : 1,
+			launchSpeedSum: launchSpeedMax ?? 0,
+			launchSpeedMax,
+		});
+		const extract = (playerFacts: PlayerFactsRepository, version: number, facts: PlayerGameFacts[], at: string) => playerFacts.replaceGameFacts({
+			gamePk: 81,
+			season: 2026,
+			officialDate: "2026-07-09",
+			gameType: "R",
+			homeTeamId: 147,
+			awayTeamId: 111,
+			statusCode: "F",
+			version,
+			extractorVersion: 1,
+			at,
+			facts,
+			pitchTypeFacts: [],
+			rest: false,
+		});
+		const RANKED: Omit<PlayerPercentileRow, "season">[] = [{
+			personId: 1,
+			metric: "batter_exit_velocity_max",
+			value: 100,
+			percentile: 1,
+		}, {
+			personId: 2,
+			metric: "batter_exit_velocity_max",
+			value: 110,
+			percentile: 100,
+		}];
+
+		it("S237 AC 7: a ranking replaces the season's rows and its state row together, only when its compare-and-set wins; S237 AC 6: the route's reads", async () =>
+		{
+			const {
+				playerFacts, percentiles, stage,
+			} = create();
+			expect(await percentiles.newestSeason()).toBeNull();
+			await extract(playerFacts, 1, [batter(1, 100), batter(2, 110)], T);
+			stage?.(2026, RANKED);
+			expect(await percentiles.check(2026)).toEqual({
+				newestFactsSeason: 2026,
+				states: [],
+			});
+			expect(await percentiles.rank({
+				season: 2026,
+				watermark: T,
+				at: T,
+				read: null,
+			})).toEqual({
+				written: true,
+				rows: 2,
+				removed: 0,
+			});
+			const state = {
+				season: 2026,
+				watermark: T,
+				rankedAt: T,
+			};
+			expect(await percentiles.state(2026)).toEqual(state);
+			expect((await percentiles.check(2026)).states).toEqual([state]);
+			// A second first-ranking, or one from a stale reading: nothing changes, the state row included.
+			for (const read of [null, {
+				...state,
+				rankedAt: LATER,
+			}])
+			{
+				expect((await percentiles.rank({
+					season: 2026,
+					watermark: LATER,
+					at: LATER,
+					read,
+				})).written).toBe(false);
+			}
+			expect(await percentiles.state(2026)).toEqual(state);
+			// The route's reads: the newest season; each asked id once, by id; an id past PERSON_ID_MAX is no row.
+			expect(await percentiles.newestSeason()).toBe(2026);
+			const rows = RANKED.map((row) => ({
+				season: 2026,
+				...row,
+			}));
+			expect(await percentiles.percentilesOf(2026, [2, 1, 2, 2147483648])).toEqual(rows);
+			expect(await percentiles.percentilesOf(2026, [2147483648])).toEqual([]);
+			expect(await percentiles.percentilesOf(2025, [1, 2])).toEqual([]);
+			// The facts change (player 1 no longer has a batted ball): a pool of one ranks no one, so both rows are deleted.
+			await extract(playerFacts, 2, [batter(1, null), batter(2, 110)], LATER);
+			stage?.(2026, []);
+			expect(await percentiles.rank({
+				season: 2026,
+				watermark: LATER,
+				at: LATER,
+				read: state,
+			})).toEqual({
+				written: true,
+				rows: 0,
+				removed: 2,
+			});
+			expect(await percentiles.percentilesOf(2026, [1, 2])).toEqual([]);
+			expect(await percentiles.state(2026)).toEqual({
+				season: 2026,
+				watermark: LATER,
+				rankedAt: LATER,
+			});
+		});
+	});
+}
+
+/**
+ * A hand-written snapshot member (never a real member's data): `id` names it, and its figures are made up.
+ * Exported for the job's and the personal-data store's tests, which write the same shape.
+ */
+export function handWrittenPatreonMember(id: string, cents = 6000): PatreonSnapshotMember
+{
+	return {
+		patreonUserId: id,
+		tiers: [{
+			id: "tier-hand-written",
+			title: "Hand-written tier",
+			amountCents: 500,
+		}],
+		patronStatus: "former_patron",
+		campaignLifetimeSupportCents: cents,
+		pledgeRelationshipStart: "2020-04-01T00:00:00.000Z",
+	};
+}
+
+/** Case (u): the Patreon members snapshot's store (S298 AC 4–6), the same answers from every adapter. */
+export function describePatreonSnapshotContract(label: string, create: () => PatreonSnapshotRepository): void
+{
+	describe(`${label} — Patreon snapshot contract (S298)`, () =>
+	{
+		const T = "2026-12-03T12:00:00.000Z";
+		const later = (ms: number) => new Date(Date.parse(T) + ms).toISOString();
+
+		it("S298 AC 4: a row written is found; a take answers it and a second take answers none; another member's row is untouched", async () =>
+		{
+			const repo = create();
+			await repo.upsertMembers([handWrittenPatreonMember("p-1"), handWrittenPatreonMember("p-2", 1200)], T);
+			const first = {
+				...handWrittenPatreonMember("p-1"),
+				readAt: T,
+			};
+			expect(await repo.find("p-1")).toEqual(first);
+			expect(await repo.find("nobody")).toBeNull();
+			expect(await repo.take("p-1")).toEqual(first);
+			expect(await repo.take("p-1")).toBeNull();
+			expect(await repo.find("p-1")).toBeNull();
+			expect(await repo.find("p-2")).toEqual({
+				...handWrittenPatreonMember("p-2", 1200),
+				readAt: T,
+			});
+			expect(await repo.take("nobody")).toBeNull();
+		});
+
+		it("S298 AC 5: a page written again changes nothing, its rows' read time included; a changed member keeps its first read time", async () =>
+		{
+			const repo = create();
+			const page = [handWrittenPatreonMember("p-1"), handWrittenPatreonMember("p-2")];
+			await repo.upsertMembers(page, T);
+			await repo.upsertMembers(page, later(60_000));
+			for (const member of page)
+			{
+				expect(await repo.find(member.patreonUserId)).toEqual({
+					...member,
+					readAt: T,
+				});
+			}
+			await repo.upsertMembers([handWrittenPatreonMember("p-1", 9000)], later(120_000));
+			expect(await repo.find("p-1")).toEqual({
+				...handWrittenPatreonMember("p-1", 9000),
+				readAt: T,
+			});
+			await repo.upsertMembers([], later(180_000));
+		});
+
+		it("S298 AC 6: deleteReadBefore deletes only rows first read before the line and counts them", async () =>
+		{
+			const repo = create();
+			await repo.upsertMembers([handWrittenPatreonMember("old")], T);
+			await repo.upsertMembers([handWrittenPatreonMember("line")], later(1000));
+			await repo.upsertMembers([handWrittenPatreonMember("new")], later(2000));
+			expect(await repo.deleteReadBefore(later(1000))).toBe(1);
+			expect(await repo.find("old")).toBeNull();
+			expect(await repo.find("line")).not.toBeNull();
+			expect(await repo.find("new")).not.toBeNull();
+			expect(await repo.deleteReadBefore(later(1000))).toBe(0);
+		});
+
+		it("S298 AC 5: the read's progress starts empty, moves its cursor, waits, completes with a count and records one refusal", async () =>
+		{
+			const repo = create();
+			expect(await repo.progress()).toEqual({
+				cursor: null,
+				completedAt: null,
+				memberCount: null,
+				notBefore: null,
+				refusedStatus: null,
+				refusedFingerprint: null,
+			});
+			await repo.waitUntil(later(30_000));
+			expect((await repo.progress()).notBefore).toBe(later(30_000));
+			await repo.advance("cursor-2");
+			expect(await repo.progress()).toMatchObject({
+				cursor: "cursor-2",
+				notBefore: null,
+			});
+			await repo.upsertMembers([handWrittenPatreonMember("p-1"), handWrittenPatreonMember("p-2")], T);
+			expect(await repo.complete(later(60_000))).toBe(2);
+			expect(await repo.progress()).toEqual({
+				cursor: "cursor-2",
+				completedAt: later(60_000),
+				memberCount: 2,
+				notBefore: null,
+				refusedStatus: null,
+				refusedFingerprint: null,
+			});
+			// The completion record outlives the rows it counted.
+			expect(await repo.deleteReadBefore(later(60_000))).toBe(2);
+			expect((await repo.progress()).memberCount).toBe(2);
+		});
+
+		it("S298 AC 5: a refusal is recorded once per credentials, a new pair's refusal replaces it, and a page or the completion clears it", async () =>
+		{
+			const repo = create();
+			expect(await repo.refuse(401, "fingerprint-a")).toBe(true);
+			expect(await repo.refuse(403, "fingerprint-a")).toBe(false);
+			expect(await repo.progress()).toMatchObject({
+				refusedStatus: 401,
+				refusedFingerprint: "fingerprint-a",
+			});
+			expect(await repo.refuse(404, "fingerprint-b")).toBe(true);
+			expect(await repo.progress()).toMatchObject({
+				refusedStatus: 404,
+				refusedFingerprint: "fingerprint-b",
+			});
+			await repo.advance("cursor-2");
+			expect(await repo.progress()).toMatchObject({
+				cursor: "cursor-2",
+				refusedStatus: null,
+				refusedFingerprint: null,
+			});
+			expect(await repo.refuse(401, "fingerprint-b")).toBe(true);
+			await repo.complete(T);
+			expect(await repo.progress()).toMatchObject({
+				completedAt: T,
+				refusedStatus: null,
+				refusedFingerprint: null,
+			});
+		});
+
+		it("S298 AC 5: a first write of any kind makes the progress record", async () =>
+		{
+			const completed = create();
+			expect(await completed.complete(T)).toBe(0);
+			expect(await completed.progress()).toMatchObject({
+				completedAt: T,
+				memberCount: 0,
+			});
+			const refused = create();
+			expect(await refused.refuse(403, "fingerprint-a")).toBe(true);
+			expect((await refused.progress()).refusedStatus).toBe(403);
 		});
 	});
 }

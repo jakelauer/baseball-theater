@@ -9,7 +9,7 @@ import type { GameSnapshot, ScheduleDay } from "./types.js";
 
 describe("ApiRoutes", () =>
 {
-	it("is a runtime-enumerable table covering the schedule, schedule month, schedule month versions (S194), game, a game's results by pitch type (S230 AC 6), venue field drawing (S105), digest, highlight search, standings, scoreboard default-date, account, tier override (S215), sign-in, releases, player profiles (S209) and clip views (S174) routes", () =>
+	it("is a runtime-enumerable table covering the schedule, schedule month, schedule month versions (S194), game, a game's results by pitch type (S230 AC 6), venue field drawing (S105), digest, highlight search, standings, scoreboard default-date, account, tier override (S215), sign-in, releases, player profiles (S209), player percentiles (S237 AC 6) and clip views (S174) routes", () =>
 	{
 		expect(Object.keys(ApiRoutes)).toEqual([
 			"GET /api/v1/schedule",
@@ -35,11 +35,13 @@ describe("ApiRoutes", () =>
 			"POST /api/v1/sign-in",
 			"GET /api/v1/releases",
 			"GET /api/v1/players/profiles",
+			"GET /api/v1/players/percentiles",
 			"POST /api/v1/clips/:mediaId/views",
 		]);
 		// S174: a clip view answers 204 with no body.
 		expect(ApiRoutes["POST /api/v1/clips/:mediaId/views"]).toBe("NoContentResponse");
 		expect(ApiRoutes["GET /api/v1/players/profiles"]).toBe("PlayerProfilesResponse");
+		expect(ApiRoutes["GET /api/v1/players/percentiles"]).toBe("PlayerPercentilesResponse");
 		expect(ApiRoutes["GET /api/v1/games/:gamePk/pitch-types"]).toBe("GamePitchTypesResponse");
 		expect(ApiRoutes["GET /api/v1/releases"]).toBe("ReleasesResponse");
 		expect(ApiRoutes["GET /api/v1/venues/:venueId/field.svg"]).toBe("VenueFieldSvgResponse");

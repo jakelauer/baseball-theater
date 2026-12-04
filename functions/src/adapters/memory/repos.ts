@@ -1,6 +1,6 @@
 import type {
 	AccountSettings, ClipViewEvent, Entitlements, ExtrasHeld, GameProjection, GameRecheckCandidate, GameSnapshot, GameStateFields, GameStateRow, PatronTier,
-	PlayerGameFacts, PlayerGamePitchTypeFacts, ScheduleDayTally,
+	PatreonSnapshotMember, PatreonSnapshotRow, PlayerGameFacts, PlayerGamePitchTypeFacts, ScheduleDayTally,
 	ScheduleMonthCheck,
 	StoredScheduleDay, UserProfile,
 } from "@bt/domain";
@@ -27,6 +27,8 @@ import type {
 	Mailer,
 	OwedEdgePurge,
 	OwedEdgePurgeRepository,
+	PatreonSnapshotProgress,
+	PatreonSnapshotRepository,
 	PitchTypeAggregationKind,
 	PitchTypeAggregationState,
 	PitchTypeCheckQuery,
@@ -47,6 +49,12 @@ import type {
 	PlayerFactsSweep,
 	PlayerFactsWrite,
 	PlayerIdRepository,
+	PlayerPercentileCheckReading,
+	PlayerPercentileRankResult,
+	PlayerPercentileRankWrite,
+	PlayerPercentileRepository,
+	PlayerPercentileRow,
+	PlayerPercentileState,
 	PlayerIdRow,
 	RegisterFileState,
 	RegisterFileWrite,
@@ -1079,6 +1087,7 @@ const FACT_NUMBERS: Record<Exclude<keyof PlayerGameFacts, "role">, "integer" | "
 	launchSpeedSum: "double",
 	launchSpeedMax: "double or null",
 	hardHitBalls: "integer",
+	barrels: "integer",
 	pitches: "integer",
 	swings: "integer",
 	whiffs: "integer",
@@ -1817,5 +1826,200 @@ export class InMemoryPitchTypeResultsRepository implements PitchTypeResultsRepos
 	{
 		const row = this.totals.get(gamePk);
 		return row ? jsonCopy(row) : null;
+	}
+}
+
+/**
+ * BT's own percentile rankings in memory (S237), held to the Postgres adapter's contract for everything but the ranking
+ * itself: the double never ranks, since a percentile is computed only by the ranking statement (no TypeScript copy of the
+ * formula, S237 AC 2). A test stages the rows a season's ranking writes (`stageRanking`), and `rank` applies them as the
+ * statement applies its own: only when the state row's compare-and-set (or a season's first insert) wins, the season's
+ * rows and its state row replaced together, or neither (no `await` between its read and its writes). Its check reads
+ * the facts double's newest season with facts.
+ */
+export class InMemoryPlayerPercentileRepository implements PlayerPercentileRepository
+{
+	private readonly rows = new Map<number, PlayerPercentileRow[]>();
+	private readonly states = new Map<number, PlayerPercentileState>();
+	private readonly staged = new Map<number, Omit<PlayerPercentileRow, "season">[]>();
+
+	constructor(private readonly playerFacts?: InMemoryPlayerFactsRepository) {}
+
+	/** The rows the next rankings of `season` write (a test's stand-in for the ranking statement's result). */
+	stageRanking(season: number, rows: readonly Omit<PlayerPercentileRow, "season">[]): void
+	{
+		this.staged.set(season, jsonCopy([...rows]));
+	}
+
+	async check(year: number): Promise<PlayerPercentileCheckReading>
+	{
+		const tables = this.playerFacts?.factsTables();
+		const seasons = tables === undefined ? [] : [...tables.facts].filter(([, rows]) => rows.length > 0)
+			.map(([gamePk]) => tables.records.get(gamePk)?.season).filter((season) => season !== undefined);
+		return {
+			newestFactsSeason: seasons.length === 0 ? null : Math.max(...seasons),
+			states: [year - 1, year].map((season) => this.states.get(season)).filter((state) => state !== undefined).map((state) => ({
+				...state,
+			})),
+		};
+	}
+
+	async rank(write: PlayerPercentileRankWrite): Promise<PlayerPercentileRankResult>
+	{
+		for (const instant of [write.watermark, write.at]) assertInstant("player_percentile_rankings", instant);
+		const stored = this.states.get(write.season);
+		const wins = write.read === null ? stored === undefined : stored !== undefined && stored.watermark === write.read.watermark && stored.rankedAt === write.read.rankedAt;
+		if (!wins) return {
+			written: false,
+			rows: 0,
+			removed: 0,
+		};
+		const next = (this.staged.get(write.season) ?? []).map((row) => ({
+			...row,
+			season: write.season,
+		}));
+		const before = this.rows.get(write.season) ?? [];
+		const key = (row: Pick<PlayerPercentileRow, "personId" | "metric">) => `${row.personId}:${row.metric}`;
+		const old = new Map(before.map((row) => [key(row), row]));
+		const kept = new Set(next.map(key));
+		this.states.set(write.season, {
+			season: write.season,
+			watermark: write.watermark,
+			rankedAt: write.at,
+		});
+		this.rows.set(write.season, next);
+		return {
+			written: true,
+			rows: next.filter((row) => old.get(key(row))?.value !== row.value || old.get(key(row))?.percentile !== row.percentile).length,
+			removed: before.filter((row) => !kept.has(key(row))).length,
+		};
+	}
+
+	async newestSeason(): Promise<number | null>
+	{
+		const seasons = [...this.rows].filter(([, rows]) => rows.length > 0).map(([season]) => season);
+		return seasons.length === 0 ? null : Math.max(...seasons);
+	}
+
+	async percentilesOf(season: number, personIds: readonly number[]): Promise<PlayerPercentileRow[]>
+	{
+		const wanted = new Set(personIds.filter((id) => Number.isInteger(id) && id > 0 && id <= PERSON_ID_MAX));
+		return jsonCopy((this.rows.get(season) ?? []).filter((row) => wanted.has(row.personId))
+			.sort((a, b) => a.personId - b.personId || (a.metric < b.metric ? -1 : a.metric > b.metric ? 1 : 0)));
+	}
+
+	async state(season: number): Promise<PlayerPercentileState | null>
+	{
+		const found = this.states.get(season);
+		return found ? {
+			...found,
+		} : null;
+	}
+}
+
+/**
+ * The Patreon members snapshot in memory (S298 AC 4), under the Postgres adapter's rules (`patreon_members` and
+ * `patreon_snapshot`): rows keyed by Patreon user id, each keeping its first read time, read back as copies, and one
+ * progress record. The double the job's tests and local composition use; the shared contract
+ * (`describePatreonSnapshotContract`) holds it to the same answers as Postgres.
+ */
+export class InMemoryPatreonSnapshotRepository implements PatreonSnapshotRepository
+{
+	private readonly rows = new Map<string, PatreonSnapshotRow>();
+	private state: PatreonSnapshotProgress = {
+		cursor: null,
+		completedAt: null,
+		memberCount: null,
+		notBefore: null,
+		refusedStatus: null,
+		refusedFingerprint: null,
+	};
+
+	async upsertMembers(members: readonly PatreonSnapshotMember[], readAt: string): Promise<void>
+	{
+		for (const member of members)
+		{
+			this.rows.set(member.patreonUserId, jsonCopy({
+				...member,
+				readAt: this.rows.get(member.patreonUserId)?.readAt ?? readAt,
+			}));
+		}
+	}
+
+	async find(patreonUserId: string): Promise<PatreonSnapshotRow | null>
+	{
+		const row = this.rows.get(patreonUserId);
+		return row ? jsonCopy(row) : null;
+	}
+
+	async take(patreonUserId: string): Promise<PatreonSnapshotRow | null>
+	{
+		const row = await this.find(patreonUserId);
+		this.rows.delete(patreonUserId);
+		return row;
+	}
+
+	async deleteReadBefore(line: string): Promise<number>
+	{
+		let deleted = 0;
+		for (const [id, row] of this.rows)
+		{
+			if (row.readAt < line)
+			{
+				this.rows.delete(id);
+				deleted++;
+			}
+		}
+		return deleted;
+	}
+
+	async progress(): Promise<PatreonSnapshotProgress>
+	{
+		return {
+			...this.state,
+		};
+	}
+
+	async advance(cursor: string): Promise<void>
+	{
+		this.state = {
+			...this.state,
+			cursor,
+			notBefore: null,
+			refusedStatus: null,
+			refusedFingerprint: null,
+		};
+	}
+
+	async complete(at: string): Promise<number>
+	{
+		this.state = {
+			...this.state,
+			completedAt: at,
+			memberCount: this.rows.size,
+			notBefore: null,
+			refusedStatus: null,
+			refusedFingerprint: null,
+		};
+		return this.rows.size;
+	}
+
+	async waitUntil(notBefore: string): Promise<void>
+	{
+		this.state = {
+			...this.state,
+			notBefore,
+		};
+	}
+
+	async refuse(status: number, fingerprint: string): Promise<boolean>
+	{
+		if (this.state.refusedFingerprint === fingerprint) return false;
+		this.state = {
+			...this.state,
+			refusedStatus: status,
+			refusedFingerprint: fingerprint,
+		};
+		return true;
 	}
 }

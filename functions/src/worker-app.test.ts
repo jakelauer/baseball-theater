@@ -28,7 +28,7 @@ import {
 } from "./test/logto-tokens.js";
 import type { WorkerEnv } from "./worker-app.js";
 import {
-	createWorkerApp, devSignInAllowed, edgePurgeFor, logtoAdmin, mockSignInAllowed, tierOverrideAllowed,
+	createWorkerApp, devSignInAllowed, edgePurgeFor, logtoAdmin, mockSignInAllowed, patreonCampaignMembersFor, tierOverrideAllowed,
 } from "./worker-app.js";
 import { CloudflareEdgeCachePurger, NoopEdgeCachePurger } from "./adapters/cloudflare/edge-cache-purger.js";
 
@@ -657,5 +657,58 @@ describe("the edge purge in the Worker composition (S212 AC 4)", () =>
 		const edge = edgePurgeFor(ALL);
 		expect(edge.purger).toBeInstanceOf(CloudflareEdgeCachePurger);
 		expect(edge.origin).toBe("https://stage.baseball.theater");
+	});
+});
+
+describe("the Patreon members snapshot's composition (S298)", () =>
+{
+	it("S298 AC 8: the creator's read is composed only where both Worker secrets are set", () =>
+	{
+		expect(patreonCampaignMembersFor({})).toBeUndefined();
+		expect(patreonCampaignMembersFor({
+			PATREON_CREATOR_TOKEN: "token-hand-written",
+		})).toBeUndefined();
+		expect(patreonCampaignMembersFor({
+			PATREON_CAMPAIGN_ID: "campaign-hand-written",
+		})).toBeUndefined();
+		expect(patreonCampaignMembersFor({
+			PATREON_CREATOR_TOKEN: "token-hand-written",
+			PATREON_CAMPAIGN_ID: "campaign-hand-written",
+		})).toBeDefined();
+	});
+
+	it("S298 AC 5: with both secrets, the creator's read sends the token as a Bearer header to the campaign's members path, in the composition too", async () =>
+	{
+		const sent: { url: string;
+			init?: RequestInit; }[] = [];
+		const fetch = async (url: string, init?: RequestInit) =>
+		{
+			sent.push({
+				url,
+				init,
+			});
+			return Response.json({
+				data: [],
+			});
+		};
+		const env = {
+			PATREON_CREATOR_TOKEN: "token-hand-written",
+			PATREON_CAMPAIGN_ID: "campaign-hand-written",
+		};
+		await patreonCampaignMembersFor(env, {
+			fetch,
+		})!.readPage(null);
+		const app = createWorkerApp(env, (await migratedPglite()).db, {
+			fetch,
+		});
+		expect(app.patreon.members).toBeDefined();
+		await app.patreon.members!.readPage(null);
+		expect(sent).toHaveLength(2);
+		for (const request of sent)
+		{
+			expect(new URL(request.url).pathname).toBe("/api/oauth2/v2/campaigns/campaign-hand-written/members");
+			expect(request.url).not.toContain("token-hand-written");
+			expect(new Headers(request.init?.headers).get("Authorization")).toBe("Bearer token-hand-written");
+		}
 	});
 });

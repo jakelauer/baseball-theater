@@ -12,7 +12,7 @@
  */
 import type {
 	AccountSettings, ClipViewEvent, Entitlements, ExtrasHeld, ExtrasRepairState, GameProjection, GameRecheckCandidate, GameSnapshot, GameStateFields, GameStateRow,
-	GameStateSource, PatronTier, PitchTypeCounts, Role,
+	GameStateSource, PatreonSnapshotMember, PatreonSnapshotRow, PatronTier, PitchTypeCounts, Role,
 	PlayerGameFacts, PlayerGamePitchTypeFacts,
 	ScheduleDayTally,
 	ScheduleMonthCheck,
@@ -20,8 +20,9 @@ import type {
 } from "@bt/domain";
 import {
 	addDays, dayRegularSeason, dayRegularSeasonTeamIds, distinctTeamIds, entitlementsForTier, factsGameType, GAME_RECHECK_CLAIM_LEASE_MS, LATE_ASKS_CLAIM_LEASE_MS,
-	PERSON_ID_MAX, PG_INTEGER_MAX, PG_INTEGER_MIN, PITCH_TYPE_COUNT_FIELDS, PITCH_TYPE_PASS_MAX_DATES, PITCH_TYPE_RETENTION_MAX_ROWS, SCHEDULE_MONTH_CLAIM_LEASE_MS,
-	SCHEDULE_MONTH_REFRESH_INTERVAL_MS, storedGameType,
+	PERCENTILE_METRICS, PERSON_ID_MAX, PG_INTEGER_MAX, PG_INTEGER_MIN,
+	PITCH_TYPE_COUNT_FIELDS, PITCH_TYPE_PASS_MAX_DATES, PITCH_TYPE_RETENTION_MAX_ROWS, SCHEDULE_MONTH_CLAIM_LEASE_MS,
+	SCHEDULE_MONTH_REFRESH_INTERVAL_MS, storedGameType, TEAM_GAME_STATUS_CODES,
 } from "@bt/domain";
 import type {
 	ClipEngagementRepository,
@@ -35,6 +36,8 @@ import type {
 	GameStateRepository,
 	OwedEdgePurge,
 	OwedEdgePurgeRepository,
+	PatreonSnapshotProgress,
+	PatreonSnapshotRepository,
 	PitchTypeAggregationKind,
 	PitchTypeAggregationState,
 	PitchTypeCheckQuery,
@@ -55,6 +58,12 @@ import type {
 	PlayerFactsWrite,
 	PlayerIdRepository,
 	PlayerIdRow,
+	PlayerPercentileCheckReading,
+	PlayerPercentileRankResult,
+	PlayerPercentileRankWrite,
+	PlayerPercentileRepository,
+	PlayerPercentileRow,
+	PlayerPercentileState,
 	RegisterFileState,
 	RegisterFileWrite,
 	ReplayArtifact,
@@ -67,13 +76,14 @@ import type {
 	VenueFieldRepository,
 } from "@bt/ports";
 import {
-	and, asc, between, eq, inArray, sql,
+	and, asc, between, eq, inArray, lt, sql,
 } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import {
-	accountSettings, clipEngagement, deletionLog, entitlements, extrasRepair, gameProjections, gameRechecks, games, gameStates, identityLinks, owedEdgePurges, playerIds,
-	playerRegisterFiles,
+	accountSettings, clipEngagement, deletionLog, entitlements, extrasRepair, gameProjections, gameRechecks, games, gameStates, identityLinks, owedEdgePurges,
+	patreonMembers, patreonSnapshot, playerIds,
+	playerPercentileRankings, playerPercentiles, playerRegisterFiles,
 	replayArtifacts,
 	scheduleDays, scheduleMonths, tierOverrides, users, venueFields,
 } from "./schema.js";
@@ -1349,8 +1359,8 @@ export class PostgresDeletionLog implements DeletionLog
  * `PlayerGameFacts`' fields and their `player_game_facts` columns, in one list (S233 AC 4), so the write, the read and
  * the JSON record type of the replace statement can't drift apart. The type is the column's SQL type in
  * `json_to_recordset`. It is also the one list the replace statement's change comparison (`changed`, S230 review) and
- * its upsert's equal-row skip are built from: a new `player_game_facts` column (S237's barrels among them) must be added
- * here, or a re-extraction that changes only it would leave `extracted_at` and the stored row as they were.
+ * its upsert's equal-row skip are built from: a new `player_game_facts` column must be added here (S237's `barrels`
+ * is), or a re-extraction that changes only it would leave `extracted_at` and the stored row as they were.
  */
 const FACT_COLUMNS: readonly (readonly [keyof PlayerGameFacts, string, "integer" | "double precision" | "text"])[] = [
 	["playerId", "player_id", "integer"],
@@ -1363,6 +1373,7 @@ const FACT_COLUMNS: readonly (readonly [keyof PlayerGameFacts, string, "integer"
 	["launchSpeedSum", "launch_speed_sum", "double precision"],
 	["launchSpeedMax", "launch_speed_max", "double precision"],
 	["hardHitBalls", "hard_hit_balls", "integer"],
+	["barrels", "barrels", "integer"],
 	["pitches", "pitches", "integer"],
 	["swings", "swings", "integer"],
 	["whiffs", "whiffs", "integer"],
@@ -2202,5 +2213,350 @@ export class PostgresPitchTypeResultsRepository implements PitchTypeResultsRepos
 	{
 		const { rows } = await this.db.execute(sql`SELECT * FROM game_pitch_type_totals WHERE game_pk = ${gamePk}`) as unknown as { rows: Record<string, unknown>[] };
 		return rows[0] ? gameTotalsFromRow(rows[0]) : null;
+	}
+}
+
+/** A `PlayerGameFacts` field's `player_game_facts` column ({@link FACT_COLUMNS}, the one list of them). */
+function factColumn(field: keyof PlayerGameFacts): string
+{
+	const found = FACT_COLUMNS.find(([name]) => name === field);
+	if (!found) throw new Error(`no player_game_facts column for ${field}`);
+	return found[1];
+}
+
+/**
+ * Each fact column a metric of `PERCENTILE_METRICS` reads (its value, its pool's line and its minimum), with how a
+ * season's games fold it: `max` for a maximum value, `sum` for everything else.
+ */
+function percentileTotals(): [string, "sum" | "max"][]
+{
+	const folds = new Map<string, "sum" | "max">();
+	for (const metric of PERCENTILE_METRICS)
+	{
+		if (metric.value.kind === "max") folds.set(factColumn(metric.value.of), "max");
+		else
+		{
+			folds.set(factColumn(metric.value.sum), "sum");
+			folds.set(factColumn(metric.value.count), "sum");
+		}
+		if (metric.pool.line !== null) folds.set(factColumn(metric.pool.line.count), "sum");
+		folds.set(factColumn(metric.minimum.count), "sum");
+	}
+	return [...folds];
+}
+
+/**
+ * The ranking statement (S237 AC 2), built from `PERCENTILE_METRICS` so no metric's rule is written twice, and exported
+ * so the cost test can `EXPLAIN` the very statement the adapter runs. One statement of CTEs:
+ *
+ * - `guard`, first: the season's state row compared and set on the watermark and ranked-at the gate read (a season's
+ *   first ranking inserts it, `ON CONFLICT DO NOTHING`); every other CTE joins its `RETURNING` (through `games`, or
+ *   `EXISTS`), so of two rankings from one gate reading only the first changes anything (S230 AC 4's pattern).
+ * - `games`: the season's records in `player_facts_games` (its `(season, extracted_at)` index); `team_games`: the league's
+ *   largest count of regular-season games any team played to the end (`TEAM_GAME_STATUS_CODES`), from the records' team
+ *   ids, so a traded player meets the same line as everyone; `totals`: each player's season sums (a maximum for max exit
+ *   velocity) of the season's facts, read a game at a time by key (`LATERAL … OFFSET 0`), never by a `WHERE season = …`
+ *   scan, which let the planner read both seasons (S230's review).
+ * - `candidates`: one row per player and metric in the metric's pool (its line times the team games, a scalar subquery
+ *   run once) and over its minimum count; `ranked`: `percent_rank()` over each metric's pool, ordered so the better value
+ *   ranks higher (negated where lower is better), as `numeric` (Postgres's `round` on `numeric` rounds half away from
+ *   zero), `round(100 × percent_rank)` with 0 shown as 1; a pool of one ranks no one.
+ * - `upserted` and `removed`: the season's rows replaced as an upsert of the new keys (a row left as it is when equal)
+ *   and a delete of the stored keys the new set doesn't hold: disjoint keys, never a delete and re-insert of one key.
+ *
+ * It needs no claim guard: each ranking re-reads the whole season, the gate holds it while a game of the season is
+ * claimed inside its lease, and a game claimed after the gate's reading is written with its own run's start time as
+ * `extracted_at` (`extractDuePlayerFacts`' `at`), newer than the watermark stored here, except when that run stalled
+ * before its claim until after a later run's write (the agent's reading: rare, and such a write is ranked by the next
+ * ranking any later extraction makes due). No TypeScript copy of the formula exists.
+ */
+export function playerPercentileRankStatement(w: PlayerPercentileRankWrite): SQL
+{
+	const guard = w.read === null
+		? sql`INSERT INTO player_percentile_rankings (season, watermark, ranked_at) VALUES (${w.season}, ${w.watermark}, ${w.at}) ON CONFLICT DO NOTHING RETURNING 1`
+		: sql`UPDATE player_percentile_rankings SET watermark = ${w.watermark}, ranked_at = ${w.at}
+			WHERE season = ${w.season} AND watermark = ${w.read.watermark} AND ranked_at = ${w.read.rankedAt} RETURNING 1`;
+	const finals = sql`ARRAY[${sql.join(TEAM_GAME_STATUS_CODES.map((code) => sql`${code}`), sql`, `)}]::text[]`;
+	const totals = sql.raw(percentileTotals().map(([column, fold]) => `${fold}(f.${column}) AS ${column}`).join(", "));
+	const candidates = sql.join(PERCENTILE_METRICS.map((metric) =>
+	{
+		const value = metric.value.kind === "max"
+			? sql.raw(`t.${factColumn(metric.value.of)}`)
+			: sql`${sql.raw(`t.${factColumn(metric.value.sum)}::double precision`)} * ${metric.value.scale}::double precision / ${sql.raw(`t.${factColumn(metric.value.count)}`)}`;
+		const line = metric.pool.line === null ? sql`true`
+			: sql`${sql.raw(`t.${factColumn(metric.pool.line.count)}`)} >= ${metric.pool.line.perTeamGame}::numeric * (SELECT n FROM team_games)`;
+		return sql`SELECT t.player_id, ${metric.id}::text AS metric, ${metric.direction === "lower"}::boolean AS lower_better, (${value}) AS value
+			FROM totals t WHERE t.role = ${metric.side} AND ${sql.raw(`t.${factColumn(metric.minimum.count)}`)} >= ${metric.minimum.atLeast}::integer AND ${line}`;
+	}), sql` UNION ALL `);
+	return sql`WITH guard AS (
+		${guard}
+	), games AS MATERIALIZED (
+		SELECT game_pk, game_type, status_code, home_team_id, away_team_id FROM player_facts_games
+		WHERE season = ${w.season} AND EXISTS (SELECT 1 FROM guard)
+	), team_games AS (
+		SELECT coalesce(max(played), 0) AS n FROM (
+			SELECT t.team, count(*) AS played FROM games g CROSS JOIN LATERAL (VALUES (g.home_team_id), (g.away_team_id)) t(team)
+			WHERE g.game_type = 'R' AND g.status_code = ANY(${finals}) AND t.team IS NOT NULL GROUP BY t.team
+		) c
+	), totals AS MATERIALIZED (
+		SELECT f.player_id, f.role, ${totals}
+		FROM games g CROSS JOIN LATERAL (SELECT * FROM player_game_facts f WHERE f.game_pk = g.game_pk AND f.season = ${w.season} OFFSET 0) f
+		GROUP BY f.player_id, f.role
+	), candidates AS (
+		${candidates}
+	), ranked AS MATERIALIZED (
+		SELECT player_id, metric, value, percentile FROM (
+			SELECT player_id, metric, value, count(*) OVER (PARTITION BY metric) AS pool,
+				GREATEST(1, round(100 * (percent_rank() OVER (PARTITION BY metric ORDER BY CASE WHEN lower_better THEN -value ELSE value END))::numeric)) AS percentile
+			FROM candidates
+		) r WHERE pool > 1
+	), upserted AS (
+		INSERT INTO player_percentiles (season, person_id, metric, value, percentile)
+		SELECT ${w.season}, player_id, metric, value, percentile::integer FROM ranked
+		ON CONFLICT (season, person_id, metric) DO UPDATE SET value = excluded.value, percentile = excluded.percentile
+		WHERE (player_percentiles.value, player_percentiles.percentile) IS DISTINCT FROM (excluded.value, excluded.percentile)
+		RETURNING 1
+	), removed AS (
+		DELETE FROM player_percentiles p WHERE p.season = ${w.season} AND EXISTS (SELECT 1 FROM guard)
+			AND NOT EXISTS (SELECT 1 FROM ranked r WHERE r.player_id = p.person_id AND r.metric = p.metric)
+		RETURNING 1
+	)
+	SELECT (SELECT count(*) FROM guard)::integer AS won, (SELECT count(*) FROM upserted)::integer AS rows, (SELECT count(*) FROM removed)::integer AS removed`;
+}
+
+/**
+ * The ranking step's check (statement 1, S237 AC 3), exported for the cost test: the newest season with player facts
+ * (`max(season)` on `player_game_facts`' season index, one row at any size, never `DISTINCT season`, which reads the
+ * table) and the state rows of `year` and the year before by key.
+ */
+export function playerPercentileCheckStatement(year: number): SQL
+{
+	return sql`SELECT (SELECT max(season) FROM player_game_facts) AS newest_season,
+		(SELECT coalesce(jsonb_agg(jsonb_build_object('season', r.season, 'watermark', r.watermark, 'rankedAt', r.ranked_at) ORDER BY r.season), '[]'::jsonb)
+			FROM player_percentile_rankings r WHERE r.season IN (${year - 1}, ${year})) AS states`;
+}
+
+/** The route's read of the newest ranked season (S237 AC 6), exported for the cost test: `max(season)` on the primary key, one row at any size. */
+export function playerPercentileNewestSeasonStatement(): SQL
+{
+	return sql`SELECT max(season) AS season FROM player_percentiles`;
+}
+
+/** BT's own percentile rankings in Postgres (S237): the check, the one-statement ranking and the route's keyed reads. */
+export class PostgresPlayerPercentileRepository implements PlayerPercentileRepository
+{
+	constructor(private readonly db: PostgresDb) {}
+
+	async check(year: number): Promise<PlayerPercentileCheckReading>
+	{
+		const { rows } = await this.db.execute(playerPercentileCheckStatement(year)) as unknown as { rows: Record<string, unknown>[] };
+		const row = rows[0]!;
+		return {
+			newestFactsSeason: row.newest_season === null ? null : Number(row.newest_season),
+			states: parsedJson<PlayerPercentileState[]>(row.states).map((state) => ({
+				season: Number(state.season),
+				watermark: state.watermark,
+				rankedAt: state.rankedAt,
+			})),
+		};
+	}
+
+	async rank(write: PlayerPercentileRankWrite): Promise<PlayerPercentileRankResult>
+	{
+		const { rows } = await this.db.execute(playerPercentileRankStatement(write)) as unknown as { rows: Record<string, unknown>[] };
+		const row = rows[0]!;
+		return {
+			written: Number(row.won) > 0,
+			rows: Number(row.rows),
+			removed: Number(row.removed),
+		};
+	}
+
+	async newestSeason(): Promise<number | null>
+	{
+		const { rows } = await this.db.execute(playerPercentileNewestSeasonStatement()) as unknown as { rows: { season: number | null }[] };
+		return rows[0]?.season == null ? null : Number(rows[0].season);
+	}
+
+	async percentilesOf(season: number, personIds: readonly number[]): Promise<PlayerPercentileRow[]>
+	{
+		// An id past PERSON_ID_MAX can't be stored, and Postgres fails a read naming one: it is left out, never queried.
+		const wanted = [...new Set(personIds)].filter((id) => Number.isInteger(id) && id > 0 && id <= PERSON_ID_MAX);
+		if (wanted.length === 0) return [];
+		const found = await this.db.select().from(playerPercentiles)
+			.where(and(eq(playerPercentiles.season, season), inArray(playerPercentiles.personId, wanted)))
+			.orderBy(asc(playerPercentiles.personId), sql`${playerPercentiles.metric} COLLATE "C"`);
+		return found.map((row) => ({
+			season: row.season,
+			personId: row.personId,
+			metric: row.metric,
+			value: Number(row.value),
+			percentile: row.percentile,
+		}));
+	}
+
+	async state(season: number): Promise<PlayerPercentileState | null>
+	{
+		const [row] = await this.db.select().from(playerPercentileRankings).where(eq(playerPercentileRankings.season, season));
+		return row ? {
+			season: row.season,
+			watermark: row.watermark,
+			rankedAt: row.rankedAt,
+		} : null;
+	}
+}
+
+/** A `patreon_members` row as the adapter reads it back, as the port's row. */
+function patreonSnapshotRow(row: typeof patreonMembers.$inferSelect): PatreonSnapshotRow
+{
+	return {
+		patreonUserId: row.patreonUserId,
+		tiers: row.tiers,
+		patronStatus: row.patronStatus,
+		campaignLifetimeSupportCents: row.campaignLifetimeSupportCents,
+		pledgeRelationshipStart: row.pledgeRelationshipStart,
+		readAt: row.readAt,
+	};
+}
+
+/**
+ * `patreon_members` and `patreon_snapshot` (S298 AC 4–6): the Patreon members snapshot. Each method is one statement:
+ * a page's members are one upsert that keeps each row's first `read_at`; `take` is one `DELETE … RETURNING`, so S259
+ * can take a row inside its claim's transaction; the age-out is one delete by the read-time index; the progress row
+ * is made by its first write (`INSERT … ON CONFLICT (id) DO UPDATE`). A refusal is stored with the fingerprint of the
+ * credentials it refused, and a page or the completion clears it, so a corrected token reads again.
+ */
+export class PostgresPatreonSnapshotRepository implements PatreonSnapshotRepository
+{
+	constructor(private readonly db: PostgresDb) {}
+
+	async upsertMembers(members: readonly PatreonSnapshotMember[], readAt: string): Promise<void>
+	{
+		if (members.length === 0) return;
+		// One row per member: a page never names a member twice, but two rows for one key in one upsert would fail it.
+		const unique = [...new Map(members.map((member) => [member.patreonUserId, member])).values()];
+		await this.db.insert(patreonMembers).values(unique.map((member) => ({
+			patreonUserId: member.patreonUserId,
+			tiers: member.tiers,
+			patronStatus: member.patronStatus,
+			campaignLifetimeSupportCents: member.campaignLifetimeSupportCents,
+			pledgeRelationshipStart: member.pledgeRelationshipStart,
+			readAt,
+		}))).onConflictDoUpdate({
+			target: patreonMembers.patreonUserId,
+			// `read_at` is left out: a row keeps its first read time, so a page read again changes nothing (ADR-022).
+			set: {
+				tiers: sql`excluded.tiers`,
+				patronStatus: sql`excluded.patron_status`,
+				campaignLifetimeSupportCents: sql`excluded.campaign_lifetime_support_cents`,
+				pledgeRelationshipStart: sql`excluded.pledge_relationship_start`,
+			},
+		});
+	}
+
+	async find(patreonUserId: string): Promise<PatreonSnapshotRow | null>
+	{
+		const [row] = await this.db.select().from(patreonMembers).where(eq(patreonMembers.patreonUserId, patreonUserId));
+		return row ? patreonSnapshotRow(row) : null;
+	}
+
+	async take(patreonUserId: string): Promise<PatreonSnapshotRow | null>
+	{
+		const [row] = await this.db.delete(patreonMembers).where(eq(patreonMembers.patreonUserId, patreonUserId)).returning();
+		return row ? patreonSnapshotRow(row) : null;
+	}
+
+	async deleteReadBefore(line: string): Promise<number>
+	{
+		const deleted = await this.db.delete(patreonMembers).where(lt(patreonMembers.readAt, line)).returning({
+			patreonUserId: patreonMembers.patreonUserId,
+		});
+		return deleted.length;
+	}
+
+	async progress(): Promise<PatreonSnapshotProgress>
+	{
+		const [row] = await this.db.select().from(patreonSnapshot).where(eq(patreonSnapshot.id, 1));
+		return {
+			cursor: row?.cursor ?? null,
+			completedAt: row?.completedAt ?? null,
+			memberCount: row?.memberCount ?? null,
+			notBefore: row?.notBefore ?? null,
+			refusedStatus: row?.refusedStatus ?? null,
+			refusedFingerprint: row?.refusedFingerprint ?? null,
+		};
+	}
+
+	async advance(cursor: string): Promise<void>
+	{
+		await this.db.insert(patreonSnapshot).values({
+			id: 1,
+			cursor,
+		}).onConflictDoUpdate({
+			target: patreonSnapshot.id,
+			set: {
+				cursor,
+				notBefore: null,
+				refusedStatus: null,
+				refusedFingerprint: null,
+			},
+		});
+	}
+
+	async complete(at: string): Promise<number>
+	{
+		// The count is the rows kept when the last page is written, read in the same statement.
+		const count = sql<number>`(SELECT count(*)::integer FROM patreon_members)`;
+		const [row] = await this.db.insert(patreonSnapshot).values({
+			id: 1,
+			completedAt: at,
+			memberCount: count,
+		}).onConflictDoUpdate({
+			target: patreonSnapshot.id,
+			set: {
+				completedAt: at,
+				memberCount: count,
+				notBefore: null,
+				refusedStatus: null,
+				refusedFingerprint: null,
+			},
+		}).returning({
+			memberCount: patreonSnapshot.memberCount,
+		});
+		return Number(row?.memberCount ?? 0);
+	}
+
+	async waitUntil(notBefore: string): Promise<void>
+	{
+		await this.db.insert(patreonSnapshot).values({
+			id: 1,
+			notBefore,
+		}).onConflictDoUpdate({
+			target: patreonSnapshot.id,
+			set: {
+				notBefore,
+			},
+		});
+	}
+
+	async refuse(status: number, fingerprint: string): Promise<boolean>
+	{
+		// Stored only where no refusal of these credentials is (`IS DISTINCT FROM`, so a null stored one counts as
+		// another): the first refusal under a fingerprint returns its row, a later one none, so it is logged once each.
+		const stored = await this.db.insert(patreonSnapshot).values({
+			id: 1,
+			refusedStatus: status,
+			refusedFingerprint: fingerprint,
+		}).onConflictDoUpdate({
+			target: patreonSnapshot.id,
+			set: {
+				refusedStatus: status,
+				refusedFingerprint: fingerprint,
+			},
+			setWhere: sql`${patreonSnapshot.refusedFingerprint} IS DISTINCT FROM ${fingerprint}`,
+		}).returning({
+			id: patreonSnapshot.id,
+		});
+		return stored.length > 0;
 	}
 }

@@ -9,7 +9,7 @@ import {
 	SEARCH_QUERY_MAX_LENGTH, STATS_PROVIDERS,
 	PITCH_TYPES_CACHE_LIFETIME_LADDER, SEASON_PHASES, STANDINGS_CACHE_LIFETIME_LADDER, apiVersionOf, deprecationHeaders, isCalendarDate,
 	isCalendarMonth, isPastFinishedGame, latestScheduleMonth, scheduleMonthAnswer, scheduleMonthVersion,
-	isPatronTier, mlbDayEndsAt, mlbToday, parseAccountSettings, PG_INTEGER_MAX, parseClipViewRequest, parseSearchFilters, seasonSettling,
+	isPatronTier, mlbDayEndsAt, mlbToday, parseAccountSettings, PG_INTEGER_MAX, parseClipViewRequest, parseSearchFilters, seasonSettling, servedSeason,
 	toGameSnapshotResponse, toMeResponse, toScheduleDayResponse,
 } from "@bt/domain";
 import type { AccountDataDeps } from "../services/account-deletion.js";
@@ -37,6 +37,7 @@ import { getStandings, standingsNothingYet } from "../services/standings.js";
 import type { IngestDeps } from "../services/ingest.js";
 import { getOrRefreshGame, getScheduleRead } from "../services/ingest.js";
 import { readGamePitchTypes } from "../services/pitch-type-results.js";
+import { readPlayerPercentiles } from "../services/player-percentiles.js";
 import {
 	edgeCacheControl, PARTIAL_PAST_DIGEST_CACHE_CONTROL, PAST_CACHE_CONTROL, PITCH_TYPES_PENDING_CACHE_CONTROL, PLAYER_DAILY_FIGURES_CACHE_CONTROL, PLAYER_PROFILES_CACHE_CONTROL,
 	RELEASES_CACHE_CONTROL, SCHEDULE_MONTH_VERSIONS_CACHE_CONTROL, VENUE_FIELD_CACHE_CONTROL,
@@ -727,6 +728,33 @@ export const API_ROUTER: readonly RouteEntry[] = [
 				}),
 			});
 			response.headers.set("Cache-Control", PLAYER_PROFILES_CACHE_CONTROL);
+			return response;
+		},
+	},
+	{
+		route: "GET /api/v1/players/percentiles",
+		handle: async (url, _params, ctx) =>
+		{
+			// S237 AC 6: BT's own percentile rankings, read from what the cron's ranking step stored; the route never ranks.
+			// personIds is read as the profiles route reads it (S233's parsePersonIds, S209's PLAYER_PROFILES_MAX_IDS), and an
+			// id past PERSON_ID_MAX is "no row". Rankings change at most daily, so an answer is kept for a day.
+			const personIds = parsePersonIds(url.searchParams.get("personIds") ?? "", PLAYER_PROFILES_MAX_IDS);
+			if (personIds === null)
+			{
+				return sendError(400, {
+					error: "person_ids_invalid",
+					hint: `personIds: 1 to ${PLAYER_PROFILES_MAX_IDS} comma-separated MLB person ids`,
+				});
+			}
+			const now = ctx.ingest.now?.() ?? new Date();
+			// Without a percentile store (most tests) no player has a ranking: the served season with none.
+			const answer = ctx.ingest.percentiles ? await readPlayerPercentiles(ctx.ingest.percentiles, personIds, now) : {
+				source: "bt" as const,
+				season: servedSeason(mlbToday(now), []),
+				players: [],
+			};
+			const response = sendJson(200, "GET /api/v1/players/percentiles", answer);
+			response.headers.set("Cache-Control", PLAYER_DAILY_FIGURES_CACHE_CONTROL);
 			return response;
 		},
 	},

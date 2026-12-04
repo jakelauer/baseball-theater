@@ -84,8 +84,7 @@ export async function deleteAccount(deps: AccountDataDeps, session: BtSession, r
 	{
 		for (const link of identities.filter((i) => i.provider === admin.provider)) await admin.deleteAccount(link.subject);
 	}
-	for (const store of deps.stores.filter((s) => s.name !== USERS_STORE)) await store.deleteFor(session.uid);
-	for (const store of deps.stores.filter((s) => s.name === USERS_STORE)) await store.deleteFor(session.uid);
+	await deleteFromStores(deps.stores, session.uid);
 
 	await deps.deletionLog.record({
 		uid: session.uid,
@@ -95,16 +94,24 @@ export async function deleteAccount(deps: AccountDataDeps, session: BtSession, r
 }
 
 /**
+ * Deletes `uid`'s data from every store, the users store last: a store keyed by something the account holds (the
+ * Patreon members snapshot reads the user's Patreon user id, S298) must run while the account can still be read. Both
+ * the account's deletion and a restore's re-deletion go through here, whatever the registry's order.
+ */
+async function deleteFromStores(stores: readonly PersonalDataStore[], uid: string): Promise<void>
+{
+	for (const store of stores.filter((s) => s.name !== USERS_STORE)) await store.deleteFor(uid);
+	for (const store of stores.filter((s) => s.name === USERS_STORE)) await store.deleteFor(uid);
+}
+
+/**
  * After restoring a backup, deletes again every uid the deletion log names, from
- * every registered store (ADR-028: a restore must not bring deleted users back).
- * Returns how many logged uids it re-applied.
+ * every registered store (ADR-028: a restore must not bring deleted users back),
+ * the users store last (`deleteFromStores`). Returns how many logged uids it re-applied.
  */
 export async function reapplyDeletions(deps: Pick<AccountDataDeps, "stores" | "deletionLog">): Promise<number>
 {
 	const entries = await deps.deletionLog.list();
-	for (const { uid } of entries)
-	{
-		for (const store of deps.stores) await store.deleteFor(uid);
-	}
+	for (const { uid } of entries) await deleteFromStores(deps.stores, uid);
 	return entries.length;
 }

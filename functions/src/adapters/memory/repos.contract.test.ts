@@ -14,7 +14,8 @@ import {
 	describeClipEngagementContract, describeGameActionsContract, describeGameHighlightContract,
 	describeExtrasRepairContract, describeGameRecheckContract, describeGameStateContract,
 	describeLateAsksMarkContract, describeOwedEdgePurgeContract,
-	describePersonalDataStoreContract, describePlayerFactsContract, describePlayerIdContract, describeServedBaseContract,
+	describePatreonSnapshotContract, describePersonalDataStoreContract, describePlayerFactsContract, describePlayerIdContract, describePlayerPercentileContract,
+	describeServedBaseContract,
 } from "../repository-contract.js";
 import { contractGame, describeStorageContract } from "../storage-contract.js";
 import {
@@ -26,8 +27,10 @@ import {
 	InMemoryGameRepository,
 	InMemoryGameStateRepository,
 	InMemoryMailer,
+	InMemoryPatreonSnapshotRepository,
 	InMemoryPlayerFactsRepository,
 	InMemoryPlayerIdRepository,
+	InMemoryPlayerPercentileRepository,
 	InMemoryReplayArtifactRepository,
 	InMemorySettingsRepository,
 	InMemoryUserRepository,
@@ -43,7 +46,11 @@ describeStorageContract("InMemory", {
 	venueFields: () => new InMemoryVenueFieldRepository(),
 	users: () => new InMemoryUserRepository(),
 	settings: () => new InMemorySettingsRepository(),
+	patreonSnapshot: () => new InMemoryPatreonSnapshotRepository(),
 });
+
+// S298 AC 4–6: the Patreon members snapshot's store, the cases Postgres runs on PGlite.
+describePatreonSnapshotContract("InMemoryPatreonSnapshotRepository", () => new InMemoryPatreonSnapshotRepository());
 
 describeGameStateContract("InMemoryGameStateRepository", () => new InMemoryGameStateRepository());
 
@@ -72,6 +79,7 @@ type RegistryDeps = {
 	settings: InMemorySettingsRepository;
 	downloads: InMemoryExportStore;
 	mailer: InMemoryMailer;
+	patreonSnapshot: InMemoryPatreonSnapshotRepository;
 };
 
 /** Every registered store runs the shared deletion case (i), through the registry itself. */
@@ -84,6 +92,7 @@ function registeredStore(name: string, write: (deps: RegistryDeps, uid: string) 
 			settings: new InMemorySettingsRepository(),
 			downloads: new InMemoryExportStore(),
 			mailer: new InMemoryMailer(),
+			patreonSnapshot: new InMemoryPatreonSnapshotRepository(),
 		};
 		const store = personalDataStores(deps).find((s) => s.name === name)!;
 		return {
@@ -137,6 +146,19 @@ describeExtrasRepairContract("InMemoryExtrasRepairRepository", () =>
 		repair: new InMemoryExtrasRepairRepository(games, gameStates),
 	};
 }, contractGame);
+
+// S237 AC 6–7: BT's own percentile rankings; the double never ranks, so the contract stages what the statement ranks.
+describePlayerPercentileContract("InMemoryPlayerPercentileRepository", () =>
+{
+	const { schedules, gameStates } = memoryScheduleStores();
+	const playerFacts = new InMemoryPlayerFactsRepository(new InMemoryGameRepository(gameStates), gameStates, schedules);
+	const percentiles = new InMemoryPlayerPercentileRepository(playerFacts);
+	return {
+		playerFacts,
+		percentiles,
+		stage: (season, rows) => percentiles.stageRanking(season, rows),
+	};
+});
 
 // S233 AC 4: BT's own player facts, the same cases the Postgres adapter runs on PGlite.
 describePlayerFactsContract("InMemoryPlayerFactsRepository", () =>

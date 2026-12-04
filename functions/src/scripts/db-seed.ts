@@ -16,13 +16,13 @@ import {
 import { migratePostgres } from "../adapters/postgres/migrate.js";
 import {
 	PostgresGameProjectionRepository, PostgresGameStateRepository, PostgresGameRepository, PostgresPitchTypeResultsRepository, PostgresPlayerFactsRepository,
-	PostgresScheduleRepository,
+	PostgresPlayerPercentileRepository, PostgresScheduleRepository,
 } from "../adapters/postgres/repos.js";
 import {
 	DEFAULT_SEED_PATH, loadDevSeed, readDevSeed,
 } from "../services/dev-seed.js";
 import {
-	seedFromFixtures, seedPitchTypeResults, seedPlayerFacts,
+	seedFromFixtures, seedPitchTypeResults, seedPlayerFacts, seedPlayerPercentiles,
 } from "../services/seed.js";
 
 const url = process.env.BT_DATABASE_URL ?? localConnectionString();
@@ -50,6 +50,8 @@ try
 		playerFacts: new PostgresPlayerFactsRepository(db),
 		// S230 AC 7: the results-by-pitch-type daily pass over the seeded season, so local dev has before-game rows.
 		pitchTypes: new PostgresPitchTypeResultsRepository(db),
+		// S237 AC 7: the seeded season ranked directly (no cron runs under wrangler dev), so local dev has percentiles.
+		percentiles: new PostgresPlayerPercentileRepository(db),
 	};
 	const days = await seedFromFixtures(deps, nodeFixtureFiles(FIXTURES_ROOT));
 	console.log(`[db:seed] ${host}: migrated; seeded ${days.join(", ")}`);
@@ -67,6 +69,8 @@ try
 		await seedPlayerFacts(deps, seed.days.map((day) => day.date), now);
 		// S230 AC 7: and the pitch-type pass over every seeded day, fixtures and dev seed alike, now that both are extracted.
 		await seedPitchTypeResults(deps, [...days, ...seed.days.map((day) => day.date)], now);
+		// S237 AC 7: and the ranking over every seeded day's season, now that the dev seed's games are extracted too.
+		await seedPlayerPercentiles(deps, [...days, ...seed.days.map((day) => day.date)], now);
 	}
 	else
 	{
