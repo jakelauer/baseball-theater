@@ -1,0 +1,622 @@
+"""C11 "Tonight's zone by the third inning": one function per calculation.
+
+Every season, development (Statcast 2023-2025) or judge (Stats API 2026), is reduced to the same
+take table, so the tests never branch on the source. Run from the worktree root.
+
+Reuse: `poc/analytics/lib/harness.py` (cluster_boot, the game bootstrap). The league call model,
+surplus and covariance logic start from the C11 screen probe (screen/scratch/C11/probe.py); the
+mid-plate rebuild is C26's geometry (screen/scratch/C26/probe_plane.py); the original-call
+rebuild follows the ABS study's join (poc/value-discovery/agents/abs-challenge/prep.py).
+
+Terms: surplus = called strikes beyond the league model, in logit units, one-step estimate
+sum(y - p) / sum(p(1 - p)); its noise variance is 1 / sum(p(1 - p)) ("info").
+"""
+import glob
+import os
+import sys
+import zipfile
+
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+import numpy as np
+import pandas as pd
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+pa.set_cpu_count(1)
+pa.set_io_thread_count(1)
+
+ROOT = "/home/user/baseball-theater/.claude/worktrees"
+sys.path.insert(0, f"{ROOT}/poc-analytics-team/poc/analytics/lib")
+from harness import cluster_boot  # noqa: E402  (shared game bootstrap)
+
+PITCH = f"{ROOT}/poc-value-discovery/poc/value-discovery/data/savant_pitch"
+RETRO = f"{ROOT}/poc-war-research/poc/war/data/retrosheet"
+REG = f"{ROOT}/poc-war-research/poc/war/data/register"
+LAB = f"{ROOT}/poc-analytics/poc/analytics/data"
+CHAL = f"{ROOT}/poc-value-discovery/poc/value-discovery/agents/abs-challenge/scratch/challenges2026.parquet"
+SCRATCH = f"{ROOT}/poc-analytics-team/poc/analytics-team/pocs/C11/scratch"
+
+# Statcast home-team code -> Retrosheet code. Oakland is "ATH" in Statcast all three seasons but
+# "OAK" in Retrosheet 2023-24 and "ATH" in 2025: the screen's 96.6% match came from this.
+TEAM = {"AZ": "ARI", "CHC": "CHN", "CWS": "CHA", "KC": "KCA", "LAA": "ANA", "LAD": "LAN", "NYM": "NYN", "NYY": "NYA",
+        "SD": "SDN", "SF": "SFN", "STL": "SLN", "TB": "TBA", "WSH": "WAS"}
+TAKE_SAV = {"called_strike": 1, "ball": 0, "blocked_ball": 0}
+TAKE_API = {"C": 1, "B": 0, "*B": 0}
+PA_EVENTS = {"field_out", "strikeout", "grounded_into_double_play", "force_out", "sac_fly", "field_error", "fielders_choice",
+             "fielders_choice_out", "double_play", "strikeout_double_play", "sac_fly_double_play", "triple_play", "walk",
+             "intent_walk", "hit_by_pitch", "single", "double", "triple", "home_run", "sac_bunt", "sac_bunt_double_play",
+             "catcher_interf"}
+K_EV = {"strikeout", "strikeout_double_play"}
+BB_EV = {"walk"}                      # intentional walks are not zone-driven
+LOW = 0.3                             # low region: normalized height below 0.3 of the zone
+EDGE = (0.1, 0.9)                     # edge calls: league p between 0.1 and 0.9
+
+# Frozen constants (estimated on development seasons 2023-2025 by dev.py; see PREREG.md).
+FROZEN = {"tau_ump2": 0.0453, "tau_game2_cross": 0.065, "tau_tilt2_cross": 0.12, "half_life_games": 30}
+
+
+# ---------------------------------------------------------------- plumbing: umpires and ids
+def register_umps():
+    """Retrosheet id -> MLBAM id for every person in the Chadwick register (umpires included)."""
+    parts = [pd.read_csv(f, usecols=["key_mlbam", "key_retro"], dtype=str) for f in sorted(glob.glob(f"{REG}/people-*.csv"))]
+    r = pd.concat(parts).dropna()
+    return dict(zip(r.key_retro, r.key_mlbam.astype(int)))
+
+
+def retro_games(year, reg):
+    """One row per Retrosheet regular-season game: date, home code, home starting pitcher (MLBAM) and plate umpire (MLBAM).
+
+    The home starter tells doubleheader games apart, so no game is dropped for being a doubleheader."""
+    z = zipfile.ZipFile(f"{RETRO}/{year}plays.zip")
+    d = pd.read_csv(z.open(f"{year}plays.csv"), usecols=["gid", "vis_home", "pitcher", "umphome", "gametype"], dtype=str)
+    d = d[d.gametype == "regular"]
+    sp = d[d.vis_home == "0"].drop_duplicates("gid")
+    return pd.DataFrame({"rhome": sp.gid.str[:3].to_numpy(), "date": pd.to_datetime(sp.gid.str[3:11], format="%Y%m%d").to_numpy(),
+                         "sp": sp.pitcher.map(reg).to_numpy(), "ump": sp.umphome.map(reg).to_numpy()})
+
+
+# ---------------------------------------------------------------- plumbing: geometry
+def mid_plate(d):
+    """Location at mid-plate (y = 8.5 in from the back tip), from the Statcast 9-parameter path anchored at plate_x/plate_z (front, y = 17 in).
+
+    Umpires call closest to mid-plate (C26), the ABS plane; 2026 Savant/Stats API locations are reported there."""
+    vy0, ay = d.vy0.to_numpy(), d.ay.to_numpy()
+
+    def t_at(y):
+        return (-vy0 - np.sqrt(vy0 ** 2 - 2 * ay * (50 - y))) / ay
+
+    t1 = t_at(17 / 12)
+    dt = t_at(8.5 / 12) - t1
+    vz1 = d.vz0.to_numpy() + d.az.to_numpy() * t1
+    vx1 = d.vx0.to_numpy() + d.ax.to_numpy() * t1
+    z = d.plate_z.to_numpy() + vz1 * dt + 0.5 * d.az.to_numpy() * dt ** 2
+    x = d.plate_x.to_numpy() + vx1 * dt + 0.5 * d.ax.to_numpy() * dt ** 2
+    return x, z
+
+
+# ---------------------------------------------------------------- loaders: one take table per season
+TK_COLS = ["season", "game_pk", "date", "park", "ump", "inning", "half", "stand", "balls", "strikes", "x", "z", "top", "bot",
+           "y", "y_final", "margin", "catcher"]
+
+
+def load_savant(season, plane="mid"):
+    """Development season from Statcast: takes, plate appearances and pitch speeds, umpire joined from Retrosheet."""
+    cols = ["game_pk", "game_date", "home_team", "game_type", "inning", "inning_topbot", "stand", "balls", "strikes", "plate_x",
+            "plate_z", "sz_top", "sz_bot", "description", "fielder_2", "events", "at_bat_number", "pitch_number", "pitcher",
+            "home_score", "away_score", "release_speed", "vx0", "vy0", "vz0", "ax", "ay", "az"]
+    t = pq.read_table(f"{PITCH}/{season}.parquet", columns=cols).to_pandas()
+    t = t[t.game_type == "R"]
+    t["date"] = pd.to_datetime(t.game_date)
+    code = dict(TEAM, ATH="OAK" if season <= 2024 else "ATH")
+    t["rhome"] = t.home_team.map(lambda s: code.get(s, s))
+    first = t[(t.inning == 1) & (t.inning_topbot == "Top")].sort_values(["game_pk", "at_bat_number", "pitch_number"]).drop_duplicates("game_pk")
+    g = first[["game_pk", "date", "rhome", "pitcher"]].rename(columns={"pitcher": "sp"})
+    rg = retro_games(season, register_umps())
+    g = g.merge(rg, on=["date", "rhome", "sp"], how="left")
+    match = float(g.ump.notna().mean())
+    t = t.merge(g[["game_pk", "ump"]], on="game_pk", how="left")
+    t = t[t.ump.notna()]
+    t["half"] = np.where(t.inning_topbot == "Top", "T", "B")
+    t["park"] = t.home_team + str(season)
+    tk = t[t.description.isin(TAKE_SAV.keys())].copy()
+    if plane == "mid":
+        tk["x"], tk["z"] = mid_plate(tk)
+    else:
+        tk["x"], tk["z"] = tk.plate_x, tk.plate_z
+    tk = tk.rename(columns={"sz_top": "top", "sz_bot": "bot", "fielder_2": "catcher"})
+    tk["y"] = tk.description.map(TAKE_SAV).astype(np.int8)
+    tk["y_final"] = tk.y
+    tk["margin"] = (tk.home_score - tk.away_score).abs()
+    tk["season"] = season
+    tk = tk.dropna(subset=["x", "z", "top", "bot"])[TK_COLS]
+    pas = t[t.events.isin(PA_EVENTS)][["game_pk", "inning", "half", "events"]].rename(columns={"events": "event"})
+    vel = t[["game_pk", "inning", "half", "pitcher", "release_speed"]].rename(columns={"release_speed": "speed"}).dropna()
+    diag = {"games": int(len(g)), "ump_match": round(match, 4), "takes": int(len(tk)), "plane": plane}
+    return tk.reset_index(drop=True), pas.reset_index(drop=True), vel.reset_index(drop=True), diag
+
+
+def statsapi_raw(season):
+    """Read the Stats API per-game extract (only the columns this test needs). Used only at the judging step for 2026."""
+    cols = ["game_pk", "game_date", "venue", "at_bat", "inning", "top", "batter", "pitcher", "stand", "event", "outs_end", "on1",
+            "on2", "on3", "ump", "pitch_n", "last", "balls", "strikes", "call", "px", "pz", "sz_top", "sz_bot", "review", "speed"]
+    fs = sorted(glob.glob(f"{LAB}/statsapi_1_{season}/*.parquet"))
+    parts = []
+    for f in fs:
+        have = pq.read_schema(f).names
+        parts.append(pq.read_table(f, columns=[c for c in cols if c in have]).to_pandas())
+    return pd.concat(parts, ignore_index=True)
+
+
+def rebuild_margin(s):
+    """Score margin |home - away| before each pitch, rebuilt from base-out states (the extract has no score).
+
+    Runs on a play = runners before + batter (if his PA ended) - runners after - outs added. Exact when all runner
+    movement is inside plays, which is how the Stats API files steals and pickoffs (as events inside the at-bat)."""
+    p = s[s["last"].astype(bool)].sort_values(["game_pk", "at_bat"]).copy()
+    p["n_post"] = p[["on1", "on2", "on3"]].notna().sum(axis=1)
+    p["hk"] = p.game_pk.astype(str) + p.inning.astype(str) + p.top.astype(str)
+    p["n_pre"] = p.groupby("hk").n_post.shift(1).fillna(0)
+    p["o_pre"] = p.groupby("hk").outs_end.shift(1).fillna(0)
+    bat = p.event.isin(PA_EVENTS).astype(int)
+    p["runs"] = (p.n_pre + bat - p.n_post - (p.outs_end.fillna(0) - p.o_pre)).clip(lower=0)
+    p["home_r"] = np.where(p.top.astype(bool), 0, p.runs)
+    p["away_r"] = np.where(p.top.astype(bool), p.runs, 0)
+    cs = p.groupby("game_pk")[["home_r", "away_r"]].cumsum()
+    p["m_after"] = (cs.home_r - cs.away_r)
+    p["m_before"] = p.groupby("game_pk").m_after.shift(1).fillna(0)
+    m = s[["game_pk", "at_bat"]].merge(p[["game_pk", "at_bat", "m_before"]], on=["game_pk", "at_bat"], how="left")
+    return m.m_before.fillna(0).abs().to_numpy()
+
+
+def original_calls(tk, chal):
+    """Rebuild the umpire's ORIGINAL call for reviewed takes: flip `y_final` back where an ABS challenge was overturned.
+
+    `review` in the extract is bool(reviewDetails), true for challenges and other replay reviews alike, and `call` is the
+    final call. The overturn flag comes from the Savant challenge table (one row per challenge), joined on game, inning,
+    batter, pitcher and pre-pitch count, nearest location first. Reviewed takes that find no challenge row keep their call
+    when the challenge table says the game had none; otherwise their original call is unknown and they are dropped."""
+    rv = tk[tk.review].reset_index()
+    ch = chal[chal.chal == 1][["game_pk", "event_inning", "player_at_bat", "pitcher", "pre_ball_count", "pre_strike_count", "plate_X",
+                                 "plate_Z", "ot", "orig_strike", "play_id"]]
+    m = rv.merge(ch, left_on=["game_pk", "inning", "batter", "pitcher", "balls", "strikes"],
+                 right_on=["game_pk", "event_inning", "player_at_bat", "pitcher", "pre_ball_count", "pre_strike_count"])
+    m["dd"] = (m.px - m.plate_X).abs() + (m.pz - m.plate_Z).abs()
+    m = m.sort_values("dd").drop_duplicates("play_id").drop_duplicates("index")
+    tk = tk.copy()
+    tk["ot"] = 0
+    tk.loc[m["index"].to_numpy(), "ot"] = m.ot.to_numpy()
+    tk["y"] = np.where(tk.ot == 1, 1 - tk.y_final, tk.y_final).astype(np.int8)
+    matched = tk.index.isin(m["index"])
+    unknown = tk.review & ~matched
+    diag = {"reviewed_takes": int(tk.review.sum()), "matched_challenges": int(matched.sum()), "overturned_flipped": int(tk.ot.sum()),
+            "unmatched_reviewed_dropped": int(unknown.sum()), "challenges_in_table": int(len(ch)),
+            "plane_check_median_abs_dz_ft": round(float(m.dd.median()), 4) if len(m) else None,
+            "plane_check_median_signed_dz_ft": round(float((m.pz - m.plate_Z).median()), 4) if len(m) else None,
+            "orig_matches_table": round(float((tk.loc[m["index"], "y"].to_numpy() == m.orig_strike.to_numpy()).mean()), 4) if len(m) else None}
+    return tk[~unknown], diag
+
+
+def load_statsapi(season, raw=None, chal=None, umps=None):
+    """Judge season from the Stats API extract, reduced to the same take table as load_savant.
+
+    `raw` lets the dry run pass a Statcast season rebuilt into the extract's format. `umps` (game_pk -> plate umpire MLBAM id)
+    is used only when the extract's `ump` column is empty, as the 2025 fetch code leaves it."""
+    s = statsapi_raw(season) if raw is None else raw
+    s = s[s.pitch_n > 0].copy()
+    ump_fill = float(s.ump.notna().mean()) if "ump" in s else 0.0
+    if ump_fill < 0.9:
+        if umps is None:
+            raise SystemExit(f"STOP: `ump` is {ump_fill:.1%} filled in the {season} extract. Run "
+                             f"`python3 poc/analytics-team/pocs/C11/fetch_plate_umps.py {season}` (needs the lead's go-ahead to download), "
+                             "then pass --umps scratch/plate_umps_<season>.csv.")
+        s["ump"] = s.game_pk.map(umps)
+    s["margin"] = rebuild_margin(s)
+    s["half"] = np.where(s.top.astype(bool), "T", "B")
+    s["date"] = pd.to_datetime(s.game_date)
+    s["park"] = s.venue.astype(str)
+    s = s[s.ump.notna()]
+    tk = s[s.call.isin(TAKE_API.keys())].copy()
+    tk["y_final"] = tk.call.map(TAKE_API).astype(np.int8)
+    tk["review"] = tk.review.fillna(False).astype(bool)
+    tk = tk.dropna(subset=["px", "pz", "sz_top", "sz_bot"])
+    if chal is None:
+        chal = pd.read_parquet(CHAL) if os.path.exists(CHAL) else None
+    if chal is not None:
+        tk, rdiag = original_calls(tk, chal)
+    else:
+        rdiag = {"challenge_table": "MISSING: reviewed takes dropped from the original-call read"}
+        tk["y"] = tk.y_final
+        tk = tk[~tk.review]
+    tk = tk.rename(columns={"px": "x", "pz": "z", "sz_top": "top", "sz_bot": "bot"})
+    tk["catcher"] = np.nan
+    tk["season"] = season
+    tk = tk[TK_COLS].reset_index(drop=True)
+    last = s[s["last"].astype(bool)]
+    pas = last[last.event.isin(PA_EVENTS)][["game_pk", "inning", "half", "event"]]
+    vel = s[["game_pk", "inning", "half", "pitcher", "speed"]].dropna()
+    diag = {"games": int(s.game_pk.nunique()), "ump_fill": round(ump_fill, 4), "takes": int(len(tk)), **rdiag}
+    return tk, pas.reset_index(drop=True), vel.reset_index(drop=True), diag
+
+
+def load_season(season, **kw):
+    return load_savant(season, kw.get("plane", "mid")) if season <= 2025 else load_statsapi(season, umps=kw.get("umps"))
+
+
+# ---------------------------------------------------------------- league call model
+def _newton_offsets(lo, y, grp, mask=None, iters=8):
+    """One additive logit offset per group, by Newton steps (groups are independent)."""
+    m = np.ones(len(y), bool) if mask is None else mask
+    g = pd.factorize(grp)[0]
+    d = np.zeros(g.max() + 1)
+    for _ in range(iters):
+        q = 1 / (1 + np.exp(-(lo + d[g])))
+        num = np.bincount(g[m], (y - q)[m], minlength=len(d))
+        den = np.bincount(g[m], (q * (1 - q))[m], minlength=len(d))
+        d += np.where(den > 0, num / np.maximum(den, 1e-9), 0)
+    return pd.Series(d, index=pd.factorize(grp)[1])
+
+
+def league_p(tk):
+    """Expected called-strike probability for each take from this season's OWN takes, fitted 2-fold out of game.
+
+    Location bins by batter side (x 1.2 in, height 5% of the batter's zone), smoothed to a coarser cell; one logit shift per
+    count group; then one offset per (ISO week, height band). Fitting inside the evaluated season, with week offsets, means a
+    league-wide change (the 2026 shorter top, a plane change, a mid-season drift) is part of the baseline, never a game effect."""
+    tk = tk.copy()
+    tk["zn"] = (tk.z - tk.bot) / (tk.top - tk.bot)
+    tk["bx"] = np.floor(tk.x / 0.1).clip(-25, 25).astype(int)
+    tk["bz"] = np.floor(tk.zn / 0.05).clip(-15, 35).astype(int)
+    tk["cx"], tk["cz"] = tk.bx // 2, tk.bz // 2
+    tk["cg"] = np.select([(tk.strikes == 2) & (tk.balls < 3), (tk.balls == 3) & (tk.strikes < 2), (tk.balls == 3) & (tk.strikes == 2)], [1, 2, 3], 0)
+    tk["wb"] = tk.date.dt.isocalendar().week.astype(int).astype(str) + "_" + np.select([tk.zn < LOW, tk.zn > 0.7], ["L", "H"], "M")
+    fold = (tk.game_pk % 2).to_numpy()
+    p = np.empty(len(tk))
+    y = tk.y.to_numpy().astype(float)
+    for f in (0, 1):
+        tr, te = tk[fold != f], tk[fold == f]
+        c = tr.groupby(["stand", "cx", "cz"]).y.agg(["sum", "count"])
+        c["pc"] = (c["sum"] + 0.5) / (c["count"] + 1)
+        fc = tr.groupby(["stand", "bx", "bz", "cx", "cz"]).y.agg(["sum", "count"]).reset_index().merge(c.pc.reset_index(), on=["stand", "cx", "cz"])
+        fc["pf"] = (fc["sum"] + 10 * fc.pc) / (fc["count"] + 10)
+
+        def base(df):
+            m = df[["stand", "bx", "bz", "cx", "cz"]].merge(fc[["stand", "bx", "bz", "pf"]], on=["stand", "bx", "bz"], how="left")
+            m = m.merge(c.pc.reset_index(), on=["stand", "cx", "cz"], how="left")
+            b = m.pf.fillna(m.pc).fillna(0.0).clip(0.002, 0.998).to_numpy()
+            return np.log(b / (1 - b))
+
+        lo_tr, lo_te = base(tr), base(te)
+        ytr = y[fold != f]
+        ptr = 1 / (1 + np.exp(-lo_tr))
+        cs = _newton_offsets(lo_tr, ytr, tr.cg.to_numpy(), (ptr > 0.05) & (ptr < 0.95))
+        lo_tr = lo_tr + cs.reindex(tr.cg.to_numpy()).fillna(0).to_numpy()
+        lo_te = lo_te + cs.reindex(te.cg.to_numpy()).fillna(0).to_numpy()
+        wk = _newton_offsets(lo_tr, ytr, tr.wb.to_numpy())
+        lo_te = lo_te + wk.reindex(te.wb.to_numpy()).fillna(0).to_numpy()
+        p[fold == f] = 1 / (1 + np.exp(-lo_te))
+    tk["p"] = np.clip(p, 1e-4, 1 - 1e-4)
+    tk["r"] = tk.y - tk.p
+    tk["w"] = tk.p * (1 - tk.p)
+    tk["low"] = tk.zn < LOW
+    return tk
+
+
+def log_loss(y, p):
+    return -(y * np.log(p) + (1 - y) * np.log(1 - p))
+
+
+# ---------------------------------------------------------------- game cells and priors
+def game_cells(tk, late=(4, 9)):
+    """Per game: surplus and info for each half (T/B) x period (E = innings 1-3, L = innings late[0]-late[1]), overall and low-tilt.
+
+    Low tilt = surplus on low-region takes minus the overall surplus of the same cell (noise var ~ 1/I_low - 1/I_all)."""
+    t = tk[(tk.inning <= 3) | ((tk.inning >= late[0]) & (tk.inning <= late[1]))].copy()
+    t["per"] = np.where(t.inning <= 3, "E", "L")
+    t["rl"], t["wl"] = t.r * t.low, t.w * t.low
+    a = t.groupby(["game_pk", "half", "per"])[["r", "w", "rl", "wl"]].sum().unstack(["half", "per"])
+    a.columns = [f"{v}_{h}{p}" for v, h, p in a.columns]
+    G = t.groupby("game_pk").agg(date=("date", "first"), ump=("ump", "first"), park=("park", "first"), season=("season", "first")).join(a)
+    for h in "TB":
+        for p in "EL":
+            G[f"th_{h}{p}"] = G[f"r_{h}{p}"] / G[f"w_{h}{p}"]
+            G[f"I_{h}{p}"] = G[f"w_{h}{p}"]
+            G[f"tl_{h}{p}"] = G[f"rl_{h}{p}"] / G[f"wl_{h}{p}"] - G[f"th_{h}{p}"]
+            G[f"Il_{h}{p}"] = 1 / (1 / G[f"wl_{h}{p}"] - 1 / G[f"w_{h}{p}"]).clip(lower=1e-6)
+    whole = t.groupby("game_pk")[["r", "w", "rl", "wl"]].sum()
+    G["thG"], G["IG"] = whole.r / whole.w, whole.w
+    G["tlG"] = whole.rl / whole.wl - G.thG
+    G["IlG"] = 1 / (1 / whole.wl - 1 / whole.w).clip(lower=1e-6)
+    return G.reset_index().sort_values(["date", "game_pk"]).reset_index(drop=True)
+
+
+def ump_prior(G, val, info, tau2, half_life):
+    """Each game's umpire prior from STRICTLY EARLIER dates: exponentially weighted (half-life in his games) mean, shrunk to 0.
+
+    Follows the NOTES "own norm" rule (this season plus last, faded over ~30 games, shrunk to the league). Returns the prior and
+    its effective info. Same-date games (doubleheaders) never see each other."""
+    out = np.zeros(len(G))
+    ieff = np.zeros(len(G))
+    lam = 0.5 ** (1 / half_life)
+    for _, idx in G.groupby("ump").groups.items():
+        idx = np.asarray(sorted(idx, key=lambda i: (G.at[i, "date"], G.at[i, "game_pk"])))
+        dates = G.loc[idx, "date"].to_numpy()
+        v = G.loc[idx, val].to_numpy()
+        w = G.loc[idx, info].to_numpy()
+        ok = np.isfinite(v) & np.isfinite(w)
+        for j in range(len(idx)):
+            prev = np.where((dates < dates[j]) & ok)[0]
+            prev = prev[prev < j] if len(prev) else prev
+            if len(prev) == 0:
+                continue
+            k = j - prev                                   # games ago
+            a = lam ** k
+            sw = (a * w[prev]).sum()
+            mean = (a * w[prev] * v[prev]).sum() / sw
+            ie = sw ** 2 / (a ** 2 * w[prev]).sum()
+            out[idx[j]] = mean * tau2 / (tau2 + 1 / ie)
+            ieff[idx[j]] = ie
+    return out, ieff
+
+
+def last_k(G, key, val, info, k=3, exclude_same_ump=False):
+    """Info-weighted mean of `val` over the last k games of the same `key` (umpire or park) on earlier dates; 0 when none."""
+    out = np.zeros(len(G))
+    for _, idx in G.groupby(key).groups.items():
+        idx = np.asarray(sorted(idx, key=lambda i: (G.at[i, "date"], G.at[i, "game_pk"])))
+        dates = G.loc[idx, "date"].to_numpy()
+        ump = G.loc[idx, "ump"].to_numpy()
+        v = G.loc[idx, val].to_numpy()
+        w = G.loc[idx, info].to_numpy()
+        for j in range(len(idx)):
+            prev = np.where((dates < dates[j]) & np.isfinite(v))[0]
+            if exclude_same_ump:
+                prev = prev[ump[prev] != ump[j]]
+            prev = prev[-k:]
+            if len(prev):
+                out[idx[j]] = (w[prev] * v[prev]).sum() / w[prev].sum()
+    return out
+
+
+def add_priors(G, frozen=FROZEN):
+    """Live-available alternatives for each game: umpire prior (overall, tilt), umpire last 3, venue previous 3 under other umpires."""
+    G = G.copy()
+    G["prior"], G["prior_I"] = ump_prior(G, "thG", "IG", frozen["tau_ump2"], frozen["half_life_games"])
+    G["prior_l"], _ = ump_prior(G, "tlG", "IlG", frozen["tau_ump2"], frozen["half_life_games"])
+    G["ump3"] = last_k(G, "ump", "thG", "IG")
+    G["park3"] = last_k(G, "park", "thG", "IG", exclude_same_ump=True)
+    G["ump3_l"] = last_k(G, "ump", "tlG", "IlG")
+    G["park3_l"] = last_k(G, "park", "tlG", "IlG", exclude_same_ump=True)
+    return G
+
+
+def loo_season_means(G, val, info):
+    """For each game: the umpire's info-weighted mean of `val` over his OTHER games this season, split by game parity.
+
+    Returns (mA, mB): means over his other games with even / odd within-season index. Subtracting mA from one deviation and
+    mB from the other removes his season level without sharing estimation noise between the two (so it cannot fake covariance)."""
+    mA = np.full(len(G), np.nan)
+    mB = np.full(len(G), np.nan)
+    for _, idx in G.groupby(["ump", "season"]).groups.items():
+        idx = np.asarray(sorted(idx, key=lambda i: (G.at[i, "date"], G.at[i, "game_pk"])))
+        v = G.loc[idx, val].to_numpy()
+        w = G.loc[idx, info].to_numpy()
+        ok = np.isfinite(v) & np.isfinite(w)
+        par = np.arange(len(idx)) % 2
+        for j in range(len(idx)):
+            for p, dst in ((0, mA), (1, mB)):
+                s = ok & (par == p) & (np.arange(len(idx)) != j)
+                if s.sum() >= 3:
+                    dst[idx[j]] = (w[s] * v[s]).sum() / w[s].sum()
+    return mA, mB
+
+
+# ---------------------------------------------------------------- test (a): cross-half persistence
+def cov_pairs(G, kind="th", ref="loo", windows=("E", "L")):
+    """Per-game deviation pairs for the cross-half and same-half covariances.
+
+    kind 'th' = overall surplus, 'tl' = low tilt. ref 'loo' = minus the umpire's season level from his other games (parity split);
+    ref 'prior' = minus the live prior from earlier dates. Returns a frame with columns for both pairings of each design."""
+    E, L = windows
+    val = "thG" if kind == "th" else "tlG"
+    info = "IG" if kind == "th" else "IlG"
+    if ref == "loo":
+        mA, mB = loo_season_means(G, val, info)
+    else:
+        mA = mB = (G.prior if kind == "th" else G.prior_l).to_numpy()
+    d = pd.DataFrame({"game_pk": G.game_pk, "season": G.season})
+    for h in "TB":
+        d[f"e{h}"] = G[f"{kind}_{h}{E}"].to_numpy() - mA
+        d[f"l{h}"] = G[f"{kind}_{h}{L}"].to_numpy() - mB
+    return d.replace([np.inf, -np.inf], np.nan).dropna()
+
+
+def _cov(a, b):
+    a = a - a.mean()
+    b = b - b.mean()
+    return float((a * b).sum() / (len(a) - 1))
+
+
+def cross_cov(d):
+    """Cross-half: early of one battery's half against late of the OTHER half (no shared catcher, pitcher or hitter)."""
+    return (_cov(d.eT.to_numpy(), d.lB.to_numpy()) + _cov(d.eB.to_numpy(), d.lT.to_numpy())) / 2
+
+
+def same_cov(d):
+    return (_cov(d.eT.to_numpy(), d.lT.to_numpy()) + _cov(d.eB.to_numpy(), d.lB.to_numpy())) / 2
+
+
+def boot_games(d, fn, n=1000, seed=11):
+    """Game bootstrap (harness.cluster_boot), 95% percentile interval of fn over resampled games."""
+    arr = d.reset_index(drop=True)
+    pos = {g: i for i, g in enumerate(arr.game_pk.to_numpy())}
+    vals = cluster_boot(arr.game_pk.to_numpy(), lambda gs: fn(arr.iloc[[pos[g] for g in gs]]), n=n, seed=seed)
+    return np.percentile(vals, [2.5, 97.5]), vals
+
+
+def test_a(G, kind="th", n_boot=1000):
+    d = cov_pairs(G, kind)
+    c, s = cross_cov(d), same_cov(d)
+    ci, bs = boot_games(d, cross_cov, n_boot)
+    return {"games": len(d), "cross": c, "cross_ci": ci, "same": s, "ratio": c / s if s > 0 else np.nan,
+            "pass": bool(ci[0] > 0 and c >= 0.5 * s), "boot_sd": float(np.std(bs))}
+
+
+# ---------------------------------------------------------------- test (b): log loss on late edge calls
+def late_calls(tk, G, kind="th", frozen=FROZEN):
+    """Late (innings 4-9) edge takes with the live alternatives and the shrunk CROSS-half early read attached."""
+    t = tk[(tk.inning >= 4) & (tk.inning <= 9) & (tk.p > EDGE[0]) & (tk.p < EDGE[1])][["game_pk", "half", "y", "p", "margin", "low"]].copy()
+    if kind == "tl":
+        t = t[t.low]
+    Gi = G.set_index("game_pk")
+    tau = frozen["tau_game2_cross"] if kind == "th" else frozen["tau_tilt2_cross"]
+    rows = []
+    for h, o in (("T", "B"), ("B", "T")):              # late calls in half h are forecast from the early calls of half o
+        if kind == "th":
+            th, I, pr = Gi[f"th_{o}E"], Gi[f"I_{o}E"], Gi.prior
+        else:
+            th, I, pr = Gi[f"tl_{o}E"], Gi[f"Il_{o}E"], Gi.prior_l
+        e = ((th - pr) * tau / (tau + 1 / I)).fillna(0.0)
+        rows.append(pd.DataFrame({"game_pk": Gi.index, "half": h, "early": e.to_numpy()}))
+    ex = pd.concat(rows)
+    cols = ["prior", "ump3", "park3"] if kind == "th" else ["prior", "ump3", "park3", "prior_l", "ump3_l", "park3_l"]
+    t = t.merge(ex, on=["game_pk", "half"]).merge(G[["game_pk"] + cols], on="game_pk")
+    t["mg"] = np.minimum(t.margin, 8) / 8
+    t["lo"] = np.log(t.p / (1 - t.p))
+    return t.reset_index(drop=True)
+
+
+def _fit_logit(t, cols, iters=12):
+    X = np.column_stack([np.ones(len(t))] + [t[c].to_numpy(float) for c in cols])
+    b = np.zeros(X.shape[1])
+    lo, y = t.lo.to_numpy(), t.y.to_numpy(float)
+    for _ in range(iters):
+        q = 1 / (1 + np.exp(-(lo + X @ b)))
+        b += np.linalg.solve(X.T @ (X * (q * (1 - q))[:, None]) + 1e-6 * np.eye(len(b)), X.T @ (y - q))
+    return b
+
+
+def _pred(t, cols, b):
+    X = np.column_stack([np.ones(len(t))] + [t[c].to_numpy(float) for c in cols])
+    return 1 / (1 + np.exp(-(t.lo.to_numpy() + X @ b)))
+
+
+def crossfit_ll(t, cols):
+    """Per-call log loss with coefficients fitted on the other half of the games (2-fold by game, inside the evaluated season)."""
+    f = ((t.game_pk // 2) % 2).to_numpy()            # a different split from the league model's game_pk % 2
+    out = np.empty(len(t))
+    for k in (0, 1):
+        b = _fit_logit(t[f != k], cols)
+        out[f == k] = log_loss(t.y.to_numpy()[f == k], _pred(t[f == k], cols, b))
+    return out
+
+
+def test_b(tk, G, kind="th", n_boot=1000):
+    t = late_calls(tk, G, kind)
+    alt = ["prior", "ump3", "park3", "mg"] if kind == "th" else ["prior", "ump3", "park3", "mg", "prior_l", "ump3_l", "park3_l"]
+    ref = "prior" if kind == "th" else "prior_l"
+    t["l_lg"] = crossfit_ll(t, [])
+    t["l_car"] = crossfit_ll(t, [ref])
+    t["l_alt"] = crossfit_ll(t, alt)
+    t["l_full"] = crossfit_ll(t, alt + ["early"])
+    g = t.groupby("game_pk")[["l_lg", "l_car", "l_alt", "l_full"]].sum().reset_index()
+    n = len(t)
+    gain = float((g.l_alt - g.l_full).sum() / n)
+    car = float((g.l_lg - g.l_car).sum() / n)
+    ci, bs = boot_games(g, lambda z: float((z.l_alt - z.l_full).sum() / z.l_alt.size) * z.l_alt.size / n * len(g) / len(z), n_boot)
+    return {"calls": n, "games": len(g), "ll_league": float(g.l_lg.sum() / n), "ll_career": float(g.l_car.sum() / n),
+            "ll_alt": float(g.l_alt.sum() / n), "ll_full": float(g.l_full.sum() / n), "gain": gain, "gain_ci": ci,
+            "career_gain": car, "pass": bool(ci[0] > 0 and gain >= 0.5 * car), "boot_sd": float(np.std(bs))}
+
+
+# ---------------------------------------------------------------- test (c): strikeouts minus walks
+def kbb_rows(pas, G, frozen=FROZEN):
+    """One row per (game, half): K-BB per PA in innings 4-9 and the shrunk cross-half early read (from the other half)."""
+    p = pas[(pas.inning >= 4) & (pas.inning <= 9)].copy()
+    p["K"] = p.event.isin(K_EV).astype(int)
+    p["BB"] = p.event.isin(BB_EV).astype(int)
+    a = p.groupby(["game_pk", "half"]).agg(K=("K", "sum"), BB=("BB", "sum"), PA=("K", "size")).reset_index()
+    Gi = G.set_index("game_pk")
+    tau = frozen["tau_game2_cross"]
+    rows = []
+    for h, o in (("T", "B"), ("B", "T")):
+        e = ((Gi[f"th_{o}E"] - Gi.prior) * tau / (tau + 1 / Gi[f"I_{o}E"])).fillna(0.0)
+        rows.append(pd.DataFrame({"game_pk": Gi.index, "half": h, "early": e.to_numpy(), "prior": Gi.prior.to_numpy(),
+                                  "ps": (Gi.park.astype(str) + Gi.season.astype(str)).to_numpy()}))
+    a = a.merge(pd.concat(rows), on=["game_pk", "half"])
+    a["kbb"] = (a.K - a.BB) / a.PA
+    return a[a.PA > 0].reset_index(drop=True)
+
+
+def kbb_coef(a):
+    """PA-weighted slope of late K-BB rate on the early read, with the prior, all demeaned within park-season."""
+    w = a.PA.to_numpy(float)
+    X = {}
+    for c in ("kbb", "early", "prior"):
+        v = a[c].to_numpy(float)
+        m = pd.Series(v * w).groupby(a.ps.to_numpy()).transform("sum") / pd.Series(w).groupby(a.ps.to_numpy()).transform("sum")
+        X[c] = v - m.to_numpy()
+    Z = np.column_stack([X["early"], X["prior"]])
+    b = np.linalg.solve(Z.T @ (Z * w[:, None]), Z.T @ (w * X["kbb"]))
+    return float(b[0])
+
+
+def test_c(pas, G, n_boot=1000):
+    a = kbb_rows(pas, G)
+    b = kbb_coef(a)
+    ci, _ = boot_games(a, kbb_coef, n_boot)
+    sd = float(a.early.std())
+    return {"rows": len(a), "PA": int(a.PA.sum()), "coef": b, "coef_ci": ci, "sd_early": sd, "pts_per_sd": 100 * b * sd,
+            "pts_ci": 100 * ci * sd, "pass": bool(ci[0] > 0)}
+
+
+# ---------------------------------------------------------------- placebos and negative controls
+def placebo_neighbor(G, key, n_boot=1000):
+    """Cross-half covariance between this game's early deviation (top) and the late deviation (bottom) of the NEXT game of the
+    same `key`: 'park' (next day, different umpire: park, tracking, series conditions) or 'ump' (his next game: umpire form)."""
+    d = cov_pairs(G, "th", ref="loo").merge(G[["game_pk", "date", "park", "ump"]], on="game_pk").sort_values([key, "date", "game_pk"])
+    nx = d.groupby(key).shift(-1)
+    ok = nx.date.notna()
+    if key == "park":
+        ok &= ((nx.date - d.date).dt.days == 1) & (nx.ump != d.ump)
+    else:
+        ok &= nx.date > d.date
+    pp = pd.DataFrame({"game_pk": d.game_pk[ok], "eT": d.eT[ok], "lB": nx.lB[ok], "eB": d.eB[ok], "lT": nx.lT[ok]})
+    c = cross_cov(pp)
+    ci, _ = boot_games(pp, cross_cov, n_boot)
+    return {"pairs": len(pp), "cross": c, "ci": ci}
+
+
+def negative_velocity(vel, G, n_boot=1000):
+    """Negative control: the cross-half early zone read against late pitch speed relative to each pitcher's own season mean
+    (leave-this-game-out). The umpire cannot move pitch speed; park radar calibration and the night can."""
+    v = vel[(vel.inning >= 4) & (vel.inning <= 9)].merge(G[["game_pk", "season"]], on="game_pk")
+    ps = vel.merge(G[["game_pk", "season"]], on="game_pk").groupby(["pitcher", "season"]).speed.agg(["sum", "count"])
+    gs = vel.groupby(["pitcher", "game_pk"]).speed.agg(["sum", "count"]).reset_index().merge(G[["game_pk", "season"]], on="game_pk")
+    gs = gs.merge(ps.rename(columns={"sum": "S", "count": "N"}).reset_index(), on=["pitcher", "season"])
+    gs["norm"] = (gs.S - gs["sum"]) / (gs.N - gs["count"]).replace(0, np.nan)
+    v = v.merge(gs[["pitcher", "game_pk", "norm"]], on=["pitcher", "game_pk"])
+    v["dv"] = v.speed - v.norm
+    lv = v.dropna(subset=["dv"]).groupby(["game_pk", "half"]).dv.mean().unstack()
+    d = cov_pairs(G, "th", ref="loo").set_index("game_pk").join(lv, how="inner").dropna()
+    d = d.reset_index()
+    fn = lambda z: (_cov(z.eT.to_numpy(), z.B.to_numpy()) + _cov(z.eB.to_numpy(), z["T"].to_numpy())) / 2
+    c = fn(d)
+    ci, _ = boot_games(d, fn, n_boot)
+    sd = float(np.sqrt((d.eT.var() + d.eB.var()) / 2 * (d.B.var() + d["T"].var()) / 2))
+    return {"games": len(d), "cov": c, "ci": ci, "corr": c / sd}
+
+
+# ---------------------------------------------------------------- one season, everything
+def build(season, history=(), plane="mid", umps=None, late=(4, 9)):
+    """Take table with league p for `season`, and the game table with priors computed over history seasons + this season."""
+    hist = []
+    for s in history:
+        tk_h, _, _, _ = load_season(s, plane=plane)
+        hist.append(game_cells(league_p(tk_h), late))
+        del tk_h
+    tk, pas, vel, diag = load_season(season, plane=plane, umps=umps)
+    tk = league_p(tk)
+    G = game_cells(tk, late)
+    allG = add_priors(pd.concat(hist + [G], ignore_index=True).sort_values(["date", "game_pk"]).reset_index(drop=True))
+    G = allG[allG.season == season].reset_index(drop=True)
+    return tk, pas, vel, G, allG, diag

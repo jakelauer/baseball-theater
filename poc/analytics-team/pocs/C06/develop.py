@@ -47,13 +47,16 @@ def show(season, variant, R):
     ok, v = c06.verdict(R); print(f"  frozen rule on this season: {'PASS' if ok else 'FAIL'} (P1 ok: {v['p1_ok']})")
     if "screen" not in R: return
     print("  screen-exact covariates ", c06.fmt(R["screen"], "treat"))
+    print("  P3 neighbour placebo ", c06.fmt(R["p3_nb"], "nb_first"), "| own", c06.fmt(R["p3_nb"], "treat"))
+    print(f"  S3 box swing (n {R['box_n'][0]} vs {R['box_n'][1]})", c06.fmt(R["s3_box_swing"], "treat"))
+    print("  P3b box neighbour ", c06.fmt(R["p3b_box_nb"], "nb_first"), "| own", c06.fmt(R["p3b_box_nb"], "treat"))
     f = R["iv_first"]["z_plan"]; print(f"  IV first stage: z_plan {f[0]:+.3f} [{f[1]:+.3f},{f[2]:+.3f}] t={f[0] / f[3]:.1f}  n={R['iv']['_n']}")
     print("  IV 2SLS  ", c06.fmt(R["iv"], "first"), "| same-sample OLS", c06.fmt(R["iv_ols"], "first"))
     print("  IV reduced form", c06.fmt(R["iv_reduced"], "z_plan"))
     print("  continuous", c06.fmt(R["cont"], "l_dose"), "|", c06.fmt(R["cont"], "l_other"))
     print(f"  P2 other-type binary (n {R['p2_n'][0]} vs {R['p2_n'][1]})", c06.fmt(R["p2"], "oth_treat"))
     print("  NC speed  ", c06.fmt(R["nc_speed"], "treat", 1.0, "mph"))
-    if "nc_zone" in R: print("  NC in-zone", c06.fmt(R["nc_zone"], "treat"))
+    print("  NC in-box share", c06.fmt(R["nc_box"], "treat"))
     if "dre" in R: print("  run value ", c06.fmt(R["dre"], "treat", 1000.0, "milliruns/pitch"))
 
 

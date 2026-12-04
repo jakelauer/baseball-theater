@@ -41,5 +41,21 @@ def test_plan_instrument():
     assert abs(z[5] - 0.5 ** 5) < 1e-6 and abs(z[0] - 1.0) < 1e-6
 
 
+def test_cls_from_call_desc():
+    call = ["S", "X", "F", None, "??", None, None, None, "T"]
+    desc = ["", "", "", "Swinging Strike (Blocked)", "Foul Tip", "In play, run(s)", "Foul Bunt", "Ball In Dirt", ""]
+    assert c06.cls_from_call_desc(call, desc).tolist() == ["whiff", "inplay", "foul", "whiff", "whiff", "inplay", "foul", "ball", "whiff"]
+    assert c06.cls_from_desc("Bunt Foul Tip") == "foul" and c06.cls_from_desc("Called Strike") == "called"
+
+
+def test_neighbour_dose():
+    # pitcher faces A (ab1: types 0,0; ab3: type 1) then B (ab2: type 1; ab4: types 0, 1)
+    rows = [(1, 0, 1, 0), (1, 0, 1, 0), (2, 1, 1, 1), (3, 0, 2, 1), (4, 1, 2, 0), (4, 1, 2, 1)]
+    d = pd.DataFrame(rows, columns=["at_bat", "bpg", "trip", "ti"]); d["pg"] = 0
+    nb = c06.neighbour_dose(d, 2)
+    assert np.isnan(nb[:2]).all() and np.isnan(nb[3])          # A is the first hitter faced: no neighbour
+    assert nb[2] == 0 and nb[4] == 2 and nb[5] == 0, nb         # B trip 2: A saw type0 x2, type1 x0 in trip 1
+
+
 if __name__ == "__main__":
-    test_exposure(); test_ew_prior(); test_plan_instrument(); print("test_c06: all passed")
+    test_exposure(); test_ew_prior(); test_plan_instrument(); test_cls_from_call_desc(); test_neighbour_dose(); print("test_c06: all passed")

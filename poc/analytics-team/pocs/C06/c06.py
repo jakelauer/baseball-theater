@@ -60,6 +60,51 @@ def load_season(season):
     return d
 
 
+def cls_from_desc(desc):
+    """Swing class from a Stats API pitch description string (fallback when `call` is unmapped)."""
+    t = str(desc).strip().lower()
+    if not t or t == "nan" or t == "none": return np.nan
+    if t.startswith("in play"): return "inplay"
+    if "bunt foul tip" in t: return "foul"
+    if "swinging" in t or "foul tip" in t or "missed bunt" in t: return "whiff"
+    if "foul" in t: return "foul"
+    if "hit by pitch" in t: return "hbp"
+    if "called strike" in t or "automatic strike" in t: return "called"
+    if "ball" in t or "pitchout" in t: return "ball"
+    return np.nan
+
+
+def cls_from_call_desc(call, desc):
+    """Stats API swing class: `call` through pitches.API_CLS, else the description string."""
+    c = pd.Series(call, dtype=object).map(pitches.API_CLS)
+    miss = c.isna().to_numpy()
+    if miss.any(): c[miss] = [cls_from_desc(x) for x in np.asarray(desc, dtype=object)[miss]]
+    return c.to_numpy(dtype=object)
+
+
+def statsapi_dir(season):
+    return os.environ.get("C06_STATSAPI_DIR", os.path.join(LAB, f"statsapi_1_{season}"))
+
+
+def apply_statsapi_cls(d, season):
+    """For a season fetched from the Stats API (2026), rebuild `cls` from the raw `call` and `desc`
+    columns and merge it on (game_pk, at_bat, pitch_n). No-op when no raw extract exists (2023-2025:
+    `cls` already comes from Savant `description` via pitches.SAV_CLS). Prints how many rows changed."""
+    import glob
+    fs = sorted(glob.glob(os.path.join(statsapi_dir(season), "*.parquet")))
+    if not fs: return d
+    keys = ["game_pk", "at_bat", "pitch_n"]
+    r = pd.concat([pd.read_parquet(f, columns=keys + ["call", "desc"]) for f in fs], ignore_index=True)
+    r = r[r.pitch_n > 0].drop_duplicates(keys)
+    r["cls_api"] = cls_from_call_desc(r["call"].to_numpy(), r["desc"].to_numpy())
+    m = d[keys].merge(r[keys + ["cls_api"]], on=keys, how="left")["cls_api"].to_numpy()
+    new = np.where(pd.notna(m), m, d.cls.to_numpy(dtype=object))
+    changed = int((pd.Series(new).fillna("-").to_numpy() != d.cls.fillna("-").to_numpy()).sum())
+    print(f"[cls] {season}: rebuilt from Stats API call/desc for {int(pd.notna(m).sum())} of {len(d)} rows; {changed} differ from the cache")
+    d["cls"] = new
+    return d
+
+
 def load(season):
     """Target season plus the season before (for faded earlier-days norms), if that file exists.
 
@@ -68,7 +113,7 @@ def load(season):
     parts = []
     prev = os.path.join(LAB, f"unified_{season - 1}.parquet")
     if season - 1 >= 2023 and os.path.exists(prev): parts.append(load_season(season - 1))
-    parts.append(load_season(season))
+    parts.append(apply_statsapi_cls(load_season(season), season))
     d = pd.concat(parts, ignore_index=True)
     d = d.sort_values(["date", "game_pk", "at_bat", "pitch_n"], kind="stable").reset_index(drop=True)
     d["target"] = d.season.eq(season)
@@ -235,6 +280,32 @@ def plan_instrument(d, Ucnt):
     return np.exp(_pick(Lp, d.ti.to_numpy()))
 
 
+def neighbour_dose(d, T):
+    """Neighbour placebo exposure: pitches of this type that the hitter this pitcher faced just before
+    this one (order of first appearance tonight, i.e. one lineup spot earlier) saw in HIS trips before
+    the current trip. It shares the pitcher's choices and the night, not this hitter's eyes
+    (NOTES: negative controls must share the confounding). NaN for the first hitter faced.
+    Same idea as round2/learning p6_final.py, rebuilt so a neighbour who saw the type only in an
+    earlier trip is not counted as zero.
+    """
+    bpg, trip, ti = d.bpg.to_numpy(), d.trip.to_numpy(int), d.ti.to_numpy(int)
+    nb, K = bpg.max() + 1, trip.max() + 1
+    ok = ti >= 0
+    C = np.bincount((bpg[ok] * K + trip[ok]) * T + ti[ok], minlength=nb * K * T).reshape(nb, K, T).cumsum(1)
+    f = pd.DataFrame({"bpg": bpg, "pg": d.pg.to_numpy(), "ab": d.at_bat.to_numpy()}).groupby("bpg").agg(pg=("pg", "first"), ab=("ab", "min"))
+    f = f.sort_values(["pg", "ab"])
+    prev = pd.Series(f.index.to_numpy()).groupby(f.pg.to_numpy()).shift(1)
+    nbmap = np.full(nb, -1); nbmap[f.index.to_numpy()] = prev.fillna(-1).astype(int).to_numpy()
+    nbb = nbmap[bpg]; out = np.full(len(d), np.nan, np.float32); v = (nbb >= 0) & ok
+    out[v] = C[nbb[v], trip[v] - 1, ti[v]]
+    return out
+
+
+def in_box(px, pz):
+    """Fixed box, no listed zone and no umpire: |x| < 0.83 ft and 1.6 < height < 3.4 ft (round2 learning lens)."""
+    return (np.abs(px) < 0.83) & (pz > 1.6) & (pz < 3.4)
+
+
 # ------------------------------------------------------------------------------------------- build
 def build(season, variant):
     """Every per-pitch feature C06 uses, for the target season's rows (with last season as history)."""
@@ -257,14 +328,19 @@ def build(season, variant):
     tc = tonight_controls(d, T, variant)
     for c in tc: d[c] = tc[c].to_numpy(np.float32)
     d["z_plan"] = plan_instrument(d, Ucnt)
+    d["nb_dose"] = neighbour_dose(d, T)
     del P, A, U, Ucnt, tc
     # speed relative to this pitcher's mean for this exact pitch type tonight (negative-control outcome)
     d["speed_rel"] = d.speed - d.groupby(["pg", "ptype"], sort=False).speed.transform("mean")
-    d["inzone"] = ((d.px.abs() <= 0.83) & (d.pz >= d.sz_bot) & (d.pz <= d.sz_top)).astype("float32").where(d.px.notna() & d.pz.notna())
+    has_loc = d.px.notna() & d.pz.notna()
+    d["box"] = pd.Series(in_box(d.px, d.pz), index=d.index).astype("float32").where(has_loc)
+    d["edge"] = np.maximum(d.px.abs() / 0.83, (d.pz - 2.5).abs() / 0.9).astype("float32")   # distance from the box middle
+    d["swing_f"] = d.swing.astype("float32")
     d = d[d.target].reset_index(drop=True)
     d["trip3"] = d.trip.eq(3).astype(np.float32)
     d["l_dose"] = np.log1p(d.dose_prior).astype(np.float32); d["l_other"] = np.log1p(d.other_prior).astype(np.float32)
     d["l_nprior"] = np.log1p(d.n_prior).astype(np.float32)
+    d["nb_first"] = d.nb_dose.eq(0).astype(np.float32).where(d.nb_dose.notna())
     return d
 
 
@@ -350,7 +426,13 @@ def other_type_placebo_units(d):
 
 
 def analyze(d, B=1000, seed=6, full=True):
-    """Every frozen read on one season's built frame. Primary + P1 always; the rest when `full`."""
+    """Every frozen read on one season's built frame. Primary + P1 always; the rest when `full`.
+
+    Secondary reads (labelled, not gating): S1 plan-instrument 2SLS, S2 continuous dose slope,
+    S3 fixed-box swing rate on a first look. Placebos: P1 (gating), P2, P3 neighbour, P3b (S3's
+    neighbour). Negative-control outcomes: speed vs his own tonight, share of pitches in the box.
+    Descriptive only: the screen's exact covariates, run value (when `dre` exists).
+    """
     R = {}
     s = primary_units(d)
     R["n_treated"], R["n_control"] = int(s.treat.sum()), int((1 - s.treat).sum())
@@ -359,6 +441,7 @@ def analyze(d, B=1000, seed=6, full=True):
     R["raw"] = (float(s.loc[s.treat == 1, "whiff"].mean()), float(s.loc[s.treat == 0, "whiff"].mean()))
     if not full: return R
     R["screen"] = fe_fit(s, "whiff", ["treat"] + SCREEN_X, B=B, seed=seed)
+    R["p3_nb"] = fe_fit(s, "whiff", ["treat", "nb_first"] + PRIMARY_X, B=B, seed=seed)
     a = all_dose_swings(d)
     R["iv_first"] = fe_fit(a, "first", ["z_plan"] + IV_X, B=B, seed=seed)
     R["iv"] = fe_fit(a, "whiff", IV_X, endog="first", instr="z_plan", B=B, seed=seed)
@@ -370,10 +453,13 @@ def analyze(d, B=1000, seed=6, full=True):
     R["p2_n"] = (int(c.oth_treat.sum()), int((1 - c.oth_treat).sum()))
     t = primary_units(d, swings=False)
     R["nc_speed"] = fe_fit(t, "speed_rel", ["treat"] + PRIMARY_X, B=B, seed=seed)
+    R["nc_box"] = fe_fit(t, "box", ["treat"] + PRIMARY_X, B=B, seed=seed)
+    bx = t[t.box.eq(1)]
+    R["box_n"] = (int(bx.treat.sum()), int((1 - bx.treat).sum()))
+    R["s3_box_swing"] = fe_fit(bx, "swing_f", ["treat", "edge"] + PRIMARY_X, B=B, seed=seed)
+    R["p3b_box_nb"] = fe_fit(bx, "swing_f", ["treat", "nb_first", "edge"] + PRIMARY_X, B=B, seed=seed)
     if t.dre.notna().mean() > 0.5:
         R["dre"] = fe_fit(t, "dre", ["treat"] + PRIMARY_X, B=B, seed=seed)
-    if t.inzone.notna().mean() > 0.5:
-        R["nc_zone"] = fe_fit(t, "inzone", ["treat"] + PRIMARY_X, B=B, seed=seed)
     return R
 
 
