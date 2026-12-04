@@ -178,7 +178,24 @@ This run compressed the whole cycle into days by judging on seasons already play
 
 ## 9. What it costs to run
 
-To be filled by the lead: tokens and dollars per stage for this run (ideation, condensing, merge, screens, round 2, builds, rebuilds, adversaries, lead), the data fetch time, and the resulting cost per screened candidate, per frozen test and per judged result.
+This run's cost is the lead's estimate from per-agent token counts, not a measured bill. It is roughly one to two hundred dollars in all:
+
+| Stage | Tokens | Model | Estimated cost |
+|---|---|---|---|
+| Fable agents (19 ideation lenses, the merger, the writers) | about 3.3 million | Fable | about $40 |
+| Opus agents (condensers, 34 screens, builders, adversaries) | about 11.5 million | Opus | about $70 |
+| Sonnet rebuilds | about 0.5 million | Sonnet | a few dollars |
+| The lead's own coordination | | | tens of dollars more |
+
+Prompt caching lowers these figures; the large share of input tokens makes the upper end unlikely.
+
+| Per | Cost |
+|---|---|
+| Screened candidate | about $3–5 |
+| Frozen test | about $15–20 |
+| Judged pass | about $25–40 |
+
+The full 2026 feed re-fetch took about 2.5 hours at the polite rate, kept 340 MB, and cost nothing but time.
 
 Shape of the cost, without numbers: ideation and builds are the large items; screens and adversaries are many but narrow; compute and storage are close to free (every run fit in one core, 2 to 3 GB and under 15 minutes).
 
@@ -195,12 +212,21 @@ The jump from 15% to 71% is the trap list. Round 2's agents had to check prior a
 
 From screen to verdict:
 
-- 9 frozen tests. 4 judged, 5 pending on the full 2026 fetch (C06, C11, R01, R04, R05).
-- **Pass, 2:** R02, the long sit (2026, 5 of 5 marks). C04, the retreat (2025 clean, at the margin; 2026 with a placebo flag; honest size about 3 points).
-- **Fail, 2:** C15, the bat speed tape (2025; interval includes zero and yesterday's reading told as much). R03, the loud foul (2025; failed one placebo margin by 0.03; a near miss).
+- **9 frozen tests, all judged.**
+- **Pass, 5:**
+  - **R02, the long sit:** 2026, 5 of 5 marks.
+  - **C04, the retreat:** 2025 clean, at the margin; 2026 with a placebo flag; honest size about 3 points.
+  - **C06, the first look:** 2026, both co-primaries: box swing −8.6, whiff per swing +6.1.
+  - **R01, the next-meeting retreat:** 2026, tests 1 and 2, placebos clean.
+  - **R04, the wall lottery:** 2025 and 2026 pooled, −2.9.
+- **Fail, 4:**
+  - **C15, the bat speed tape:** 2025.
+  - **R03, the loud foul:** 2025, a near miss by 0.03 on one placebo margin.
+  - **C11, tonight's zone:** 2026. Persistence (a) passed, but the forecast gain (b) crossed zero. That gain shrank in the first challenge-system season and had been falling since 2023.
+  - **R05, swinging teaches:** 2026, low power as pre-registered, and the neighbour placebo failed.
 - Code adversaries changed 7 of 8 tests before judging. No rebuild disagreed.
 
-Both passes are "describe" facts about behaviour. Neither is a run-value edge, and the write-ups say so. Whether this machine can find a new forecast that beats the best public alternative is still open; C11 and R05 are the pending tests of that kind.
+All five passes are "describe" facts about behaviour: what pitchers and hitters do after an event. None is a run-value edge, and the write-ups say so. The two tests of a true forecast (C11 and C15) both failed. Whether this machine can find a new forecast that beats the best public alternative is still open. The honest finding of this run is that in-game behaviour is where new, true, publishable facts are; season-long and next-at-bat forecasts are crowded or too noisy.
 
 ## 11. From verdict to callout
 
