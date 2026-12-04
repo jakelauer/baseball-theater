@@ -338,8 +338,9 @@ def cell_weights(cell, hr, m):
 def wls_coef0(X, y, w):
     """Coefficient 0 of weighted least squares (no library)."""
     keep = w > 0
-    sw = np.sqrt(w[keep])
-    return np.linalg.lstsq(X[keep] * sw[:, None], y[keep] * sw, rcond=None)[0][0]
+    Xk, wk = X[keep], w[keep]
+    XtW = Xk.T * wk  # normal equations: p x p, fast inside the bootstrap; lstsq tolerates an empty dummy column
+    return np.linalg.lstsq(XtW @ Xk, XtW @ y[keep], rcond=None)[0][0]
 
 
 def retreat_coef(T, X, m=None, size="n_post", y="post_dev"):

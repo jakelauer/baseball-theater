@@ -44,7 +44,10 @@ def show(season, variant, R):
     print("  PRIMARY  ", c06.fmt(R["primary"], "treat"))
     for n in ("p_wsf", "b_wsf", "share_today", "trip3"): print("           ", c06.fmt(R["primary"], n))
     print("  P1 model ", c06.fmt(R["p1"], "treat"), "|", c06.fmt(R["p1"], "l_other"))
-    ok, v = c06.verdict(R); print(f"  frozen rule on this season: {'PASS' if ok else 'FAIL'} (P1 ok: {v['p1_ok']})")
+    if "s3_box_swing" in R:
+        V = c06.verdict(R)
+        print("  frozen Holm rule on this season: " + "; ".join(f"{k} {'PASS' if v['pass'] else 'FAIL'} [{v['lo'] * 100:+.2f}, {v['hi'] * 100:+.2f}] "
+              f"at {v['level'] * 100:.1f}% (neighbour {v['nb'] * 100:+.2f} vs own {v['nb_own'] * 100:+.2f}, ok {v['nb_ok']})" for k, v in V.items()))
     if "screen" not in R: return
     print("  screen-exact covariates ", c06.fmt(R["screen"], "treat"))
     print("  P3 neighbour placebo ", c06.fmt(R["p3_nb"], "nb_first"), "| own", c06.fmt(R["p3_nb"], "treat"))
@@ -75,21 +78,41 @@ def stage_select():
     json.dump({"choice": choice, "z": z, "results": res}, open(os.path.join(OUT, "choice.json"), "w"), indent=1)
 
 
-def power(theta, R25, sims=20000, seed=6):
-    """Chance the frozen rule passes on one new season if the true effect is `theta`.
+def _recentred(fit, name, centre, j):
+    """Bootstrap draws of one coefficient, shifted so their mean is `centre`, resampled at rows j."""
+    dr = fit["_draws"][:, fit["_names"].index(name)]
+    return centre + dr[j] - dr.mean(), dr.std()
 
-    Noise = the 2025 game-bootstrap draws (paired across the primary and P1 fits, same resamples),
-    re-centred on `theta` (P1's other-type term on its 2025 value). Interval approximated as est +- 1.96 se.
+
+def power(thA, thB, R25, nbA, nbB, sims=20000, seed=6):
+    """Chance each co-primary passes the frozen Holm rule on one new season like 2025.
+
+    Noise = 2025 game-bootstrap draws re-centred on the assumed truths (thA whiff, thB box swing;
+    neighbour terms nbA, nbB; P1's other-type term on its 2025 value). Draws are paired within a fit
+    (primary with P1, which share resamples; each neighbour model with its own effect) and treated as
+    independent across fits. Intervals by normal approximation: Holm critical values 2.241 (97.5%)
+    for the co-primary with the larger |z|, then 1.960 (95%) for the other if the first is rejected.
     """
-    rng = np.random.default_rng(seed)
-    dp = R25["primary"]["_draws"][:, 0]; d1 = R25["p1"]["_draws"]
-    j = rng.integers(0, len(dp), sims)
-    e = theta + dp[j] - dp.mean(); se = dp.std()
-    io = R25["p1"]["_names"].index("l_other")
-    oe = R25["p1"]["l_other"][0] + d1[j, io] - d1[:, io].mean(); ose = d1[:, io].std()
-    te = theta + d1[j, 0] - d1[:, 0].mean()
+    rng = np.random.default_rng(seed); n = len(R25["primary"]["_draws"])
+    jA, jB, j3, j3b = (rng.integers(0, n, sims) for _ in range(4))
+    eA, seA = _recentred(R25["primary"], "treat", thA, jA)
+    oe, ose = _recentred(R25["p1"], "l_other", R25["p1"]["l_other"][0], jA)
+    te, _ = _recentred(R25["p1"], "treat", thA, jA)
+    eB, seB = _recentred(R25["s3_box_swing"], "treat", thB, jB)
+    ownA, _ = _recentred(R25["p3_nb"], "treat", thA, j3); nA, _ = _recentred(R25["p3_nb"], "nb_first", nbA, j3)
+    ownB, _ = _recentred(R25["p3b_box_nb"], "treat", thB, j3b); nB, _ = _recentred(R25["p3b_box_nb"], "nb_first", nbB, j3b)
+    zA, zB = np.abs(eA / seA), np.abs(eB / seB)
+    Afirst = zA >= zB
+    c1, c2 = 2.2414, 1.9600
+    rejA_first = zA > c1; rejB_first = zB > c1
+    rejA = np.where(Afirst, rejA_first, rejB_first & (zA > c2))
+    rejB = np.where(Afirst, rejA_first & (zB > c2), rejB_first)
     p1 = (np.abs(oe) < 1.96 * ose) | (np.abs(oe) < 0.5 * te)
-    return float(np.mean((e >= c06.PASS_MIN) & (e - 1.96 * se > 0) & p1))
+    nbokA = ~((np.sign(nA) == np.sign(ownA)) & (np.abs(nA) >= 0.5 * np.abs(ownA)))
+    nbokB = ~((np.sign(nB) == np.sign(ownB)) & (np.abs(nB) >= 0.5 * np.abs(ownB)))
+    pA = rejA & (eA >= c06.PASS_MIN) & (eA > 0) & p1 & nbokA
+    pB = rejB & (eB <= c06.S3_MARK) & (eB < 0) & nbokB
+    return {"A": float(pA.mean()), "B": float(pB.mean()), "both": float((pA & pB).mean()), "either": float((pA | pB).mean())}
 
 
 def stage_replicate():
@@ -106,8 +129,13 @@ def stage_replicate():
     pe, ps = ivw(pairs)
     signs = [np.sign(p[0]) for p in pairs]
     print(f"\nPooled 2023-25 ({ch}): {pe * 100:+.2f} pts (se {ps * 100:.2f}); same sign each season: {len(set(signs)) == 1}")
-    pw = {f"theta={th * 100:.1f}": power(th, full[2025]) for th in (pe, pe / 2, 0.04, 0.03, 0.02)}
-    print("Power of the frozen rule on one season like 2025:", {k: round(v, 3) for k, v in pw.items()})
+    pool = lambda fit, name: ivw([(full[s][fit][name][0], full[s][fit][name][3]) for s in full])
+    bB, nbA, nbB = pool("s3_box_swing", "treat")[0], pool("p3_nb", "nb_first")[0], pool("p3b_box_nb", "nb_first")[0]
+    print(f"Pooled 2023-25: box swing {bB * 100:+.2f}, neighbour on whiff {nbA * 100:+.2f}, neighbour on box swing {nbB * 100:+.2f}")
+    pw = {}
+    for thA, thB in ((pe, bB), (pe / 2, bB / 2), (0.04, bB), (0.03, bB), (0.02, bB), (pe, -0.06), (pe, -0.05)):
+        k = f"A={thA * 100:.1f},B={thB * 100:.1f}"; pw[k] = power(thA, thB, full[2025], nbA, nbB)
+        print(f"Power, frozen Holm rule, one season like 2025, true {k}: " + ", ".join(f"{a} {b:.3f}" for a, b in pw[k].items()))
     json.dump({"choice": ch, "pooled": [pe, ps], "power": pw, "seasons": {s: summary(full[s]) for s in full},
                "not_chosen_2025": summary(Ro)}, open(os.path.join(OUT, "replicate.json"), "w"), indent=1, default=float)
 

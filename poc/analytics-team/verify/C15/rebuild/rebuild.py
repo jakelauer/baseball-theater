@@ -6,6 +6,9 @@ opened. Run from the worktree root:
 
     python3 poc/analytics-team/verify/C15/rebuild/rebuild.py --season 2024
     python3 poc/analytics-team/verify/C15/rebuild/rebuild.py --season 2023   # Aug-Sep replication
+
+Sensitivity switches (2023 only): BT_REB_END=20231001 also takes the 1 Oct 2023 season finale;
+BT_REB_2023=raw uses raw wOBA minus the league mean as the 2023 residual. Seeded (bootstrap seed 15).
 """
 import os
 
@@ -53,6 +56,7 @@ def residuals(P, season):
         X = np.column_stack([np.ones(len(q)), sk("batter", meta["bK"]) - lg, sk("pitcher", meta["pK"]) - lg,
                              cell == 1, cell == 2, cell == 3, q.bat_home.to_numpy()]).astype(float)
         q["r"] = q.woba.to_numpy() - X @ np.array(meta["beta"])
+        if os.environ.get("BT_REB_2023") == "raw": q["r"] = q.woba - lg  # sensitivity: no skill baseline
         pa = pd.concat([pa[pa.season != 2023], q])
     return pa, meta
 
@@ -211,7 +215,7 @@ def main():
     a = ap.parse_args(); t0 = time.time()
     P = load([2023, 2024])
     if a.season == 2024: sel = lambda T: (T.season == 2024).to_numpy()
-    else: sel = lambda T: ((T.date >= 20230801) & (T.date <= 20230930)).to_numpy()
+    else: sel = lambda T: ((T.date >= 20230801) & (T.date <= int(os.environ.get("BT_REB_END", "20230930")))).to_numpy()
     pa, meta = residuals(P, a.season)
     # Swings -> floor -> competitive -> adjustment -> norm -> reading
     S = swing_rows(P); S["floor"] = competitive_floor(S); S["comp"] = S.bat_speed >= S.floor

@@ -41,12 +41,8 @@ R = {}
 for s in (2024, 2023):
     P = pd.read_parquet(f"{D}/P_{s}.parquet")
     late = pd.read_parquet(f"{D}/late_{s}.parquet")
-    P = P.merge(late[["game_pk", "batter", "at_bat", "same_pitcher", "pa_idx"]], on=["game_pk", "batter", "at_bat"], how="left") if "at_bat" in P else P
+    P = P.merge(late[["game_pk", "batter", "at_bat", "same_pitcher", "inning"]], on=["game_pk", "batter", "at_bat"], how="left")
     print(f"\n==================== {s} ({len(P)} PAs) ====================")
-    if "same_pitcher" not in P:
-        # T has no at_bat column: attach PA order inside the batter-game by date/day rows (same order as outcome_rows)
-        late = late.sort_values(["game_pk", "batter", "at_bat"])
-        P = P.sort_index()
     print("\n[a] dose-response by competitive swings in trips 1-2 (per SD of rel within the cell; and per mph)")
     for k, S in [("1", P[P.nsw == 1]), ("2", P[P.nsw == 2]), ("3", P[P.nsw == 3]), ("4", P[P.nsw == 4]), ("5", P[P.nsw == 5]), ("6+", P[P.nsw >= 6])]:
         r = fit(S, "rel"); m = fit(S, "rel", std=False)
@@ -83,9 +79,11 @@ for s in (2024, 2023):
 
     print("\n[d] late PAs per batter-game, and the effect on trip 3 alone (one PA per batter-game) vs trip 4+")
     P["late_n"] = P.groupby(["game_pk", "batter"]).y.transform("size")
-    P["k"] = P.groupby(["game_pk", "batter"]).cumcount()
     print("  corr(rel, late_n):", round(P.drop_duplicates(["game_pk", "batter"])[["rel", "late_n"]].corr().iloc[0, 1], 3))
-    for nm, S in [("trip 3 only", P[P.k == 0]), ("trip 4+ only", P[P.k >= 1])]:
+    print("  share of late PAs vs a pitcher he already faced in trips 1-2: <=3", round(P[P.nsw <= 3].same_pitcher.mean(), 3), ">=4", round(P[P.nsw >= 4].same_pitcher.mean(), 3))
+    for nm, S in [("same pitcher", P[P.same_pitcher == True]), ("new pitcher", P[P.same_pitcher == False])]:
+        print(f"  {nm:12s} all {f(fit(S, 'rel'))} | <=3 {f(fit(S[S.nsw <= 3], 'rel'))} | >=4 {f(fit(S[S.nsw >= 4], 'rel'))}")
+    for nm, S in [("trip 3 only", P[P.pa_idx == 3]), ("trip 4+ only", P[P.pa_idx >= 4])]:
         print(f"  {nm:12s} all {f(fit(S, 'rel'))} | <=3 {f(fit(S[S.nsw <= 3], 'rel'))} | >=4 {f(fit(S[S.nsw >= 4], 'rel'))}")
 
 print("\n[e] pooled (inverse-variance) heterogeneity across 2024 and 2023 Aug-Sep, interaction per mph")

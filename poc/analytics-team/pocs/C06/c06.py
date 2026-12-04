@@ -428,9 +428,10 @@ def other_type_placebo_units(d):
 def analyze(d, B=1000, seed=6, full=True):
     """Every frozen read on one season's built frame. Primary + P1 always; the rest when `full`.
 
-    Secondary reads (labelled, not gating): S1 plan-instrument 2SLS, S2 continuous dose slope,
-    S3 fixed-box swing rate on a first look. Placebos: P1 (gating), P2, P3 neighbour, P3b (S3's
-    neighbour). Negative-control outcomes: speed vs his own tonight, share of pitches in the box.
+    Co-primaries (see verdict): A = whiff per swing ("primary"), B = fixed-box swing rate on a first
+    look ("s3_box_swing"; named S3 in development). Gating placebos: P1, and the neighbour terms
+    ("p3_nb" for A, "p3b_box_nb" for B). Secondary reads (not gating): S1 plan-instrument 2SLS, S2
+    continuous dose slope. Reported checks: P2, speed vs his own tonight, share of pitches in the box.
     Descriptive only: the screen's exact covariates, run value (when `dre` exists).
     """
     R = {}
@@ -463,12 +464,49 @@ def analyze(d, B=1000, seed=6, full=True):
     return R
 
 
+ALPHA = 0.05            # familywise, over the two co-primaries (lead decision, 4 Dec 2026)
+S3_MARK = -0.040        # co-primary B: fixed-box swing rate, first look minus 3+ looks, at most -4.0 points
+
+
+def _pct_interval(fit, name, level):
+    """Percentile interval of one coefficient's game-bootstrap draws at `level` (e.g. 0.975)."""
+    dr = fit["_draws"][:, fit["_names"].index(name)]; a = (1 - level) / 2
+    return float(np.quantile(dr, a)), float(np.quantile(dr, 1 - a))
+
+
+def neighbour_ok(own, nb):
+    """Neighbour gate: fails only if the neighbour term has the SAME sign as the hitter's own effect
+    (both from the model holding both) AND at least half its size. Opposite sign is reported, not failed."""
+    return not (np.sign(nb) == np.sign(own) and abs(nb) >= 0.5 * abs(own))
+
+
 def verdict(R):
-    """The frozen pass rule. PASS iff (1) primary treat >= +2.0 points, (2) its 95% interval excludes
-    zero (lower bound > 0), and (3) placebo P1: the other-type dose term's interval includes zero, or
-    its size is under half the same-type effect in that model."""
-    e, lo, hi, _ = R["primary"]["treat"]
+    """The frozen pass rule: two co-primaries under Holm at familywise ALPHA.
+
+    A = whiff per swing (R["primary"]): estimate >= +0.020, Holm interval lower bound > 0, P1 ok, neighbour ok.
+    B = fixed-box swing rate (R["s3_box_swing"]): estimate <= -0.040, Holm interval upper bound < 0, neighbour ok.
+    Holm step-down: the co-primary with the larger |estimate / se| is tested on a 97.5% bootstrap
+    interval; only if that interval excludes zero is the other tested on a 95% interval (else 97.5%,
+    and it cannot be rejected). Each co-primary gets its own PASS or FAIL.
+    """
+    fits = {"A_whiff": R["primary"], "B_box": R["s3_box_swing"]}
+    z = {k: abs(f["treat"][0] / f["treat"][3]) for k, f in fits.items()}
+    first, second = sorted(z, key=z.get, reverse=True)
+    out = {}
+    lo, hi = _pct_interval(fits[first], "treat", 1 - ALPHA / 2)
+    rej1 = lo > 0 or hi < 0
+    out[first] = {"level": 1 - ALPHA / 2, "lo": lo, "hi": hi, "rejected": rej1, "order": 1}
+    lvl2 = 1 - ALPHA if rej1 else 1 - ALPHA / 2
+    lo2, hi2 = _pct_interval(fits[second], "treat", lvl2)
+    out[second] = {"level": lvl2, "lo": lo2, "hi": hi2, "rejected": rej1 and (lo2 > 0 or hi2 < 0), "order": 2}
     oe, olo, ohi, _ = R["p1"]["l_other"]; te = R["p1"]["treat"][0]
     p1_ok = (olo <= 0 <= ohi) or (abs(oe) < 0.5 * te)
-    ok = (e >= PASS_MIN) and (lo > 0) and p1_ok
-    return ok, {"est": e, "lo": lo, "hi": hi, "p1_other": oe, "p1_lo": olo, "p1_hi": ohi, "p1_treat": te, "p1_ok": p1_ok}
+    a, b = out["A_whiff"], out["B_box"]
+    a.update(est=fits["A_whiff"]["treat"][0], p1_ok=p1_ok, p1_other=oe, p1_lo=olo, p1_hi=ohi, p1_treat=te,
+             nb=R["p3_nb"]["nb_first"][0], nb_own=R["p3_nb"]["treat"][0])
+    a["nb_ok"] = neighbour_ok(a["nb_own"], a["nb"])
+    a["pass"] = bool(a["est"] >= PASS_MIN and a["rejected"] and a["lo"] > 0 and p1_ok and a["nb_ok"])
+    b.update(est=fits["B_box"]["treat"][0], nb=R["p3b_box_nb"]["nb_first"][0], nb_own=R["p3b_box_nb"]["treat"][0])
+    b["nb_ok"] = neighbour_ok(b["nb_own"], b["nb"])
+    b["pass"] = bool(b["est"] <= S3_MARK and b["rejected"] and b["hi"] < 0 and b["nb_ok"])
+    return out
