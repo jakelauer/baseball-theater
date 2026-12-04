@@ -114,7 +114,7 @@ The NOTES.md traps, one by one:
   - 10 decay diagnostics;
   - 3 mix diagnostics.
 - **Before this build:** the R02 screen tried about 25 per season. H7 tried about 30 cuts across the habits lens.
-- **Choices fixed by the screen before any development**, not by results: the arms, the matching cell, the baseline, the bootstrap and the five pass marks. Nothing was tuned to pass. The full matching cell makes every read about 0.05 to 0.10 mph more negative than H7's inning × pitch-count cell. That is why mark 5 is harder here than in H7's table. It was kept because the screen binds it.
+- **Choices fixed by the screen before any development**, not by results: the arms, the matching cell, the baseline, the bootstrap and the five pass marks. Nothing was tuned to pass. The full matching cell makes the reads 0.03 to 0.10 mph more negative than H7's inning × pitch-count cell. That is why mark 5 is harder here than in H7's table. It was kept because the screen binds it.
 
 ## What each outcome would mean
 
