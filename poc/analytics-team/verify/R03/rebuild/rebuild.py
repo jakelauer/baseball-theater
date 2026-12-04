@@ -61,7 +61,7 @@ for c in range(3):
 key = (d.cls != d.prev1) | d.cls.isna() | d.prev1.isna()
 d["_blk"] = key.cumsum()
 d["run"] = d.groupby("_blk").cumcount() + 1
-u = d[(d.description == "foul") & (d.strikes == 2) & d.cls.notna() & d.nxt_cls.notna()].copy()
+u = d[(d.yr == season) & (d.description == "foul") & (d.strikes == 2) & d.cls.notna() & d.nxt_cls.notna()].copy()
 idx = u.index.to_numpy()
 u["rep"] = (u.nxt_cls == u.cls) * 100.0
 u["nrm"] = np.choose(u.cls.astype(int).to_numpy(), [norm[0][idx], norm[1][idx], norm[2][idx]])
