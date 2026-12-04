@@ -17,3 +17,4 @@
 - `sz_top` drifts up across 2023-2025 (3.358 -> 3.407 -> 3.436 ft) while the top-edge called-strike rate falls; top-edge tests fit on earlier years are biased on later ones.
 - Before any outcome test of an in-game "today" measure, check split-half reliability within game; several today-measures have r < 0.05 at 12 batters and are pure noise.
 - **Pitcher adaptivity fakes exposure effects.** Pitchers throw more of whatever got whiffs early (one whiff raises that pitch's share of the rest of the outing by about 3 points). Any "looks/exposure -> fewer whiffs" slope is partly selection. Control for that pitch's whiff rate so far tonight, run a different-pitch-type placebo, and prefer instruments set before the game (e.g. handedness of earlier batters). This applies to C06 and C17 too.
+- **Don't burn the judge.** A screen that runs the primary test on the planned judge season spoils it (C11 did on 2025, so its judge moved to 2026). Probe on dev seasons only.
