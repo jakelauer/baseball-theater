@@ -4,10 +4,10 @@ import {
 import { IconSearch } from "@tabler/icons-react";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import type { SearchFilters } from "@bt/domain";
+import type { SearchFilters } from "@bt/domain/search";
 import {
 	SEARCH_QUERY_MAX_LENGTH, parseSearchFilters, searchableWith,
-} from "@bt/domain";
+} from "@bt/domain/search";
 import type { SearchHighlightsPayload } from "../api/search.js";
 import { useHighlightSearch } from "../api/search.js";
 import { ViewState } from "../components/ViewState.js";

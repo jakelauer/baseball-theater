@@ -7,8 +7,8 @@
  */
 import type {
 	ApiErrorResponse, MeDownloadFileResponse, MeDownloadResponse,
-} from "@bt/domain";
-import { downloadExpiresAt } from "@bt/domain";
+} from "@bt/domain/api-routes";
+import { downloadExpiresAt } from "@bt/domain/downloads";
 import {
 	describe, expect, it,
 } from "vitest";

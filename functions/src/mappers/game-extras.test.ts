@@ -3,8 +3,9 @@
  * their play swung the odds of winning, with S93's play metrics in hand, and falls back to the
  * keyword order when there are none.
  */
-import type { AtBatMetrics, MediaHighlight } from "@bt/domain";
-import { atBatIndexByPitch, rankHighlightsByImpact } from "@bt/domain";
+import type { AtBatMetrics, MediaHighlight } from "@bt/domain/types";
+import { rankHighlightsByImpact } from "@bt/domain/impact";
+import { atBatIndexByPitch } from "@bt/domain/video-play-links";
 import {
 	describe, expect, it,
 } from "vitest";

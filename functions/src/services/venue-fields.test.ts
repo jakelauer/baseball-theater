@@ -4,7 +4,7 @@
  * once per venue (AC 2, a counting fake answering hand-written drawings), the one sanitizer (AC 3, a plain drawing intact
  * and a hostile one cleaned) and the optional source (AC 5). The route's own cases are in `handlers/venue-field.test.ts`.
  */
-import type { GameSnapshot } from "@bt/domain";
+import type { GameSnapshot } from "@bt/domain/types";
 import type { VenueField, VenueFieldRepository } from "@bt/ports";
 import {
 	afterEach, describe, expect, it, vi,

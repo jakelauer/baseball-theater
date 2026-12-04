@@ -6,8 +6,10 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-	classifyHighlight, DEFAULT_SETTINGS, groupHighlights, highlightTitle, rankHighlightsByImpact, sortHighlights,
-} from "@bt/domain";
+	classifyHighlight, groupHighlights, highlightTitle, sortHighlights,
+} from "@bt/domain/highlights";
+import { rankHighlightsByImpact } from "@bt/domain/impact";
+import { DEFAULT_SETTINGS } from "@bt/domain/settings";
 import { MantineProvider } from "@mantine/core";
 import {
 	cleanup, fireEvent, render, screen, waitFor, within,

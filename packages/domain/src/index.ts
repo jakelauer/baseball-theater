@@ -1,3 +1,12 @@
+/**
+ * Kept only for the private `baseball-theater-savant` package (ADR-031, S296), which this repository cannot change:
+ * its `tsconfig.json` maps `@bt/domain` to this file for its type imports, and its tests load this file by path at
+ * run time to read BT's own values (`index.test.ts` pins the ones they read today). Nothing in BT imports it (S228):
+ * BT imports each module by subpath (`@bt/domain/<module>`), the package exports no `"."`, and ESLint's
+ * `no-restricted-imports` fails both `@bt/domain` and `@bt/domain/index`, so a domain change still reaches only the
+ * tests that import what changed. It is no hot file: a new module needs a line here only if that package reads a
+ * name from it. It goes once that package imports domain by subpath (issue #976).
+ */
 export * from "./api-routes.js";
 export * from "./plays.js";
 export * from "./plays-room.js";

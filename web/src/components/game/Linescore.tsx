@@ -3,7 +3,7 @@ import {
 } from "@mantine/core";
 import type { CSSProperties } from "react";
 import { useEffect, useRef } from "react";
-import { linescoreCells } from "@bt/domain";
+import { linescoreCells } from "@bt/domain/linescore";
 import type { GamePayload } from "../../api/game.js";
 import { HiddenValue } from "../HiddenValue.js";
 

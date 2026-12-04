@@ -3,7 +3,7 @@
  * the handler its own table for v1 rather than publishing a real v2. Requests run in process
  * over the committed fixtures (`fixtureGet`): the 2026-09-05 schedule.
  */
-import type { ApiVersionTable } from "@bt/domain";
+import type { ApiVersionTable } from "@bt/domain/api-versions";
 import {
 	describe, expect, it,
 } from "vitest";

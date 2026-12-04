@@ -9,7 +9,7 @@
  */
 import type { QueryClient, UseQueryResult } from "@tanstack/react-query";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { PLAYER_PROFILES_MAX_IDS } from "@bt/domain";
+import { PLAYER_PROFILES_MAX_IDS } from "@bt/domain/player-links";
 import { fetchPlayerProfiles } from "./client.js";
 import type { components } from "./generated/bt-api.v1.js";
 

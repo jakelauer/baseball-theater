@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import {
 	afterEach, describe, expect, it, vi,
 } from "vitest";
-import { datesBetween } from "@bt/domain";
+import { datesBetween } from "@bt/domain/calendar-date";
 import { parseScheduleResponse } from "@bt/mlb-api";
 import { mapScheduleRange } from "../../mappers/schedule.js";
 import {

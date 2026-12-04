@@ -1,4 +1,4 @@
-import type { SavantPitch } from "@bt/domain";
+import type { SavantPitch } from "@bt/domain/savant";
 
 /**
  * Baseball Savant through the private package (ADR-031, S296): what BT asks of Savant, typed here so the package's

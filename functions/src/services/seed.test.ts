@@ -2,9 +2,9 @@
  * `pnpm db:seed` on PGlite (S51 AC 2): the committed fixture days land in Postgres, and seeding
  * a second time leaves every table's row count where it was.
  */
-import {
-	isFinalStatus, PLAYER_FACTS_EXTRACTOR_VERSION, playerGameFacts, playerGamePitchTypeFacts,
-} from "@bt/domain";
+import { playerGamePitchTypeFacts } from "@bt/domain/pitch-type-facts";
+import { PLAYER_FACTS_EXTRACTOR_VERSION, playerGameFacts } from "@bt/domain/player-facts";
+import { isFinalStatus } from "@bt/domain/window";
 import { sql } from "drizzle-orm";
 import {
 	describe, expect, it,

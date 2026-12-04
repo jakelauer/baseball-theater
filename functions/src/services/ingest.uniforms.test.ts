@@ -4,7 +4,8 @@
  * game or sees its status change while none is stored (`askedExtraDue`), and once stored they are kept (`keepStoredExtras`):
  * a later write that didn't ask, or whose ask found nothing, neither drops them nor stamps a new version for their absence.
  */
-import type { GameSnapshot, Unversioned } from "@bt/domain";
+import type { GameSnapshot } from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
 import {
 	describe, expect, it,
 } from "vitest";

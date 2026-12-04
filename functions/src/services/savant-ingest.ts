@@ -6,12 +6,13 @@
  * inside the live poll's fetch, so a slow or failing Savant never delays a pitch; a pull that fails or has nothing leaves
  * the stored game as it is (AC 6).
  */
-import type {
-	GameSnapshot, GameStateRow, SavantPitch,
-} from "@bt/domain";
-import {
-	isPastFinishedGame, mergeSavantPitches, projectGame, stampVersion,
-} from "@bt/domain";
+import type { GameStateRow } from "@bt/domain/game-state";
+import type { SavantPitch } from "@bt/domain/savant";
+import type { GameSnapshot } from "@bt/domain/types";
+import { isPastFinishedGame } from "@bt/domain/past-finished";
+import { projectGame } from "@bt/domain/projections";
+import { mergeSavantPitches } from "@bt/domain/savant";
+import { stampVersion } from "@bt/domain/versioning";
 import { purgeGameAndDayEdge } from "./edge-purge.js";
 import { servedGame } from "./game-state.js";
 import type { IngestDeps } from "./ingest.js";

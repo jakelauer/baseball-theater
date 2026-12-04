@@ -4,8 +4,8 @@
  * `web/src/storage/` under a personal key that sign-out's clear-all removes.
  * `fetch` answers like the API, keeping one settings document per test.
  */
-import type { AccountSettings } from "@bt/domain";
-import { DEFAULT_SETTINGS } from "@bt/domain";
+import type { AccountSettings } from "@bt/domain/settings";
+import { DEFAULT_SETTINGS } from "@bt/domain/settings";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
 	act, cleanup, renderHook, waitFor,

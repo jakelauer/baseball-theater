@@ -2,7 +2,7 @@ import {
 	Box, Group, Image, Text, UnstyledButton,
 } from "@mantine/core";
 import { Link } from "react-router-dom";
-import { clipDuration, highlightTitle } from "@bt/domain";
+import { clipDuration, highlightTitle } from "@bt/domain/highlights";
 import type { GamePayload } from "../../api/game.js";
 import { MatchupAbbr } from "../team/MatchupAbbr.js";
 import { PlayInningPill } from "./PlayInningPill.js";

@@ -1,6 +1,6 @@
-import type {
-	AccountSettings, PatronTier, SearchFilters, SeasonPhaseName,
-} from "@bt/domain";
+import type { SearchFilters } from "@bt/domain/search";
+import type { AccountSettings } from "@bt/domain/settings";
+import type { PatronTier, SeasonPhaseName } from "@bt/domain/types";
 import createClient from "openapi-fetch";
 import { getSessionToken } from "../session/token.js";
 import { STORED_COPY_HEADER, storedCopyTime } from "./freshness.js";

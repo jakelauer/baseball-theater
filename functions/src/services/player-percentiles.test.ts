@@ -10,8 +10,9 @@
  * compare-and-set only sequentially; under real concurrency it rests on READ COMMITTED's rule (an `UPDATE` or `ON
  * CONFLICT` meeting a row another transaction changes waits for it, then re-reads its `WHERE` on the committed row).
  */
-import type { PlayerGameFacts } from "@bt/domain";
-import { PERCENTILE_METRICS, PLAYER_FACTS_EXTRACTOR_VERSION } from "@bt/domain";
+import type { PlayerGameFacts } from "@bt/domain/player-facts";
+import { PERCENTILE_METRICS } from "@bt/domain/percentiles";
+import { PLAYER_FACTS_EXTRACTOR_VERSION } from "@bt/domain/player-facts";
 import type {
 	PlayerFactsRepository, PlayerPercentileRepository, PlayerPercentileRow,
 } from "@bt/ports";

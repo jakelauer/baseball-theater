@@ -17,7 +17,7 @@
  * doesn't keep. With one, the day after `regularSeasonEndDate` answers the season's final table
  * (S155 AC 3; owner, 2026-11-22: "Use the season's last day (Recommended)").
  */
-import type { SeasonCalendar, SeasonChampion } from "@bt/domain";
+import type { SeasonCalendar, SeasonChampion } from "@bt/domain/scoreboard-date";
 import type {
 	ScheduleGame, ScheduleResponse, SeasonsResponse,
 } from "@bt/mlb-api";

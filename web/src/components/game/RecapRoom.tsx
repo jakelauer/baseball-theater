@@ -1,7 +1,7 @@
 import {
 	Stack, Text, Title,
 } from "@mantine/core";
-import { recapHeading } from "@bt/domain";
+import { recapHeading } from "@bt/domain/recap";
 import type { GamePayload } from "../../api/game.js";
 import { useScoresHidden } from "../../settings/useScoresHidden.js";
 

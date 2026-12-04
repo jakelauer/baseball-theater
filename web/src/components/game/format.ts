@@ -1,4 +1,4 @@
-import type { Room } from "@bt/domain";
+import type { Room } from "@bt/domain/game-phase";
 
 /** `live` → `Live`: the tab label for a room. The rooms themselves come from `@bt/domain` (ADR-025). */
 export function roomLabel(room: Room): string

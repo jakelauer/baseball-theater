@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import {
 	afterEach, describe, expect, it,
 } from "vitest";
-import type { SavantPitch } from "@bt/domain";
+import type { SavantPitch } from "@bt/domain/savant";
 import { HttpMlbStatsClient } from "../adapters/http/mlb.js";
 import { fixtureGet } from "../handlers/fixture-request.js";
 import { FAKE_SAVANT_BASE_URL, fakeSavant } from "../test/fake-savant.js";

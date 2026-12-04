@@ -20,8 +20,9 @@ import {
 import {
 	afterEach, describe, expect, it, vi,
 } from "vitest";
-import type { AtBat } from "@bt/domain";
-import { DEFAULT_SETTINGS, isGameRecapHighlight } from "@bt/domain";
+import type { AtBat } from "@bt/domain/plays";
+import { isGameRecapHighlight } from "@bt/domain/highlights";
+import { DEFAULT_SETTINGS } from "@bt/domain/settings";
 import type { GamePayload } from "../../api/game.js";
 import { createQueryClient } from "../../api/queryClient.js";
 import { GamePage } from "../../pages/GamePage.js";

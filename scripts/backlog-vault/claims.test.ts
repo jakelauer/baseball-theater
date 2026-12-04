@@ -18,7 +18,7 @@ import type { Claim, RunEvent } from "./claims.ts";
 import {
 	branchesNaming, ClaimsError, compareClaim, hotKeys, isBarrierPath, lockDir, makeClaim, mergeFindings, orderQuestions, outsideClaim,
 	isOwnRecord, parseFindings, parseQuestions, readClaims, reviewEditsToInFlight, reviewerFlags, rootScriptChange, uncoveredBlocked, withClaimsLock, writeClaim,
-	INSTALL_HOOKS,
+	HOT_FILES, INSTALL_HOOKS,
 } from "./claims.ts";
 import type { CachedIssue } from "./github.ts";
 import { writeCache } from "./github.ts";
@@ -235,6 +235,17 @@ describe("barrier paths", () =>
 		expect(hotKeys("web/vitest.config.ts")).toEqual(["web/vitest.config.ts"]);
 		expect(hotKeys("web/package.json")).toEqual([]);
 		expect(hotKeys("web/src/nested/vite.config.ts")).toEqual([]);
+	});
+
+	it("S228 AC 5: the domain barrel is no hot file, and nothing in domain replaced it", () =>
+	{
+		expect(HOT_FILES).not.toContain("packages/domain/src/index.ts");
+		expect(HOT_FILES.filter((h) => h.startsWith("packages/domain/"))).toEqual([]);
+		// A new domain module and the package's exports pattern are ordinary files: sharing one is not ordered.
+		for (const p of ["packages/domain/src/index.ts", "packages/domain/src/new-module.ts", "packages/domain/package.json"])
+		{
+			expect(hotKeys(p), p).toEqual([]);
+		}
 	});
 
 	it("S224 AC 2: the same package's config orders the merge; different packages' don't collide", () =>

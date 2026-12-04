@@ -11,7 +11,7 @@
  * suspended late and held in its window only by its suspension time is judged by the clock alone here: the scoreboard
  * keeps polling that day instead (the story's accepted gap).
  */
-import { scheduleWindowMode } from "@bt/domain";
+import { scheduleWindowMode } from "@bt/domain/window";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import type { LiveDayStream } from "./live-stream.js";

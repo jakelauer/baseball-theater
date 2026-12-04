@@ -1,4 +1,4 @@
-import type { GameSnapshotResponse } from "@bt/domain";
+import type { GameSnapshotResponse } from "@bt/domain/api-routes";
 import {
 	describe, expect, it,
 } from "vitest";

@@ -1,7 +1,7 @@
-import type { AtBat, HalfInning } from "@bt/domain";
-import {
-	atBatOfPlay, halfInningLabel, halfInningName,
-} from "@bt/domain";
+import type { HalfInning } from "@bt/domain/inning";
+import type { AtBat } from "@bt/domain/plays";
+import { halfInningLabel, halfInningName } from "@bt/domain/inning";
+import { atBatOfPlay } from "@bt/domain/video-play-links";
 import { gameLabel } from "./gameLabel.js";
 import type { Video } from "./VideoCard.js";
 

@@ -8,8 +8,8 @@
  */
 import type {
 	BtSession, Entitlements, UserProfile,
-} from "@bt/domain";
-import { effectiveEntitlements, entitlementsForTier } from "@bt/domain";
+} from "@bt/domain/types";
+import { effectiveEntitlements, entitlementsForTier } from "@bt/domain/entitlements";
 import type {
 	IdentityClaims, IdentityProvider, UserRepository,
 } from "@bt/ports";

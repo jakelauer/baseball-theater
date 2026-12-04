@@ -9,7 +9,7 @@
  * The token format and HMAC live in `signed-token.ts`, BT's one signing
  * scheme; it is not encrypted, and nothing in it is secret.
  */
-import type { BtSession } from "@bt/domain";
+import type { BtSession } from "@bt/domain/types";
 import type { SecretsProvider } from "@bt/ports";
 import { createSignedTokens } from "./signed-token.js";
 

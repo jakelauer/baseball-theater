@@ -6,8 +6,8 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AtBat } from "@bt/domain";
-import { pitcherLine } from "@bt/domain";
+import type { AtBat } from "@bt/domain/plays";
+import { pitcherLine } from "@bt/domain/live";
 import { MantineProvider } from "@mantine/core";
 import {
 	cleanup, fireEvent, render, screen, within,

@@ -4,7 +4,7 @@
  * sockets, one-way, newer versions only, cold start from the repository, and the lease
  * with the game's ingest object.
  */
-import type { GameSnapshot } from "@bt/domain";
+import type { GameSnapshot } from "@bt/domain/types";
 import {
 	beforeAll, describe, expect, it, vi,
 } from "vitest";

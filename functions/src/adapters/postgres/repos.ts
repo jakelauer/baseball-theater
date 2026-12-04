@@ -10,20 +10,37 @@
  * when two writers race. JSONB documents come back as fresh objects, so nothing a caller
  * holds aliases the store.
  */
+import type { ClipViewEvent } from "@bt/domain/clip-views";
+import type { ExtrasHeld, ExtrasRepairState } from "@bt/domain/extras-repair";
 import type {
-	AccountSettings, ClipViewEvent, Entitlements, ExtrasHeld, ExtrasRepairState, GameProjection, GameRecheckCandidate, GameSnapshot, GameStateFields, GameStateRow,
-	GameStateSource, PatreonSnapshotMember, PatreonSnapshotRow, PatronTier, PitchTypeCounts, Role,
-	PlayerGameFacts, PlayerGamePitchTypeFacts,
-	ScheduleDayTally,
-	ScheduleMonthCheck,
-	StoredScheduleDay, UserProfile,
-} from "@bt/domain";
+	GameStateFields, GameStateRow, GameStateSource, StoredScheduleDay,
+} from "@bt/domain/game-state";
+import type { GameRecheckCandidate } from "@bt/domain/past-finished";
+import type { PatreonSnapshotMember, PatreonSnapshotRow } from "@bt/domain/patreon-snapshot";
+import type { PitchTypeCounts, PlayerGamePitchTypeFacts } from "@bt/domain/pitch-type-facts";
+import type { PlayerGameFacts } from "@bt/domain/player-facts";
+import type { ScheduleDayTally } from "@bt/domain/schedule-month";
+import type { ScheduleMonthCheck } from "@bt/domain/schedule-refresh";
+import type { AccountSettings } from "@bt/domain/settings";
+import type { GameProjection } from "@bt/domain/store";
+import type {
+	Entitlements, GameSnapshot, PatronTier, Role, UserProfile,
+} from "@bt/domain/types";
+import { PG_INTEGER_MAX, PG_INTEGER_MIN } from "@bt/domain/api-routes";
+import { addDays } from "@bt/domain/calendar-date";
+import { entitlementsForTier } from "@bt/domain/entitlements";
+import { LATE_ASKS_CLAIM_LEASE_MS } from "@bt/domain/extras-repair";
+import { GAME_RECHECK_CLAIM_LEASE_MS } from "@bt/domain/past-finished";
+import { PERCENTILE_METRICS, TEAM_GAME_STATUS_CODES } from "@bt/domain/percentiles";
 import {
-	addDays, dayRegularSeason, dayRegularSeasonTeamIds, distinctTeamIds, entitlementsForTier, factsGameType, GAME_RECHECK_CLAIM_LEASE_MS, LATE_ASKS_CLAIM_LEASE_MS,
-	PERCENTILE_METRICS, PERSON_ID_MAX, PG_INTEGER_MAX, PG_INTEGER_MIN,
-	PITCH_TYPE_COUNT_FIELDS, PITCH_TYPE_PASS_MAX_DATES, PITCH_TYPE_RETENTION_MAX_ROWS, SCHEDULE_MONTH_CLAIM_LEASE_MS,
-	SCHEDULE_MONTH_REFRESH_INTERVAL_MS, storedGameType, TEAM_GAME_STATUS_CODES,
-} from "@bt/domain";
+	PITCH_TYPE_COUNT_FIELDS, PITCH_TYPE_PASS_MAX_DATES, PITCH_TYPE_RETENTION_MAX_ROWS,
+} from "@bt/domain/pitch-type-facts";
+import { factsGameType } from "@bt/domain/player-facts";
+import { PERSON_ID_MAX } from "@bt/domain/player-links";
+import {
+	dayRegularSeason, dayRegularSeasonTeamIds, distinctTeamIds, storedGameType,
+} from "@bt/domain/schedule-month";
+import { SCHEDULE_MONTH_CLAIM_LEASE_MS, SCHEDULE_MONTH_REFRESH_INTERVAL_MS } from "@bt/domain/schedule-refresh";
 import type {
 	ClipEngagementRepository,
 	ClipEngagementRow,

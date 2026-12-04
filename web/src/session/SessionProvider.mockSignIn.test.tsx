@@ -14,7 +14,7 @@ import type { ReactNode } from "react";
 import {
 	afterEach, describe, expect, it, vi,
 } from "vitest";
-import { MOCK_SIGN_IN_CREDENTIAL } from "@bt/domain";
+import { MOCK_SIGN_IN_CREDENTIAL } from "@bt/domain/api-routes";
 import { createQueryClient } from "../api/queryClient.js";
 import { jsonResponse } from "../test/jsonResponse.js";
 import { SessionProvider } from "./SessionProvider.js";

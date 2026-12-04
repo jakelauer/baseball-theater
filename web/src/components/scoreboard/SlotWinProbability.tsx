@@ -1,4 +1,5 @@
-import { gamePhase, slotWinProbability } from "@bt/domain";
+import { gamePhase } from "@bt/domain/game-phase";
+import { slotWinProbability } from "@bt/domain/win-probability";
 import {
 	Box, Stack, Text,
 } from "@mantine/core";

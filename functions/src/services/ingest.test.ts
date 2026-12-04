@@ -5,8 +5,9 @@ import { FixtureMlbStatsClient } from "../adapters/fixtures/mlb.js";
 import {
 	InMemoryGameProjectionRepository, InMemoryGameRepository, memoryScheduleStores,
 } from "../adapters/memory/repos.js";
-import type { GameSnapshot, Unversioned } from "@bt/domain";
-import { mlbToday } from "@bt/domain";
+import type { GameSnapshot } from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
+import { mlbToday } from "@bt/domain/scoreboard-date";
 import {
 	getOrRefreshGame, getOrRefreshSchedule, ingestGame, ingestScheduleDay, refreshTodaysWindow, storeSchedule,
 } from "./ingest.js";

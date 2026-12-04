@@ -4,9 +4,8 @@
  * which games' ingest objects it leases (AC 2), that it pushes only what `readScheduleDay` reads (AC 3), newer versions
  * only (AC 4).
  */
-import type {
-	ScheduleDay, ScheduleGameSummary, Unversioned,
-} from "@bt/domain";
+import type { ScheduleDay, ScheduleGameSummary } from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
 import {
 	beforeAll, describe, expect, it, vi,
 } from "vitest";

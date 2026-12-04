@@ -8,10 +8,9 @@
  * In memory the file is made at once; with R2 it may move to the background
  * (S80's out-of-scope note), which changes when the file exists, not these rules.
  */
-import type {
-	MeDownloadFileResponse, MeDownloadResponse, UserProfile,
-} from "@bt/domain";
-import { downloadExpiresAt, nextDownloadAllowedAt } from "@bt/domain";
+import type { MeDownloadFileResponse, MeDownloadResponse } from "@bt/domain/api-routes";
+import type { UserProfile } from "@bt/domain/types";
+import { downloadExpiresAt, nextDownloadAllowedAt } from "@bt/domain/downloads";
 import type { DataDownload } from "@bt/ports";
 import type { AccountDataDeps } from "./account-deletion.js";
 

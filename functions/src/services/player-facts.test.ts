@@ -3,10 +3,12 @@
  * migration (the same cases), on a fake clock; the extraction of fixture game 823823 against figures hand-counted from
  * the raw feeds; and the plans of the due and gate statements at two season sizes.
  */
-import type { GameSnapshot, PlayerGameFacts } from "@bt/domain";
-import {
-	addDays, isBarrelByMlbRule, isBattedBall, mergeSavantPitches, PLAYER_FACTS_EXTRACTOR_VERSION, playerGameFacts, readSavantField,
-} from "@bt/domain";
+import type { PlayerGameFacts } from "@bt/domain/player-facts";
+import type { GameSnapshot } from "@bt/domain/types";
+import { addDays } from "@bt/domain/calendar-date";
+import { isBarrelByMlbRule, isBattedBall } from "@bt/domain/play-predicates";
+import { PLAYER_FACTS_EXTRACTOR_VERSION, playerGameFacts } from "@bt/domain/player-facts";
+import { mergeSavantPitches, readSavantField } from "@bt/domain/savant";
 import { sql } from "drizzle-orm";
 import {
 	afterEach, beforeAll, describe, expect, it, vi,

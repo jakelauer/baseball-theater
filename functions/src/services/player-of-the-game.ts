@@ -16,10 +16,13 @@
  * ({@link askWithinLimit}) and the same keep (`keepStoredExtras`), deciding each with `askedExtraDue` instead
  * ({@link askDueExtras}).
  */
+import type { FetchedGame } from "@bt/domain/game-state";
+import type { AskedExtra, StoredExtras } from "@bt/domain/player-of-the-game";
 import type {
-	AskedExtra, FetchedGame, GamePlayMetrics, GameRuleSetting, GameSnapshot, GameUniforms, PlayerOfTheGame, StoredExtras, Unversioned,
-} from "@bt/domain";
-import { extraAskDue, playerOfTheGameAskDue } from "@bt/domain";
+	GamePlayMetrics, GameRuleSetting, GameSnapshot, GameUniforms, PlayerOfTheGame,
+} from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
+import { extraAskDue, playerOfTheGameAskDue } from "@bt/domain/player-of-the-game";
 import type { MlbStatsClient } from "@bt/ports";
 import { PLAY_METRICS_LIMIT_MS } from "../adapters/http/mlb.js";
 import { withPlayerOfTheGame } from "../mappers/player-of-the-game.js";

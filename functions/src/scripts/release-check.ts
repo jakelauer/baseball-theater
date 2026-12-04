@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
 	isApproved, parseReleaseNotes, parseReleaseVersion,
-} from "@bt/domain";
+} from "@bt/domain/release-notes";
 
 /**
  * The first release with fan-facing notes: the change log starts at the public launch (owner,

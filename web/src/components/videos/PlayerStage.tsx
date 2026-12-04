@@ -1,5 +1,5 @@
 import { Box, Stack } from "@mantine/core";
-import { highlightTitle } from "@bt/domain";
+import { highlightTitle } from "@bt/domain/highlights";
 import { useEffect, useRef } from "react";
 import { PlayInningPill } from "./PlayInningPill.js";
 import { usePlayerSlot } from "./PlayerProvider.js";

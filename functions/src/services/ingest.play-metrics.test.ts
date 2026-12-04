@@ -6,8 +6,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { GameSnapshot } from "@bt/domain";
-import { gameStateFromGame } from "@bt/domain";
+import type { GameSnapshot } from "@bt/domain/types";
+import { gameStateFromGame } from "@bt/domain/game-state";
 import {
 	afterEach, beforeEach, describe, expect, it, vi,
 } from "vitest";

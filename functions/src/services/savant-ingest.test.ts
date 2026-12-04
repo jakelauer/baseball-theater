@@ -6,8 +6,9 @@
  * failing or empty Savant leaves the game as it was (AC 6). The HTTP client's Savant package here is a fake with
  * hand-written answers (`../test/fake-savant.ts`).
  */
-import type { GameSnapshot, SavantPitch } from "@bt/domain";
-import { DEFAULT_CADENCE } from "@bt/domain";
+import type { SavantPitch } from "@bt/domain/savant";
+import type { GameSnapshot } from "@bt/domain/types";
+import { DEFAULT_CADENCE } from "@bt/domain/window";
 import {
 	afterEach, describe, expect, it, vi,
 } from "vitest";

@@ -126,7 +126,7 @@ describe("reachesFunctions (S152 AC 4)", () =>
 		["web/src/main.tsx", false],
 		["CHANGELOG.md", false],
 		[".claude/agents/x.md", false],
-		["packages/domain/src/index.ts", true],
+		["packages/domain/src/plays.ts", true],
 		["packages/ports/src/index.ts", true],
 		["functions/src/index.ts", true],
 		["fixtures/x.json", true],

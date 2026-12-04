@@ -4,11 +4,11 @@
  * deleted user's still-valid session can't read or write them (ADR-028).
  */
 import { createServer } from "node:http";
-import type { AccountSettings } from "@bt/domain";
-import {
-	ACCOUNT_DELETION_PHRASE, DEFAULT_SETTINGS, entitlementsForTier,
-} from "@bt/domain";
-import type { Entitlements, PatronTier } from "@bt/domain";
+import type { AccountSettings } from "@bt/domain/settings";
+import { ACCOUNT_DELETION_PHRASE } from "@bt/domain/api-routes";
+import { entitlementsForTier } from "@bt/domain/entitlements";
+import { DEFAULT_SETTINGS } from "@bt/domain/settings";
+import type { Entitlements, PatronTier } from "@bt/domain/types";
 import {
 	describe, expect, it,
 } from "vitest";

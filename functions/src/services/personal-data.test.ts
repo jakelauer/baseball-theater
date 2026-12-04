@@ -1,5 +1,5 @@
-import type { UserProfile } from "@bt/domain";
-import { entitlementsForTier } from "@bt/domain";
+import type { UserProfile } from "@bt/domain/types";
+import { entitlementsForTier } from "@bt/domain/entitlements";
 import {
 	describe, expect, it,
 } from "vitest";

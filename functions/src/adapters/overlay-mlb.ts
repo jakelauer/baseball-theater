@@ -6,10 +6,9 @@
  * with the seed as the overlay (`loadDevSeed`), and the local Worker overlays its own store
  * on the bundled fixtures (`createMlbClient`), so a seeded game is never asked of MLB again.
  */
-import type {
-	GameSnapshot, ScheduleDay, Unversioned,
-} from "@bt/domain";
-import { datesBetween } from "@bt/domain";
+import type { GameSnapshot, ScheduleDay } from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
+import { datesBetween } from "@bt/domain/calendar-date";
 import type { MlbStatsClient } from "@bt/ports";
 import type { GameStateDeps } from "../services/game-state.js";
 import { readScheduleDay } from "../services/game-state.js";

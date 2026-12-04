@@ -11,8 +11,8 @@
  * for the player, or when the site's id is unknown, the link points at MLB.com, so a name always
  * opens something.
  */
-import type { PlayerIds, StatsProvider } from "@bt/domain";
-import { effectiveStatsProvider, playerProfileUrl } from "@bt/domain";
+import type { PlayerIds, StatsProvider } from "@bt/domain/player-links";
+import { effectiveStatsProvider, playerProfileUrl } from "@bt/domain/player-links";
 import type { AnchorProps } from "@mantine/core";
 import { Anchor } from "@mantine/core";
 import type { ReactNode } from "react";

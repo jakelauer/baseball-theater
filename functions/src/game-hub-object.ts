@@ -9,7 +9,7 @@
  * registers it, an alarm renews it every half lease, and the last disconnect unregisters
  * it. One hub per game (ADR-020's regional hubs are a later routing change).
  */
-import type { GameSnapshot } from "@bt/domain";
+import type { GameSnapshot } from "@bt/domain/types";
 import { inDatabaseScope } from "./adapters/postgres/connect.js";
 import type { HyperdriveBinding } from "./adapters/postgres/connect.js";
 import type { HubSocket } from "./adapters/cloudflare/websocket.js";

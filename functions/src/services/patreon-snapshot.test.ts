@@ -2,8 +2,8 @@
  * The Patreon members snapshot job (S298 AC 5–6) on a fake clock and a fake Patreon (hand-written answers, never the
  * network and never a real member's data), over the in-memory store the shared contract holds to Postgres's answers.
  */
-import type { PatreonSnapshotMember } from "@bt/domain";
-import { PATREON_SNAPSHOT_RETENTION_DAYS } from "@bt/domain";
+import type { PatreonSnapshotMember } from "@bt/domain/patreon-snapshot";
+import { PATREON_SNAPSHOT_RETENTION_DAYS } from "@bt/domain/patreon-snapshot";
 import type { PatreonMembersAnswer } from "@bt/ports";
 import {
 	afterEach, beforeEach, describe, expect, it, vi,

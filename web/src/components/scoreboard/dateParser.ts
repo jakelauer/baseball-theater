@@ -4,7 +4,8 @@
  * or "No data before Apr 18, 1901.". A typed date counts only if it is a day the calendar has
  * (`isCalendarDate` from `@bt/domain`), so `Feb 30, 2026` is not quietly read as March 2.
  */
-import { BACKFILL_EARLIEST_DATE, isCalendarDate } from "@bt/domain";
+import { BACKFILL_EARLIEST_DATE } from "@bt/domain/backfill";
+import { isCalendarDate } from "@bt/domain/calendar-date";
 
 /** What the field shows under a typed date that isn't one (A8's `invalid` frames). */
 export const NOT_A_DATE = "Not a date.";

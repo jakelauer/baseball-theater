@@ -19,7 +19,8 @@ import {
 import {
 	afterEach, beforeEach, describe, expect, it, vi,
 } from "vitest";
-import { DEFAULT_SETTINGS, fetchedAgo } from "@bt/domain";
+import { fetchedAgo } from "@bt/domain/fetched-ago";
+import { DEFAULT_SETTINGS } from "@bt/domain/settings";
 import type { GamePayload } from "../api/game.js";
 import { createQueryClient } from "../api/queryClient.js";
 import { formatMomentSince } from "../format/datetime.js";

@@ -5,9 +5,8 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-	ApiRoutes, CLIP_SHOWN_POSITION_MAX, CLIP_VIEW_GAME_PK_MAX,
-} from "@bt/domain";
+import { ApiRoutes } from "@bt/domain/api-routes";
+import { CLIP_SHOWN_POSITION_MAX, CLIP_VIEW_GAME_PK_MAX } from "@bt/domain/clip-views";
 import {
 	afterAll, describe, expect, it,
 } from "vitest";

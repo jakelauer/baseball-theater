@@ -6,8 +6,9 @@
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import type { GameSnapshot } from "@bt/domain";
-import { applyIfNewer, projectGame } from "@bt/domain";
+import type { GameSnapshot } from "@bt/domain/types";
+import { projectGame } from "@bt/domain/projections";
+import { applyIfNewer } from "@bt/domain/versioning";
 import { sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";

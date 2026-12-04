@@ -7,7 +7,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { GameRuleSetting, GameUniforms } from "@bt/domain";
+import type { GameRuleSetting, GameUniforms } from "@bt/domain/types";
 import {
 	afterEach, describe, expect, it, vi,
 } from "vitest";

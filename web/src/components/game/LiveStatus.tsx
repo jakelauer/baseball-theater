@@ -1,7 +1,7 @@
 import {
 	Group, Paper, Stack, Text,
 } from "@mantine/core";
-import { inningLabel } from "@bt/domain";
+import { inningLabel } from "@bt/domain/inning";
 import type { GamePayload } from "../../api/game.js";
 import type { LayoutVariant } from "../../layout/variant.js";
 import { useScoresHidden } from "../../settings/useScoresHidden.js";

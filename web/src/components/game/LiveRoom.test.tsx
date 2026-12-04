@@ -18,8 +18,9 @@ import {
 import {
 	afterEach, describe, expect, it, vi,
 } from "vitest";
-import type { GamePlayMetrics } from "@bt/domain";
-import { DEFAULT_SETTINGS, inningLabel } from "@bt/domain";
+import type { GamePlayMetrics } from "@bt/domain/types";
+import { inningLabel } from "@bt/domain/inning";
+import { DEFAULT_SETTINGS } from "@bt/domain/settings";
 import type { GamePayload } from "../../api/game.js";
 import { writeGame } from "../../api/game.js";
 import { createQueryClient } from "../../api/queryClient.js";

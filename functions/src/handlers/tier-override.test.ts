@@ -4,7 +4,7 @@
  * answer 404 as an unknown route does; where it is, they read and set the override and hand out a
  * new session. The real Worker runs the same cases per deployed config in `worker.workerd.test.ts`.
  */
-import { entitlementsForTier } from "@bt/domain";
+import { entitlementsForTier } from "@bt/domain/entitlements";
 import {
 	describe, expect, it, vi,
 } from "vitest";

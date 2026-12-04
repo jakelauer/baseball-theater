@@ -12,9 +12,14 @@
  * stored version or extractor version moved on. A game that isn't regular season is recorded without facts; one of
  * unknown type is recorded, logged and retried a day later from its schedule day alone.
  */
+import { addDays } from "@bt/domain/calendar-date";
+import { GAME_RECHECK_CLAIM_LEASE_MS } from "@bt/domain/past-finished";
+import { playerGamePitchTypeFacts } from "@bt/domain/pitch-type-facts";
 import {
-	addDays, factsGameTeams, factsGameType, FINAL_STATUS_CODES, GAME_RECHECK_CLAIM_LEASE_MS, mlbToday, PLAYER_FACTS_EXTRACTOR_VERSION, playerGameFacts, playerGamePitchTypeFacts,
-} from "@bt/domain";
+	factsGameTeams, factsGameType, PLAYER_FACTS_EXTRACTOR_VERSION, playerGameFacts,
+} from "@bt/domain/player-facts";
+import { mlbToday } from "@bt/domain/scoreboard-date";
+import { FINAL_STATUS_CODES } from "@bt/domain/window";
 import type {
 	GameRepository, PlayerFactsClaimedGame, PlayerFactsDueQuery, PlayerFactsRepository,
 } from "@bt/ports";

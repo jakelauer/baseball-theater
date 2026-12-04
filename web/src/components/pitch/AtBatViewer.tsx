@@ -1,4 +1,4 @@
-import type { AtBat } from "@bt/domain";
+import type { AtBat } from "@bt/domain/plays";
 import { Box } from "@mantine/core";
 import { useState } from "react";
 import type { LayoutVariant } from "../../layout/variant.js";

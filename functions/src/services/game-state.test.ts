@@ -5,10 +5,12 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import type { FetchedGame, GameState } from "@bt/domain/game-state";
 import type {
-	FetchedGame, GameSnapshot, GameState, ScheduleDay, ScheduleGameSummary, Unversioned,
-} from "@bt/domain";
-import { gameStateFromGame, gameStateFromSummary } from "@bt/domain";
+	GameSnapshot, ScheduleDay, ScheduleGameSummary,
+} from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
+import { gameStateFromGame, gameStateFromSummary } from "@bt/domain/game-state";
 import { parseLiveFeedResponse, parseScheduleResponse } from "@bt/mlb-api";
 import {
 	describe, expect, it, vi,

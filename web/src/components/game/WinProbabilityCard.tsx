@@ -1,4 +1,4 @@
-import type { WinProbabilitySeries } from "@bt/domain";
+import type { WinProbabilitySeries } from "@bt/domain/win-probability";
 import {
 	Box, Group, Paper, Text,
 } from "@mantine/core";

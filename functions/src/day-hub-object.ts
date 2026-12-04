@@ -16,8 +16,10 @@
  * second game), letting go of one whose window has ended, and pushing the day if it moved on; the last viewer leaving
  * gives up every lease.
  */
-import type { ScheduleDay, ScheduleDayResponse } from "@bt/domain";
-import { isGameInActiveWindow, toScheduleDayResponse } from "@bt/domain";
+import type { ScheduleDayResponse } from "@bt/domain/api-routes";
+import type { ScheduleDay } from "@bt/domain/types";
+import { toScheduleDayResponse } from "@bt/domain/api-routes";
+import { isGameInActiveWindow } from "@bt/domain/window";
 import { inDatabaseScope } from "./adapters/postgres/connect.js";
 import type { HyperdriveBinding } from "./adapters/postgres/connect.js";
 import {

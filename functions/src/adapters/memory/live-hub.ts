@@ -1,4 +1,4 @@
-import type { GameSnapshot } from "@bt/domain";
+import type { GameSnapshot } from "@bt/domain/types";
 import type { LiveGameHub, LiveViewer } from "@bt/ports";
 import type { GameStateDeps } from "../../services/game-state.js";
 import { readServedGame } from "../../services/game-state.js";

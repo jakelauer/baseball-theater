@@ -5,7 +5,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
-import { highlightTitle } from "@bt/domain";
+import { highlightTitle } from "@bt/domain/highlights";
 import type { ClipViewSource } from "../../api/clipViews.js";
 import { useScoresHidden } from "../../settings/useScoresHidden.js";
 import type { LayoutVariant } from "../../layout/variant.js";

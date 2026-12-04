@@ -5,7 +5,7 @@
  * a refusal answered after one request (law L19); a non-OK answer reads as nothing, as the real package's does. Its
  * requests go to {@link FAKE_SAVANT_BASE_URL} (or the `baseUrl` it is given), a host no real request names.
  */
-import type { SavantPitch } from "@bt/domain";
+import type { SavantPitch } from "@bt/domain/savant";
 import type {
 	SavantFetch, SavantPackage, SavantReadsOptions,
 } from "@bt/ports";

@@ -7,9 +7,10 @@
  */
 import type {
 	GameRecap, HighlightKind, MediaHighlight, VideoRendition,
-} from "@bt/domain";
+} from "@bt/domain/types";
 import type { ContentHighlightItem, GameContentResponse } from "@bt/mlb-api";
-import { isGameRecapHighlight, mlbVideoPageUrl } from "@bt/domain";
+import { isGameRecapHighlight } from "@bt/domain/highlights";
+import { mlbVideoPageUrl } from "@bt/domain/player-links";
 
 /**
  * The clip's one default URL: MLB's standard MP4 (`mp4Avc`, 720p at about 4 Mbps), which

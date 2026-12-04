@@ -7,8 +7,8 @@
  */
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { SearchFilters } from "@bt/domain";
-import { searchableWith } from "@bt/domain";
+import type { SearchFilters } from "@bt/domain/search";
+import { searchableWith } from "@bt/domain/search";
 import { fetchSearchHighlights } from "./client.js";
 import type { components } from "./generated/bt-api.v1.js";
 

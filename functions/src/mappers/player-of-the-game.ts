@@ -6,8 +6,9 @@
  * game is served without the field.
  */
 import type {
-	GameSnapshot, PlayerOfTheGame, PlayerOfTheGamePick, Unversioned,
-} from "@bt/domain";
+	GameSnapshot, PlayerOfTheGame, PlayerOfTheGamePick,
+} from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
 import type { PlayerOfTheGameResponse, PlayerOfTheGameWinner } from "@bt/mlb-api";
 
 /** A positive whole-number id from the feed's string, or null for a missing or malformed one. */

@@ -1,5 +1,5 @@
 import { Group, Text } from "@mantine/core";
-import { teamAbbreviation } from "@bt/domain";
+import { teamAbbreviation } from "@bt/domain/teams";
 import { TeamSwatch } from "./TeamSwatch.js";
 
 /**

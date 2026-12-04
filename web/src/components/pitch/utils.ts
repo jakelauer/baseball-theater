@@ -1,5 +1,6 @@
-import type { PitchEvent, PitchOutcome } from "@bt/domain";
-import { pitchOutcome } from "@bt/domain";
+import type { PitchOutcome } from "@bt/domain/pitch-outcome";
+import type { PitchEvent } from "@bt/domain/plays";
+import { pitchOutcome } from "@bt/domain/pitch-outcome";
 
 /** Theme role per pitch outcome — the pitch tokens in `styles.css` (VISUAL-DESIGN §3). */
 const PITCH_OUTCOME_COLOR: Record<PitchOutcome, string> = {

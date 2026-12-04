@@ -12,9 +12,12 @@
  * store too, it then ranks the seeded season directly, without the gate (`seedPlayerPercentiles`), so local dev has
  * percentiles.
  */
+import { PITCH_TYPE_PASS_MAX_DATES, playerGamePitchTypeFacts } from "@bt/domain/pitch-type-facts";
 import {
-	factsGameType, isFinalStatus, mlbToday, PITCH_TYPE_PASS_MAX_DATES, PLAYER_FACTS_EXTRACTOR_VERSION, playerGameFacts, playerGamePitchTypeFacts,
-} from "@bt/domain";
+	factsGameType, PLAYER_FACTS_EXTRACTOR_VERSION, playerGameFacts,
+} from "@bt/domain/player-facts";
+import { mlbToday } from "@bt/domain/scoreboard-date";
+import { isFinalStatus } from "@bt/domain/window";
 import type { FixtureFiles } from "../adapters/fixtures/fixture-client.js";
 import type { IngestDeps } from "./ingest.js";
 import { ingestScheduleDay } from "./ingest.js";

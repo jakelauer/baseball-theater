@@ -6,8 +6,9 @@
  * null, so the game is served without the field.
  */
 import type {
-	GameSnapshot, GameUniforms, UniformAssetWorn, Unversioned,
-} from "@bt/domain";
+	GameSnapshot, GameUniforms, UniformAssetWorn,
+} from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
 import type { GameUniformsResponse, TeamUniforms } from "@bt/mlb-api";
 
 /** One side's assets, in MLB's order; undefined when none is whole. */

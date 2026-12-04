@@ -1,4 +1,4 @@
-import type { GameSnapshot } from "@bt/domain";
+import type { GameSnapshot } from "@bt/domain/types";
 
 /** One watching browser, as the hub sees it: something to send a message to. */
 export interface LiveViewer

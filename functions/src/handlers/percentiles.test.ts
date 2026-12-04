@@ -4,7 +4,8 @@
  * `PERSON_ID_MAX`) left out; the same `personIds` rules as the profiles route; a day's caching. Rows are synthetic,
  * staged in the in-memory double (which never ranks); the Postgres reads are the shared contract's.
  */
-import { PERCENTILE_METRICS, PLAYER_PROFILES_MAX_IDS } from "@bt/domain";
+import { PERCENTILE_METRICS } from "@bt/domain/percentiles";
+import { PLAYER_PROFILES_MAX_IDS } from "@bt/domain/player-links";
 import type { PlayerPercentileRow } from "@bt/ports";
 import {
 	describe, expect, it,

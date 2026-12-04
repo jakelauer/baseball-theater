@@ -9,8 +9,9 @@
  * nothing, so its first question loads the latest stored state through the repository
  * port: a viewer who connects then still gets the game (or the day).
  */
-import type { GameSnapshot, Versioned } from "@bt/domain";
-import { applyIfNewer } from "@bt/domain";
+import type { GameSnapshot } from "@bt/domain/types";
+import type { Versioned } from "@bt/domain/versioning";
+import { applyIfNewer } from "@bt/domain/versioning";
 
 export class LiveHubState<T extends Versioned = GameSnapshot>
 {

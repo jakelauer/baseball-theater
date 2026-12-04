@@ -9,7 +9,7 @@
  * `/people?hydrate=xrefId` (S209) returns each person's ids on other sites under `xrefIds[]`;
  * `mapPeopleXrefs` reads the two BT links to.
  */
-import type { PlayerProfile, PlayerSeasonLine } from "@bt/domain";
+import type { PlayerProfile, PlayerSeasonLine } from "@bt/domain/types";
 import type { ResolvedPlayerIds } from "@bt/ports";
 import type {
 	PeopleResponse,

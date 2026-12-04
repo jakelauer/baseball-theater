@@ -4,8 +4,9 @@
  * with "Signed in as {email}" and a "Sign out" text link, Favorite Teams that
  * survive a remount, and Opens First's three rooms.
  */
-import type { AccountSettings } from "@bt/domain";
-import { DEFAULT_SETTINGS, entitlementsForTier } from "@bt/domain";
+import type { AccountSettings } from "@bt/domain/settings";
+import { entitlementsForTier } from "@bt/domain/entitlements";
+import { DEFAULT_SETTINGS } from "@bt/domain/settings";
 import { MantineProvider } from "@mantine/core";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {

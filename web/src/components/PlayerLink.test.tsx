@@ -7,12 +7,12 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type {
-	AccountSettings, AtBat, StatsProvider,
-} from "@bt/domain";
-import {
-	DEFAULT_SETTINGS, entitlementsForTier, gamePersonIds,
-} from "@bt/domain";
+import type { StatsProvider } from "@bt/domain/player-links";
+import type { AtBat } from "@bt/domain/plays";
+import type { AccountSettings } from "@bt/domain/settings";
+import { entitlementsForTier } from "@bt/domain/entitlements";
+import { gamePersonIds } from "@bt/domain/player-links";
+import { DEFAULT_SETTINGS } from "@bt/domain/settings";
 import { MantineProvider } from "@mantine/core";
 import { focusManager, QueryClientProvider } from "@tanstack/react-query";
 import {

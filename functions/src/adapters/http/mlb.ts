@@ -11,26 +11,19 @@
  * Savant package it composes (ADR-031, `../savant/savant.ts`), handing it this
  * client's own fetch. Every request names BT (`BT_USER_AGENT`, S254; `./user-agent.ts`).
  */
+import type { FetchedGame } from "@bt/domain/game-state";
+import type { SavantPitch } from "@bt/domain/savant";
+import type { SeasonCalendar } from "@bt/domain/scoreboard-date";
+import type { SearchFilters, SearchHighlightsPage } from "@bt/domain/search";
 import type {
-	FetchedGame,
-	GameGraphContent,
-	GamePlayMetrics,
-	GameRuleSetting,
-	GameSnapshot,
-	GameUniforms,
-	PlayerOfTheGame,
-	PlayerProfile,
-	SavantPitch,
-	ScheduleDay,
-	SearchFilters,
-	SearchHighlightsPage,
-	SeasonCalendar,
-	StandingsSnapshot,
-	Unversioned,
-} from "@bt/domain";
-import {
-	datesBetween, feedTimeToIso, mlbSearchQuery, playerOfTheGameExpected, rankHighlightsByImpact,
-} from "@bt/domain";
+	GameGraphContent, GamePlayMetrics, GameRuleSetting, GameSnapshot, GameUniforms, PlayerOfTheGame, PlayerProfile, ScheduleDay, StandingsSnapshot,
+} from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
+import { datesBetween } from "@bt/domain/calendar-date";
+import { feedTimeToIso } from "@bt/domain/game-state";
+import { rankHighlightsByImpact } from "@bt/domain/impact";
+import { playerOfTheGameExpected } from "@bt/domain/player-of-the-game";
+import { mlbSearchQuery } from "@bt/domain/search";
 import type { GameContentResponse, GameDiffPatchResponse } from "@bt/mlb-api";
 import {
 	parseGameContentResponse,

@@ -5,8 +5,8 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import type {
 	BoxscoreBatter, BoxscoreInfoLine, BoxscorePitcher,
-} from "@bt/domain";
-import { gamePersonIds } from "@bt/domain";
+} from "@bt/domain/types";
+import { gamePersonIds } from "@bt/domain/player-links";
 import type { GamePayload } from "../../api/game.js";
 import type { LayoutVariant } from "../../layout/variant.js";
 import { useScoresHidden } from "../../settings/useScoresHidden.js";

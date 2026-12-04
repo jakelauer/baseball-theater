@@ -6,9 +6,8 @@
  * `--remap` (S292: fetch each final game already stored in the range again and re-map it, `runBackfill`'s **Re-map**),
  * and `--allow-production`. Both `--flag value` and `--flag=value` are read.
  */
-import {
-	BACKFILL_EARLIEST_DATE, defaultBackfillRange, isCalendarDate,
-} from "@bt/domain";
+import { BACKFILL_EARLIEST_DATE, defaultBackfillRange } from "@bt/domain/backfill";
+import { isCalendarDate } from "@bt/domain/calendar-date";
 import { OLD_GAP_MS, RECENT_GAP_MS } from "../services/polite-fetch.js";
 
 /** What the command runs with: the range (already clamped to 1901-04-18), the pacer's gaps, the re-map (S292), and the production override. */

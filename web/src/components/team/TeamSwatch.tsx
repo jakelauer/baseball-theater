@@ -1,5 +1,5 @@
 import { Box } from "@mantine/core";
-import { contrastSafeTeamColor } from "@bt/domain";
+import { contrastSafeTeamColor } from "@bt/domain/team-colors";
 
 /**
  * A team's color swatch (S61; standings rows, search rows, the Box switcher dot):

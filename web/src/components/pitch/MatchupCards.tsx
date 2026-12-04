@@ -1,7 +1,6 @@
-import type { AtBat } from "@bt/domain";
-import {
-	batterLine, gamePersonIds, pitcherLine, playerHeadshotUrl,
-} from "@bt/domain";
+import type { AtBat } from "@bt/domain/plays";
+import { batterLine, pitcherLine } from "@bt/domain/live";
+import { gamePersonIds, playerHeadshotUrl } from "@bt/domain/player-links";
 import {
 	Box, Group, Paper, Text,
 } from "@mantine/core";

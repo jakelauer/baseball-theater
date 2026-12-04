@@ -10,10 +10,14 @@
  * storage contract (S46) reads back exactly what was written. Migrations are generated from
  * this file by `drizzle-kit` (`drizzle.config.ts`) and committed under `migrations/`.
  */
-import type {
-	AccountSettings, ClipViewEvent, ExtrasRepairState, GameProjection, GameSnapshot, GameState, PatreonSnapshotTier, PatronTier, ScoreboardWinProbability,
-	StoredScheduleDay,
-} from "@bt/domain";
+import type { ClipViewEvent } from "@bt/domain/clip-views";
+import type { ExtrasRepairState } from "@bt/domain/extras-repair";
+import type { GameState, StoredScheduleDay } from "@bt/domain/game-state";
+import type { PatreonSnapshotTier } from "@bt/domain/patreon-snapshot";
+import type { AccountSettings } from "@bt/domain/settings";
+import type { GameProjection } from "@bt/domain/store";
+import type { GameSnapshot, PatronTier } from "@bt/domain/types";
+import type { ScoreboardWinProbability } from "@bt/domain/win-probability";
 import type { ReplayArtifact } from "@bt/ports";
 import { sql } from "drizzle-orm";
 import {

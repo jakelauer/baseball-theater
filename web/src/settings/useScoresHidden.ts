@@ -1,4 +1,4 @@
-import { shouldHideScores } from "@bt/domain";
+import { shouldHideScores } from "@bt/domain/hide-scores";
 import { useSettings } from "./store.js";
 
 /**

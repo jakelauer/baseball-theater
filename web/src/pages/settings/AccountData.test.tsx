@@ -4,8 +4,9 @@
  * phrase, warning, re-sign-in and failure states, and what follows a deletion.
  * The API is a stubbed `fetch` answering the way the server does (S77, S80).
  */
-import type { AccountSettings } from "@bt/domain";
-import { ACCOUNT_DELETION_PHRASE, DEFAULT_SETTINGS } from "@bt/domain";
+import type { AccountSettings } from "@bt/domain/settings";
+import { ACCOUNT_DELETION_PHRASE } from "@bt/domain/api-routes";
+import { DEFAULT_SETTINGS } from "@bt/domain/settings";
 import { MantineProvider } from "@mantine/core";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
