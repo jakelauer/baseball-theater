@@ -10,3 +10,4 @@
 - **2023–2025 and 2026 come from different sources.** 2023–2025 locations come from Savant and 2026 from the Stats API, so check that their scales line up before judging on 2026.
 - **Watch the memory cap.** A full-season pitch frame with many columns can reach 3 GB. Read only the columns you need, and cast to float32 or category.
 - **Typical power.** One season gives about ±13 wOBA points on a tercile gap for rest-of-outing outcomes. Set pass marks per standard deviation, and check them for power.
+- `retro_pa_residuals.parquet` has no plate-appearance key and does not line up row-for-row with the Retrosheet plays CSVs; join on gid+batter+pitcher+order carefully or rebuild from `$WARDATA/events`.
