@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { expect } from "vitest";
 import type { Layout } from "./backlog-layout-fixture.ts";
 import {
-	commitIn, gitIn, runIn, SCRIPTS, separateLayout, writeIn,
+	commitIn, gitIn, landed, runIn, SCRIPTS, separateLayout, writeIn,
 } from "./backlog-layout-fixture.ts";
 import { writeCache } from "./github.ts";
 
@@ -84,6 +84,8 @@ export function dueByCount(l: Layout): void
 /** A debt script's `--json` report, parsed. */
 export const debtJson = (l: Layout, script: string) =>
 {
+	// Both read origin/stage inside a run (S308 AC 2): the fixture's product commits have landed.
+	landed(l);
 	const r = runIn(l, "bash", [`scripts/${script}`, "--json", "--in-flight", ""]);
 	expect(r.status, r.stderr).toBe(0);
 	return JSON.parse(r.stdout) as { due: boolean;

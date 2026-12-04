@@ -206,7 +206,7 @@ trap audit_cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 # backlog_in_head <path> — whether a record path is in the records' repository's HEAD (committed there).
-backlog_in_head() { git -C "$BT_BACKLOG_GIT" cat-file -e "HEAD:$(backlog_rel "$1")" 2>/dev/null; }
+backlog_in_head() { backlog_git cat-file -e "HEAD:$(backlog_rel "$1")" 2>/dev/null; }
 new_fragment() {
   FRAG_ID="$1"
   FRAG_KIND="$2"
@@ -366,8 +366,8 @@ applied_in() {
     git merge-base --is-ancestor "$c" HEAD ||
       { echo "audit: ${c} is not in this checkout's HEAD; run audit.sh from a checkout that has the change (its Product commit is the HEAD it reads)" >&2; return 2; }
     printf '`%s` — %s' "$(git rev-parse --short "$c")" "$(git log -1 --format=%s "$c")"
-  elif git -C "$BT_BACKLOG_GIT" rev-parse --verify --quiet "${c}^{commit}" >/dev/null; then
-    printf '`%s` — %s' "$(git -C "$BT_BACKLOG_GIT" rev-parse --short "$c")" "$(git -C "$BT_BACKLOG_GIT" log -1 --format=%s "$c")"
+  elif backlog_git rev-parse --verify --quiet "${c}^{commit}" >/dev/null; then
+    printf '`%s` — %s' "$(backlog_git rev-parse --short "$c")" "$(backlog_git log -1 --format=%s "$c")"
   else
     echo "audit: ${c} is in neither the product checkout nor the backlog checkout (git fetch origin, or pnpm backlog:pull)" >&2
     return 2
@@ -518,13 +518,13 @@ if [ "$MODE" = "apply" ]; then
   # untracked fragment under the records folder (a change elsewhere sends nothing, so it doesn't block). Asked of the
   # records' repository (S293): docs/v3/audit on origin/stage today, the backlog checkout's audit/ on origin/main.
   RECORDS_REL="$(backlog_rel "$BT_BACKLOG_RECORDS")"
-  if [ -n "$(git -C "$BT_BACKLOG_GIT" status --porcelain -- "$RECORDS_REL")" ]; then
+  if [ -n "$(backlog_git status --porcelain -- "$RECORDS_REL")" ]; then
     echo "audit: apply needs a clean tree under ${RECORDS_REL} (commit or discard the record changes first)" >&2
     exit 2
   fi
   if [ -z "${BT_APPLY_ANY_HEAD:-}" ]; then
-    git -C "$BT_BACKLOG_GIT" fetch -q origin || { echo "audit: apply could not fetch origin, so it can't tell whether ${BT_BACKLOG_MAIN_REF#origin/} is up to date" >&2; exit 2; }
-    if [ "$(git -C "$BT_BACKLOG_GIT" rev-parse HEAD)" != "$(git -C "$BT_BACKLOG_GIT" rev-parse "$BT_BACKLOG_MAIN_REF" 2>/dev/null)" ]; then
+    backlog_git fetch -q origin || { echo "audit: apply could not fetch origin, so it can't tell whether ${BT_BACKLOG_MAIN_REF#origin/} is up to date" >&2; exit 2; }
+    if [ "$(backlog_git rev-parse HEAD)" != "$(backlog_git rev-parse "$BT_BACKLOG_MAIN_REF" 2>/dev/null)" ]; then
       if [ -n "$SEPARATE" ]; then
         echo "audit: apply runs on an up-to-date backlog checkout (pnpm backlog:pull, then push any waiting records with pnpm backlog:commit)" >&2
       else

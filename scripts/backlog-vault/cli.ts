@@ -85,7 +85,7 @@ import type { SourceDocs } from "./source.ts";
 import { sourceProblems } from "./source.ts";
 import type { TextRecord } from "./text-records.ts";
 import {
-	BODY_KINDS, chains, parseFields, readRecords, recordsOnlyProblems, textRecordProblems,
+	BODY_KINDS, chains, newestSnapshots, parseFields, readRecords, recordsOnlyProblems, textRecordProblems,
 } from "./text-records.ts";
 
 const repoRoot = resolve(import.meta.dirname, "../..");
@@ -555,10 +555,9 @@ async function recordedTextProblems(notes: Map<string, string>): Promise<string[
 		}
 	});
 	problems.push(...sourceProblems(stories, await readSourceDocs()), ...designMatchProblems(stories));
-	// Each story's newest snapshot only (records come in stamp order, so the last one wins), as checks.sh
-	// story_snapshot_file picks it: a fix round's `audit.sh story` leaves the older one behind (B917).
-	const newest = new Map(records.filter((r) => r.kind === "snapshot").map((r) => [r.id, r] as const));
-	const snapshots = [...newest.values()].filter((r) => r.status === "done");
+	// Each story's newest snapshot only (text-records.ts newestSnapshots, the one rule, which checks.sh
+	// story_snapshot_file shares): a fix round's `audit.sh story` leaves the older one behind (B917).
+	const snapshots = [...newestSnapshots(records).values()].filter((r) => r.status === "done");
 	problems.push(...recordProblems(snapshots.map((r) => ({
 		id: r.id,
 		status: "done",

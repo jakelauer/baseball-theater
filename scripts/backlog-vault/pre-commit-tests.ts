@@ -35,6 +35,7 @@
 
 import { execFileSync, spawnSync } from "node:child_process";
 import { resolve } from "node:path";
+import { withoutHookGit } from "./git-env.ts";
 import { isRunDirectly } from "./run-directly.ts";
 import {
 	readWorkspace, selectTests, testCommand,
@@ -42,13 +43,6 @@ import {
 import { stampSkip } from "./verify-stamp.ts";
 
 const repoRoot = resolve(import.meta.dirname, "../..");
-
-/**
- * Git exports these to hooks, pointing at this repo's index and directory. Tests that make
- * their own temporary repos (the backlog tool's) would then read and write this repo's index,
- * so each suite runs without them, as it does under `pnpm verify`.
- */
-const hookGitVariables = ["GIT_INDEX_FILE", "GIT_DIR", "GIT_WORK_TREE", "GIT_PREFIX", "GIT_OBJECT_DIRECTORY", "GIT_COMMON_DIR", "GIT_ALTERNATE_OBJECT_DIRECTORIES"];
 
 /** Runs the hook: the stamp skip, then the tests the staged files reach (see the module comment). */
 export function main(): number
@@ -85,13 +79,12 @@ export function main(): number
 	} of runs)
 	{
 		console.log(`pre-commit tests: ${label} (${mode})`);
-		const env = {
-			...process.env,
-		};
-		hookGitVariables.forEach((name) => delete env[name]);
+		// Git exports its hook variables to this hook, pointing at this repo's index and directory. Tests that make their
+		// own temporary repos (the backlog tool's) would then read and write this repo's index, so each suite runs
+		// without them (git-env.ts, the one list), as it does under `pnpm verify`.
 		const result = spawnSync("pnpm", ["exec", ...args], {
 			cwd,
-			env,
+			env: withoutHookGit(process.env) as NodeJS.ProcessEnv,
 			stdio: "inherit",
 		});
 		if (result.status !== 0)

@@ -190,14 +190,14 @@ describe("audit.sh design mode (S84)", () =>
 
 /**
  * A fresh repository with audit.sh, its libraries and in-flight.ts (with the run-directly.ts it imports, and the
- * resolver it reads the claims through since S295: backlog-dir.ts, with ledger.ts and shadow-result.ts), and an empty
+ * resolver it reads the claims through since S295: backlog-dir.ts, with ledger.ts, shadow-result.ts and, since S308, git-env.ts), and an empty
  * frozen ledger.
  */
 function plainRepo(): void
 {
 	git("init", "-q", "-b", "main");
 	for (const f of ["audit.sh", "lib/checks.sh", "lib/reverify.sh", "lib/backlog-dir.sh", "backlog-vault/design-reference.ts", "backlog-vault/in-flight.ts", "backlog-vault/run-directly.ts",
-		"backlog-vault/backlog-dir.ts", "backlog-vault/ledger.ts", "backlog-vault/shadow-result.ts"]) copyFileSync(join(SCRIPTS, f), join(mkdirOf(`scripts/${f}`), f.split("/").pop()!));
+		"backlog-vault/backlog-dir.ts", "backlog-vault/git-env.ts", "backlog-vault/ledger.ts", "backlog-vault/shadow-result.ts"]) copyFileSync(join(SCRIPTS, f), join(mkdirOf(`scripts/${f}`), f.split("/").pop()!));
 	write("docs/v3/AUDIT.md", `# Ledger\n\n${MARKER}\n`);
 	git("add", "-A");
 	git("commit", "-q", "-m", "base");
@@ -276,7 +276,7 @@ describe("ship-time snapshots (S164 AC 5)", () =>
 	/** Adds the text-record tooling to the throwaway repository (with this checkout's node_modules, for yaml). */
 	function withRecords(): void
 	{
-		for (const f of ["backlog-vault/backlog-dir.ts", "backlog-vault/text-records.ts", "backlog-vault/ledger.ts", "backlog-vault/shadow-result.ts", "backlog-vault/run-directly.ts"]) copyFileSync(join(SCRIPTS, f), join(mkdirOf(`scripts/${f}`), f.split("/").pop()!));
+		for (const f of ["backlog-vault/backlog-dir.ts", "backlog-vault/git-env.ts", "backlog-vault/text-records.ts", "backlog-vault/ledger.ts", "backlog-vault/shadow-result.ts", "backlog-vault/run-directly.ts"]) copyFileSync(join(SCRIPTS, f), join(mkdirOf(`scripts/${f}`), f.split("/").pop()!));
 		spawnSync("ln", ["-s", join(SCRIPTS, "../node_modules"), join(repo, "node_modules")]);
 	}
 

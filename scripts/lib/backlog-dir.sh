@@ -17,14 +17,31 @@
 # BT_AUDIT_LEDGER (which audit.sh, checks.sh, search.ts, text-records.ts, runs.ts and both debt scripts already
 # honour) is exported as <dir>/AUDIT.md unless the caller set it.
 
-# _bt_git_out <dir> <git args…> — git's trimmed stdout in <dir>, or nothing (status 1) when it fails. The repository
-# is always the one <dir> is in: git exports GIT_DIR to its hooks in a linked worktree (every one under
-# .claude/worktrees/), and GIT_INDEX_FILE to a commit's, and with them inherited every folder, the backlog checkout
-# included, would read as the product's repository (B916, #916), so they are dropped, with GIT_WORK_TREE.
+# Git's hook variables (S308 AC 5, #919 from B916): git exports them to the hooks it runs (GIT_DIR in a linked
+# worktree, every one under .claude/worktrees/; GIT_INDEX_FILE to a commit's), each naming the repository the hook
+# runs for, and with them inherited `git -C <folder>` reads that repository whatever the folder (B916: the backlog
+# checkout read as the product's). The shell form of scripts/backlog-vault/git-env.ts GIT_HOOK_VARIABLES, the one
+# list; git-env.test.ts keeps the two equal.
+BT_GIT_HOOK_VARIABLES=(GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX GIT_OBJECT_DIRECTORY GIT_COMMON_DIR GIT_ALTERNATE_OBJECT_DIRECTORIES)
+
+# bt_git_in <dir> <git args…> — git in the repository <dir> is in, with BT_GIT_HOOK_VARIABLES dropped.
+bt_git_in() {
+  local d="$1" drop=() n
+  shift
+  for n in "${BT_GIT_HOOK_VARIABLES[@]}"; do drop+=(-u "$n"); done
+  env "${drop[@]}" git -C "$d" "$@"
+}
+
+# backlog_git <git args…> — git in the records' repository (BT_BACKLOG_GIT: the backlog checkout when separate, the
+# product's own `.` today), through bt_git_in. Every tool's `git -C "$BT_BACKLOG_GIT"` goes through it.
+backlog_git() { bt_git_in "${BT_BACKLOG_GIT:-.}" "$@"; }
+
+# _bt_git_out <dir> <git args…> — git's trimmed stdout in <dir>, or nothing (status 1) when it fails, through bt_git_in,
+# so the repository is always the one <dir> is in (B916, #916).
 _bt_git_out() {
   local d="$1"
   shift
-  env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE git -C "$d" "$@" 2>/dev/null
+  bt_git_in "$d" "$@" 2>/dev/null
 }
 
 # _bt_origin <dir> — <dir>'s origin URL as host/owner/repo, lower case (backlog-dir.ts normalizeRemote's rule: the

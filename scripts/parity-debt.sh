@@ -33,8 +33,13 @@
 # In today's layout both are the product repository and one commit, as before. `--since` takes `<product>+<records>`
 # (what `cli.ts review-base` prints in the separate layout) or a product commit alone, which moves only that side.
 #
-# Reads committed history (HEAD; uncommitted edits are not counted) and, for the `removed` event,
-# the issue cache when there is one (scripts/lib/story-notes.sh cache_removed).
+# Reads committed history up to what has landed, origin/stage's commit as last fetched (S308 AC 2; no fetch here, on
+# the hooks' path, so a caller wanting the latest fetches first; scripts/lib/story-notes.sh landed_ref), never this
+# branch's HEAD: in the coordinator's session branch its unmerged `/backlog` commits counted as if they had landed.
+# Uncommitted edits and a branch's commits not on origin/stage are not counted, and with no origin/stage ref it fails
+# (exit 2) naming it. Records are read at the matching commit (records_head: origin/stage in today's layout, the
+# backlog checkout's HEAD when separate). For the `removed` event it reads the issue cache when there is one
+# (scripts/lib/story-notes.sh cache_removed).
 #
 # Inside an open /run-backlog run (a run.json in the runs folder: the backlog checkout's runs/<run id>/ since S295,
 # found through the resolver, scripts/lib/backlog-dir.sh backlog_run_state) none of the above makes the review
@@ -67,6 +72,8 @@ done
 [ -n "$since" ] && [ -z "$json" ] && { echo "usage: $0 [--in-flight S1,S2] [--json [--since <sha>]] — --since needs --json" >&2; exit 2; }
 # shellcheck source=lib/story-notes.sh
 . scripts/lib/story-notes.sh
+# What has landed (the header): every product read below stops at it.
+LANDED="$(landed_ref parity)" || exit 2
 
 # --json: each event the text below reports, as a JSON object (json_event), and the report (json_report).
 events=()
@@ -78,6 +85,8 @@ LEDGER="${BT_AUDIT_LEDGER:-docs/v3/AUDIT.md}"
 # as today's layout reads it, both histories being the product's (scripts/lib/backlog-dir.sh backlog_for_ledger), so
 # no question about it reaches the real backlog.
 backlog_for_ledger "$LEDGER"
+# The records' commit matching LANDED, which story-notes.sh's record helpers read (the header).
+RECORDS_HEAD="$(records_head "$LANDED")"
 # The retired story notes' folder (S164), as the records' repository names it.
 STORIES="$(backlog_rel "${BT_BACKLOG_NOTES:-docs/v3/backlog}")/stories"
 DOCS=(docs/v3/INTENT.md docs/v3/ORIGIN.md docs/v3/FEATURES.md docs/v3/VISUAL-DESIGN.md docs/v3/ARCHITECTURE.md)
@@ -119,7 +128,7 @@ reasons=()
 
 while IFS= read -r doc; do
   [ -n "$doc" ] && reasons+=("${doc} changed") && json_event doc-changed path "$doc"
-done < <(git diff --name-only "$base" HEAD -- "${DOCS[@]}")
+done < <(git diff --name-only "$base" "$LANDED" -- "${DOCS[@]}")
 
 # Notes are matched by story ID, not path (scripts/lib/story-notes.sh): a note moving to its new
 # status folder is neither an addition nor a removal, and an edit made with a move still counts.
@@ -137,7 +146,7 @@ while IFS=$'\t' read -r change id before_path after_path; do
     D) reasons+=("${id} removed"); json_event removed id "$id"; continue ;;
   esac
   before="$(body "$rbase" "$before_path")"
-  after="$(body HEAD "$after_path")"
+  after="$(body "$RECORDS_HEAD" "$after_path")"
   if [ "$(grep '^\*\*Source:\*\*' <<<"$before")" != "$(grep '^\*\*Source:\*\*' <<<"$after")" ]; then
     reasons+=("${id}'s **Source:** changed")
     json_event source-changed id "$id"
@@ -147,7 +156,7 @@ while IFS=$'\t' read -r change id before_path after_path; do
     reasons+=("${id}'s Gap, Impact or acceptance criteria changed, and it cites a pillar")
     json_event purpose-changed id "$id"
   fi
-done < <(story_changes "$rbase" HEAD "$STORIES" | grep -vFf <(migrated_deletions "$rbase") )
+done < <(story_changes "$rbase" "$RECORDS_HEAD" "$STORIES" | grep -vFf <(migrated_deletions "$rbase") )
 
 # Since S164 a story's text changes through its text records (scripts/lib/story-notes.sh record_changes).
 while IFS=$'\t' read -r change id before_path after_path; do
@@ -202,6 +211,8 @@ backlog_run_state || { echo "parity: could not read the run state" >&2; exit 2; 
 run_state="$(in_run_state parity "$base" "$BT_RUN_JOURNAL")"
 run_status=$?
 [ "$run_status" -eq 2 ] && { echo "parity: could not read the run journal ${BT_RUN_JOURNAL}" >&2; exit 2; }
+# No origin/stage ref (in_run_state's landed_ref said so on stderr).
+[ "$run_status" -eq 4 ] && exit 2
 
 if [ -n "$json" ]; then
   due=false

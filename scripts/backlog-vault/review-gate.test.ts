@@ -33,18 +33,23 @@ function write(path: string, text: string, exec = false): void
 	if (exec) chmodSync(join(repo, path), 0o755);
 }
 
-/** What the stub debt scripts answer: `events` (the `--json` event kinds now), `since` (those `--json --since <sha>` reports), `done`, and `jsonFails`. */
+/**
+ * What the stub debt scripts answer: `events` (the `--json` event kinds now), `since` (those `--json --since <sha>`
+ * reports), `done`, `jsonFails`, and `cantRead` (the stderr line of an exit 2: the script couldn't read its inputs).
+ */
 interface Debt
 {
 	events?: string[];
 	since?: string[];
 	done?: string[];
 	jsonFails?: boolean;
+	cantRead?: string;
 }
 
 /** A stub debt script: due with its text when `due`, else clear; `--json` (and `--since`) answer as `debt` says. */
 function debtScript(due: boolean, label: string, debt: Debt): string
 {
+	if (debt.cantRead !== undefined) return `#!/bin/sh\necho '${debt.cantRead}' >&2\nexit 2\n`;
 	if (!due) return "#!/bin/sh\nexit 0\n";
 	const json = (kinds: string[]) => JSON.stringify({
 		due: true,
@@ -233,5 +238,54 @@ describe("review-gate.sh with records committed straight to the backlog reposito
 		expect(stop({
 			stop_hook_active: false,
 		})).toBe("");
+	});
+});
+
+describe("review-gate.sh when a debt script can't read its inputs (S308 fix round 1)", () =>
+{
+	// S308 made both debt scripts exit 2 with no origin/stage ref; only exit 1 means a review is due.
+	it("prompt warns in one line that parity debt can't be read and asks for no doc parity review", () =>
+	{
+		world(false, "none", {}, {
+			cantRead: "parity: no origin/stage ref",
+		});
+		const out = prompt();
+		expect(out).toContain("review-gate: doc parity debt can't be read: parity: no origin/stage ref");
+		expect(out).not.toContain("DOC PARITY REVIEW");
+		expect(out).not.toContain("Review debt is due");
+	});
+
+	it("prompt warns in one line that backlog review debt can't be read and asks for no backlog review", () =>
+	{
+		world(false, "none", {
+			cantRead: "review: no origin/stage ref",
+		});
+		const out = prompt();
+		expect(out).toContain("review-gate: backlog review debt can't be read: review: no origin/stage ref");
+		expect(out).not.toContain("BACKLOG REVIEW");
+		expect(out).not.toContain("Review debt is due");
+	});
+
+	it("stop never blocks on a debt script that can't read its inputs", () =>
+	{
+		world(false, "none", {
+			cantRead: "review: no origin/stage ref",
+		}, {
+			cantRead: "parity: no origin/stage ref",
+		});
+		expect(stop({
+			stop_hook_active: false,
+		})).toBe("");
+	});
+
+	it("still asks for a due review beside one whose debt can't be read", () =>
+	{
+		world(true, "none", {}, {
+			cantRead: "parity: no origin/stage ref",
+		});
+		const out = prompt();
+		expect(out).toContain("BACKLOG REVIEW");
+		expect(out).toContain("review-gate: doc parity debt can't be read");
+		expect(out).not.toContain("DOC PARITY REVIEW");
 	});
 });

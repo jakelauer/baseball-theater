@@ -107,6 +107,8 @@ describe("review-debt.sh: a turn cap hit makes a backlog review due until a revi
 				BT_BACKLOG_CACHE: cache(),
 			};
 			delete env.BT_AUDIT_LEDGER;
+			// Inside a run the ceiling reads what has landed on origin/stage (S308 AC 2): the worktree's commit has.
+			git("update-ref", "refs/remotes/origin/stage", "HEAD");
 			const r = spawnSync("bash", [join(wt, "scripts/review-debt.sh")], {
 				cwd: wt,
 				encoding: "utf8",

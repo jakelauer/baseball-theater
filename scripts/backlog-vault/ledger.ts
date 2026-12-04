@@ -472,8 +472,13 @@ export function fragmentFiles(dir: string): string[]
 	return files.sort((a, b) => compareFragments(a, b));
 }
 
-/** Stamp order for fragment paths: by file name, then by the whole path. */
-function compareFragments(a: string, b: string): number
+/**
+ * Stamp order for fragment paths: by file name, then by the whole path. A name starts with its fixed-width UTC stamp
+ * (FRAGMENT_NAME), so name order is time order, while a date folder can disagree with its stamp (one written before
+ * B948 dated its folder locally), so the folder never decides. text-records.ts newestSnapshots and checks.sh
+ * story_snapshot_file pick a story's newest snapshot in this order.
+ */
+export function compareFragments(a: string, b: string): number
 {
 	const [x, y] = [basename(a), basename(b)];
 	return x < y ? -1 : x > y ? 1 : a < b ? -1 : a > b ? 1 : 0;

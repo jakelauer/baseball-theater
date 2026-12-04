@@ -104,6 +104,46 @@ describe("story_own_changed_files / story_own_diff", () =>
 		}
 		expect(helper(`story_own_diff S9 ${base} --unified=0`)).toContain("+own line two");
 	});
+
+	// S308 AC 3: S223's grader, run before its commit, grepped the story's own diff and missed its new test file.
+	it("S308 AC 3: with no tip, story_own_diff prints an untracked file as a new-file patch and names it once with --name-only", () =>
+	{
+		writeFileSync(join(repo, "e.txt"), "S308 marker line\n");
+		try
+		{
+			const patch = helper(`story_own_diff S9 ${base}`);
+			expect(patch).toContain("+++ b/e.txt");
+			expect(patch).toContain("+S308 marker line");
+			expect(helper(`story_own_diff S9 ${base} -- e.txt`)).toContain("+S308 marker line");
+			expect(helper(`story_own_diff S9 ${base} -- a.txt`)).not.toContain("S308 marker line");
+			const names = helper(`story_own_diff S9 ${base} --name-only`).split("\n");
+			expect(names.filter((n) => n === "e.txt")).toHaveLength(1);
+			expect(helper(`story_own_diff S9 ${base} --numstat`)).toMatch(/^1\t0\te\.txt$/m);
+			// The real index is left as it was: the file is still untracked.
+			expect(git("status", "--porcelain", "--", "e.txt")).toBe("?? e.txt");
+		}
+		finally
+		{
+			rmSync(join(repo, "e.txt"));
+		}
+	});
+
+	it("S308 AC 3: once the story has a tip, story_own_diff leaves untracked files out", () =>
+	{
+		writeFileSync(join(repo, "e.txt"), "S308 marker line\n");
+		try
+		{
+			// A shipped story: story_tip names its shipping commit (here HEAD), as the ledger would.
+			const shipped = `story_tip() { git rev-parse HEAD; }; story_own_diff S9 ${base}`;
+			expect(helper(shipped)).toContain("+own line two");
+			expect(helper(shipped)).not.toContain("S308 marker line");
+			expect(helper(`story_tip() { git rev-parse HEAD; }; story_own_diff S9 ${base} --name-only`).split("\n")).not.toContain("e.txt");
+		}
+		finally
+		{
+			rmSync(join(repo, "e.txt"));
+		}
+	});
 });
 
 describe("ship-time snapshot helpers (S164 AC 5)", () =>

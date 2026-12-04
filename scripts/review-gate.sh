@@ -7,7 +7,8 @@
 #   scripts/review-gate.sh stop     # Stop: keep the agent going until every due review has run
 #
 # Due-ness comes from scripts/review-debt.sh (backlog review / design intake) and
-# scripts/parity-debt.sh (doc parity), which read committed history only.
+# scripts/parity-debt.sh (doc parity), which read committed history only: exit 1 alone means due, and any other
+# non-zero exit means the script couldn't read its inputs, a one-line warning in prompt mode (cant_read, below).
 # A review whose newest ledger entry is `blocked` with no answers entry after it waits
 # for the owner: the gate reports it and never runs it on its own.
 # Stays quiet while the working tree is dirty: a story or review is mid-flight, and a
@@ -65,21 +66,47 @@ fi
 # excludes name its own runs/ and pending/; through _bt_git_out, which drops a hook's GIT_DIR and friends.
 [ "$BT_BACKLOG_LAYOUT" = separate ] && [ -n "$(_bt_git_out "$BT_BACKLOG_ROOT" status --porcelain -- . ':(exclude)runs' ':(exclude)pending')" ] && exit 0
 
+# cant_read <review> <status> <output> — a debt script exited neither 0 (not due) nor 1 (due): 2 says it couldn't
+# read its inputs (no origin/stage ref since S308, an unreadable ledger, runs journal or turn-cap hits, a usage error).
+# That is no review due, so nothing is asked for. Prompt mode says so at once in one line (the gate may exit before the
+# instructions below, so a warning kept for later would be lost); Stop mode stays silent on purpose and never blocks,
+# since a turn can't fix a missing ref and blocking on it would only spin. Before S308's fix round 1 any non-zero exit
+# read as due, so the error text arrived as a review's brief; review-debt.sh's unreadable runs journal or turn-cap hits
+# now read as this warning instead of as a due review.
+cant_read() {
+  [ "$mode" = "prompt" ] || return 0
+  local first
+  first="$(grep -m1 . <<<"$3")"
+  echo "review-gate: $1 debt can't be read: ${first:-exit $2}"
+}
+
 todo=()
 waiting=()
 if blocked backlog; then
   waiting+=("backlog review")
-elif ! out="$(scripts/review-debt.sh 2>&1)"; then
-  if grep -q "design intake" <<<"$out"; then
-    todo+=("DESIGN INTAKE REVIEW: two independent design-intake-reviewer Agent subagents (each loads .claude/skills/design-intake-review/SKILL.md), which report without editing; then one design-intake-merger subagent, given both reports, merges and applies them and logs with scripts/audit.sh review. Don't read the skill into this context yourself."$'\n'"$out")
-  else
-    todo+=("BACKLOG REVIEW: one fresh-context backlog-reviewer Agent subagent (it loads .claude/skills/backlog-review/SKILL.md), given this output, runs it, logs with scripts/audit.sh review (pushed to the backlog repository). Don't read the skill into this context yourself."$'\n'"$out")
+else
+  out="$(scripts/review-debt.sh 2>&1)"
+  status=$?
+  if [ "$status" -eq 1 ]; then
+    if grep -q "design intake" <<<"$out"; then
+      todo+=("DESIGN INTAKE REVIEW: two independent design-intake-reviewer Agent subagents (each loads .claude/skills/design-intake-review/SKILL.md), which report without editing; then one design-intake-merger subagent, given both reports, merges and applies them and logs with scripts/audit.sh review. Don't read the skill into this context yourself."$'\n'"$out")
+    else
+      todo+=("BACKLOG REVIEW: one fresh-context backlog-reviewer Agent subagent (it loads .claude/skills/backlog-review/SKILL.md), given this output, runs it, logs with scripts/audit.sh review (pushed to the backlog repository). Don't read the skill into this context yourself."$'\n'"$out")
+    fi
+  elif [ "$status" -ne 0 ]; then
+    cant_read "backlog review" "$status" "$out"
   fi
 fi
 if blocked parity; then
   waiting+=("doc parity review")
-elif ! out="$(scripts/parity-debt.sh 2>&1)"; then
-  todo+=("DOC PARITY REVIEW: one fresh-context doc-parity-reviewer Agent subagent (it loads .claude/skills/doc-parity-review/SKILL.md), given this output, runs it, logs with scripts/audit.sh parity (pushed to the backlog repository). Don't read the skill into this context yourself."$'\n'"$out")
+else
+  out="$(scripts/parity-debt.sh 2>&1)"
+  status=$?
+  if [ "$status" -eq 1 ]; then
+    todo+=("DOC PARITY REVIEW: one fresh-context doc-parity-reviewer Agent subagent (it loads .claude/skills/doc-parity-review/SKILL.md), given this output, runs it, logs with scripts/audit.sh parity (pushed to the backlog repository). Don't read the skill into this context yourself."$'\n'"$out")
+  elif [ "$status" -ne 0 ]; then
+    cant_read "doc parity" "$status" "$out"
+  fi
 fi
 
 wait_note=""

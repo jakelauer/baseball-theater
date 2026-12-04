@@ -56,7 +56,7 @@ function git(...args: string[]): string
 function setup(): string
 {
 	git("init", "-q", "-b", "stage");
-	for (const f of ["audit.sh", "lib/reverify.sh", "lib/checks.sh", "lib/backlog-dir.sh", "backlog-vault/backlog-dir.ts", "backlog-vault/text-records.ts", "backlog-vault/ledger.ts", "backlog-vault/shadow-result.ts", "backlog-vault/github.ts", "backlog-vault/run-directly.ts"])
+	for (const f of ["audit.sh", "lib/reverify.sh", "lib/checks.sh", "lib/backlog-dir.sh", "backlog-vault/backlog-dir.ts", "backlog-vault/git-env.ts", "backlog-vault/text-records.ts", "backlog-vault/ledger.ts", "backlog-vault/shadow-result.ts", "backlog-vault/github.ts", "backlog-vault/run-directly.ts"])
 	{
 		mkdirSync(dirname(join(repo, "scripts", f)), {
 			recursive: true,

@@ -336,6 +336,16 @@ export function cut(inline: Layout): Layout
 	};
 }
 
+/**
+ * Puts the product checkout's HEAD at origin/stage, as if it had landed (S308 AC 2): parity-debt.sh, and review-debt.sh's
+ * ceiling inside a run, count only what is on origin/stage, so a test running them on the fixture's own commits calls
+ * this first.
+ */
+export function landed(layout: Layout): void
+{
+	gitIn(layout.product, "update-ref", "refs/remotes/origin/stage", "HEAD");
+}
+
 /** A story body with a fields block, as audit.sh records it. */
 export function storyBody(text: string, priority = 4): string
 {

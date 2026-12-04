@@ -12,7 +12,7 @@ import {
 } from "vitest";
 import type { Layout } from "./backlog-layout-fixture.ts";
 import {
-	commitIn, cut, gitIn, inlineLayout, runIn, separateLayout, storyBody, writeIn,
+	commitIn, cut, gitIn, inlineLayout, landed, runIn, separateLayout, storyBody, writeIn,
 } from "./backlog-layout-fixture.ts";
 import { renderRecord } from "./text-records.ts";
 
@@ -69,6 +69,8 @@ function debts(l: Layout): { review: unknown;
 {
 	const json = (script: string) =>
 	{
+		// parity-debt.sh reads what has landed on origin/stage (S308 AC 2): the fixture's product commits have.
+		landed(l);
 		const r = runIn(l, "bash", [`scripts/${script}`, "--json", "--in-flight", ""]);
 		expect(r.status, `${l.kind} ${script}: ${r.stderr}`).toBe(0);
 		return JSON.parse(r.stdout) as unknown;
