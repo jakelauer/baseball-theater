@@ -1,0 +1,50 @@
+R03 judge, season 2025, Savant pitch export; norm from earlier days of 2025 and 2024
+  unit: two-strike 'foul' on a classed pitch with a classed next pitch in the same PA: 48,843 in 2,430 games; arms {'med': 20524, 'soft': 18967, 'noev': 6138, 'loud': 3214}
+
+GATE 1: exit speed filled on unit fouls (must be >= 0.80; development 0.886 and 0.885)
+  filled 0.874
+
+Points of 'next pitch is the same class', 95% interval, standard errors clustered by game (CR1)
+  GATE 2: no-exit-speed fouls minus soft (|estimate| <= 2.0)                  -0.97 [ -2.36,  +0.43]
+  PRIMARY: loud (>= 95) minus soft (<= 75) (<= -4.0, upper end < 0)           -5.30 [ -7.10,  -3.51]  n=21,991
+    loud 3,214  soft 18,967  games 2,423
+  PLACEBO B: two pitches before the foul same class (|estimate| <= 2.0)       +1.06 [ -0.88,  +2.99]  n=21,977
+    primary minus placebo -6.36 (must be <= -4.0)
+  PLACEBO B2: two back same class as one back, same rows (|estimate| <= 2.0)  -1.34 [ -3.32,  +0.65]  n=21,977
+    primary minus placebo B2 -3.97 (must be <= -4.0)
+  DOSE: loud minus medium (upper end < 0)                                     -2.82 [ -4.54,  -1.09]
+  DOSE: medium minus soft (estimate <= 0)                                     -2.62 [ -3.59,  -1.66]
+
+SECONDARY READS (not judged)
+  S1 outcome = same exact pitch type                                          -7.58 [ -9.21,  -5.95]
+  S2 pitch-class split: FB                                                    -5.97 [ -9.07,  -2.88]  n=10,072
+  S2 pitch-class split: BR                                                    -5.16 [ -8.26,  -2.05]  n=8,545
+  S2 pitch-class split: OS                                                    -4.86 [ -9.74,  +0.02]  n=3,564
+  S3 H3 pre-foul placebo (selection on the previous pitch, absorbed by the stratum)  -1.40 [ -3.36,  +0.55]
+
+NEGATIVE CONTROL (must show |estimate| <= 2.0)
+  N1 night: fouled class use vs norm, last 15 pitches before the PA           +0.41 [ -0.29,  +1.11]  n=17,794
+
+DESCRIBE-ONLY
+  seven-bin dose, each minus soft (<= 75 mph), points +- 95% half-width:
+    75-80: -2.7+-1.2 (n 8,561)  80-85: -2.7+-1.4 (n 5,920)  85-90: -2.0+-1.7 (n 3,637)  90-95: -2.9+-2.0 (n 2,406)  95-100: -4.2+-2.4 (n 1,552)  100-105: -4.8+-2.9 (n 1,020)  105+: -9.4+-3.6 (n 642)
+  after loud: repeat minus switch, strikeout on next pitch                    +1.05 [ -2.90,  +4.99]  n=2,900
+  after loud: repeat minus switch, whiff on next pitch                        +1.10 [ -2.48,  +4.67]  n=2,900
+  after loud: repeat minus switch, next-pitch run value, batting side         +1.04 [ -1.95,  +4.03]  n=2,900
+  after soft: repeat minus switch, strikeout on next pitch                    +1.97 [ +0.73,  +3.21]  n=18,808
+  after soft: repeat minus switch, whiff on next pitch                        +2.28 [ +1.15,  +3.42]  n=18,808
+  after soft: repeat minus switch, next-pitch run value, batting side         -0.96 [ -1.81,  -0.10]  n=18,808
+  loud minus soft holding bat-speed quintile                                  -4.83 [ -6.75,  -2.91]  n=21,674
+  top-40% bat speed minus rest, within loud fouls                             -5.60 [-10.30,  -0.91]  n=2,831
+  top-40% bat speed minus rest, within soft fouls                             +0.14 [ -1.36,  +1.65]  n=18,555
+  deepest-contact fifth minus rest, holding exit-speed bin                    +1.91 [ +0.63,  +3.19]  n=41,882
+  loud minus rest, holding contact-depth quintile                             -4.35 [ -6.08,  -2.62]  n=41,882
+
+CONDITIONS
+  gate 2, missing exit speed behaves like soft     met
+  primary                                          met
+  placebos B and B2 (band and gap, each)           NOT MET
+  monotone dose                                    met
+  negative control N1 (reported, not in the verdict) clean
+
+RESULT FAIL: loud minus soft -5.30 points [-7.10, -3.51]; pass needs <= -4.0 with upper end < 0, placebos B +1.06 and B2 -1.34 each within +-2 and at least 4 above the primary, loud minus medium upper end -1.09 < 0, medium minus soft -2.62 <= 0, fill 0.874 >= 0.80, no-exit-speed minus soft -0.97 within +-2.  [28s]
