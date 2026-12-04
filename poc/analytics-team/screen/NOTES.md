@@ -1,0 +1,12 @@
+# Notes from earlier screens (read before probing)
+
+- `$LAB/unified_*` has no `zone`, `description`/`call` or score columns. `$PITCH` (Statcast 2023–2025) has them, and so does the 2026 statsapi extract (score can be rebuilt from `rbi` plus the events).
+- **The 2026 zone changed.** FanGraphs reports:
+  - a shorter top of the zone;
+  - a change in how Statcast lists the zone;
+  - edge calls shifting under the challenge system.
+
+  Any 2026 judge that involves the zone or called pitches needs scrutiny [read: https://blogs.fangraphs.com/where-are-2026s-extra-walks-coming-from/].
+- **2023–2025 and 2026 come from different sources.** 2023–2025 locations come from Savant and 2026 from the Stats API, so check that their scales line up before judging on 2026.
+- **Watch the memory cap.** A full-season pitch frame with many columns can reach 3 GB. Read only the columns you need, and cast to float32 or category.
+- **Typical power.** One season gives about ±13 wOBA points on a tercile gap for rest-of-outing outcomes. Set pass marks per standard deviation, and check them for power.
