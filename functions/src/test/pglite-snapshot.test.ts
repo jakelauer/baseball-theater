@@ -4,7 +4,7 @@
  * migrations and the time zone.
  */
 import {
-	mkdtempSync, rmSync, writeFileSync,
+	existsSync, mkdtempSync, rmSync, statSync, utimesSync, writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -159,5 +159,47 @@ describe("the migrated PGlite snapshot", () =>
 			provide,
 		} as unknown as Parameters<typeof setup>[0]);
 		expect(provide).toHaveBeenCalledWith("pgliteSnapshot", runSnapshot);
+	});
+
+	// Every migration, package upgrade or time-zone change keys a new ~40 MB snapshot, and nothing removed the old
+	// ones: the owner's temp folder held about 30 (#951).
+	it("removes other keys' snapshots unused for a day, keeping its own and younger ones (#951)", async () =>
+	{
+		const stale = join(tmpdir(), `bt-pglite-b951stale${process.pid}.tar`);
+		const young = join(tmpdir(), `bt-pglite-b951young${process.pid}.tar`);
+		const twoDaysAgo = new Date(Date.now() - 2 * 86_400_000);
+		const own = runSnapshot ?? "";
+		expect(own).toContain(`bt-pglite-${snapshotKey()}`);
+		try
+		{
+			writeFileSync(stale, "an old key's snapshot");
+			utimesSync(stale, twoDaysAgo, twoDaysAgo);
+			writeFileSync(young, "another worktree's snapshot, used an hour ago");
+			const anHourAgo = new Date(Date.now() - 3_600_000);
+			utimesSync(young, anHourAgo, anHourAgo);
+			// The run's own snapshot is marked used as setup runs. Two hours, not days: another worktree's run could delete
+			// a day-old one while this file's run still loads it.
+			const twoHoursAgo = new Date(Date.now() - 7_200_000);
+			utimesSync(own, twoHoursAgo, twoHoursAgo);
+			await setup({
+				provide: vi.fn(),
+			} as unknown as Parameters<typeof setup>[0]);
+			expect({
+				stale: existsSync(stale),
+				young: existsSync(young),
+				own: existsSync(own),
+			}).toEqual({
+				stale: false,
+				young: true,
+				own: true,
+			});
+			expect(Date.now() - statSync(own).mtimeMs).toBeLessThan(60_000);
+		}
+		finally
+		{
+			for (const file of [stale, young]) rmSync(file, {
+				force: true,
+			});
+		}
 	});
 });

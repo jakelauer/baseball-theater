@@ -15,7 +15,7 @@
  */
 import { createHash } from "node:crypto";
 import {
-	existsSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync,
+	existsSync, readdirSync, readFileSync, renameSync, rmSync, statSync, utimesSync, writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -99,19 +99,25 @@ export async function writeSnapshot(path: string): Promise<void>
 
 /**
  * Vitest's global setup: builds the snapshot when no run has yet, and hands its path to the workers. A leftover
- * `.partial` over an hour old (a run killed while writing) is removed first; `migratedPglite` names the file if one fails to load.
+ * `.partial` over an hour old (a run killed while writing) is removed first, and so is another key's snapshot unused
+ * for a day (#951): each migration, upgrade or time-zone change keys a new ~40 MB one, and nothing else removes the
+ * old. A run marks its own snapshot used (its modified time) as it starts, so one another worktree's run is still
+ * loading is never a day old. `migratedPglite` names the file if one fails to load.
  */
 export default async function setup(project: TestProject): Promise<void>
 {
-	const path = join(tmpdir(), `bt-pglite-${snapshotKey()}.tar`);
-	// Only an hour-old one: a younger one may be another worktree's run still writing.
-	for (const name of readdirSync(tmpdir()).filter((file) => file.startsWith("bt-pglite-") && file.endsWith(".partial")))
+	const name = `bt-pglite-${snapshotKey()}.tar`;
+	const path = join(tmpdir(), name);
+	for (const other of readdirSync(tmpdir()).filter((file) => file.startsWith("bt-pglite-") && file !== name))
 	{
+		// A `.partial` only once an hour old: a younger one may be another worktree's run still writing.
+		const maxAge = other.endsWith(".partial") ? 3_600_000 : other.endsWith(".tar") ? 86_400_000 : undefined;
+		if (maxAge === undefined) continue;
 		// Another worktree may delete it first, or it may be another user's: a failed clean-up never fails the run.
 		try
 		{
-			const partial = join(tmpdir(), name);
-			if (Date.now() - statSync(partial).mtimeMs > 3_600_000) rmSync(partial, {
+			const file = join(tmpdir(), other);
+			if (Date.now() - statSync(file).mtimeMs > maxAge) rmSync(file, {
 				force: true,
 			});
 		}
@@ -120,6 +126,15 @@ export default async function setup(project: TestProject): Promise<void>
 			continue;
 		}
 	}
-	if (!existsSync(path)) await writeSnapshot(path);
+	try
+	{
+		const now = new Date();
+		utimesSync(path, now, now);
+	}
+	catch
+	{
+		// Missing (or not ours to mark): build it. writeSnapshot renames over it, so another run's copy is never half-read.
+		if (!existsSync(path)) await writeSnapshot(path);
+	}
 	project.provide("pgliteSnapshot", path);
 }
