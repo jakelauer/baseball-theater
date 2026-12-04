@@ -8,6 +8,9 @@ Two co-primaries, Holm at familywise alpha 0.05 (c06.verdict):
   B  swing rate inside the fixed box, first look minus 3+ looks: <= -4.0 points, Holm interval below zero, neighbour ok.
 Exit code: 0 both pass, 3 exactly one passes, 1 neither, 2 INVALID (a shared data gate failed; no verdict).
 Co-primary B alone is INVALID (no verdict for B; A is still judged, with Holm as frozen) if its location gates fail.
+B's location: when $LAB/statsapi_raw_1_<season>/ holds a DONE file, each pitch's plate location is rebuilt at the
+front of the plate (Savant's plane) from its 9-number path (c06.use_raw_plate); otherwise the extract's px / pz.
+The box-share gate is kept as a sanity check on whichever coordinates are used.
 Frozen: variant "fine", model c06.PRIMARY_X, cells c06.CELL, 1,000 game-bootstrap reps, seed 6.
 Nothing here may change after PREREG.md is committed.
 """
@@ -42,6 +45,8 @@ def integrity(d):
 def main(season):
     t0 = time.time()
     d = c06.build(season, VARIANT)
+    d, loc_src = c06.use_raw_plate(d, season)     # B's location at the development plane when raw feeds are complete
+    print(f"co-primary B location source: {loc_src}")
     shared_ok, box_ok = integrity(d)
     if not shared_ok:
         print(f"C06 {season}: INVALID (shared data gate failed; no verdict)"); return 2

@@ -76,7 +76,8 @@ def run(season, mock=False, umps_csv=None, n_boot=1000):
         f"(pass: CI > 0 and ratio >= 0.50) -> {'pass' if a['pass'] else 'fail'}  [games {a['games']}]")
     say(f"(b) late edge calls {b['calls']}: log loss league {b['ll_league']:.5f}, career {b['ll_career']:.5f}, alternative {b['ll_alt']:.5f}, "
         f"+cross-half early read {b['ll_full']:.5f}; gain {b['gain'] * 1e4:.2f}e-4 CI {r4(np.asarray(b['gain_ci']) * 1e4)}e-4; "
-        f"career gain {b['career_gain'] * 1e4:.2f}e-4 (pass: CI > 0 and gain >= 0.5 x career gain) -> {'pass' if b['pass'] else 'fail'}")
+        f"career gain {b['career_gain'] * 1e4:.2f}e-4; legs: CI > 0 {'yes' if b['gain_ci'][0] > 0 else 'no'}, gain/career {b['gain'] / b['career_gain']:.2f} >= 0.50 "
+        f"{'yes' if b['gain'] >= 0.5 * b['career_gain'] else 'no'} -> {'pass' if b['pass'] else 'fail'}")
     verdict = "PASS" if (a["pass"] and b["pass"]) else "FAIL"
 
     say("--- secondary reads (labelled; do not change the verdict)")

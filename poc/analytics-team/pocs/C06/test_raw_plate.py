@@ -22,6 +22,7 @@ for a, b in (("px_front", "plate_x"), ("pz_front", "plate_z"), ("pX", "plate_x")
     e = (m[a] - m[b]).abs()
     print(f"  |{a} - {b}| median {e.median():.4f} ft, p99 {e.quantile(.99):.4f}, max {e.max():.4f}")
     if a.endswith("front"): ok &= e.median() < 0.01 and e.quantile(.99) < 0.02
-mid = m.assign(**dict(zip(("px_mid", "pz_mid"), c06.plate_crossing(*[r.set_index(["game_pk", "at_bat", "pitch_n"]).reindex(pd.MultiIndex.from_frame(m[["game_pk", "at_bat", "pitch_n"]])).index.get_level_values(0)] * 0) if False else (None, None)))) if False else None
-print("test_raw_plate:", "PASS" if ok and len(m) > 0.9 * len(r) else "FAIL")
-sys.exit(0 if ok else 1)
+print("  per game (feed / Savant / matched):", {g: (int((r.game_pk == g).sum()), int((s.game_pk == g).sum()), int((m.game_pk == g).sum())) for g in pks})
+cover = len(m) >= 0.98 * len(s)          # every Savant pitch of these games should find its feed pitch
+print("test_raw_plate:", "PASS" if ok and cover else "FAIL")
+sys.exit(0 if ok and cover else 1)

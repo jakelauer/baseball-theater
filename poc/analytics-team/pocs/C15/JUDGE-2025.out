@@ -1,0 +1,21 @@
+bat_speed filled on 97.4% of 2025 swings (needs >= 80%)
+C15 bat speed tape, season 2025
+  rows: 83907 trip-3+ PAs, 39834 batter-games, 184 game days; reading SD 2.51 mph
+  PRIMARY  teammate-relative bat-speed reading: +3.55 pts/SD (95% -0.95, +8.03; p=0.1163)
+           controls: results so far +3.27 pts/SD (95% -0.70, +7.29; p=0.1115); 30-day form +0.04 pts/SD (95% -4.14, +3.91; p=0.9828); night -0.52 pts/SD (95% -1.39, +0.37; p=0.2501)
+  SIDE ARM teammate-relative decision reading: -0.31 pts/SD (95% -4.28, +3.65; p=0.8797)  (n=88328)
+  Benjamini-Hochberg q=0.05 over 2 variants: primary False, side arm False
+  placebos: prev game +2.13 pts/SD (95% -1.79, +6.00; p=0.2886); next game +0.89 pts/SD (95% -2.61, +4.48; p=0.6155)
+            whiff+foul only +0.62 pts/SD (95% -4.55, +5.65; p=0.8090); neg-control outcome (prev game late) -0.90 pts/SD (95% -4.82, +3.32; p=0.6689)
+            no-trip-3 share by fifth (%): [12.78, 10.81, 10.89, 11.18, 14.15]
+            prev_game_under_half_primary: FAILED
+            next_game_under_half_primary: ok
+            whiff_foul_same_sign: ok
+            neg_outcome_interval_covers_zero: ok
+            night_in_primary_interval_covers_zero: ok
+            survivorship_within_4pts: ok
+  secondary 1 (descriptive) top-minus-bottom fifth: +12.4 pts (-0.1, +25.0)
+  secondary 2 by swings: <=3 +3.45 pts/SD (95% -2.16, +8.94; p=0.2140); >=4 +4.01 pts/SD (95% -2.81, +10.88; p=0.2551)
+  secondary 3 night -> raw outcome: +3.73 pts/SD (95% -0.13, +7.47; p=0.0580)
+  pass mark: primary >= +3.0 pts/SD, 95% interval above zero, BH pass
+VERDICT 2025: FAIL   side arm: FAIL
