@@ -55,7 +55,7 @@
 		"goal": "scripts/goal.sh",
 		"prepare": "husky",
 		"size": "size-limit --json",
-		"design:capture": "BT_DESIGN_CAPTURE=1 playwright test --config e2e/playwright.config.ts",
+		"design:capture": "BT_DESIGN_CAPTURE=1 node e2e/select-specs.ts capture",
 		"design:review": "node e2e/design-review.ts",
 		"e2e": "playwright test --config e2e/playwright.config.ts --workers=4 flows/ design/harness.spec.ts",
 		"e2e:design": "playwright test --config e2e/playwright.config.ts design/",
