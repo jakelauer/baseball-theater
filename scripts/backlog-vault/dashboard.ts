@@ -24,13 +24,16 @@
  *   `dependents`;
  * - milestone and `area:*` labels: joined from the cached issue by number (github.ts `readCache`; areas.ts `AREAS`
  *   names the area labels);
- * - "eligible now": no helper answers it over items (claims.ts `claimable` checks one ID's GitHub state and its design
- *   gate but not `depends_on`, and re-reads every item per call), so it is composed here from the shared pieces:
- *   status `todo`, every `depends_on` done, github.ts `designGate` (the design clause `claimable` and the live check
- *   use), an accepted priority, and assemble.ts `nextCandidate`'s open-Source test (rule 19, the Next line's gate);
+ * - "ready (dependencies done)": no helper answers it over items (claims.ts `claimable` checks one ID's GitHub state and
+ *   its design gate but not `depends_on`, and re-reads every item per call), so {@link readiness} is the one function
+ *   composing it from the shared pieces: status `todo`, every `depends_on` done, github.ts `designGate` (the design
+ *   clause `claimable` and the live check use), an accepted priority, and assemble.ts `nextCandidate`'s open-Source test
+ *   (rule 19, the Next line's gate). It is not run-backlog's "eligible" (its SKILL, step 3), which also counts a
+ *   dependency in flight in its run as met;
+ * - the run: claims.ts `isInterrupted`, runs.ts `runProgress` (the progress bar's one computation), `reviewState` and
+ *   `REVIEW_CEILING_ITEMS` (the tracker's newest score and the stories merged against the ceiling; its rule-change clause
+ *   needs git, so the page shows no due/not-due verdict);
  * - questions: claims.ts `parseQuestions`, `orderQuestions` and `uncoveredBlocked` (what `claims.ts questions` prints);
- * - the run: claims.ts `isInterrupted`, runs.ts `runProgress` (the progress bar's one computation) and `reviewState`
- *   (the tracker's newest score; the ceiling's rule-change clause needs git and is not read here);
  * - the As of line: doc-index.ts `asOfLine` over `recordedTexts` and the ledger, as INDEX.md builds it.
  *
  * No issue body is embedded: an item contributes its ID, title, status, fields and labels only, and a triage issue
@@ -42,7 +45,7 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import {
-	existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync,
+	existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync,
 } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -68,7 +71,9 @@ import {
 import { fragmentsDirFor, readLedger } from "./ledger.ts";
 import { isRunDirectly } from "./run-directly.ts";
 import type { RunProgress } from "./runs.ts";
-import { reviewState, runProgress } from "./runs.ts";
+import {
+	REVIEW_CEILING_ITEMS, reviewState, runProgress,
+} from "./runs.ts";
 import type { BacklogItem } from "./search.ts";
 import { dependents, openOrder } from "./search.ts";
 import type { TextRecord } from "./text-records.ts";
@@ -98,9 +103,9 @@ export interface OpenRow
 	design: LinkedId[];
 	/** The open items whose `depends_on` names it (search.ts dependents). */
 	dependents: string[];
-	/** Startable now: `todo`, accepted, every dependency and design story done, and its reason to exist settled. */
-	eligible: boolean;
-	/** What it waits for, one plain phrase each; empty when eligible or in progress (`doing`). */
+	/** Ready, dependencies done ({@link readiness}); not run-backlog's "eligible", which counts a dependency in flight in its run. */
+	ready: boolean;
+	/** What it waits for, one plain phrase each; empty when ready or in progress (`doing`). */
 	waitingOn: string[];
 	group: string | null;
 	milestone: string | null;
@@ -132,9 +137,13 @@ export interface QuestionView
 export interface RunItemView
 {
 	id: string;
-	/** Where runs.ts runProgress puts it. */
-	state: "finished" | "in flight" | "parked" | "set aside" | "next";
-	/** Its newest item event (claims.ts RUN_ITEM_KINDS, `shadow` aside), or null before its first. */
+	/** Where runs.ts runProgress puts it (its `next`, planned with no item event yet, is "not started"). */
+	state: "finished" | "in flight" | "parked" | "set aside" | "not started";
+	/**
+	 * Its newest item event (claims.ts RUN_ITEM_KINDS, `shadow` aside), or null before its first. A parked item shows its
+	 * newest `park`: runProgress keeps it parked through later events that don't end a park (a `pr-open`, a `findings`),
+	 * and one of those beside "parked" would read as work restarted.
+	 */
 	latest: { kind: string;
 		at: string } | null;
 	/** Its newest pull request (`pr-open`). */
@@ -143,17 +152,22 @@ export interface RunItemView
 	issueUrl: string | null;
 }
 
-/** A tracked review inside a run (runs.ts reviewState). */
+/**
+ * A tracked review inside a run (runs.ts reviewState), without a due/not-due verdict: the verdict's ceiling also counts
+ * rule, ADR and gate changes since the review's base, which need git there, so the page shows the parts it can read.
+ */
 export interface RunReviewView
 {
 	review: string;
-	due: boolean;
+	/** The tracker's newest score and the threshold it judged against, if it has scored this review since it last ran. */
 	score: number | null;
 	threshold: number | null;
 	at: string | null;
 	reason: string | null;
-	/** Stories merged since it last ran in the run. */
+	/** Stories merged since it last ran in the run (runs.ts reviewState counts stories only). */
 	merged: string[];
+	/** The stories-merged count that makes the review due on its own (runs.ts REVIEW_CEILING_ITEMS). */
+	ceiling: number;
 }
 
 /** A run journal as the Run tab shows it. */
@@ -167,8 +181,11 @@ export interface RunView
 	lastEventAt: string;
 	abandoned: boolean;
 	interrupted: boolean;
-	/** Whether the newest `gate-open`/`gate-close` opened the gate. */
-	gateOpen: boolean;
+	/**
+	 * Whether no new story may start because a review is due or running: the newest of `gate-open` (the hold starts) and
+	 * `gate-close` (it lifts) is a `gate-open` (run-backlog step 2). Bugs may still start.
+	 */
+	newStoryHold: boolean;
 	progress: RunProgress;
 	items: RunItemView[];
 	reviews: RunReviewView[];
@@ -201,18 +218,19 @@ export interface DashboardData
 		doing: number;
 		todo: number;
 		blocked: number;
-		eligible: number;
+		ready: number;
 		done: number;
 		superseded: number;
 		openStories: number;
 		openBugs: number;
 	};
-	/** The status of every item by ID, for the chips the page colours. */
-	statuses: Record<string, string>;
 	open: OpenRow[];
 	done: ClosedRow[];
 	superseded: ClosedRow[];
-	/** Issues the backlog skipped (github.ts itemsFromCache), with why. */
+	/**
+	 * Issues the backlog skipped (github.ts itemsFromCache), each with a generic reason ({@link problemReason}), never the
+	 * tool's message, which can quote the issue's own text (a fields block's YAML error line).
+	 */
 	problems: { issue: number;
 		id: string | null;
 		message: string;
@@ -289,7 +307,9 @@ export function runView(journal: RunJournal, repo: string, issueOf: (id: string)
 	const latest = new Map<string, { kind: string;
 		at: string }>();
 	const prs = new Map<string, number>();
-	let gateOpen = false;
+	const parkedAt = new Map<string, { kind: string;
+		at: string }>();
+	let newStoryHold = false;
 	for (const e of journal.events)
 	{
 		// The same item events runs.ts reads for an item's state; a `shadow` records a gate, not a step of the item.
@@ -299,6 +319,13 @@ export function runView(journal: RunJournal, repo: string, issueOf: (id: string)
 				kind: e.kind,
 				at: e.at,
 			});
+			if (e.kind === "park")
+			{
+				parkedAt.set(e.id, {
+					kind: e.kind,
+					at: e.at,
+				});
+			}
 		}
 		if (e.kind === "pr-open" && e.id && e.pr !== undefined)
 		{
@@ -306,7 +333,7 @@ export function runView(journal: RunJournal, repo: string, issueOf: (id: string)
 		}
 		if (e.kind === "gate-open" || e.kind === "gate-close")
 		{
-			gateOpen = e.kind === "gate-open";
+			newStoryHold = e.kind === "gate-open";
 		}
 	}
 	const stateOf = (id: string): RunItemView["state"] =>
@@ -323,7 +350,7 @@ export function runView(journal: RunJournal, repo: string, issueOf: (id: string)
 		{
 			return "set aside";
 		}
-		return progress.inFlight.includes(id) ? "in flight" : "next";
+		return progress.inFlight.includes(id) ? "in flight" : "not started";
 	};
 	return {
 		id: journal.id,
@@ -333,31 +360,98 @@ export function runView(journal: RunJournal, repo: string, issueOf: (id: string)
 		lastEventAt: journal.events.at(-1)?.at ?? journal.startedAt,
 		abandoned: journal.abandoned === true,
 		interrupted: isInterrupted(journal),
-		gateOpen,
+		newStoryHold,
 		progress,
-		items: progress.planned.map((id) => ({
-			id,
-			state: stateOf(id),
-			latest: latest.get(id) ?? null,
-			pr: prs.get(id) ?? null,
-			prUrl: issueUrl(repo, prs.get(id), "pull"),
-			issueUrl: issueUrl(repo, issueOf(id)),
-		})),
+		items: progress.planned.map((id) =>
+		{
+			const state = stateOf(id);
+			return {
+				id,
+				state,
+				latest: (state === "parked" ? parkedAt.get(id) : latest.get(id)) ?? null,
+				pr: prs.get(id) ?? null,
+				prUrl: issueUrl(repo, prs.get(id), "pull"),
+				issueUrl: issueUrl(repo, issueOf(id)),
+			};
+		}),
 		reviews: TRACKED_REVIEWS.map((review) =>
 		{
 			// No changed rule files are passed: they need git at the review's base, which a dashboard doesn't read.
 			const s = reviewState(journal, review, []);
 			return {
 				review,
-				due: s.due,
 				score: s.latest?.score ?? null,
 				threshold: s.latest?.threshold ?? null,
 				at: s.latest?.at ?? null,
 				reason: s.latest?.reason ?? null,
 				merged: s.merged,
+				ceiling: REVIEW_CEILING_ITEMS,
 			};
 		}),
 	};
+}
+
+/**
+ * Whether an open item is ready with its dependencies done, and what it waits for, one plain phrase each (read as
+ * "Waits for …"). Ready means: `todo`, accepted (a priority recorded), every `depends_on` item `done`, every design story
+ * done (github.ts designGate, the design clause claims.ts claimable and the live check apply, rule 18), and its reason
+ * to exist settled (assemble.ts nextCandidate's open-Source test, the Next line's rule 19 gate). This is stricter than
+ * run-backlog's "eligible", which also counts a dependency in flight in its own run as met (its SKILL, step 3), so the
+ * page calls it "ready (dependencies done)". A `doing` item waits for nothing and is not ready: it has started. `asked`
+ * maps an item ID to the heading of the first question that blocks it.
+ */
+export function readiness(item: BacklogItem, byId: Map<string, BacklogItem>, cache: IssueCache, asked: Map<string, string>): { ready: boolean;
+	waitingOn: string[] }
+{
+	const out: string[] = [];
+	if (item.status === "doing")
+	{
+		return {
+			ready: false,
+			waitingOn: out,
+		};
+	}
+	if (item.status === "blocked")
+	{
+		const q = asked.get(item.id);
+		out.push(q === undefined ? "the owner (blocked, with no question asked yet)" : `the owner's answer to “${q}”`);
+	}
+	if (!Number.isFinite(item.priority))
+	{
+		out.push("the owner to accept it (no priority recorded yet)");
+	}
+	const state = (d: string) => `${d} (${byId.get(d)?.status ?? "unknown"})`;
+	const unmet = item.dependsOn.filter((d) => byId.get(d)?.status !== "done");
+	if (unmet.length > 0)
+	{
+		out.push(unmet.map(state).join(", "));
+	}
+	if (designGate(cache, item.id, item.design).length > 0)
+	{
+		// A design story whose item reads done but whose issue isn't closed completed with status:done is named too.
+		const gated = item.design.filter((d) => byId.get(d)?.status !== "done");
+		out.push(`design ${(gated.length > 0 ? gated : item.design).map(state).join(", ")}`);
+	}
+	if (item.kind === "story" && nextCandidate(item).openSource === true)
+	{
+		out.push("the owner to say what it is for");
+	}
+	return {
+		ready: item.status === "todo" && out.length === 0,
+		waitingOn: out,
+	};
+}
+
+/**
+ * A skipped issue's reason in words the page can show: github.ts itemsFromCache reports one problem per issue, and two
+ * or more problems naming one ID are its "carried by more than one trusted issue" case; anything else is an item whose
+ * text doesn't read (its fields block, most often). Its own message isn't shown, since it can quote the issue's text.
+ */
+export function problemReason(p: { id?: string }, all: { id?: string }[]): string
+{
+	return p.id !== undefined && all.filter((q) => q.id === p.id).length > 1
+		? `more than one issue carries ${p.id}; retitle or close the extra one`
+		: "its text doesn't read as a backlog item (most often its fields block); pnpm backlog:sync prints why";
 }
 
 /** The dashboard's data from what was read (pure: no I/O). */
@@ -390,46 +484,9 @@ export function dashboardData(input: DashboardInput): DashboardData
 		}
 	}
 
-	/** What an open item waits for, one plain phrase each, read as "Waits for …"; none for one in progress or eligible. */
-	const waitingOn = (i: BacklogItem): string[] =>
-	{
-		const out: string[] = [];
-		if (i.status === "doing")
-		{
-			return out;
-		}
-		if (i.status === "blocked")
-		{
-			const q = asked.get(i.id);
-			out.push(q === undefined ? "the owner (blocked, with no question asked yet)" : `the owner's answer to “${q}”`);
-		}
-		if (!Number.isFinite(i.priority))
-		{
-			out.push("acceptance (no recorded fields block yet)");
-		}
-		const state = (d: string) => `${d} (${byId.get(d)?.status ?? "unknown"})`;
-		const unmet = i.dependsOn.filter((d) => byId.get(d)?.status !== "done");
-		if (unmet.length > 0)
-		{
-			out.push(unmet.map(state).join(", "));
-		}
-		// github.ts designGate: the design clause claims.ts claimable and the live check apply (rule 18).
-		if (designGate(cache, i.id, i.design).length > 0)
-		{
-			const gated = i.design.filter((d) => byId.get(d)?.status !== "done");
-			out.push(`design ${(gated.length > 0 ? gated : i.design).map(state).join(", ")}`);
-		}
-		// assemble.ts nextCandidate: a `**Source:** Open:` story waits for the owner to say why (rule 19).
-		if (i.kind === "story" && nextCandidate(i).openSource === true)
-		{
-			out.push("the owner to settle its Source (rule 19)");
-		}
-		return out;
-	};
-
 	const open: OpenRow[] = openOrder(items).map((i, index) =>
 	{
-		const waiting = waitingOn(i);
+		const { ready, waitingOn } = readiness(i, byId, cache, asked);
 		const labels = cachedIssue(i)!.labels.map((l) => l.name);
 		return {
 			position: index + 1,
@@ -442,8 +499,8 @@ export function dashboardData(input: DashboardInput): DashboardData
 			dependsOn: i.dependsOn.map(linked),
 			design: i.design.map(linked),
 			dependents: dependents(items, i.id).filter((d) => OPEN.includes(d.status)).map((d) => d.id),
-			eligible: i.status === "todo" && waiting.length === 0,
-			waitingOn: waiting,
+			ready,
+			waitingOn,
 			group: i.group ?? null,
 			milestone: milestoneOf(i),
 			areas: labels.filter((l) => (AREAS as readonly string[]).includes(l)).map((l) => l.slice("area:".length)),
@@ -460,6 +517,21 @@ export function dashboardData(input: DashboardInput): DashboardData
 			milestone: milestoneOf(i),
 		}));
 	const count = (status: string) => items.filter((i) => i.status === status).length;
+	// A journal the shape check passed can still hold events the run's summaries can't read: the run's place on the
+	// page then says why, and the rest of the backlog still shows.
+	let runError = input.runError ?? null;
+	const view = (journal: RunJournal): RunView | null =>
+	{
+		try
+		{
+			return runView(journal, repo, issueOf);
+		}
+		catch (error)
+		{
+			runError ??= `run ${journal.id} couldn't be summarized: ${(error as Error).message}`;
+			return null;
+		}
+	};
 	const blocked = items.filter((i) => i.status === "blocked").map((i) => i.id);
 
 	return {
@@ -474,20 +546,19 @@ export function dashboardData(input: DashboardInput): DashboardData
 			doing: count("doing"),
 			todo: count("todo"),
 			blocked: count("blocked"),
-			eligible: open.filter((r) => r.eligible).length,
+			ready: open.filter((r) => r.ready).length,
 			done: count("done"),
 			superseded: count("superseded"),
 			openStories: open.filter((r) => r.kind === "story").length,
 			openBugs: open.filter((r) => r.kind === "bug").length,
 		},
-		statuses: Object.fromEntries(items.map((i) => [i.id, i.status])),
 		open,
 		done: closed("done"),
 		superseded: closed("superseded"),
-		problems: (live.problems ?? []).map((p) => ({
+		problems: (live.problems ?? []).map((p, _, all) => ({
 			issue: p.issue,
 			id: p.id ?? null,
-			message: p.message,
+			message: problemReason(p, all),
 			url: issueUrl(repo, p.issue),
 		})),
 		triage: (live.triage ?? []).map((t) => ({
@@ -502,8 +573,8 @@ export function dashboardData(input: DashboardInput): DashboardData
 			text: q.body.split("\n").slice(1).join("\n").trim(),
 		})),
 		blockedWithoutQuestion: uncoveredBlocked(blocked, questions).map(linked),
-		run: input.journal === undefined ? null : runView(input.journal, repo, issueOf),
-		lastRun: input.journal !== undefined || input.lastJournal === undefined ? null : runView(input.lastJournal, repo, issueOf),
+		run: input.journal === undefined ? null : view(input.journal),
+		lastRun: input.journal !== undefined || input.lastJournal === undefined ? null : view(input.lastJournal),
 		claims: input.claims.map((c) => ({
 			id: c.id,
 			claimedAt: c.claimedAt,
@@ -512,7 +583,7 @@ export function dashboardData(input: DashboardInput): DashboardData
 			mergeAfter: c.mergeAfter,
 			url: issueUrl(repo, byId.get(c.id)?.issue ?? c.issue),
 		})),
-		runError: input.runError ?? null,
+		runError,
 	};
 }
 
@@ -639,7 +710,7 @@ button.chip { cursor: pointer; }
 .s-todo { --c: var(--todo); } .s-doing { --c: var(--doing); } .s-blocked { --c: var(--blocked); }
 .s-done { --c: var(--done); } .s-superseded { --c: var(--superseded); text-decoration: line-through; } .s-unknown { --c: var(--unknown); }
 .k-bug { --c: var(--bug); } .k-story { --c: var(--story); }
-.ready { color: var(--done); font-weight: 600; white-space: nowrap; }
+.is-ready { color: var(--done); font-weight: 600; white-space: nowrap; }
 .waiting { color: var(--muted); font-size: 12.5px; }
 tr.focus td { background: color-mix(in srgb, var(--hl-focus) 14%, transparent); }
 tr.is-dep td { background: color-mix(in srgb, var(--hl-dep) 14%, transparent); }
@@ -659,7 +730,9 @@ progress { width: 100%; height: 10px; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; background: color-mix(in srgb, var(--muted) 14%, transparent); border-radius: 4px; padding: 0 3px; }
 details { margin-bottom: 8px; }
 summary { cursor: pointer; font-weight: 600; }
-.idlist { display: flex; flex-wrap: wrap; gap: 4px 8px; list-style: none; padding: 8px 0 0; margin: 0; }
+.idlist { list-style: none; padding: 8px 0 0; margin: 0; }
+.idlist li { padding: 2px 0; overflow-wrap: anywhere; }
+.note { color: var(--muted); font-size: 12px; margin: 4px 0 8px; }
 .problems { border-color: var(--blocked); }
 .options li { margin: 2px 0; }
 @media (max-width: 760px) {
@@ -673,10 +746,14 @@ summary { cursor: pointer; font-weight: 600; }
 }
 `;
 
-/** The page's script (dashboard-client.mjs, linted with the unit), read once. */
+/**
+ * The page's script (dashboard-client.mjs, linted with the unit), with CRLF read as LF before it is hashed or embedded:
+ * a Windows checkout's line ends would otherwise change the script, and with it the hash the page's CSP and _headers
+ * allow, between machines.
+ */
 export function clientScript(): string
 {
-	return readFileSync(join(import.meta.dirname, "dashboard-client.mjs"), "utf8");
+	return readFileSync(join(import.meta.dirname, "dashboard-client.mjs"), "utf8").replace(/\r\n/g, "\n");
 }
 
 /** The whole page for `data`: the data as JSON in a non-executing script element, then the client script, both inline. */
@@ -725,6 +802,21 @@ function shortHead(dir: string): string | undefined
 	}
 }
 
+/**
+ * Whether `value` has the run journal shape the page reads (claims.ts RunJournal): an ID, a start time, `n` and `c` as
+ * numbers (shown as the run's items and concurrency), and events each with a kind, a time, a string ID if any, and, on a
+ * `plan`, a list of string IDs (runs.ts runProgress iterates it).
+ */
+export function isRunJournal(value: unknown): value is RunJournal
+{
+	const j = value as Partial<RunJournal> | null;
+	const strings = (x: unknown) => Array.isArray(x) && x.every((v) => typeof v === "string");
+	return typeof j === "object" && j !== null && typeof j.id === "string" && typeof j.startedAt === "string" && typeof j.n === "number"
+		&& typeof j.c === "number" && Array.isArray(j.events)
+		&& j.events.every((e) => typeof e === "object" && e !== null && typeof e.kind === "string" && typeof e.at === "string"
+			&& (e.id === undefined || typeof e.id === "string") && (e.kind !== "plan" || e.items === undefined || strings(e.items)));
+}
+
 /** The newest ended run's journal in `ended` (`R<stamp>.json`; IDs sort by start time), or undefined. */
 export function newestEnded(ended: string): RunJournal | undefined
 {
@@ -739,12 +831,38 @@ export function newestEnded(ended: string): RunJournal | undefined
 	}
 	try
 	{
-		return JSON.parse(readFileSync(join(ended, newest), "utf8")) as RunJournal;
+		const journal: unknown = JSON.parse(readFileSync(join(ended, newest), "utf8"));
+		return isRunJournal(journal) ? journal : undefined;
 	}
 	catch
 	{
 		// An ended journal that doesn't parse is history, not the current state: the page shows no last run.
 		return undefined;
+	}
+}
+
+/** The files the CLI owns in `--out`, in the order it writes them: _headers first (see {@link writeSite}). */
+export const SITE_FILES = ["_headers", "data.json", "index.html"] as const;
+
+/**
+ * Writes the site into `out`: every file in {@link SITE_FILES} is removed first, then each is written in that order, so a
+ * run that stops part way never leaves a new page beside an old _headers whose CSP hash would block its script, nor old
+ * files that look current. `write` is the file writer (tests pass one that fails part way).
+ */
+export function writeSite(out: string, files: Record<(typeof SITE_FILES)[number], string>, write: (path: string, text: string) => void = writeFileSync): void
+{
+	mkdirSync(out, {
+		recursive: true,
+	});
+	for (const name of SITE_FILES)
+	{
+		rmSync(join(out, name), {
+			force: true,
+		});
+	}
+	for (const name of SITE_FILES)
+	{
+		write(join(out, name), files[name]);
 	}
 }
 
@@ -789,9 +907,10 @@ export function main(argv: string[], root = repoRoot, now: () => Date = () => ne
 		console.error(`dashboard: ${new NoCacheError(dir).message}`);
 		return 2;
 	}
+	// The generic reason, as the page shows it: the tool's own message can quote the issue's text (problemReason).
 	for (const p of live.problems ?? [])
 	{
-		console.error(`dashboard: skipped issue #${p.issue}${p.id ? ` (${p.id})` : ""}: ${p.message}`);
+		console.error(`dashboard: skipped issue #${p.issue}${p.id ? ` (${p.id})` : ""}: ${problemReason(p, live.problems ?? [])}`);
 	}
 	const productCommit = shortHead(root);
 	let asOf: string | undefined;
@@ -813,15 +932,18 @@ export function main(argv: string[], root = repoRoot, now: () => Date = () => ne
 	try
 	{
 		journal = readRunJournal(root);
+		if (journal !== undefined && !isRunJournal(journal))
+		{
+			throw new ClaimsError(`${state.journal} is not a run journal: it has no id, startedAt or list of events`);
+		}
 		claims = readClaims(root);
 	}
 	catch (error)
 	{
-		if (!(error instanceof ClaimsError))
-		{
-			throw error;
-		}
-		runError = error.message;
+		// Whatever failed (a journal or claim that doesn't parse, or one of the wrong shape), the page still shows the
+		// backlog, and the run's place says why the run couldn't be read.
+		journal = undefined;
+		runError = (error as Error).message;
 	}
 	let pending = "";
 	try
@@ -848,12 +970,11 @@ export function main(argv: string[], root = repoRoot, now: () => Date = () => ne
 	});
 	const out = resolve(values.out);
 	const script = clientScript();
-	mkdirSync(out, {
-		recursive: true,
+	writeSite(out, {
+		"_headers": headersFile(script, STYLE),
+		"data.json": `${JSON.stringify(data, null, "\t")}\n`,
+		"index.html": renderHtml(data, script),
 	});
-	writeFileSync(join(out, "index.html"), renderHtml(data, script));
-	writeFileSync(join(out, "data.json"), `${JSON.stringify(data, null, "\t")}\n`);
-	writeFileSync(join(out, "_headers"), headersFile(script, STYLE));
 	console.log(`dashboard: wrote ${join(out, "index.html")} (${data.open.length} open, ${data.done.length} done, ${data.questions.length} question(s))`);
 	return 0;
 }

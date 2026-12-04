@@ -197,16 +197,23 @@
 	const rows = new Map();
 	const byId = new Map(data.open.map((r) => [r.id, r]));
 	let focused = null;
+	/** Shows every row again (orderPanel sets it); true when a filter was on. */
+	let clearFilters = () => false;
 	const focusBar = h("div", {
 		class: "focusbar",
 		role: "status",
 		hidden: true,
 	});
 
-	/** Highlights `id`'s row, the open items it depends on and those that depend on it; the same ID again clears it. */
-	function focus(id, scroll)
+	/**
+	 * Highlights `id`'s row, the open items it depends on and those that depend on it. A row's own # button toggles
+	 * (`toggle`); a dependency chip always focuses its target, and when the filters hide that row they are cleared and
+	 * the bar says so.
+	 */
+	function focus(id, scroll, toggle)
 	{
-		focused = focused === id ? null : id;
+		focused = toggle && focused === id ? null : id;
+		const cleared = focused !== null && rows.get(focused)?.hidden === true && clearFilters();
 		const row = focused === null ? null : byId.get(focused);
 		// Only open items have rows: a done dependency is shown by its chip, not highlighted.
 		const deps = new Set(row ? [...row.dependsOn, ...row.design].map((d) => d.id).filter((d) => byId.has(d)) : []);
@@ -228,9 +235,10 @@
 				}, `${deps.size} open it depends on`), " ", h("span", {
 					class: "chip s-unknown",
 				}, `${dependents.size} depending on it`)),
+				cleared ? h("span", null, "Filters cleared to show it.") : null,
 				h("button", {
 					type: "button",
-					onclick: () => focus(row.id, false),
+					onclick: () => focus(row.id, false, true),
 				}, "Clear"),
 			);
 			if (scroll)
@@ -255,7 +263,7 @@
 				class: cls,
 				"aria-label": `${label}: highlight it`,
 				title: label,
-				onclick: () => focus(d.id, true),
+				onclick: () => focus(d.id, true, false),
 			}, d.id);
 		}
 		return link(d.url, d.id, {
@@ -271,14 +279,17 @@
 		class: "chips",
 	}, list.map(idChip)));
 
-	/** Eligible now, in progress, or what it waits for. */
+	/**
+	 * Ready (dependencies done), in progress, or what it waits for. "Ready" is dashboard.ts readiness's, not run-backlog's
+	 * "eligible", which also counts a dependency in flight in its run.
+	 */
 	function readiness(r)
 	{
-		if (r.eligible)
+		if (r.ready)
 		{
 			return h("span", {
-				class: "ready",
-			}, "✓ Eligible now");
+				class: "is-ready",
+			}, "✓ Ready (dependencies done)");
 		}
 		return h("span", {
 			class: "waiting",
@@ -300,13 +311,12 @@
 				type: "button",
 				"aria-pressed": "false",
 				"aria-label": `Position ${r.position}: highlight what ${r.id} depends on and what depends on it`,
-				onclick: () => focus(r.id, false),
+				onclick: () => focus(r.id, false, true),
 			}, `#${r.position}`)),
 			h("td", {
 				class: "pri num",
 				"data-label": "Priority",
-				title: r.priority === null ? "not accepted yet" : null,
-			}, r.priority === null ? "—" : String(r.priority)),
+			}, r.priority === null ? "— (not accepted)" : String(r.priority)),
 			h(
 				"td",
 				null,
@@ -364,7 +374,7 @@
 		}, "Any status"), ["doing", "todo", "blocked"].map((s) => h("option", {
 			value: s,
 		}, s)));
-		const eligible = h("input", {
+		const ready = h("input", {
 			type: "checkbox",
 		});
 		const shown = h("span", {
@@ -380,16 +390,26 @@
 			{
 				const text = [r.id, r.title, r.group ?? "", r.milestone ?? "", ...r.areas].join(" ").toLowerCase();
 				const show = (q === "" || text.includes(q)) && (kind.value === "" || r.kind === kind.value)
-					&& (status.value === "" || r.status === status.value) && (!eligible.checked || r.eligible);
+					&& (status.value === "" || r.status === status.value) && (!ready.checked || r.ready);
 				rows.get(r.id).hidden = !show;
 				n += show ? 1 : 0;
 			}
 			shown.textContent = `Showing ${n} of ${data.open.length}`;
 		};
-		for (const input of [search, kind, status, eligible])
+		for (const input of [search, kind, status, ready])
 		{
 			input.addEventListener("input", apply);
 		}
+		clearFilters = () =>
+		{
+			const on = search.value !== "" || kind.value !== "" || status.value !== "" || ready.checked;
+			search.value = "";
+			kind.value = "";
+			status.value = "";
+			ready.checked = false;
+			apply();
+			return on;
+		};
 		apply();
 		return [
 			data.problems.length > 0 ? h(
@@ -402,10 +422,11 @@
 			) : null,
 			h("div", {
 				class: "filters",
-			}, search, kind, status, h("label", null, eligible, "Eligible now only"), shown),
+			}, search, kind, status, h("label", null, ready, "Ready (dependencies done) only"), shown),
 			h("p", {
 				class: "hint",
-			}, "In priority order (doing, then todo, then blocked). Press a row's # to highlight what it depends on (green) and what depends on it (amber)."),
+			}, "In priority order (doing, then todo, then blocked). Ready means every dependency and design story is done; a run may also start an item whose "
+				+ "dependency it is building. Press a row's # to highlight what it depends on (green) and what depends on it (amber)."),
 			focusBar,
 			data.open.length === 0 ? h("p", {
 				class: "empty",
@@ -426,6 +447,29 @@
 
 	// ---- Run tab ---------------------------------------------------------------------------------------------------
 
+	/** The run journal's item events in words (claims.ts RUN_ITEM_KINDS); an unknown kind shows as written. */
+	const EVENT_WORDS = {
+		"item-start": "started",
+		"needs-lead": "waiting for the lead",
+		park: "parked for the owner",
+		resume: "resumed",
+		held: "set aside",
+		"pr-open": "pull request opened",
+		ready: "ready to merge",
+		merged: "merged",
+		conflict: "merge conflict",
+		duplicate: "found to be a duplicate",
+		"turn-cap": "hit its turn limit",
+		findings: "pre-PR review findings logged",
+	};
+	const eventWords = (kind) => (Object.hasOwn(EVENT_WORDS, kind) ? EVENT_WORDS[kind] : kind);
+
+	/** The two reviews the run's tracker scores, by name. */
+	const REVIEW_WORDS = {
+		backlog: "Backlog review",
+		parity: "Doc parity review",
+	};
+
 	function runCard(run, heading)
 	{
 		const p = run.progress;
@@ -441,10 +485,10 @@
 					class: "kv",
 				},
 				h("span", null, "Items ", h("b", null, String(run.n))),
-				h("span", null, "Concurrency ", h("b", null, String(run.c))),
+				h("span", null, "Concurrency ", h("b", null, String(run.c)), " (items built at once)"),
 				h("span", null, "Started ", h("b", null, time(run.startedAt))),
 				h("span", null, "Last event ", h("b", null, time(run.lastEventAt))),
-				h("span", null, "Gate ", h("b", null, run.gateOpen ? "open" : "closed")),
+				h("span", null, "New-story hold ", h("b", null, run.newStoryHold ? "on" : "off"), run.newStoryHold ? " (a review is due or running; bugs may still start)" : null),
 				run.interrupted ? h("span", null, h("b", null, "Interrupted")) : null,
 				run.abandoned ? h("span", null, h("b", null, "Abandoned")) : null,
 			),
@@ -473,20 +517,23 @@
 						class: "idlink",
 					})),
 					h("td", null, i.state),
-					h("td", null, i.latest ? [i.latest.kind, " ", h("span", {
+					h("td", null, i.latest ? [eventWords(i.latest.kind), " ", h("span", {
 						class: "meta",
 					}, time(i.latest.at))] : "—"),
 					h("td", null, i.pr === null ? "—" : link(i.prUrl, `#${i.pr}`)),
 				))),
 			)),
 			h("h3", null, "Reviews in this run"),
+			h("p", {
+				class: "note",
+			}, "The run's tracker scores how needed each review is; a score at its threshold, or the stories-merged count at its ceiling, makes it due. "
+				+ "A rule, ADR or check change also makes it due, which this page doesn't check."),
 			h("ul", null, run.reviews.map((r) => h(
 				"li",
 				null,
-				h("b", null, r.review),
-				`: ${r.due ? "due" : "not due"}`,
-				r.score === null ? " (no score yet)" : [` (score ${r.score}/10, threshold ${r.threshold}, `, time(r.at), ")"],
-				r.merged.length > 0 ? ` · stories merged since it last ran: ${r.merged.join(", ")}` : "",
+				h("b", null, REVIEW_WORDS[r.review] ?? r.review),
+				r.score === null ? ": not scored since it last ran" : [`: score ${r.score} of 10 against threshold ${r.threshold} (`, time(r.at), ")"],
+				` · ${r.merged.length} of ${r.ceiling} stories merged since it last ran${r.merged.length > 0 ? ` (${r.merged.join(", ")})` : ""}`,
 				r.reason ? h("div", {
 					class: "sub",
 				}, r.reason) : null,
@@ -507,7 +554,7 @@
 			" · claimed ",
 			time(c.claimedAt),
 			` · ${c.files} file${c.files === 1 ? "" : "s"}`,
-			c.barrier ? " · barrier" : "",
+			c.barrier ? " · barrier (runs alone: nothing else starts while it is in flight)" : "",
 			c.mergeAfter.length > 0 ? ` · merges after ${c.mergeAfter.join(", ")}` : "",
 		)));
 		return [
@@ -576,9 +623,12 @@
 		}, "None.") : h("ul", {
 			class: "idlist",
 		}, list.map((r) => h("li", null, link(r.url, r.id, {
-			"aria-label": `${r.id}: ${r.title}`,
-			title: r.milestone ? `${r.title} (${r.milestone})` : r.title,
-		})))));
+			class: "idlink",
+		}), " ", h("span", {
+			class: "title",
+		}, r.title), r.milestone ? h("span", {
+			class: "meta",
+		}, ` · ${r.milestone}`) : null))));
 	}
 
 	function donePanel()
@@ -587,7 +637,7 @@
 		return [
 			h("p", {
 				class: "hint",
-			}, "Newest first. Hover or long-press an ID for its title."),
+			}, "Highest ID first (IDs are labels, not the order work finished in)."),
 			closedGroup("Stories done", of(data.done, "story")),
 			closedGroup("Bugs fixed", of(data.done, "bug")),
 			closedGroup("Stories superseded", of(data.superseded, "story")),
@@ -699,7 +749,7 @@
 				count("doing", c.doing),
 				count("todo", c.todo),
 				count("blocked", c.blocked),
-				count("eligible now", c.eligible),
+				count("ready (dependencies done)", c.ready),
 				count("open stories", c.openStories),
 				count("open bugs", c.openBugs),
 				count("done", c.done),
