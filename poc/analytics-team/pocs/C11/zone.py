@@ -522,7 +522,8 @@ def test_b(tk, G, kind="th", n_boot=1000):
     n = len(t)
     gain = float((g.l_alt - g.l_full).sum() / n)
     car = float((g.l_lg - g.l_car).sum() / n)
-    ci, bs = boot_games(g, lambda z: float((z.l_alt - z.l_full).sum() / z.l_alt.size) * z.l_alt.size / n * len(g) / len(z), n_boot)
+    g["n"] = t.groupby("game_pk").size().to_numpy()
+    ci, bs = boot_games(g, lambda z: float((z.l_alt - z.l_full).sum() / z.n.sum()), n_boot)
     return {"calls": n, "games": len(g), "ll_league": float(g.l_lg.sum() / n), "ll_career": float(g.l_car.sum() / n),
             "ll_alt": float(g.l_alt.sum() / n), "ll_full": float(g.l_full.sum() / n), "gain": gain, "gain_ci": ci,
             "career_gain": car, "pass": bool(ci[0] > 0 and gain >= 0.5 * car), "boot_sd": float(np.std(bs))}

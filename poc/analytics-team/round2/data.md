@@ -8,7 +8,7 @@ Eight ideas that come from data we drop or do not use yet. Each has a claim, a p
 
 ## What our 2026 extract throws away
 
-`poc/analytics/lib/fetch_statsapi_season.py` keeps 30 fields per pitch. The three sample feeds show what it drops. Counts are per game.
+`poc/analytics/lib/fetch_statsapi_season.py` keeps a compact set of fields per pitch. The three sample feeds show what it drops. Counts are per game.
 
 | Dropped | In the feed | Why it matters |
 |---|---|---|
@@ -136,11 +136,12 @@ A full re-fetch of one season costs about 2.4 hours at the polite rate. One re-f
 | Substitute who fielded first | +0.85 (−1.3 to +3.5), n = 785 | −0.7 (−2.8 to +1.5), n = 826 |
 | Negative control: a starter's late first look at a reliever | +0.02 | +0.03 |
 
-  - As a player trait it is noise: player-level split-half r = 0.11 across 43 players. This is a fact about the situation, not a skill.
+  - As a player trait it is noise: the bat speed gap has a player-level split-half r of 0.11 (43 players, 2024). This is a fact about the situation, not a skill.
+  - The first table removes the league effect of strikes and pitch class. The dose table also removes in-zone against out-of-zone, and the result does not move.
 - **Trap check.** Two were checked.
   - The first look (C06): a pinch hitter is seeing the pitcher for the first time. The control is restricted to starters also on their first look at that pitcher that night. The gap stays.
   - Selection of who pinch hits and against whom: each hitter is measured against his own norm against that pitcher hand, and the control faces the same pitcher in the same game.
-  - Not yet checked: pitchers may locate differently to a pinch hitter inside the zone.
+  - Not yet checked: pitchers may locate differently to a pinch hitter within the zone (the dose test controls only in-zone against out-of-zone).
 - **Judge plan.** The whiff and chase parts are judged on 2026: the extract has batter, pitcher, call and count, and the substitute rule needs only batting order. The dose split needs fielders or substitution events, which the 2026 extract lacks, so it needs the re-fetch. Bat speed and swing length are judged on 2025, because 2026 has no bat tracking. Pass marks: pinch hitter whiff gap at least +2 per 100 swings with the interval above zero; fielded-first gap below the pinch hitter gap; chase gap inside ±1.5.
 - **Rating: PROMISING.** Variants tried: 3 control definitions, 6 outcomes, 2 seasons.
 
@@ -170,7 +171,7 @@ A full re-fetch of one season costs about 2.4 hours at the polite rate. One re-f
   - First three fastballs, mid minus clean: −0.06 mph (−0.10 to −0.02) and −0.08 (−0.12 to −0.04).
   - Fastballs 4 to 12: −0.07 and −0.09. The gap does not fade.
   - Every reliever gains about 0.3 mph from his first three fastballs to his next nine. That ramp is the same for both kinds of entry (difference −0.01, −0.04 to +0.02).
-- **Trap check.** Leverage placebo, clean entries only, close game minus not: +0.02 (2024) and +0.07 (2023). Small, and in the opposite direction, so leverage is not hiding a larger effect.
+- **Trap check.** Leverage placebo, clean entries only, close game minus not: +0.02 (2024) and +0.07 (2023). Leverage adds a little speed, which could hide a warm-up loss. But in close games only, mid minus clean is still just −0.03 and −0.07.
 - **Judge plan.** None.
 - **Rating: DEAD.** The effect is under a tenth of a mph and is not shaped like a warm-up. The feed's clock times could measure true warm-up time, but there is nothing here to explain. Variants tried: 5.
 
