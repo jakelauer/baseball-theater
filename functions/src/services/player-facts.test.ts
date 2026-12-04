@@ -1115,3 +1115,29 @@ describe("playerGameFacts on fixture game 823823 with S103's Savant figures (S23
 			.toBe(rows.filter((row) => row.role === "batter").reduce((sum, row) => sum + row.pitches, 0));
 	});
 });
+
+describe("S292 AC 4: the extractor version rises so every kept game is extracted again", () =>
+{
+	it("S292 AC 4: PLAYER_FACTS_EXTRACTOR_VERSION is 4, and a game extracted at 3 is due again and extracted by the new pass", async () =>
+	{
+		expect(PLAYER_FACTS_EXTRACTOR_VERSION).toBe(4);
+		const w = world(memoryStores());
+		const t0 = noon("2026-01-20");
+		await storeFactsGame(w, contractGame, 2921, "2025-12-20", {
+			gameType: "R",
+		});
+		const ended = await untilPassEnds(w, t0, PLAYER_FACTS_EXTRACTOR_VERSION - 1);
+		expect((await w.playerFacts.gameRecord(2921))?.extractorVersion).toBe(3);
+		// Due again at the current version (extractDuePlayerFacts claims through playerFactsDueQuery, whose default is the
+		// constant): the new pass starts at once and extracts it, with none finished until it ends.
+		let t = ended + MINUTE;
+		let found = false;
+		for (let i = 0; i < 900 && !found; i++, t += MINUTE)
+		{
+			await w.run(t);
+			found = (await w.playerFacts.gameRecord(2921))?.extractorVersion === PLAYER_FACTS_EXTRACTOR_VERSION;
+		}
+		expect(playerFactsDueQuery(new Date(t)).extractorVersion).toBe(4);
+		expect((await w.playerFacts.gameRecord(2921))?.extractorVersion).toBe(PLAYER_FACTS_EXTRACTOR_VERSION);
+	});
+});

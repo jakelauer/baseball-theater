@@ -13,8 +13,25 @@ describe("parseBackfillArgs (S122 AC 1, 6)", () =>
 			to: "2026-11-08",
 			recentGapMs: RECENT_GAP_MS,
 			oldGapMs: OLD_GAP_MS,
+			remap: false,
 			allowProduction: false,
 		});
+	});
+
+	it("S292 AC 5: --remap parses, beside the range and the other flags, and is off without it", () =>
+	{
+		expect(parseBackfillArgs(["--remap", "--from", "2025-01-01", "--to=2026-11-08"], "2026-11-08")).toMatchObject({
+			from: "2025-01-01",
+			to: "2026-11-08",
+			remap: true,
+			allowProduction: false,
+		});
+		expect(parseBackfillArgs(["--from", "2025-01-01", "--remap", "--allow-production"], "2026-11-08")).toMatchObject({
+			remap: true,
+			allowProduction: true,
+		});
+		expect(parseBackfillArgs(["--from", "2025-01-01"], "2026-11-08").remap).toBe(false);
+		expect(() => parseBackfillArgs(["--remap=yes"], "2026-11-08")).toThrow("unknown argument");
 	});
 
 	it("--from before 1901-04-18 is clamped; --to alone moves --from with it", () =>

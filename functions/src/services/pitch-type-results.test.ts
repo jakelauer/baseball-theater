@@ -2988,3 +2988,36 @@ describe("cost, counted against the estimate (S230 AC 5)", () =>
 		}, 300_000);
 	});
 });
+
+describe("S292 AC 3: the committed fixture games count the same with and without their automatic calls", () =>
+{
+	it("S292 AC 3: every fixtures/plays-*.json gives the same rows with and without the at-bats' automatic calls; 823823's AB is still PITCH_TYPE_NONE's", async () =>
+	{
+		const dir = new URL("../../../fixtures/", import.meta.url);
+		const files = readdirSync(dir).filter((name) => /^plays-\d+\.json$/.test(name));
+		expect(files.length).toBeGreaterThan(1);
+		// Imported here so the story's diff only adds lines to this file (S292 AC 3).
+		const { readFileSync } = await import("node:fs");
+		let calls = 0;
+		for (const file of files)
+		{
+			const plays = JSON.parse(readFileSync(new URL(file, dir), "utf8")) as GameSnapshot["plays"];
+			calls += plays.reduce((sum, play) => sum + (play.automaticCalls?.length ?? 0), 0);
+			const without = plays.map(({ automaticCalls: _calls, ...play }) => play);
+			expect(playerGamePitchTypeFacts({
+				plays,
+			}), file).toEqual(playerGamePitchTypeFacts({
+				plays: without,
+			}));
+		}
+		// 823823's at-bat 2 keeps its AB, so the comparison has a call in it; its strikeout stays credited to no pitch type.
+		expect(calls).toBeGreaterThan(0);
+		const { game } = await new FixtureMlbStatsClient().fetchGame(823823);
+		const atBat = game.plays.find((play) => play.about.atBatIndex === 2)!;
+		expect(atBat.automaticCalls?.map((call) => call.call)).toEqual(["AB"]);
+		const batter = playerGamePitchTypeFacts({
+			plays: [atBat],
+		}).find((row) => row.role === "batter" && row.pitchType === PITCH_TYPE_NONE);
+		expect(batter?.strikeouts).toBe(1);
+	});
+});
