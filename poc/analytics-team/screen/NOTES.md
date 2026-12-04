@@ -11,3 +11,5 @@
 - **Watch the memory cap.** A full-season pitch frame with many columns can reach 3 GB. Read only the columns you need, and cast to float32 or category.
 - **Typical power.** One season gives about ±13 wOBA points on a tercile gap for rest-of-outing outcomes. Set pass marks per standard deviation, and check them for power.
 - `retro_pa_residuals.parquet` has no plate-appearance key and does not line up row-for-row with the Retrosheet plays CSVs; join on gid+batter+pitcher+order carefully or rebuild from `$WARDATA/events`.
+- Managers pull struggling pitchers, so pitch count or depth in game is a selection variable: it can flip signs of in-game effects. Control for it or match on it.
+- The shared baseline sets 2023 residuals to zero, so "fit on 2023-2024" with residuals is really 2024 only.
