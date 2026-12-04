@@ -6,9 +6,10 @@
  * this is what picks up a clip MLB posts hours after the last live poll, or a scoring change, and purges the game's
  * edge copy (through `ingestGame`'s store, `purgeGameEdge`).
  */
+import { wholeFetchedGame } from "@bt/domain/game-state";
 import {
-	GAME_RECHECK_CLAIM_LEASE_MS, GAME_RECHECK_FAILED_HOLD_MS, gamesDueForRecheck, recentRecheckDates, wholeFetchedGame,
-} from "@bt/domain";
+	GAME_RECHECK_CLAIM_LEASE_MS, GAME_RECHECK_FAILED_HOLD_MS, gamesDueForRecheck, recentRecheckDates,
+} from "@bt/domain/past-finished";
 import type { IngestDeps } from "./ingest.js";
 import { ingestGame } from "./ingest.js";
 

@@ -26,7 +26,7 @@ import type { LogtoConfig, SignInOptions } from "@logto/browser";
 import {
 	BaseClient, generateCodeChallenge, generateCodeVerifier, generateState, Prompt, UserScope,
 } from "@logto/browser";
-import { logtoAppUris } from "@bt/domain";
+import { logtoAppUris } from "@bt/domain/sign-in";
 import type { StorageKey } from "../storage/storage.js";
 import { readStored, writeStored } from "../storage/storage.js";
 

@@ -7,9 +7,11 @@
  * tick, through the month route's own fill (`fillScheduleMonth`, ADR-025), and the durable record
  * that fill writes is what lets a fan's read trust a stored month (`scheduleMonthCheckStale`).
  */
+import { daysOfMonth } from "@bt/domain/calendar-date";
 import {
-	daysOfMonth, mlbToday, SCHEDULE_MONTH_CLAIM_LEASE_MS, SCHEDULE_MONTH_FAILED_LEASE_MS, scheduleMonthsDue, windowMonths,
-} from "@bt/domain";
+	SCHEDULE_MONTH_CLAIM_LEASE_MS, SCHEDULE_MONTH_FAILED_LEASE_MS, scheduleMonthsDue, windowMonths,
+} from "@bt/domain/schedule-refresh";
+import { mlbToday } from "@bt/domain/scoreboard-date";
 import type { IngestDeps } from "./ingest.js";
 import { fillScheduleMonth } from "./schedule-month.js";
 

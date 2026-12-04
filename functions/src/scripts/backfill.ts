@@ -8,7 +8,7 @@
  * Ctrl-C stops it after the day in progress; run it again to resume. At the end it prints how
  * much room the game tables take.
  */
-import { mlbToday } from "@bt/domain";
+import { mlbToday } from "@bt/domain/scoreboard-date";
 import { HttpMlbStatsClient } from "../adapters/http/mlb.js";
 import { openPostgres } from "../adapters/postgres/connect.js";
 import { localConnectionString } from "../adapters/postgres/local.js";

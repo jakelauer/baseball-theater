@@ -2,7 +2,7 @@
  * Schedule games for S149's day hub tests: the 2024-07-04 fixture's first game re-dated and re-timed, live, scheduled
  * or postponed, with a home score when given, so a test can place each game in or out of its live window.
  */
-import type { ScheduleGameSummary } from "@bt/domain";
+import type { ScheduleGameSummary } from "@bt/domain/types";
 import { FixtureMlbStatsClient } from "../adapters/fixtures/mlb.js";
 
 const STATUS = {

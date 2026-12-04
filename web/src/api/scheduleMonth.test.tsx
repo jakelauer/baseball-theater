@@ -4,7 +4,8 @@
  * that failed) is asked again on the next read, so the calendar doesn't hold a month with no game
  * labels for five minutes. S194 AC 7: the hook asks for a month with its year's version.
  */
-import { CACHE_LIFETIME_FLOOR_MS, scheduleMonthVersion } from "@bt/domain";
+import { CACHE_LIFETIME_FLOOR_MS } from "@bt/domain/cache-lifetime";
+import { scheduleMonthVersion } from "@bt/domain/schedule-refresh";
 import {
 	focusManager, onlineManager, QueryClientProvider,
 } from "@tanstack/react-query";

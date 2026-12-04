@@ -1,4 +1,5 @@
-import type { ClipViewEvent, ClipViewRequest } from "@bt/domain";
+import type { ClipViewRequest } from "@bt/domain/api-routes";
+import type { ClipViewEvent } from "@bt/domain/clip-views";
 import type { paths } from "./generated/bt-api.v1.js";
 
 /**

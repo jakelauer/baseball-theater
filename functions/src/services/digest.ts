@@ -1,7 +1,7 @@
-import type { DayDigestResponse, ScheduleDay } from "@bt/domain";
-import {
-	dayDigest, digestFreshness, isPastFinishedGame,
-} from "@bt/domain";
+import type { DayDigestResponse } from "@bt/domain/api-routes";
+import type { ScheduleDay } from "@bt/domain/types";
+import { dayDigest, digestFreshness } from "@bt/domain/digest";
+import { isPastFinishedGame } from "@bt/domain/past-finished";
 import type { IngestDeps } from "./ingest.js";
 import { readDayAndGames } from "./ingest.js";
 

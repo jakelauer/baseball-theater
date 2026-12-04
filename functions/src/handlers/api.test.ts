@@ -1,6 +1,8 @@
 import type {
-	DayDigestResponse, ScoreboardDefaultDateResponse, SeasonCalendar, StandingsResponse, StandingsSnapshot,
-} from "@bt/domain";
+	DayDigestResponse, ScoreboardDefaultDateResponse, StandingsResponse,
+} from "@bt/domain/api-routes";
+import type { SeasonCalendar } from "@bt/domain/scoreboard-date";
+import type { StandingsSnapshot } from "@bt/domain/types";
 import type { MlbStatsClient } from "@bt/ports";
 import { createServer } from "node:http";
 import {

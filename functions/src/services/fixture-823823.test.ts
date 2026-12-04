@@ -5,6 +5,12 @@
  * `fixtures/raw/`, so the box score and per-inning linescore come through the same
  * mappers as live data, with no network — and the editorial recap with them (S10).
  * Then the API serves them.
+ *
+ * Savant's figures (S103) are BT's stored projection, kept in the game file, while
+ * Savant's raw recording lives with the private Savant package (ADR-031, S296): the
+ * regeneration's Savant read is a fake package answering the committed file's own
+ * `savant` projection (as `FixtureClient.fetchSavantGameFeed` reads it), so every
+ * field, `savant` included, is still regenerated and byte-compared.
  */
 import {
 	mkdtempSync, readFileSync, rmSync,
@@ -15,8 +21,10 @@ import { fileURLToPath } from "node:url";
 import {
 	afterEach, describe, expect, it,
 } from "vitest";
+import type { SavantPitch } from "@bt/domain/savant";
 import { HttpMlbStatsClient } from "../adapters/http/mlb.js";
 import { fixtureGet } from "../handlers/fixture-request.js";
+import { FAKE_SAVANT_BASE_URL, fakeSavant } from "../test/fake-savant.js";
 import { recordedFetch } from "./live-fixture.js";
 import { recordNormalized } from "./recorder.js";
 import type { RecorderTarget } from "./recorder.js";
@@ -43,8 +51,14 @@ describe("823823 fixtures (S2)", () =>
 	it("regenerates game-823823.json and plays-823823.json offline from fixtures/raw/, equal to the committed files", async () =>
 	{
 		out = mkdtempSync(path.join(tmpdir(), "fixture-823823-"));
+		const recorded = recordedFetch(path.join(FIXTURES, "raw"), TARGET);
+		const committed = JSON.parse(readFileSync(path.join(FIXTURES, "game-823823.json"), "utf8")) as { savant: SavantPitch[] };
 		const client = new HttpMlbStatsClient({
-			fetchImpl: recordedFetch(path.join(FIXTURES, "raw"), TARGET),
+			// MLB's URLs answered by their recordings; the fake Savant package's one request answered OK.
+			fetchImpl: async (input, init) => (String(input).startsWith(FAKE_SAVANT_BASE_URL) ? new Response("{}") : recorded(input, init)),
+			savant: fakeSavant({
+				pitches: (gamePk) => (gamePk === TARGET.gamePk ? committed.savant.map(({ version: _version, ...pitch }) => pitch) : null),
+			}),
 			now: () => new Date("2026-09-05T23:00:00.000Z"),
 		});
 		await recordNormalized(client, TARGET, out);

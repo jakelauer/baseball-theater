@@ -4,8 +4,8 @@
  */
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { SeasonPhaseName } from "@bt/domain";
-import { SEASON_PHASES } from "@bt/domain";
+import type { SeasonPhaseName } from "@bt/domain/types";
+import { SEASON_PHASES } from "@bt/domain/types";
 import { fetchStandings } from "./client.js";
 import { freshnessPolicy } from "./freshness.js";
 import type { components } from "./generated/bt-api.v1.js";

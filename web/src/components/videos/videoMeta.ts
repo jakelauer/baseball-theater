@@ -1,4 +1,4 @@
-import type { HighlightKind } from "@bt/domain";
+import type { HighlightKind } from "@bt/domain/types";
 import { formatDate } from "../../format/datetime.js";
 import type { Video } from "./VideoCard.js";
 import type { PlayLink } from "./playLink.js";

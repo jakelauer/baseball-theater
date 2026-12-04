@@ -19,8 +19,9 @@ import {
 import {
 	afterEach, beforeEach, describe, expect, it, vi,
 } from "vitest";
-import type { DigestGame } from "@bt/domain";
-import { DEFAULT_SETTINGS, dayDigest } from "@bt/domain";
+import type { DigestGame } from "@bt/domain/digest";
+import { dayDigest } from "@bt/domain/digest";
+import { DEFAULT_SETTINGS } from "@bt/domain/settings";
 import type { DayDigestPayload } from "../../api/digest.js";
 import { createQueryClient } from "../../api/queryClient.js";
 import type { ScheduleDayPayload } from "../../api/schedule.js";

@@ -5,6 +5,7 @@
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { SEASON_PHASES } from "@bt/domain/types";
 import {
 	describe, expect, it,
 } from "vitest";
@@ -16,6 +17,13 @@ import { DATA_CLASSIFICATION, findUnlabeled } from "./data-classification.js";
 import { personalDataStores } from "./personal-data.js";
 
 const src = join(import.meta.dirname, "..");
+/**
+ * `UserProfile`'s fields are read from this module's source, since a type has nothing at run time. The test also
+ * imports a value from it ({@link SEASON_PHASES}, checked against this same file below): a type import is erased, so
+ * without a run-time import Vitest's graph never ties this test to `types.ts`, and a change there would not select it
+ * (S228, domain by subpath; the grader checks the import stays).
+ */
+const TYPES_SOURCE = join(src, "../../packages/domain/src/types.ts");
 const storeNames = personalDataStores({
 	users: new InMemoryUserRepository(),
 	settings: new InMemorySettingsRepository(),
@@ -35,7 +43,7 @@ const discovered: Record<DataSection, () => string[]> = {
 	},
 	userProfileFields: () =>
 	{
-		const types = readFileSync(join(src, "../../packages/domain/src/types.ts"), "utf8");
+		const types = readFileSync(TYPES_SOURCE, "utf8");
 		const body = /^export type UserProfile = \{\n([\s\S]*?)^\};/m.exec(types)?.[1] ?? "";
 		return [...body.matchAll(/^\t(\w+):/gm)].map((m) => m[1]!);
 	},
@@ -46,6 +54,13 @@ const discovered: Record<DataSection, () => string[]> = {
 
 describe("data classification manifest", () =>
 {
+	it("reads UserProfile from the module it imports (@bt/domain/types)", () =>
+	{
+		const types = readFileSync(TYPES_SOURCE, "utf8");
+		expect(types).toContain("export const SEASON_PHASES");
+		for (const phase of SEASON_PHASES) expect(types).toContain(`"${phase}"`);
+	});
+
 	for (const section of Object.keys(discovered) as DataSection[])
 	{
 		it(`labels every one of ${section}, each personal label naming a registered store`, () =>

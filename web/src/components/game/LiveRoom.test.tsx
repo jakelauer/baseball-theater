@@ -18,8 +18,9 @@ import {
 import {
 	afterEach, describe, expect, it, vi,
 } from "vitest";
-import type { GamePlayMetrics } from "@bt/domain";
-import { DEFAULT_SETTINGS, inningLabel } from "@bt/domain";
+import type { GamePlayMetrics } from "@bt/domain/types";
+import { inningLabel } from "@bt/domain/inning";
+import { DEFAULT_SETTINGS } from "@bt/domain/settings";
 import type { GamePayload } from "../../api/game.js";
 import { writeGame } from "../../api/game.js";
 import { createQueryClient } from "../../api/queryClient.js";
@@ -100,6 +101,54 @@ async function throwPitch(client: ReturnType<typeof createQueryClient>): Promise
 			}],
 		});
 	});
+}
+
+/**
+ * Each replay's first frame lands ten seconds in, so an arrival's replay ends at once and its dot is drawn.
+ * After `hold()` frames wait instead, until `release()` runs them, so a test can see the ball in the air:
+ * it is there only until the first frame, and a frame on a timer could run before the test looks under load
+ * (#941, #892).
+ */
+function fastReplays()
+{
+	let holding = false;
+	let ids = 0;
+	const held = new Map<number, FrameRequestCallback>();
+	const timers = new Map<number, ReturnType<typeof setTimeout>>();
+	vi.stubGlobal("requestAnimationFrame", (tick: FrameRequestCallback) =>
+	{
+		const id = ++ids;
+		if (holding) held.set(id, tick);
+		else timers.set(id, setTimeout(() =>
+		{
+			timers.delete(id);
+			tick(performance.now() + 10_000);
+		}, 0));
+		return id;
+	});
+	vi.stubGlobal("cancelAnimationFrame", (id: number) =>
+	{
+		held.delete(id);
+		clearTimeout(timers.get(id));
+		timers.delete(id);
+	});
+	return {
+		hold()
+		{
+			holding = true;
+		},
+		/** Stops holding and runs every held frame, ten seconds in. */
+		async release()
+		{
+			holding = false;
+			const ticks = [...held.values()];
+			held.clear();
+			await act(async () =>
+			{
+				for (const tick of ticks) tick(performance.now() + 10_000);
+			});
+		},
+	};
 }
 
 afterEach(() =>
@@ -259,8 +308,13 @@ describe("the Live pitch theater (S64)", () =>
 		expect(within(panel).queryByText(/Top-down/)).toBeNull();
 	});
 
-	it("live: a new pitch arriving jumps to it and replays it in the zone; the pitch there on opening doesn't", async () =>
+	it("live: a new pitch arriving jumps to it and replays it in the zone; the pitch there on opening doesn't (#892)", async () =>
 	{
+		// Frames held from the start, so a replay on opening would keep its ball in the air, and the arrival's stays
+		// there until the test has looked (#892: with real frames it lands within its flight, under a second, and a
+		// busy machine could take longer than that to look).
+		const frames = fastReplays();
+		frames.hold();
 		const client = createQueryClient();
 		const panel = await livePanel("mobile", client);
 		expect(within(panel).queryByTestId("zone-ball")).toBeNull();
@@ -268,7 +322,12 @@ describe("the Live pitch theater (S64)", () =>
 		await throwPitch(client);
 		await waitFor(() => expect(rows(panel)[0]).toHaveTextContent(/^6 · /));
 		expect(rows(panel).map((row) => row.dataset.expanded)).toEqual(["true", "false", "false", "false", "false", "false"]);
-		await waitFor(() => expect(within(panel).getByTestId("zone-ball")).toBeInTheDocument());
+		// A busy machine: time passes between the arrival and the look, longer than the pitch's flight (#892).
+		await act(() => new Promise((resolve) => setTimeout(resolve, 1_000)));
+		// It replays in the zone: its ball is in the air, then lands.
+		expect(within(panel).getByTestId("zone-ball")).toBeInTheDocument();
+		await frames.release();
+		await waitFor(() => expect(within(panel).queryByTestId("zone-ball")).toBeNull());
 	});
 
 	it("an open pitch closes when its header is tapped, leaving none open (#522)", async () =>
@@ -587,54 +646,6 @@ describe("S204: Live keeps its newest pitch open (game-rooms A9)", () =>
 			...game,
 			version,
 			plays: [...game.plays.slice(0, -1), current, ...(newBatter ? [next] : [])],
-		};
-	}
-
-	/**
-	 * Each replay's first frame lands ten seconds in, so an arrival's replay ends at once and its dot is drawn.
-	 * After `hold()` frames wait instead, until `release()` runs them, so a test can see the ball in the air:
-	 * it is there only until the first frame, and a frame on a timer could run before the test looks under load
-	 * (#941).
-	 */
-	function fastReplays()
-	{
-		let holding = false;
-		let ids = 0;
-		const held = new Map<number, FrameRequestCallback>();
-		const timers = new Map<number, ReturnType<typeof setTimeout>>();
-		vi.stubGlobal("requestAnimationFrame", (tick: FrameRequestCallback) =>
-		{
-			const id = ++ids;
-			if (holding) held.set(id, tick);
-			else timers.set(id, setTimeout(() =>
-			{
-				timers.delete(id);
-				tick(performance.now() + 10_000);
-			}, 0));
-			return id;
-		});
-		vi.stubGlobal("cancelAnimationFrame", (id: number) =>
-		{
-			held.delete(id);
-			clearTimeout(timers.get(id));
-			timers.delete(id);
-		});
-		return {
-			hold()
-			{
-				holding = true;
-			},
-			/** Stops holding and runs every held frame, ten seconds in. */
-			async release()
-			{
-				holding = false;
-				const ticks = [...held.values()];
-				held.clear();
-				await act(async () =>
-				{
-					for (const tick of ticks) tick(performance.now() + 10_000);
-				});
-			},
 		};
 	}
 

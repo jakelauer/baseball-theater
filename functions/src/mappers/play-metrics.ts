@@ -4,7 +4,7 @@
  * contact; the feed's play events and thresholds stay upstream. A response with no at-bats
  * maps to null, so the game is served without the field.
  */
-import type { AtBatMetrics, GamePlayMetrics } from "@bt/domain";
+import type { AtBatMetrics, GamePlayMetrics } from "@bt/domain/types";
 import type { AtBatPlayMetrics, PlayMetricsResponse } from "@bt/mlb-api";
 
 function mapAtBat(atBat: AtBatPlayMetrics): AtBatMetrics

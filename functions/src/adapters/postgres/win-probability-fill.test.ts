@@ -3,8 +3,9 @@
  * with no play metrics without one, writes nothing on a second run, and a run stopped after its first batch is finished
  * by the next.
  */
-import type { GameSnapshot, Unversioned } from "@bt/domain";
-import { scoreboardWinProbability } from "@bt/domain";
+import type { GameSnapshot } from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
+import { scoreboardWinProbability } from "@bt/domain/win-probability";
 import type { OwedEdgePurge } from "@bt/ports";
 import { PGlite } from "@electric-sql/pglite";
 import { asc, sql } from "drizzle-orm";

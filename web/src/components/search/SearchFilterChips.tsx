@@ -1,8 +1,9 @@
 import {
 	Badge, CloseButton, Group, Stack,
 } from "@mantine/core";
-import type { SearchFilters } from "@bt/domain";
-import { searchTagLabel, teamAbbreviation } from "@bt/domain";
+import type { SearchFilters } from "@bt/domain/search";
+import { searchTagLabel } from "@bt/domain/search";
+import { teamAbbreviation } from "@bt/domain/teams";
 import { formatDate } from "../../format/datetime.js";
 import { SectionHeading } from "../SectionHeading.js";
 

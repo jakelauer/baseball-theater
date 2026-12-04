@@ -19,7 +19,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
 	useEffect, useState, type ReactNode,
 } from "react";
-import { MOCK_SIGN_IN_CREDENTIAL, signOutReturnUri } from "@bt/domain";
+import { MOCK_SIGN_IN_CREDENTIAL } from "@bt/domain/api-routes";
+import { signOutReturnUri } from "@bt/domain/sign-in";
 import { exchangeIdToken, fetchMe } from "../api/client.js";
 import {
 	ACCOUNT_QUERY_KEY, DEV_SIGN_IN_TOKEN, SessionContext, SIGNED_OUT, type Session, type SessionState, type SignInOffer,

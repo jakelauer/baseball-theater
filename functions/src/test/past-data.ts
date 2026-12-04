@@ -2,9 +2,8 @@
  * Shared set-up for S212's tests: an MLB client that counts every request, and the 2024-07-04 fixture day stored as a
  * past, finished day (every game final, out of its window), its rows stamped long ago so any ladder lifetime has run out.
  */
-import type {
-	GameSnapshot, ScheduleDay, Unversioned,
-} from "@bt/domain";
+import type { GameSnapshot, ScheduleDay } from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
 import type { MlbStatsClient } from "@bt/ports";
 import { FixtureMlbStatsClient } from "../adapters/fixtures/mlb.js";
 import { MemoryEdgeCachePurger } from "../adapters/memory/edge-cache-purger.js";

@@ -5,7 +5,7 @@ import {
 import {
 	afterEach, describe, expect, it, vi,
 } from "vitest";
-import type { GameStatusMarkerKind } from "@bt/domain";
+import type { GameStatusMarkerKind } from "@bt/domain/game-status-marker";
 import { LiveIndicator } from "./LiveIndicator.js";
 import type { MarkerPlace } from "./LiveIndicator.js";
 

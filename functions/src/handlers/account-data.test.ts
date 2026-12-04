@@ -4,7 +4,7 @@
  * 2026-10-27: "Deleting and downloading aren't connected"), and afterwards
  * nothing of the user's is left, stored downloads and sent email included.
  */
-import { ACCOUNT_DELETION_PHRASE } from "@bt/domain";
+import { ACCOUNT_DELETION_PHRASE } from "@bt/domain/api-routes";
 import {
 	describe, expect, it,
 } from "vitest";

@@ -14,12 +14,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { gunzip, gzip } from "node:zlib";
-import type {
-	GameSnapshot, ScheduleDay, SeasonCalendar, Unversioned,
-} from "@bt/domain";
-import {
-	addDays, datesBetween, wholeFetchedGame,
-} from "@bt/domain";
+import type { SeasonCalendar } from "@bt/domain/scoreboard-date";
+import type { GameSnapshot, ScheduleDay } from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
+import { addDays, datesBetween } from "@bt/domain/calendar-date";
+import { wholeFetchedGame } from "@bt/domain/game-state";
 import type { MlbStatsClient } from "@bt/ports";
 import { inPool } from "../adapters/in-pool.js";
 import { overlayMlbClient } from "../adapters/overlay-mlb.js";

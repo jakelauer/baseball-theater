@@ -3,9 +3,9 @@
  * fixture day and game 744834 under fifteen gamePks, so the round-trip tests count a full day's reads and writes
  * without a recording of that day. Everything else it is asked rejects, so a test notices a request it didn't expect.
  */
-import type {
-	FetchedGame, ScheduleDay, Unversioned,
-} from "@bt/domain";
+import type { FetchedGame } from "@bt/domain/game-state";
+import type { ScheduleDay } from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
 import type { MlbStatsClient } from "@bt/ports";
 import { FixtureMlbStatsClient } from "../adapters/fixtures/mlb.js";
 

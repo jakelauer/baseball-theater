@@ -1,7 +1,6 @@
-import type { PitchEvent } from "@bt/domain";
-import {
-	breakInches, pitchCallLabel, zoneLabel,
-} from "@bt/domain";
+import type { PitchEvent } from "@bt/domain/plays";
+import { breakInches, zoneLabel } from "@bt/domain/live";
+import { pitchCallLabel } from "@bt/domain/pitch-outcome";
 import {
 	Box, Group, Stack, Text, UnstyledButton,
 } from "@mantine/core";

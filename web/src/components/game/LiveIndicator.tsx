@@ -2,7 +2,7 @@ import {
 	Box, Group, Text,
 } from "@mantine/core";
 import { useReducedMotion } from "@mantine/hooks";
-import type { GameStatusMarkerKind } from "@bt/domain";
+import type { GameStatusMarkerKind } from "@bt/domain/game-status-marker";
 
 /** Where the marker is drawn (game-shell A7's `Place`): the game top bar, or a scoreboard game row. */
 export type MarkerPlace = "topbar" | "row";

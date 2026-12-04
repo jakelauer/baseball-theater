@@ -9,7 +9,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { GameRowSlot as Setting } from "@bt/domain";
+import type { GameRowSlot as Setting } from "@bt/domain/settings";
 import { MantineProvider } from "@mantine/core";
 import {
 	cleanup, render, screen, within,

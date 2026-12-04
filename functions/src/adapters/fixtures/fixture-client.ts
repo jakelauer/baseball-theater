@@ -1,29 +1,19 @@
+import type { FetchedGame } from "@bt/domain/game-state";
+import type { AtBat } from "@bt/domain/plays";
+import type { SavantPitch } from "@bt/domain/savant";
+import type { SeasonCalendar } from "@bt/domain/scoreboard-date";
+import type { SearchFilters, SearchHighlightsPage } from "@bt/domain/search";
 import type {
-	FetchedGame,
-	GameGraphContent,
-	GamePlayMetrics,
-	GameSnapshot,
-	MediaHighlight,
-	GameRuleSetting,
-	GameUniforms,
-	PlayerOfTheGame,
-	PlayerProfile,
-	SavantPitch,
-	ScheduleDay,
-	SearchFilters,
-	SearchHighlightsPage,
-	SeasonCalendar,
-	StandingsSnapshot,
-	AtBat,
-	Unversioned,
-} from "@bt/domain";
-import {
-	datesBetween, mlbSearchText, rankHighlightsByImpact,
-} from "@bt/domain";
+	GameGraphContent, GamePlayMetrics, GameSnapshot, MediaHighlight, GameRuleSetting, GameUniforms, PlayerOfTheGame, PlayerProfile, ScheduleDay, StandingsSnapshot,
+} from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
+import { datesBetween } from "@bt/domain/calendar-date";
+import { rankHighlightsByImpact } from "@bt/domain/impact";
+import { mlbSearchText } from "@bt/domain/search";
 import type { GameDiffPatchResponse, ReplayPatchEntry } from "@bt/mlb-api";
 import {
 	parseGameRuleSettingsResponse, parseGameTimestamps, parseGameUniformsResponse, parseGraphContentResponse, parsePlayMetricsResponse, parsePlayerOfTheGameResponse,
-	parseRecordedReplayWalk, parseSavantGameFeedResponse, parseScheduleResponse, parseSearchResponse,
+	parseRecordedReplayWalk, parseScheduleResponse, parseSearchResponse,
 	parseSeasonsResponse, parseStandingsResponse,
 } from "@bt/mlb-api";
 import type {
@@ -33,7 +23,6 @@ import { assembleGame } from "../../mappers/game-extras.js";
 import { mapGraphContent } from "../../mappers/graph-content.js";
 import { mapPlayMetrics } from "../../mappers/play-metrics.js";
 import { mapPlayerOfTheGame } from "../../mappers/player-of-the-game.js";
-import { mapSavantGameFeed } from "../../mappers/savant.js";
 import { mapGameUniforms } from "../../mappers/uniforms.js";
 import { mapGameRuleSettings } from "../../mappers/rule-settings.js";
 import { mapSearchResults } from "../../mappers/search.js";
@@ -74,21 +63,21 @@ export function searchFixtureName(query: string, filters: SearchFilters = {}): s
 /**
  * Where the committed fixtures come from: files under `fixtures/` (Node, `./mlb.ts`)
  * or JSON bundled into the Worker (`./bundled.ts`, ADR-017 — a Worker has no `node:fs`).
- * Names are relative to `fixtures/` (`game-744834.json`, `raw/timestamps-823823.json`).
+ * Names are relative to `fixtures/` (`game-744834.json`, `raw/timestamps-823823.json`). Every fixture is JSON:
+ * the only text ones, Savant's field drawings, left with the private Savant package (ADR-031, S296).
  */
 export interface FixtureFiles
 {
 	/** The parsed JSON of `name`; rejects when there is no such fixture. */
 	read(name: string): Promise<unknown>;
-	/** The text of `name` as recorded (S105: Savant's field drawings, `raw/savant-field-<venueId>.svg`); rejects when there is none. */
-	readText(name: string): Promise<string>;
 	/** The top-level fixture names (`fixtures/*`, not `raw/`). */
 	list(): Promise<string[]>;
 }
 
 /**
  * The MLB client over committed fixtures (local dev and CI never touch the network).
- * Reads go through a `FixtureFiles` source, so the same client serves Node and the Worker.
+ * Reads go through a `FixtureFiles` source, so the same client serves Node and the Worker. Savant's game feed is
+ * answered from the `savant` figures a stored game file keeps, and no field drawing is answered (ADR-031, S296).
  */
 export class FixtureClient implements MlbStatsClient, MlbGameSources
 {
@@ -360,43 +349,28 @@ export class FixtureClient implements MlbStatsClient, MlbGameSources
 	}
 
 	/**
-	 * A ballpark's field drawing (S105), Savant's answer as recorded in `fixtures/raw/savant-field-<venueId>.svg`
-	 * (4169, 823823's park, and 3313); null for a venue with no recording, as Savant answers an unknown venue.
+	 * A ballpark's field drawing (S105): always null. Savant's drawings as recorded live with the private Savant package
+	 * (ADR-031, S296: its raw recordings moved there), so the fixtures hold none, as Savant answers an unknown venue.
 	 */
-	async fetchVenueField(venueId: number): Promise<string | null>
+	async fetchVenueField(_venueId: number): Promise<string | null>
 	{
-		try
-		{
-			return await this.files.readText(`raw/savant-field-${venueId}.svg`);
-		}
-		catch
-		{
-			return null;
-		}
+		return null;
 	}
 
 	/**
-	 * Baseball Savant's figures for each pitch (S103), from the recording `fixtures/raw/savant-gf-<gamePk>.json`, mapped,
-	 * or, where the recording isn't readable (the Worker bundles the game files, not the 3 MB recording), from the
-	 * projection the recorder keeps in the game file (`savant`); each pitch stamped with this read's time as its version, as
-	 * the HTTP client stamps a pull. Null for a game with neither, as the HTTP client answers when the call fails. Never
-	 * part of `fetchGame` (`fetchGameFeed` leaves the projection out), as on the HTTP client.
+	 * Baseball Savant's figures for each pitch (S103), as the recorder kept them projected in the game file (`savant`,
+	 * BT's stored shape, which stays public: ADR-031, S296), each pitch stamped with this read's time as its version, as
+	 * the HTTP client stamps a pull. Null for a game with none, as the HTTP client answers when the call fails. Never part
+	 * of `fetchGame` (`fetchGameFeed` leaves the projection out), as on the HTTP client.
 	 */
 	async fetchSavantGameFeed(gamePk: number): Promise<SavantPitch[] | null>
 	{
 		const version = Date.now();
-		try
-		{
-			return mapSavantGameFeed(parseSavantGameFeedResponse(await this.readJson(`raw/savant-gf-${gamePk}.json`)), version);
-		}
-		catch
-		{
-			const projected = await this.readJson<GameFixture>(`game-${gamePk}.json`).then((game) => game.savant, () => undefined);
-			return projected && projected.length > 0 ? projected.map((pitch) => ({
-				...pitch,
-				version,
-			})) : null;
-		}
+		const projected = await this.readJson<GameFixture>(`game-${gamePk}.json`).then((game) => game.savant, () => undefined);
+		return projected && projected.length > 0 ? projected.map((pitch) => ({
+			...pitch,
+			version,
+		})) : null;
 	}
 
 	/**

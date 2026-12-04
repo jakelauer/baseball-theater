@@ -1,4 +1,4 @@
-import { ACCOUNT_DELETION_PHRASE } from "@bt/domain";
+import { ACCOUNT_DELETION_PHRASE } from "@bt/domain/api-routes";
 import {
 	Anchor, Button, Group, Modal, Paper, Stack, Text, TextInput,
 } from "@mantine/core";

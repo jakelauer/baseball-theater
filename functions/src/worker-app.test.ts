@@ -5,9 +5,9 @@
  * also exercises through `inDatabaseScope`.
  */
 import { readFileSync } from "node:fs";
-import {
-	DEFAULT_SETTINGS, entitlementsForTier, MOCK_SIGN_IN_CREDENTIAL,
-} from "@bt/domain";
+import { MOCK_SIGN_IN_CREDENTIAL } from "@bt/domain/api-routes";
+import { entitlementsForTier } from "@bt/domain/entitlements";
+import { DEFAULT_SETTINGS } from "@bt/domain/settings";
 import { sql } from "drizzle-orm";
 import {
 	afterEach, describe, expect, it, vi,
@@ -86,6 +86,30 @@ describe("the Worker composition on Postgres (S51)", () =>
 		const response = await withDatabase(db, () => inDatabaseScope(undefined, () => handleApiRequest(new Request("http://bt.test/api/v1/schedule?date=2024-07-04"), app.context)));
 		expect(response.status).toBe(200);
 		expect(await count(db, "schedule_days")).toBe(1);
+	});
+});
+
+describe("the Savant package the composition says it composed (S296 AC 5, ADR-031 rule 2)", () =>
+{
+	afterEach(() =>
+	{
+		vi.restoreAllMocks();
+	});
+
+	it("S296 AC 5: the app logs once at start which Savant package the build composed, on fixtures as with live MLB", async () =>
+	{
+		vi.resetModules();
+		const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
+		const { createWorkerApp: fresh } = await import("./worker-app.js");
+		const { composedSavant } = await import("./adapters/savant/savant.js");
+		fresh({}, scopedDatabase);
+		fresh({
+			BT_LOCAL: "1",
+		}, scopedDatabase);
+		expect(info.mock.calls).toEqual([[{
+			event: "savant-composed",
+			package: composedSavant.SAVANT_PACKAGE,
+		}]]);
 	});
 });
 

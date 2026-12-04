@@ -18,9 +18,9 @@
 import {
 	createExecutionContext, env, SELF, waitOnExecutionContext,
 } from "cloudflare:test";
-import {
-	DEFAULT_SETTINGS, entitlementsForTier, MOCK_SIGN_IN_CREDENTIAL,
-} from "@bt/domain";
+import { MOCK_SIGN_IN_CREDENTIAL } from "@bt/domain/api-routes";
+import { entitlementsForTier } from "@bt/domain/entitlements";
+import { DEFAULT_SETTINGS } from "@bt/domain/settings";
 import {
 	describe, expect, inject, it, vi,
 } from "vitest";

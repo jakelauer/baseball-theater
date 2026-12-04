@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 import {
 	afterEach, describe, expect, it,
 } from "vitest";
-import { contrastSafeTeamColor, teamColor } from "@bt/domain";
+import { contrastSafeTeamColor, teamColor } from "@bt/domain/team-colors";
 import { MatchupAbbr } from "./MatchupAbbr.js";
 import { TeamEdge } from "./TeamEdge.js";
 import { TeamSwatch } from "./TeamSwatch.js";

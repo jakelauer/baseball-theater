@@ -2,7 +2,8 @@
  * S212 AC 4: every writer that stores a past, finished day or game it changed (or stored for the first time) purges
  * its edge URLs, through `storeSchedule` and `storeGame`; nothing else is purged, and a purge never fails a write.
  */
-import type { ScheduleDay, Unversioned } from "@bt/domain";
+import type { ScheduleDay } from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
 import type { MlbStatsClient } from "@bt/ports";
 import {
 	describe, expect, it, vi,

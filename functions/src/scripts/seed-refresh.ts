@@ -6,7 +6,8 @@
  * through its last postseason game. Like `record-fixtures`, it is a network-touching command
  * that CI and `pnpm verify` never run. The next `pnpm dev` loads the file.
  */
-import { isCalendarDate, mlbToday } from "@bt/domain";
+import { isCalendarDate } from "@bt/domain/calendar-date";
+import { mlbToday } from "@bt/domain/scoreboard-date";
 import { HttpMlbStatsClient } from "../adapters/http/mlb.js";
 import {
 	DEFAULT_SEED_PATH, defaultSeedRange, recordDevSeed, writeDevSeed,

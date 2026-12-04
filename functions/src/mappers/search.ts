@@ -8,9 +8,10 @@
  * rows draw as the inning pill.
  */
 import type {
-	MediaHighlight, SearchClipGame, SearchHighlight, SearchHighlightsPage,
-} from "@bt/domain";
-import { MLB_TEAMS } from "@bt/domain";
+	SearchClipGame, SearchHighlight, SearchHighlightsPage,
+} from "@bt/domain/search";
+import type { MediaHighlight } from "@bt/domain/types";
+import { MLB_TEAMS } from "@bt/domain/teams";
 import type {
 	MlbSearchMediaPlayback, MlbSearchPlay, MlbSearchPlayInfo, MlbSearchResponse, MlbSearchTeamInfo,
 } from "@bt/mlb-api";

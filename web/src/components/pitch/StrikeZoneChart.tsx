@@ -1,8 +1,15 @@
-import type { PitchEvent, TrajectoryPoint } from "@bt/domain";
+import type { TrajectoryPoint } from "@bt/domain/coordinates";
+import type { PitchEvent } from "@bt/domain/plays";
 import {
-	atBatReplayAt, catcherViewBatter, catcherViewGround, catcherViewPath, catcherViewPoint, catcherViewZone, catcherViewZoneDimensions, feetToInches, fitArt,
-	isSwingingStrike, pathUpTo, pitchCallLabel, pitcherFigure, pitchFlight, pitchOutcome, PLATE_FRONT_Y_FT,
-} from "@bt/domain";
+	catcherViewBatter, catcherViewGround, catcherViewPath, catcherViewPoint, catcherViewZone, catcherViewZoneDimensions, feetToInches, fitArt,
+} from "@bt/domain/catcher-view";
+import {
+	atBatReplayAt, pathUpTo, pitchFlight, PLATE_FRONT_Y_FT,
+} from "@bt/domain/coordinates";
+import { pitcherFigure } from "@bt/domain/field-chart";
+import {
+	isSwingingStrike, pitchCallLabel, pitchOutcome,
+} from "@bt/domain/pitch-outcome";
 import { Box, Tooltip } from "@mantine/core";
 import { useEffect, useRef } from "react";
 import batterUrl from "./assets/batter.webp";

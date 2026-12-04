@@ -1,4 +1,4 @@
-import type { ScheduleDayResponse } from "@bt/domain";
+import type { ScheduleDayResponse } from "@bt/domain/api-routes";
 import {
 	describe, expect, it,
 } from "vitest";

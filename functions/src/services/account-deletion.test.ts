@@ -3,8 +3,9 @@
  * the deletion retryable with the same session, and the deletion log
  * re-applies to data a restored backup brings back.
  */
-import type { BtSession, UserProfile } from "@bt/domain";
-import { ACCOUNT_DELETION_PHRASE, entitlementsForTier } from "@bt/domain";
+import type { BtSession, UserProfile } from "@bt/domain/types";
+import { ACCOUNT_DELETION_PHRASE } from "@bt/domain/api-routes";
+import { entitlementsForTier } from "@bt/domain/entitlements";
 import type { PersonalDataStore } from "@bt/ports";
 import {
 	describe, expect, it,

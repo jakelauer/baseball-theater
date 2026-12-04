@@ -1,7 +1,6 @@
-import type {
-	PublicReleaseNotes, ReleaseNotes, ReleasesResponse,
-} from "@bt/domain";
-import { approvedReleasesNewestFirst, currentRelease } from "@bt/domain";
+import type { PublicReleaseNotes, ReleasesResponse } from "@bt/domain/api-routes";
+import type { ReleaseNotes } from "@bt/domain/release-notes";
+import { approvedReleasesNewestFirst, currentRelease } from "@bt/domain/release-notes";
 import bundle from "../generated/release-notes.json" with { type: "json" };
 
 /**

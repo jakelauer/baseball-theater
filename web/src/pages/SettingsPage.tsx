@@ -1,9 +1,12 @@
+import type { StatsProvider } from "@bt/domain/player-links";
 import type {
-	GameRowSlot, OpensFirst, StatsProvider, VideoPlayerMode,
-} from "@bt/domain";
+	GameRowSlot, OpensFirst, VideoPlayerMode,
+} from "@bt/domain/settings";
+import { effectiveStatsProvider, STATS_PROVIDERS } from "@bt/domain/player-links";
 import {
-	effectiveStatsProvider, GAME_ROW_SLOTS, MLB_TEAMS, OPENS_FIRST_ROOMS, STATS_PROVIDERS, VIDEO_PLAYERS,
-} from "@bt/domain";
+	GAME_ROW_SLOTS, OPENS_FIRST_ROOMS, VIDEO_PLAYERS,
+} from "@bt/domain/settings";
+import { MLB_TEAMS } from "@bt/domain/teams";
 import type { OptionsFilter } from "@mantine/core";
 import {
 	Anchor, Box, Divider, Group, MultiSelect, Paper, Radio, SimpleGrid, Stack, Switch, Text, Title,

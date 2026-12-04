@@ -10,7 +10,7 @@ import {
 } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ACCOUNT_DELETION_PHRASE } from "@bt/domain";
+import { ACCOUNT_DELETION_PHRASE } from "@bt/domain/api-routes";
 import {
 	describe, expect, it,
 } from "vitest";

@@ -5,7 +5,7 @@
  * and a day out of its window (2024-07-05, no games) is refused with no upgrade. Run with
  * `pnpm --filter @bt/functions test:workerd`.
  */
-import type { GameStateRow } from "@bt/domain";
+import type { GameStateRow } from "@bt/domain/game-state";
 import {
 	env, runDurableObjectAlarm, runInDurableObject, SELF,
 } from "cloudflare:test";

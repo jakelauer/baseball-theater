@@ -6,11 +6,9 @@
  * keeps the sentinel out of the UI entirely.
  */
 import type {
-	StandingsDivision,
-	StandingsSnapshot,
-	StandingsTeamRecord,
-} from "@bt/domain";
-import { leagueName } from "@bt/domain";
+	StandingsDivision, StandingsSnapshot, StandingsTeamRecord,
+} from "@bt/domain/types";
+import { leagueName } from "@bt/domain/team-colors";
 import type {
 	StandingsRecordEntry,
 	StandingsRecordGroup,

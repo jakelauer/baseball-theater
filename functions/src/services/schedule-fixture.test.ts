@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import {
 	afterEach, describe, expect, it,
 } from "vitest";
-import type { ScheduleGameSummary } from "@bt/domain";
+import type { ScheduleGameSummary } from "@bt/domain/types";
 import { HttpMlbStatsClient } from "../adapters/http/mlb.js";
 import { fixtureGet } from "../handlers/fixture-request.js";
 import { mapLiveFeedSummary } from "../mappers/live.js";

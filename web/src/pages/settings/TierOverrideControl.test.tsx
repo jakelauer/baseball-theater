@@ -3,8 +3,8 @@
  * `GET /api/v1/me/tier-override` (staging), renders nothing on a 404 (production, previews) or a
  * failed request, and a choice goes through `PUT`, keeps the new session and reloads `/api/v1/me`.
  */
-import type { PatronTier } from "@bt/domain";
-import { entitlementsForTier } from "@bt/domain";
+import type { PatronTier } from "@bt/domain/types";
+import { entitlementsForTier } from "@bt/domain/entitlements";
 import { MantineProvider } from "@mantine/core";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {

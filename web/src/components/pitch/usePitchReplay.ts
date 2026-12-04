@@ -1,7 +1,8 @@
-import type { PitchEvent, TrajectoryPoint } from "@bt/domain";
+import type { TrajectoryPoint } from "@bt/domain/coordinates";
+import type { PitchEvent } from "@bt/domain/plays";
 import {
 	pitchFlight, pitchPlayback, sampleBattedBallTrajectory,
-} from "@bt/domain";
+} from "@bt/domain/coordinates";
 import {
 	useEffect, useMemo, useRef, useState,
 } from "react";

@@ -6,10 +6,12 @@
  * deferred work runs only where a test flushes it (`RecordedBackgroundWork`), so an unflushed follow-up is one cut off.
  * The pass runs with its walk's cutoff before these games (they were stored after it), so only their marks bring it to them.
  */
+import type { FetchedGame } from "@bt/domain/game-state";
 import type {
-	FetchedGame, GameSnapshot, GameUniforms, PlayerOfTheGame, ScheduleDay, Unversioned,
-} from "@bt/domain";
-import { LATE_ASKS_CLAIM_LEASE_MS } from "@bt/domain";
+	GameSnapshot, GameUniforms, PlayerOfTheGame, ScheduleDay,
+} from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
+import { LATE_ASKS_CLAIM_LEASE_MS } from "@bt/domain/extras-repair";
 import type { MlbStatsClient } from "@bt/ports";
 import {
 	afterEach, beforeEach, describe, expect, it, vi,

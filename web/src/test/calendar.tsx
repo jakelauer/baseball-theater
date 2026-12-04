@@ -12,7 +12,7 @@ import {
 	MemoryRouter, Route, Routes, useLocation, useNavigate, useParams,
 } from "react-router-dom";
 import { vi } from "vitest";
-import { daysOfMonth } from "@bt/domain";
+import { daysOfMonth } from "@bt/domain/calendar-date";
 import { createQueryClient } from "../api/queryClient.js";
 import type { ScheduleMonthPayload } from "../api/scheduleMonth.js";
 import { DateControl } from "../components/scoreboard/DateControl.js";

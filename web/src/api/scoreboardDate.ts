@@ -3,7 +3,7 @@
  * If the server can't answer, the scoreboard opens on MLB's today rather than nothing.
  */
 import { useQuery } from "@tanstack/react-query";
-import { mlbToday } from "@bt/domain";
+import { mlbToday } from "@bt/domain/scoreboard-date";
 import { fetchScoreboardDefaultDate } from "./client.js";
 
 /** The cache key for the default day. Only this module builds it. */

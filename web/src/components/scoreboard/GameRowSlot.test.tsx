@@ -6,10 +6,9 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { AccountSettings, GameRowSlot as Setting } from "@bt/domain";
-import {
-	DEFAULT_SETTINGS, gamePhase, roomsForPhase,
-} from "@bt/domain";
+import type { AccountSettings, GameRowSlot as Setting } from "@bt/domain/settings";
+import { gamePhase, roomsForPhase } from "@bt/domain/game-phase";
+import { DEFAULT_SETTINGS } from "@bt/domain/settings";
 import { MantineProvider } from "@mantine/core";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {

@@ -6,10 +6,9 @@
  */
 import type {
 	GameSnapshot, PlayerOfTheGame, ScheduleDay,
-} from "@bt/domain";
-import {
-	DEFAULT_CADENCE, isGameInActiveWindow, stampVersion,
-} from "@bt/domain";
+} from "@bt/domain/types";
+import { stampVersion } from "@bt/domain/versioning";
+import { DEFAULT_CADENCE, isGameInActiveWindow } from "@bt/domain/window";
 import {
 	describe, expect, it, vi,
 } from "vitest";

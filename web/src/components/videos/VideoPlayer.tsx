@@ -1,10 +1,12 @@
 import {
 	Box, Group, Stack, Text,
 } from "@mantine/core";
-import type { ClipViewEvent, VideoQuality } from "@bt/domain";
+import type { ClipViewEvent } from "@bt/domain/clip-views";
+import type { VideoQuality } from "@bt/domain/video-quality";
+import { clipCompleted } from "@bt/domain/clip-views";
 import {
-	clipCompleted, defaultVideoQuality, fileQuality, rememberedVideoQuality, videoQualities,
-} from "@bt/domain";
+	defaultVideoQuality, fileQuality, rememberedVideoQuality, videoQualities,
+} from "@bt/domain/video-quality";
 import {
 	useEffect, useRef, useState,
 } from "react";

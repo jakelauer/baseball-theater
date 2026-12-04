@@ -18,8 +18,8 @@ import {
 import {
 	afterEach, describe, expect, it, vi,
 } from "vitest";
-import type { SeasonPhaseName, StandingsTeamRecord } from "@bt/domain";
-import { blankRegularSeasonTable, playoffsTable } from "@bt/domain";
+import type { SeasonPhaseName, StandingsTeamRecord } from "@bt/domain/types";
+import { blankRegularSeasonTable, playoffsTable } from "@bt/domain/standings-phase";
 import { createQueryClient } from "../api/queryClient.js";
 import { RAIL_WIDTH } from "../layout/nav.js";
 import type { StandingsPayload } from "../api/standings.js";

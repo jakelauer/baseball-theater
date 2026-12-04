@@ -7,7 +7,8 @@
  * The same counts on HEAD ea39e6ea (after S212), before S216 (the red-first run): a cold 15-game digest made 144 round
  * trips, a cold game 9, a cold day 24, a stored, fresh digest 32.
  */
-import type { GameSnapshot, StoredScheduleDay } from "@bt/domain";
+import type { StoredScheduleDay } from "@bt/domain/game-state";
+import type { GameSnapshot } from "@bt/domain/types";
 import {
 	afterEach, describe, expect, it, vi,
 } from "vitest";
@@ -328,7 +329,7 @@ describe("S216 AC 3: writes that don't change the answer run after it", () =>
 		} = cold();
 		const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 		const answered = await getOrRefreshGame(deps, PK);
-		const { projectGame } = await import("@bt/domain");
+		const { projectGame } = await import("@bt/domain/projections");
 		const newer = projectGame({
 			...answered!,
 			version: 5,

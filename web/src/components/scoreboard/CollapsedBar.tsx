@@ -2,9 +2,10 @@ import {
 	Box, Group, Text,
 } from "@mantine/core";
 import { Link } from "react-router-dom";
-import {
-	collapsedBarState, formatGameTime, gamePhase, inningLabel,
-} from "@bt/domain";
+import { gamePhase } from "@bt/domain/game-phase";
+import { formatGameTime } from "@bt/domain/game-time";
+import { inningLabel } from "@bt/domain/inning";
+import { collapsedBarState } from "@bt/domain/scoreboard-rows";
 import { viewerTimeZone } from "../../format/datetime.js";
 import { useScoresHidden } from "../../settings/useScoresHidden.js";
 import { TeamSwatch } from "../team/TeamSwatch.js";

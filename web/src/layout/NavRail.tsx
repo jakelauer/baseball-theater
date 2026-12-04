@@ -8,7 +8,7 @@ import {
 } from "react";
 import type { ReactNode, Ref } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { copyrightYear } from "@bt/domain";
+import { copyrightYear } from "@bt/domain/copyright-year";
 import { DevSessionControl } from "../session/DevSessionControl.js";
 import { useSession } from "../session/session.js";
 import type { AfterUpdate } from "../pwa/afterUpdate.js";

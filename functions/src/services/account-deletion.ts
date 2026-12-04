@@ -12,8 +12,9 @@
  * and only after all of that succeeds is the uid logged. Every `deleteFor` is
  * idempotent, so rerunning the steps that already ran is harmless.
  */
-import type { BtSession, MeDeleteRequest } from "@bt/domain";
-import { ACCOUNT_DELETION_PHRASE } from "@bt/domain";
+import type { MeDeleteRequest } from "@bt/domain/api-routes";
+import type { BtSession } from "@bt/domain/types";
+import { ACCOUNT_DELETION_PHRASE } from "@bt/domain/api-routes";
 import type {
 	DeletionLog, ExportStore, IdentityAdmin, Mailer, PersonalDataStore, SecretsProvider, UserRepository,
 } from "@bt/ports";

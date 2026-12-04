@@ -12,7 +12,7 @@ import { useAccountDeleted } from "./api/accountDeleted.js";
 import { DeletedAccountPage } from "./pages/settings/DeletedAccountPage.js";
 import { useSession } from "./session/session.js";
 import { SignInCallback } from "./session/SignInCallback.js";
-import { SIGN_IN_CALLBACK_PATH } from "@bt/domain";
+import { SIGN_IN_CALLBACK_PATH } from "@bt/domain/sign-in";
 
 /**
  * Signed out on `/settings`: if this browser's account was just deleted, A5's

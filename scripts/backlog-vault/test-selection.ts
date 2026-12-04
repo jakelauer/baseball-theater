@@ -4,9 +4,10 @@
  * both call, so the trial measures exactly what the hook already trusts.
  *
  * "Reaches" is Vitest's own import graph, not a separate build system. Workspace packages export their TypeScript
- * source (`"import": "./src/index.ts"`), so `vitest related` in a unit follows imports across unit boundaries: a
- * change to `packages/domain` reaches the `functions` and `web` tests that import it, and a change to a `web`
- * component runs only the `web` tests that import it.
+ * source (`"import": "./src/index.ts"`; `@bt/domain` one subpath per module, `"./*"` → `./src/*.ts`, since S228), so
+ * `vitest related` in a unit follows imports across unit boundaries: a change to a `packages/domain` module reaches
+ * the `functions` and `web` tests that import that module, and a change to a `web` component runs only the `web`
+ * tests that import it.
  *
  * The units and their dependents are read once, from the workspace itself (verify-plan.ts {@link readUnits}:
  * pnpm-workspace.yaml and each unit's manifest), so a unit added later is selected like any other. For a file:

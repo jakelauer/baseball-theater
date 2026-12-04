@@ -10,11 +10,13 @@
  * its test counts every statement and MLB request of each kind of tick.
  */
 import type {
-	ExtrasHeld, ExtrasRepairGiveUpSource, ExtrasRepairSource, GameSnapshot, LateAsks,
-} from "@bt/domain";
+	ExtrasHeld, ExtrasRepairGiveUpSource, ExtrasRepairSource,
+} from "@bt/domain/extras-repair";
+import type { LateAsks } from "@bt/domain/player-of-the-game";
+import type { GameSnapshot } from "@bt/domain/types";
 import {
 	closeExtrasRepairDay, EXTRAS_REPAIR_LEASE_MS, extrasRepairExhausted, extrasRepairGivenUp, extrasToAsk, noteExtrasRepairAnswers,
-} from "@bt/domain";
+} from "@bt/domain/extras-repair";
 import { servedGame } from "./game-state.js";
 import type { IngestDeps, LateAsker } from "./ingest.js";
 import { askAndStoreOwed } from "./ingest.js";

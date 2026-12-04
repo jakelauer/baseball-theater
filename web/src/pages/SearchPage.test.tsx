@@ -15,7 +15,8 @@ import {
 import {
 	afterEach, describe, expect, it, vi,
 } from "vitest";
-import { DEFAULT_SETTINGS, SEARCH_QUERY_MAX_LENGTH } from "@bt/domain";
+import { SEARCH_QUERY_MAX_LENGTH } from "@bt/domain/search";
+import { DEFAULT_SETTINGS } from "@bt/domain/settings";
 import { createQueryClient } from "../api/queryClient.js";
 import type { SearchHighlightsPayload } from "../api/search.js";
 import { hydrateSettings, resetSettings } from "../settings/store.js";

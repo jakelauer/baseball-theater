@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Stack, Tabs } from "@mantine/core";
-import type { SeasonPhaseName } from "@bt/domain";
+import type { SeasonPhaseName } from "@bt/domain/types";
 import { VIEW_LABELS } from "./viewLabels.js";
 
 /**

@@ -4,7 +4,7 @@
  * migrations and the time zone.
  */
 import {
-	mkdtempSync, rmSync, writeFileSync,
+	existsSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -155,9 +155,75 @@ describe("the migrated PGlite snapshot", () =>
 	it("hands the existing snapshot's path to the workers without rebuilding it", async () =>
 	{
 		const provide = vi.fn();
+		const onTestsRerun = vi.fn();
 		await setup({
 			provide,
+			onTestsRerun,
 		} as unknown as Parameters<typeof setup>[0]);
 		expect(provide).toHaveBeenCalledWith("pgliteSnapshot", runSnapshot);
+		expect(onTestsRerun).toHaveBeenCalledOnce();
+	});
+
+	// Every migration, package upgrade or time-zone change keys a new ~40 MB snapshot, and nothing removed the old
+	// ones: the owner's temp folder held about 30 (#951). Run in a private folder with a stand-in for the run's own
+	// snapshot, so ageing it never lets another worktree's run delete the real one.
+	it("removes other keys' snapshots unused for a day, keeping its own and younger ones (#951)", async () =>
+	{
+		const folder = mkdtempSync(join(dir, "clean-up-"));
+		const own = join(folder, `bt-pglite-${snapshotKey()}.tar`);
+		const stale = join(folder, "bt-pglite-stale.tar");
+		const young = join(folder, "bt-pglite-young.tar");
+		const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000);
+		// Its own key two days unused: only the name check keeps it (a removed one would be rebuilt, a real snapshot).
+		writeFileSync(own, "this run's snapshot");
+		utimesSync(own, hoursAgo(48), hoursAgo(48));
+		// Just past and just short of a day, so only a limit between 23 and 25 hours passes.
+		writeFileSync(stale, "an old key's snapshot");
+		utimesSync(stale, hoursAgo(25), hoursAgo(25));
+		writeFileSync(young, "another worktree's snapshot");
+		utimesSync(young, hoursAgo(23), hoursAgo(23));
+		await setup({
+			provide: vi.fn(),
+			onTestsRerun: vi.fn(),
+		} as unknown as Parameters<typeof setup>[0], folder);
+		expect({
+			stale: existsSync(stale),
+			young: existsSync(young),
+			// A boolean, not the contents: a rebuilt snapshot is ~40 MB, too big for a failure's diff.
+			ownKept: readFileSync(own, "utf8") === "this run's snapshot",
+		}).toEqual({
+			stale: false,
+			young: true,
+			ownKept: true,
+		});
+		expect(Date.now() - statSync(own).mtimeMs).toBeLessThan(60_000);
+	});
+
+	// Global setup runs once, but `pnpm --filter functions exec vitest` (watch mode) reruns for as long as it is open: a
+	// session left over a day had its snapshot removed by another worktree's run, and every PGlite test then failed.
+	it("marks its snapshot used again before each watch rerun, and rebuilds it if it is gone", async () =>
+	{
+		const folder = mkdtempSync(join(dir, "rerun-"));
+		const own = join(folder, `bt-pglite-${snapshotKey()}.tar`);
+		writeFileSync(own, "this run's snapshot");
+		let rerun: (() => Promise<void> | void) | undefined;
+		await setup({
+			provide: vi.fn(),
+			onTestsRerun: (handler: () => Promise<void> | void) =>
+			{
+				rerun = handler;
+			},
+		} as unknown as Parameters<typeof setup>[0], folder);
+		expect(rerun).toBeTypeOf("function");
+		const twoDaysAgo = new Date(Date.now() - 2 * 86_400_000);
+		utimesSync(own, twoDaysAgo, twoDaysAgo);
+		await rerun?.();
+		expect(Date.now() - statSync(own).mtimeMs).toBeLessThan(60_000);
+		rmSync(own);
+		await rerun?.();
+		process.env[PGLITE_SNAPSHOT_ENV] = own;
+		const rebuilt = await migratedPglite();
+		expect(await applied(rebuilt.db)).toEqual(committed);
+		await rebuilt.pglite.close();
 	});
 });

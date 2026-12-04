@@ -7,8 +7,8 @@
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { isGameInActiveWindow } from "@bt/domain";
-import type { ScheduleGameSummary } from "@bt/domain";
+import { isGameInActiveWindow } from "@bt/domain/window";
+import type { ScheduleGameSummary } from "@bt/domain/types";
 import { parseLiveFeedResponse, parseScheduleResponse } from "@bt/mlb-api";
 import {
 	describe, expect, it,

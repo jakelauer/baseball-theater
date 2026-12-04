@@ -26,7 +26,7 @@
  * quotes the statement's parameters (a page's members) and a JSON parse error quotes the body, and the runtime logs
  * whatever `waitUntil`'s promise rejects with.
  */
-import { patreonMemberEverPaid, patreonSnapshotAgeOutLine } from "@bt/domain";
+import { patreonMemberEverPaid, patreonSnapshotAgeOutLine } from "@bt/domain/patreon-snapshot";
 import type { PatreonCampaignMembers, PatreonSnapshotRepository } from "@bt/ports";
 
 /**

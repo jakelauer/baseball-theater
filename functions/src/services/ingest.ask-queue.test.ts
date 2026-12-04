@@ -6,9 +6,11 @@
  * it is sent. Before S260 each ask's `PLAY_METRICS_LIMIT_MS` (750 ms) ran from before its request was sent, so all three
  * were dropped; now they are asked after the game's write within `LATE_ASK_LIMIT_MS`, and the stored game keeps all three.
  */
+import type { FetchedGame } from "@bt/domain/game-state";
 import type {
-	FetchedGame, GameRuleSetting, GameSnapshot, GameUniforms, PlayerOfTheGame, ScheduleDay, Unversioned,
-} from "@bt/domain";
+	GameRuleSetting, GameSnapshot, GameUniforms, PlayerOfTheGame, ScheduleDay,
+} from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
 import type { MlbStatsClient } from "@bt/ports";
 import {
 	afterEach, beforeEach, describe, expect, it, vi,

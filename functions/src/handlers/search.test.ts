@@ -2,8 +2,8 @@
  * S5's route test: `GET /api/v1/search/highlights` in process, over the fixture MLB client, which
  * answers "walk-off" from MLB's recorded answer (`fixtures/search-walk-off.json`), so no network.
  */
-import type { SearchHighlightsResponse } from "@bt/domain";
-import { ApiRoutes } from "@bt/domain";
+import type { SearchHighlightsResponse } from "@bt/domain/api-routes";
+import { ApiRoutes } from "@bt/domain/api-routes";
 import type { MlbStatsClient } from "@bt/ports";
 import {
 	describe, expect, it, vi,

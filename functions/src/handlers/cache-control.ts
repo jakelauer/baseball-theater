@@ -1,7 +1,7 @@
-import type { CacheLifetimeStep } from "@bt/domain";
+import type { CacheLifetimeStep } from "@bt/domain/cache-lifetime";
 import {
 	CACHE_LIFETIME_CAP_MS, CACHE_LIFETIME_FLOOR_MS, cacheLifetimeMs,
-} from "@bt/domain";
+} from "@bt/domain/cache-lifetime";
 
 /**
  * How long the edge may serve a stale copy while it fetches a fresh one (ADR-021:

@@ -3,7 +3,7 @@
  * sign-in every time (`prompt: "login"`), comes back to the callback route, hands over the ID
  * token and forgets it, and keeps the SDK's keys in BT's storage.
  */
-import { SIGN_IN_CALLBACK_PATH } from "@bt/domain";
+import { SIGN_IN_CALLBACK_PATH } from "@bt/domain/sign-in";
 import {
 	afterEach, describe, expect, it, vi,
 } from "vitest";

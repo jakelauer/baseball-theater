@@ -1,7 +1,7 @@
 import {
 	describe, expect, it,
 } from "vitest";
-import type { PitchEvent } from "@bt/domain";
+import type { PitchEvent } from "@bt/domain/plays";
 import { pitchDotColor } from "./utils.js";
 
 const samplePitch: PitchEvent = {

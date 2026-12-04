@@ -2,7 +2,8 @@
  * S132: `GET /api/v1/releases` answers every approved release's notes, newest first, and the newest
  * as `current`, from notes bundled into the build, cacheable for at most five minutes in all.
  */
-import type { ReleaseNotes, ReleasesResponse } from "@bt/domain";
+import type { ReleasesResponse } from "@bt/domain/api-routes";
+import type { ReleaseNotes } from "@bt/domain/release-notes";
 import {
 	describe, expect, it,
 } from "vitest";

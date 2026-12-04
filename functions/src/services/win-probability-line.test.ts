@@ -4,10 +4,9 @@
  * without reading any game's plays; a schedule write never clears it, a feed write sets it whichever source holds the
  * row, and a change to it alone raises the day's served version.
  */
-import type {
-	GameSnapshot, ScheduleDay, Unversioned,
-} from "@bt/domain";
-import { scoreboardWinProbability } from "@bt/domain";
+import type { GameSnapshot, ScheduleDay } from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
+import { scoreboardWinProbability } from "@bt/domain/win-probability";
 import {
 	describe, expect, it,
 } from "vitest";

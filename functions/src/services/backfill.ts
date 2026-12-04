@@ -63,13 +63,17 @@
  * {@link REMAP_SAVE_EVERY_DAYS} days and when the run ends. Raising the constant re-maps every day once more after a
  * later mapper change.
  */
+import type { SourceStreak } from "@bt/domain/backfill";
 import type {
-	GameGraphContent, GamePlayMetrics, GameRuleSetting, GameSnapshot, GameUniforms, ScheduleDay, SourceStreak, Unversioned,
-} from "@bt/domain";
+	GameGraphContent, GamePlayMetrics, GameRuleSetting, GameSnapshot, GameUniforms, ScheduleDay,
+} from "@bt/domain/types";
+import type { Unversioned } from "@bt/domain/versioning";
 import {
-	askedExtraDue, backfillDays, GIVE_UP_AFTER_DAYS, isFinalStatus, isScheduleDaySettled, isSourceGivenUp, mlbToday, normalizeStatusCode, recordSourceDay, scheduleDayLacksGameType,
-	sourceGivenUpAt,
-} from "@bt/domain";
+	backfillDays, GIVE_UP_AFTER_DAYS, isScheduleDaySettled, isSourceGivenUp, recordSourceDay, scheduleDayLacksGameType, sourceGivenUpAt,
+} from "@bt/domain/backfill";
+import { askedExtraDue } from "@bt/domain/player-of-the-game";
+import { mlbToday } from "@bt/domain/scoreboard-date";
+import { isFinalStatus, normalizeStatusCode } from "@bt/domain/window";
 import type {
 	GameEditorial, GameProjectionRepository, GameRepository, GameStateRepository, MlbGameSources, ScheduleRepository,
 } from "@bt/ports";

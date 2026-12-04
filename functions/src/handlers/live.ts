@@ -6,7 +6,8 @@
  * (S149) does the same for the scoreboard's day, handed to the day's hub. Streaming routes:
  * they sit outside `ApiRoutes` and the OpenAPI spec (`STREAMING_ROUTE_EXCEPTIONS`).
  */
-import { isGameInActiveWindow, PG_INTEGER_MAX } from "@bt/domain";
+import { PG_INTEGER_MAX } from "@bt/domain/api-routes";
+import { isGameInActiveWindow } from "@bt/domain/window";
 import { scheduleDayWindowMode } from "../services/game-state.js";
 import { getOrRefreshGame, getOrRefreshSchedule } from "../services/ingest.js";
 import type { ApiContext } from "./api.js";
