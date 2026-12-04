@@ -6,9 +6,10 @@
  * so `pnpm verify` never needs network.
  *
  * Highlights come from the content endpoint (`/api/v1/game/{gamePk}/content`);
- * the live feed hydrate carries no playback URLs. Beside MLB's hosts it reads
- * Baseball Savant's game feed on Savant's own host (S103, `fetchSavantGameFeed`).
- * Every request names BT (`BT_USER_AGENT`, S254; `./user-agent.ts`).
+ * the live feed hydrate carries no playback URLs. Beside MLB's hosts it answers
+ * Baseball Savant's two reads (S103's game feed, S105's field drawings) through the
+ * Savant package it composes (ADR-031, `../savant/savant.ts`), handing it this
+ * client's own fetch. Every request names BT (`BT_USER_AGENT`, S254; `./user-agent.ts`).
  */
 import type {
 	FetchedGame,
@@ -42,14 +43,13 @@ import {
 	parsePeopleResponse,
 	parsePlayMetricsResponse,
 	parsePlayerOfTheGameResponse,
-	parseSavantGameFeedResponse,
 	parseScheduleResponse,
 	parseSearchResponse,
 	parseSeasonsResponse,
 	parseStandingsResponse,
 } from "@bt/mlb-api";
 import type {
-	FetchGameOptions, GameEditorial, MlbGameSources, MlbStatsClient, PlayerXrefSource, ResolvedPlayerIds,
+	FetchGameOptions, GameEditorial, MlbGameSources, MlbStatsClient, PlayerXrefSource, ResolvedPlayerIds, SavantPackage, SavantReads,
 } from "@bt/ports";
 import { inPool } from "../in-pool.js";
 import { mapContentHighlights, mapRecap } from "../../mappers/content.js";
@@ -61,11 +61,11 @@ import { mapStandings } from "../../mappers/standings.js";
 import { mapLiveFeed } from "../../mappers/live.js";
 import { mapPlayMetrics } from "../../mappers/play-metrics.js";
 import { mapPlayerOfTheGame } from "../../mappers/player-of-the-game.js";
-import { mapSavantGameFeed } from "../../mappers/savant.js";
 import { mapScheduleRange, mapScheduleResponse } from "../../mappers/schedule.js";
 import { mapSeasonCalendar } from "../../mappers/season-calendar.js";
 import { mapGameUniforms } from "../../mappers/uniforms.js";
 import { mapGameRuleSettings } from "../../mappers/rule-settings.js";
+import { composedSavant, logSavantComposition } from "../savant/savant.js";
 import { withBtUserAgent } from "./user-agent.js";
 
 const DEFAULT_BASE_URL = "https://statsapi.mlb.com";
@@ -190,29 +190,6 @@ export function playerOfTheGameUrl(gamePk: number): string
 	return `https://www.mlb.com/apps/player-of-the-game/game/json/winners/${gamePk}.json`;
 }
 
-/** Baseball Savant's host (S103): its own base URL, apart from the Stats API's. */
-export const SAVANT_BASE_URL = "https://baseballsavant.mlb.com";
-
-/**
- * Baseball Savant's per-pitch game feed (S103): an internal, unversioned feed Savant's game page calls, every pitch
- * keyed by the live feed's `playId`. Ingest asks it on its own cadence (`savantPollDue`), never in `fetchGame`, so a
- * slow Savant can't hold up a pitch. MLB's Terms of Use and the owner's go-ahead: `docs/v3/SAVANT-DATA.md`. The
- * recorder (S14) records the same URL.
- */
-export function savantGameFeedUrl(gamePk: number, baseUrl = SAVANT_BASE_URL): string
-{
-	return `${baseUrl}/gf?game_pk=${gamePk}`;
-}
-
-/**
- * A ballpark's field outline on Savant's host (S105): a 250×250 SVG keyed by MLB's venue id (`GameSnapshot.venue.id`;
- * 4169 is loanDepot park, 3313 Yankee Stadium). Ingest asks it once per venue (`keepVenueFields`), never a request.
- */
-export function venueFieldUrl(venueId: number, baseUrl = SAVANT_BASE_URL): string
-{
-	return `${baseUrl}/site-core/images/fields/${venueId}.svg`;
-}
-
 /**
  * The uniforms each team wore in one game (S101), on the Stats API. `fetchGame` never asks it (a value settled before
  * first pitch, asked by ingest off the fetch path: `askDueExtras`). The recorder (S14) records the same URL.
@@ -322,11 +299,19 @@ const SCHEDULE_RANGE_CONCURRENCY = 5;
  */
 export const PLAY_METRICS_LIMIT_MS = 750;
 
-/** What an {@link HttpMlbStatsClient} is built with; every part optional. Whatever fetch it is given, BT's User-Agent is added (S254). */
+/**
+ * What an {@link HttpMlbStatsClient} is built with; every part optional, the Savant package among them (ADR-031). Whatever
+ * fetch it is given, BT's User-Agent is added (S254).
+ */
 export interface HttpMlbStatsClientOptions {
 	baseUrl?: string;
-	/** Baseball Savant's host (S103), its own base URL; `SAVANT_BASE_URL` when absent. */
+	/** Baseball Savant's host (S103), its own base URL, handed to the Savant package's reads; the package's own when absent. */
 	savantBaseUrl?: string;
+	/**
+	 * The Savant package whose reads this client answers with (ADR-031): the composed one (`composedSavant`, the private
+	 * package or the stub) when absent; a test's fake package (`functions/src/test/fake-savant.ts`) otherwise.
+	 */
+	savant?: SavantPackage;
 	/** Injected in tests and by the backfill (`PoliteFetch`); defaults to global `fetch`. Either way BT's User-Agent is added (S254). */
 	fetchImpl?: typeof fetch;
 	now?: () => Date;
@@ -334,12 +319,14 @@ export interface HttpMlbStatsClientOptions {
 
 /**
  * BT's one reader of MLB's hosts and Savant's (S12 onward): each method asks one source and maps its answer into BT's
- * types. Every request it sends names BT (`BT_USER_AGENT`, S254), and a refusal is never retried or rerouted.
+ * types; Savant's two are asked and mapped by the composed Savant package (ADR-031, S296), handed this client's fetch.
+ * Every request it sends names BT (`BT_USER_AGENT`, S254), and a refusal is never retried or rerouted.
  */
 export class HttpMlbStatsClient implements MlbStatsClient, MlbGameSources, PlayerXrefSource
 {
 	private readonly baseUrl: string;
-	private readonly savantBaseUrl: string;
+	/** Savant's two reads (ADR-031), built by the Savant package from this client's fetch, so they name BT too. */
+	private readonly savant: SavantReads;
 	/**
 	 * Every request this client sends, to MLB's hosts and Savant's alike (S254): the given `fetchImpl` (the backfill's
 	 * `PoliteFetch`, a test's fake) or the runtime's `fetch`, built through `withBtUserAgent` once, here, so each one says
@@ -353,9 +340,12 @@ export class HttpMlbStatsClient implements MlbStatsClient, MlbGameSources, Playe
 	constructor(options: HttpMlbStatsClientOptions = {})
 	{
 		this.baseUrl = options.baseUrl ?? DEFAULT_BASE_URL;
-		this.savantBaseUrl = options.savantBaseUrl ?? SAVANT_BASE_URL;
 		this.fetchImpl = withBtUserAgent(options.fetchImpl ?? ((input, init) => fetch(input, init)));
 		this.now = options.now ?? (() => new Date());
+		if (!options.savant) logSavantComposition();
+		this.savant = (options.savant ?? composedSavant).createSavantReads(this.fetchImpl, options.savantBaseUrl === undefined ? {} : {
+			baseUrl: options.savantBaseUrl,
+		});
 	}
 
 	async fetchSchedule(date: string): Promise<Unversioned<ScheduleDay>>
@@ -629,45 +619,24 @@ export class HttpMlbStatsClient implements MlbStatsClient, MlbGameSources, Playe
 	}
 
 	/**
-	 * Baseball Savant's figures for each pitch (S103), mapped and stamped with the time of this pull; null when the call
-	 * fails, can't be parsed or lists no pitch. `fetchGame` never calls it: the game's ingest object does, on its own
-	 * cadence, so a slow Savant can't hold up a pitch.
+	 * Baseball Savant's figures for each pitch (S103), stamped with the time of this pull, as the composed Savant package
+	 * reads them (ADR-031); null when it answers nothing (the call fails, can't be parsed or lists no pitch; always, with
+	 * the stub). `fetchGame` never calls it: the game's ingest object does, on its own cadence, so a slow Savant can't
+	 * hold up a pitch.
 	 */
 	async fetchSavantGameFeed(gamePk: number): Promise<SavantPitch[] | null>
 	{
-		const version = this.now().getTime();
-		try
-		{
-			return mapSavantGameFeed(parseSavantGameFeedResponse(await this.getJson(savantGameFeedUrl(gamePk, this.savantBaseUrl))), version);
-		}
-		catch
-		{
-			return null;
-		}
+		return this.savant.fetchSavantGameFeed(gamePk, this.now().getTime());
 	}
 
 	/**
-	 * A ballpark's field drawing (S105), the SVG text as Savant sent it; null when Savant answers an error (an unknown
-	 * venue gets its HTML 404 page), the call fails, or the answer holds no `<svg` element. The caller sanitizes it
-	 * (`sanitizeFieldSvg`) before keeping it.
+	 * A ballpark's field drawing (S105), the SVG text as Savant sent it, as the composed Savant package reads it (ADR-031);
+	 * null when it answers nothing (Savant has none for the venue, the call fails or the answer isn't an SVG; always, with
+	 * the stub). The caller sanitizes it (`sanitizeFieldSvg`) before keeping it.
 	 */
 	async fetchVenueField(venueId: number): Promise<string | null>
 	{
-		try
-		{
-			const response = await this.fetchImpl(venueFieldUrl(venueId, this.savantBaseUrl), {
-				headers: {
-					accept: "image/svg+xml",
-				},
-			});
-			if (!response.ok) return null;
-			const text = await response.text();
-			return text.includes("<svg") ? text : null;
-		}
-		catch
-		{
-			return null;
-		}
+		return this.savant.fetchVenueField(venueId);
 	}
 
 	/**
@@ -710,7 +679,7 @@ export class HttpMlbStatsClient implements MlbStatsClient, MlbGameSources, Playe
 		});
 		if (!response.ok)
 		{
-			// The URL names the service asked (the Stats API, mlb.com or Savant's own host), so the message claims no other.
+			// The URL names the service asked (the Stats API or mlb.com), so the message claims no other.
 			throw new Error(`HTTP ${response.status} for ${url}`);
 		}
 		return await response.json();

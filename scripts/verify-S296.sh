@@ -38,7 +38,7 @@ check 8 "AC 8: docs/v3/SAVANT-DATA.md names baseball-theater-savant and ADR-031 
 check 9 "AC 9: no coverage floor in functions/vitest.config.ts or packages/mlb-api/vitest.config.ts is lowered"
 check 11 "AC 11: no file under fixtures/ or functions/src/test/ is or parses Savant's percentile, exit-velocity or bat-tracking files; SAVANT-DATA.md says the cross-check lives in the private repository; with the package present it holds a test named 'S296 AC 11', defines no PERCENTILE_CLOSENESS_TOLERANCE of its own and its README records the five files"
 check 12 "AC 12: S296's snapshot records Status done"
-check 13 "S296 changed no file outside its fence (its /goal path list, plus creating scripts/verify-S296.sh and changelog.d/S296.md) and nothing under scripts/ or the top-level test/ but creating scripts/verify-S296.sh (functions/src/test/ lies inside the fence's functions/src/)"
+check 13 "S296 changed no file outside its fence (its /goal path list, plus creating scripts/verify-S296.sh and changelog.d/S296.md, and the one line of e2e/select-specs.test.ts the owner allowed: functions' @bt dependencies gain @bt/savant) and nothing under scripts/ or the top-level test/ but creating scripts/verify-S296.sh (functions/src/test/ lies inside the fence's functions/src/)"
 
 # The commit S296's own changes start from: `git merge-base origin/stage HEAD` when this grader was written.
 BASE=c819b9ed11e5d8c6901b3802d674302d985ea1dd
@@ -174,7 +174,10 @@ fi
 
 # --- Check 3: AC 3: the package's tests ---
 if [ -n "$has_pkg" ]; then
-	(cd "$PKG" && pnpm test >"$TMP/pkg-test.log" 2>&1) || bad 3 "the package's test command failed in $PKG: $(tail -5 "$TMP/pkg-test.log" | tr '\n' ' ')"
+	# The package's tests read BT's code and files (its projection test, PERCENTILE_METRICS, the tolerance, the
+	# migrations) from the tree under test, this one, never the main checkout (ADR-031 rule 10). Read before the cd.
+	pub="$PWD"
+	(cd "$PKG" && BT_PUBLIC_DIR="$pub" pnpm test >"$TMP/pkg-test.log" 2>&1) || bad 3 "the package's test command failed in $PKG: $(tail -5 "$TMP/pkg-test.log" | tr '\n' ' ')"
 	g="$(grep -rnE '(^|[^.A-Za-z0-9_$])fetch\(' "$PKG/src" --include='*.ts' 2>/dev/null | grep -vE '\.test\.ts:')"
 	[ -z "$g" ] || bad 3 "the package's source calls a global fetch(: $(head -3 <<<"$g" | tr '\n' ' ')"
 	if [ -f "$PKG/README.md" ]; then
@@ -329,6 +332,23 @@ fence='^(packages/mlb-api/|packages/ports/|functions/src/|functions/package\.jso
 	[ -z "$f" ] && continue
 	grep -qE "$fence" <<<"$f" || echo "$f"
 done >"$TMP/outside"
+# The one line outside the /goal path list the owner allowed (2026-12-04, asked whether S296 may change it: chose
+# *"Allow the one line (Recommended)"*): e2e/select-specs.test.ts's expected list of functions' @bt dependencies gains
+# "@bt/savant" (ADR-031 rule 3), and nothing else in that file changes. So the file leaves the outside list only when the
+# story's own diff of it is one line out and one line in, the new line being the old one with `, "@bt/savant"` added.
+E2E_LINE=e2e/select-specs.test.ts
+if grep -qxF -- "$E2E_LINE" "$TMP/outside"; then
+	ns="$(story_own_diff S296 "$BASE" --numstat -- "$E2E_LINE" | awk '{ a += $1; d += $2 } END { print a + 0, d + 0 }')"
+	story_own_diff S296 "$BASE" -U0 -- "$E2E_LINE" >"$TMP/e2e.diff"
+	old="$(grep -E '^-[^-]' "$TMP/e2e.diff" | cut -c2-)"
+	new="$(grep -E '^\+[^+]' "$TMP/e2e.diff" | cut -c2-)"
+	if [ "$ns" = "1 1" ] && [ "$new" = "${old/\"@bt\/ports\"]/\"@bt/ports\", \"@bt/savant\"]}" ] && [ "$new" != "$old" ]; then
+		grep -vxF -- "$E2E_LINE" "$TMP/outside" >"$TMP/outside.kept"
+		mv "$TMP/outside.kept" "$TMP/outside"
+	else
+		bad 13 "$E2E_LINE changes more than its one allowed line (added/deleted: $ns), or that line does not just add \"@bt/savant\" after \"@bt/ports\""
+	fi
+fi
 while IFS= read -r f; do bad 13 "outside the fence: $f"; done <"$TMP/outside"
 git cat-file -e "$BASE:scripts/verify-S296.sh" 2>/dev/null && bad 13 "scripts/verify-S296.sh existed before S296 (it may only be created)"
 

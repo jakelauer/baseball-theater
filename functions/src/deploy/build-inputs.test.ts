@@ -13,8 +13,9 @@ import { dirname, join } from "node:path";
 import {
 	afterAll, beforeAll, describe, expect, it,
 } from "vitest";
+import { savantPin } from "../scripts/savant-fetch.js";
 import {
-	BUILD_INPUTS_FORMAT, BUILD_INPUTS_SCRIPT, checkBuildInputs, gitTree, main, namedInputs, repoPath,
+	BUILD_INPUTS_FORMAT, BUILD_INPUTS_SCRIPT, checkBuildInputs, gitTree, main, namedInputs, pinnedSavantRef, repoPath,
 } from "./build-inputs.js";
 
 let root = "";
@@ -396,6 +397,7 @@ describe("build-inputs check (S146 AC 2)", () =>
 			origin: "",
 			covers: "",
 			files: {},
+			savant: "stub",
 		});
 		expect(checkBuildInputs(empty, new Map(), "v3.1.0")).toEqual({
 			ok: false,
@@ -502,6 +504,138 @@ describe("build-inputs check (S146 AC 2)", () =>
 	});
 });
 
+describe("build-inputs and the composed Savant package (S296, ADR-031 rule 8)", () =>
+{
+	const PACKAGE = "a".repeat(40);
+	const refFile = () => join(root, "functions/.savant-ref");
+
+	afterAll(() =>
+	{
+		rmSync(refFile(), {
+			force: true,
+		});
+	});
+
+	it("S296: a record keeps the Savant ref its build composed, stub when no link script ever ran", async () =>
+	{
+		rmSync(refFile(), {
+			force: true,
+		});
+		const stub = await record("savant-stub.json");
+		expect((JSON.parse(readFileSync(stub, "utf8")) as { format: string;
+			savant: string; })).toMatchObject({
+			format: "bt-build-inputs/3",
+			savant: "stub",
+		});
+		writeFileSync(refFile(), `${PACKAGE}\n`);
+		const composed = await record("savant-package.json");
+		expect((JSON.parse(readFileSync(composed, "utf8")) as { savant: string }).savant).toBe(PACKAGE);
+	});
+
+	it("S296: check is unchanged only when the record's build composed the package this build composes (--savant, else HEAD's pin, else stub)", async () =>
+	{
+		rmSync(refFile(), {
+			force: true,
+		});
+		const stub = await record("savant-check-stub.json");
+		writeFileSync(refFile(), `${PACKAGE}\n`);
+		const composed = await record("savant-check-package.json");
+		// The fixture's functions/package.json names no pin, so this build composes the stub.
+		expect(await run(["check", stub])).toEqual({
+			code: 0,
+			line: "unchanged",
+		});
+		expect(await run(["check", composed])).toEqual({
+			code: 1,
+			line: `the Savant package differs: the record's build composed ${PACKAGE}, this build composes stub`,
+		});
+		expect(await run(["check", composed, "--savant", PACKAGE])).toEqual({
+			code: 0,
+			line: "unchanged",
+		});
+		expect(await run(["check", stub, "--savant", PACKAGE])).toMatchObject({
+			code: 1,
+		});
+	});
+
+	it("S296: with no --savant, check reads the pin in functions/package.json, and a preview's --savant stub never reads a package build as unchanged", async () =>
+	{
+		put("functions/package.json", `${JSON.stringify({
+			btSavant: {
+				commit: PACKAGE,
+			},
+		})}\n`);
+		commit("pin the Savant package");
+		writeFileSync(refFile(), `${PACKAGE}\n`);
+		const pinned = await record("savant-pinned.json");
+		expect(await run(["check", pinned])).toEqual({
+			code: 0,
+			line: "unchanged",
+		});
+		expect(await run(["check", pinned, "--savant", "stub"])).toEqual({
+			code: 1,
+			line: `the Savant package differs: the record's build composed ${PACKAGE}, this build composes stub`,
+		});
+		put("functions/package.json", "{}\n");
+		commit("drop the pin");
+		expect(await run(["check", pinned, "--savant", PACKAGE])).toEqual({
+			code: 1,
+			line: "functions/package.json changed",
+		});
+	});
+
+	it("S296: the pin check reads btSavant.commit by savant-fetch.ts's rule: a full sha, else stub, a malformed one included", () =>
+	{
+		const dir = mkdtempSync(join(tmpdir(), "bt-savant-pin-"));
+		try
+		{
+			mkdirSync(join(dir, "functions"));
+			for (const commit of [PACKAGE, undefined, "219a5f1", "main", "A".repeat(40)])
+			{
+				const text = `${JSON.stringify(commit === undefined ? {} : {
+					btSavant: {
+						commit,
+					},
+				})}\n`;
+				writeFileSync(join(dir, "functions/package.json"), text);
+				let fetchReads: string;
+				try
+				{
+					fetchReads = savantPin(text) ?? "stub";
+				}
+				catch
+				{
+					// savant-fetch.ts refuses a malformed pin outright; the pin check reads it as no pin.
+					fetchReads = "stub";
+				}
+				expect(pinnedSavantRef(dir), String(commit)).toBe(fetchReads);
+			}
+		}
+		finally
+		{
+			rmSync(dir, {
+				recursive: true,
+				force: true,
+			});
+		}
+	});
+
+	it("S296: a record without a Savant ref can't be parsed", () =>
+	{
+		expect(checkBuildInputs(JSON.stringify({
+			format: BUILD_INPUTS_FORMAT,
+			commit: "c",
+			release: "v3.1.0",
+			files: {
+				"web/src/main.ts": "0".repeat(40),
+			},
+		}), new Map(), "v3.1.0")).toEqual({
+			ok: false,
+			reason: "the record can't be parsed (missing commit, release, savant or files)",
+		});
+	});
+});
+
 describe("build-inputs trust, runs, cover and stands (S146 AC 3)", () =>
 {
 	const REPO = "owner/bt";
@@ -570,6 +704,7 @@ describe("build-inputs trust, runs, cover and stands (S146 AC 3)", () =>
 			files: {
 				"web/src/main.ts": "0".repeat(40),
 			},
+			savant: "stub",
 		}));
 		return path;
 	}

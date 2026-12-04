@@ -3,13 +3,10 @@
  * migration (the same cases), on a fake clock; the extraction of fixture game 823823 against figures hand-counted from
  * the raw feeds; and the plans of the due and gate statements at two season sizes.
  */
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import type { GameSnapshot, PlayerGameFacts } from "@bt/domain";
 import {
 	addDays, isBarrelByMlbRule, isBattedBall, mergeSavantPitches, PLAYER_FACTS_EXTRACTOR_VERSION, playerGameFacts, readSavantField,
 } from "@bt/domain";
-import { parseSavantGameFeedResponse } from "@bt/mlb-api";
 import { sql } from "drizzle-orm";
 import {
 	afterEach, beforeAll, describe, expect, it, vi,
@@ -26,14 +23,12 @@ import {
 import type { PlayerFactsStores } from "../adapters/repository-contract.js";
 import { factsScheduleDay, storeFactsGame } from "../adapters/repository-contract.js";
 import { contractGame } from "../adapters/storage-contract.js";
-import { mapSavantGameFeed } from "../mappers/savant.js";
 import {
 	extractDuePlayerFacts, FACTS_BATCH_GATE_MAX_ROWS_READ, FACTS_BATCH_INTERVAL_MS, factsBatchDue, PLAYER_FACTS_CLAIM_LEASE_MS, PLAYER_FACTS_DUE_MAX_ROWS_READ,
 	PLAYER_FACTS_GAMES_PER_RUN, PLAYER_FACTS_LOOKBACK_DAYS, PLAYER_FACTS_RETRY_MS, PLAYER_FACTS_STATEMENTS_PER_RUN, PLAYER_FACTS_SWEEP_INTERVAL_MS,
 	PLAYER_FACTS_UNKNOWN_TYPE_RETRY_MS, playerFactsDueQuery,
 } from "./player-facts.js";
 
-const FIXTURES = fileURLToPath(new URL("../../../fixtures/", import.meta.url));
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -971,7 +966,12 @@ describe("playerGameFacts on fixture game 823823 with S103's Savant figures (S23
 	beforeAll(async () =>
 	{
 		const { game } = await new FixtureMlbStatsClient().fetchGame(823823);
-		const pulled = mapSavantGameFeed(parseSavantGameFeedResponse(JSON.parse(readFileSync(`${FIXTURES}raw/savant-gf-823823.json`, "utf8"))), 1) ?? [];
+		// Savant's figures as the recorder projected them into the game file (S103; the raw recording itself moved to the
+		// private Savant package with the parser, ADR-031), each stamped version 1 as one pull.
+		const pulled = ((await new FixtureMlbStatsClient().fetchSavantGameFeed(823823)) ?? []).map((pitch) => ({
+			...pitch,
+			version: 1,
+		}));
 		snapshot = {
 			...game,
 			version: 1,
@@ -983,8 +983,9 @@ describe("playerGameFacts on fixture game 823823 with S103's Savant figures (S23
 
 	/**
 	 * Every figure of one player, hand-counted from the raw live feed (`fixtures/raw/live-823823.json`) and Savant's raw
-	 * game feed (`fixtures/raw/savant-gf-823823.json`); the snapshot they are checked against is the fixture client's
-	 * game 823823 (`fixtures/game-823823.json` with `fixtures/plays-823823.json`), Savant's figures merged in.
+	 * game feed (recorded as `savant-gf-823823.json`, now kept in the private Savant package, ADR-031, whose projection
+	 * `fixtures/game-823823.json` keeps); the snapshot they are checked against is the fixture client's game 823823
+	 * (`fixtures/game-823823.json` with `fixtures/plays-823823.json`), Savant's figures merged in.
 	 */
 	const HAND_COUNTED: [string, number, "batter" | "pitcher", Omit<PlayerGameFacts, "playerId" | "role">][] = [
 		["Pete Crow-Armstrong", 691718, "batter", {
