@@ -146,7 +146,10 @@ STORIES_DIR="${BT_AUDIT_STORIES:-docs/v3/backlog/stories}"
 CHECKS_DIR="${BT_AUDIT_DESIGN_CHECKS:-docs/v3/design-checks}"
 VISUAL_DIR="${BT_AUDIT_VISUAL:-docs/v3/visual}"
 GRADERS_DIR="${BT_AUDIT_GRADERS:-scripts}"
-TODAY="$(date +"%Y-%m-%d")"
+# Every ledger date is the UTC date (B948, #948; owner, 2026-12-03: "use UTC always"): an entry's heading, its
+# audit/<date>/ folder and its `Captured (UTC)` stamp. new_fragment resets TODAY to its stamp's date, so an entry
+# whose run crosses UTC midnight (a story's grader and pnpm verify) still carries one date.
+TODAY="$(date -u +"%Y-%m-%d")"
 HEAD_SHA="$(git rev-parse --short HEAD)"
 
 if [ -n "$(git status --porcelain)" ]; then
@@ -178,7 +181,7 @@ grep -qF "$MARKER" "$LEDGER" || {
 
 # new_fragment <ID> <kind> — set FRAG to the path of a new ledger fragment for an entry
 # captured now, STAMP to its capture time (the entry's `Captured (UTC)` row, so the name and the
-# row agree), and FRAG_TMP to the file the entry is written to first: `.<name>.<pid>.tmp` beside
+# row agree), TODAY to the stamp's date (the entry's heading, so heading and folder agree), and FRAG_TMP to the file the entry is written to first: `.<name>.<pid>.tmp` beside
 # it, a dot name ledger.ts never reads. finish_fragment then links it into place, so an
 # interrupted run never leaves a half-written or empty fragment (ledger.ts would refuse it and
 # every reader of the ledger would fail), only a dot file. If the name is taken (two entries for
@@ -213,6 +216,7 @@ new_fragment() {
     [ -e "$FRAG" ] || break
     sleep 1
   done
+  TODAY="${STAMP%%T*}"
   mkdir -p "$(dirname "$FRAG")" || return 1
   FRAG_TMP="$(dirname "$FRAG")/.$(basename "$FRAG").$$.tmp"
   : >"$FRAG_TMP" || return 1
@@ -1100,7 +1104,7 @@ VERDICT=""
 FINDINGS=""
 IN_FLIGHT=""
 DEBT_JSON=""
-DATE="$TODAY"
+DATE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --trigger) TRIGGER="$(read_arg "${2:-}")"; shift 2 || usage ;;
@@ -1144,7 +1148,7 @@ fi
 
 new_fragment "$RID" review || exit 2
 {
-  echo "## ${DATE} — ${KIND} (\`${VERDICT}\`)"
+  echo "## ${DATE:-$TODAY} — ${KIND} (\`${VERDICT}\`)"
   echo
   echo "| | |"
   echo "|---|---|"

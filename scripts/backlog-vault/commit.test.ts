@@ -223,10 +223,10 @@ describe("S293 AC 8: pnpm backlog:commit", {
 	it("S293 AC 8: every audit.sh writer commits in the separate layout", () =>
 	{
 		const l = fresh();
-		// Local and UTC dates disagree whatever the hour (#938), so the review's heading date is the local one.
+		// Local and UTC dates disagree whatever the hour (#938); the review's heading date is the UTC one (#948).
 		const zone = offDateZone();
 		l.env.TZ = zone;
-		const today = ledgerDate(zone);
+		const today = ledgerDate();
 		writeIn(l.product, "../body.md", storyBody("seven"));
 		writeIn(l.product, "../body2.md", storyBody("seven, edited"));
 		const body = join(l.product, "../body.md");

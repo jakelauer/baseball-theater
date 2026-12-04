@@ -507,14 +507,14 @@ describe("S293 AC 4: explicit rows", () =>
 		// On the shared layout, after its story runs (reviews read the product HEAD whatever the backlog holds).
 		const l = shared.l;
 		const head = gitIn(l.product, "rev-parse", "HEAD");
-		// Local and UTC dates disagree whatever the hour (#938), so the review's heading date is the local one. The
+		// Local and UTC dates disagree whatever the hour (#938); the review's heading date is the UTC one (#948). The
 		// layout is shared, so the zone goes on these calls only.
 		const tz = {
 			TZ: offDateZone(),
 		};
 		review(l, "review", tz);
 		review(l, "parity", tz);
-		const today = ledgerDate(tz.TZ);
+		const today = ledgerDate();
 		const answers = runIn(l, "bash", ["scripts/audit.sh", "answers", "backlog", "--review", today, "--answers", "owner: yes"], tz);
 		expect(answers.status, answers.stderr).toBe(0);
 		const skip = runIn(l, "bash", ["scripts/audit.sh", "skip", "parity", "--answers", "owner: no"]);

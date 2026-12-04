@@ -377,13 +377,11 @@ export function offDateZone(now = new Date()): string
 }
 
 /**
- * The date `scripts/audit.sh` heads an entry with when it runs under `TZ=zone`: the local date (`TODAY`, from
- * `date +%Y-%m-%d`), as the whole ledger is headed, not the UTC date its fragment folder and `Captured (UTC)` stamp
- * use. `answers --review <date>` looks a review up by that heading, so a test passes this date, never the UTC one.
+ * The date `scripts/audit.sh` heads an entry with: the UTC date, whatever `TZ` it runs under, as its fragment folder
+ * and `Captured (UTC)` stamp are (B948, #948; until then the heading took the local date). `answers --review <date>`
+ * looks a review up by that heading, so a test passes this date.
  */
-export function ledgerDate(zone: string, now = new Date()): string
+export function ledgerDate(now = new Date()): string
 {
-	return now.toLocaleDateString("en-CA", {
-		timeZone: zone,
-	});
+	return now.toISOString().slice(0, 10);
 }

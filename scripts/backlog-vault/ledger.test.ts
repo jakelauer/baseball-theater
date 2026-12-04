@@ -425,7 +425,8 @@ describe("ledger fragments (S156)", () =>
 			["## 2026-11-01 — S1 completed", undefined, 4],
 			["## 2026-11-21 — S10 completed", "audit/2026-11-21/20261121T100000Z-S10-completed.md", 1],
 			["## 2026-11-21 — backlog review (`continue`)", "audit/2026-11-21/20261121T235959Z-backlog-review.md", 1],
-			// The heading has the local date, the folder the stamp's UTC date: they may differ.
+			// An entry written before B948 (#948) has the local date in its heading, the folder the stamp's UTC date:
+			// they may differ, and the reader takes the stamp's order.
 			["## 2026-11-21 — S2 completed", "audit/2026-11-22/20261122T000000Z-S2-completed.md", 1],
 		]);
 		expect(entries[2]!.inFlight).toEqual(["S7", "B9"]);

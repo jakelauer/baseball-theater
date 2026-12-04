@@ -18,7 +18,8 @@ if [ ${#ids[@]} -eq 0 ]; then
   for g in scripts/verify-*.sh; do ids+=("$(basename "$g" .sh | sed 's/^verify-//')"); done
 fi
 
-today="$(date +%Y-%m-%d)"
+# The UTC date, as every ledger date is (B948, #948).
+today="$(date -u +%Y-%m-%d)"
 # The ledgers sit in the backlog checkout since S294's cut (BT_BACKLOG_DIR, or the main checkout's .backlog),
 # found by S293's resolver; docs/v3 in a tree from before it.
 # shellcheck source=lib/backlog-dir.sh
