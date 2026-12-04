@@ -1,0 +1,127 @@
+# C11 development result: tonight's zone by the third inning
+
+**Headline:**
+
+- Tonight's zone is real, and most of it is not the battery.
+- An umpire's zone moves more from night to night than umpires differ from each other.
+- What the other team's pitchers got called early adds a small but real amount to a forecast of later calls. It is only a quarter to a third of what the umpire's career adds, so it fails the pre-registered "half the career" mark in every development season.
+- It does not move strikeouts or walks once the battery is taken out.
+
+Expected verdict on 2026: **Describe**. It is true, but it is not a forecast worth headlining.
+
+The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at 20 Sunset Rd., Newark, DE 19711.
+
+## What was built
+
+- **Data:** Statcast 2023, 2024 and 2025, regular season. Each season has about 370,000 takes over about 2,430 games, and about 26 early takes per half.
+- **Umpires:** joined from Retrosheet `umphome` on date, home team and **home starting pitcher**, which tells doubleheader games apart. Retrosheet ids are mapped to MLBAM through the Chadwick register.
+- **The Oakland fix:** Statcast calls Oakland `ATH` in all three years, but Retrosheet calls it `OAK` in 2023–24. With that fixed, the match is **100%** in all three seasons, up from the screen's 96.6%, and no doubleheader is dropped.
+- **Location at mid-plate:** rebuilt from the 9-parameter path. A four-seamer sits 0.7 in lower there than at the front of the plate, a curveball 1.5 in lower. This cut the league model's log loss on all takes by about 37e-4 per take (0.16496 to 0.16127 in 2023), confirming C26.
+- **One model per season:** the league call model is fitted inside each season, out of fold by game, with week × height-band offsets. A league-wide change between seasons, including the 2026 shorter top, becomes part of the baseline, not a game effect.
+- **Cross-half design:** early calls for one team's battery are compared with late calls for the other team's battery. They share only the umpire, the night, the venue and the series.
+- **Code:** `zone.py` (one function per calculation), `dev.py`, `dev_extra.py`, `judge.py`, `dryrun_adapter.py` and `fetch_plate_umps.py`. Reused: `poc/analytics/lib/harness.py` `cluster_boot`, the screen probe's league model, C26's plane geometry and the ABS study's challenge join.
+
+## Results, by development season (mid-plate, original calls)
+
+### (a) Persistence across batteries
+
+The covariance (logit²) of early and late deviations from the umpire's own season level.
+
+| | 2023 | 2024 | 2025 |
+|---|---|---|---|
+| Cross-half (other battery) | 0.068 [0.047, 0.089] | 0.060 [0.037, 0.081] | 0.066 [0.044, 0.091] |
+| Same-half (same battery) | 0.106 | 0.086 | 0.086 |
+| Cross ÷ same (pass ≥ 0.50) | 0.64 | 0.70 | 0.77 |
+| (a) | pass | pass | pass |
+| Games | 2,418 | 2,420 | 2,395 |
+
+- Measured against the live prior instead of the season level, the cross-half figures are 0.082, 0.076 and 0.077. The extra 0.01 is the umpire's own level leaking in, which is why the primary removes it.
+- At the front plane the cross-half figures are 0.065, 0.049 and 0.062: the same conclusion.
+
+### (b) Forecast of late edge calls beyond the alternative
+
+The alternative is the umpire prior (faded career), his last 3 games, the venue's previous 3 games, the earlier games of this series and the score margin. Edge calls are innings 4–9 with league p between 0.1 and 0.9, about 52,000 per season. Gains are log loss per call, ×10⁻⁴.
+
+| | 2023 | 2024 | 2025 |
+|---|---|---|---|
+| Gain from the cross-half early read | 4.3 [1.1, 7.5] | 3.9 [1.0, 6.9] | 5.0 [1.8, 8.3] |
+| Career gain over the league model | 22.1 | 16.4 | 13.1 |
+| Gain ÷ career (pass ≥ 0.50) | 0.20 | 0.24 | 0.38 |
+| (b) | fail | fail | fail |
+
+Context from `dev_extra.py` (description, not tests):
+
+- **Early read from the same half** (the same battery): gain 12.3, 9.3 and 8.9, about 0.56–0.68 of career.
+- **Both halves together,** which is what a live callout would use: 14.6, 11.9 and 12.2, about 0.66–0.93 of career. That passes the ratio, but it carries the battery.
+- **Plain all-earlier-dates career** instead of the faded prior: ratio 0.20, 0.27 and 0.43. Still a fail.
+- **Without the series term** (the earlier run): 4.6, 4.0 and 5.1. The series term takes only about 0.2 off.
+
+### Secondary reads
+
+| | 2023 | 2024 | 2025 |
+|---|---|---|---|
+| S1 low tilt (a): cross-half, ratio | 0.047 [−0.04, 0.10], 0.29 fail | 0.057 [0.02, 0.09], 0.37 fail | 0.125 [0.08, 0.18], 0.66 pass |
+| S1 low tilt (b): gain ×10⁻⁴ | 3.2 [−0.4, 6.6] fail | 3.2 [−1.9, 8.2] fail | 0.1 [−5.8, 5.6] fail |
+| S2 K−BB, pts per SD of the cross-half read | +0.20 [−0.29, 0.61] | +0.06 [−0.30, 0.60] | −0.06 [−0.58, 0.31] |
+| K−BB with a same-half read (the screen's form) | +0.34 [−0.02, 0.83] | +0.56 [0.13, 1.08] | +0.59 [−0.22, 0.70] |
+
+The screen's "0.38 points per SD" strikeout-and-walk effect is the battery. A pitcher who gets the edges early keeps getting them because of his command and his catcher, not the umpire's night. Measured across batteries, it is zero.
+
+### Placebos and negative controls (cross-half form)
+
+| | 2023 | 2024 | 2025 | Expected |
+|---|---|---|---|---|
+| P1a same series, next game, other plate umpire | 0.028 [0.004, 0.053] | 0.001 [−0.03, 0.03] | 0.005 [−0.02, 0.03] | < primary |
+| P1b same venue within 4 days, other series and umpire | 0.018 [−0.01, 0.05] | 0.003 [−0.03, 0.03] | −0.014 [−0.05, 0.02] | < 0.5 × primary |
+| P2 same umpire, his next game | −0.004 [−0.03, 0.02] | −0.004 [−0.03, 0.02] | 0.008 [−0.02, 0.03] | < primary |
+| N1 late pitch speed against own norm (correlation) | −0.013 | 0.000 | −0.007 | interval includes 0 |
+
+- All pass.
+- **The series, not the park:** the round-2 umpires lens credits the shared part to the series, and our numbers agree. When something carries to the next day, it carries within the series (2023: 0.028). A different series at the same venue carries almost nothing.
+- **Wording:** credit "tonight's environment" or "this series' environment", never "the park". The alternative in (b) now includes the earlier games of the series (lead's note, 2026-12-04).
+- **The umpire's form** beyond his season level is zero (P2). The persistent part is specific to the night.
+
+### Description
+
+| | 2023 | 2024 | 2025 |
+|---|---|---|---|
+| Cross-half covariance, innings 4–6 | 0.062 | 0.063 | 0.074 |
+| Cross-half covariance, innings 7–9 | 0.070 | 0.060 | 0.047 |
+| Game-night spread beyond the umpire's level (SD, logit) | 0.26 | 0.24 | 0.26 |
+| Umpire spread (SD, logit) | 0.22 | 0.20 | 0.18 |
+| Reliability: one half's 3 innings, both halves | 0.09, 0.17 | 0.09, 0.17 | 0.09, 0.16 |
+
+- **Same half:** the same-half figure decays from innings 4–6 to 7–9 (2023: 0.143 to 0.070). Relievers and new hitters arrive.
+- **Cross half:** decays much less. That fits a night effect plus a fading battery effect.
+- **Umpire spread is shrinking.** It narrows every year, which looks like umpires converging, perhaps as the challenge system approached. This is why the (b) ratio rose from 0.20 to 0.38.
+
+## Power for 2026
+
+- (a): 0.93 (2024 resamples), 0.99 (2025).
+- (b): 0.03 (2024), 0.21 (2025).
+- Overall PASS: about 0.1.
+- The likely 2026 outcome is (a) pass, (b) fail on the ratio leg: "Describe".
+
+## Threats
+
+1. **The (b) ratio leg is near-certain to fail.**
+   - It is binding change 3 of the screen, so it is frozen as written.
+   - The lead may want to know before judging that the interval leg alone passed in all three seasons, and that a both-halves read would pass the ratio.
+2. **The 2026 `ump` column is probably empty.** `lib/fetch_statsapi_season.py` writes `ump=None`. The judge stops and asks for `fetch_plate_umps.py` (a small download), which needs the lead's approval.
+3. **The overturn flags depend on another worktree's scratch file** (`abs-challenge/scratch/challenges2026.parquet`). If it is gone, reviewed takes are dropped, about 4 per game.
+4. **The 2026 plane** is assumed to be mid-plate (Savant changelog). The judge checks this against the ABS drawer before any outcome; the test is valid on either plane because the league model is refit inside 2026.
+5. **Challenge-era umpires may call differently:** more conservative edges, and learning within a game after an overturn. That could shrink tonight's zone. It is a real finding if it happens, not a flaw.
+6. **The series environment in 2023** (P1a 0.028) is real but small. It is now in the alternative.
+7. **Variants:** 12 configurations were tried on development data (see PREREG). The (a) reference, season leave-out, was picked after stage 1, but both references pass in every season.
+
+## Callout
+
+Only with the shrunk forecast, never raw counts:
+
+> "The visiting pitchers got the low strike early. Nights like that tend to carry over a little to the other side too, so the home pitchers may steal a borderline call or two over the next few innings." (Size: one SD of the shrunk one-half read is about 0.08 logit, roughly 0.2 extra called strikes per half over innings 4–9; quote the shrunk value, never raw counts.)
+
+Do not mention strikeouts unless S2 passes on 2026.
+
+Fan fact, held in all three seasons:
+
+> "Night to night, an umpire's zone moves more than umpires differ from one another."
