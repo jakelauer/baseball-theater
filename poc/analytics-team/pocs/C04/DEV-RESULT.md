@@ -29,6 +29,51 @@ Terms used below:
 - **Usage points:** percentage points of his pitches that are in the homered group, measured against his own expected share for that count, batter side and base-out state.
 - **Loud out:** a batted-ball out at 100 mph or more and a launch angle of 15 to 45 degrees.
 
+## After verification: the primary now uses trimmed cells
+
+The build adversary (`verify/C04/ATTACK.md`) found a weak joint in the original no-spray primary.
+
+- Cells with a home-run rate up to 98% let a single caught ball stand in for as many as 44 home runs.
+- So a handful of loud outs carried the control arm. In 2024, leaving out the 10 heaviest moves the estimate from -4.81 to -2.82.
+- The fix keeps only cells whose home-run rate is between 10% and 90%. It is now the frozen 2026 primary.
+
+The centre barely moves, and the estimate stops depending on a few rows. All numbers below are from `dev_fixes.py`, with output in `scratch/dev_fixes_out.txt`.
+
+| No spray, usage points | 2023 | 2024 | Pooled |
+|---|---|---|---|
+| **Primary, 10–90% cells** | **-4.68 [-6.15, -3.10]** | **-4.70 [-6.21, -3.34]** | **-4.78 [-5.79, -3.82]** |
+| Same, pitcher-cluster interval (non-gating) | [-6.24, -3.30] | [-6.11, -3.26] | [-5.72, -3.79] |
+| Loud-out effective sample (Kish) | 517 of 1,741 | 715 of 1,865 | 1,269 of 3,606 |
+| Leave the 10 heaviest loud outs out | -5.08 | -4.78 | -4.66 |
+| Original 2–98% cells | -4.29 | -4.81 | -4.59 |
+| 2–98% effective sample | 359 of 2,302 | 331 of 2,351 | 713 of 4,653 |
+| 2–98%, leave the 10 heaviest out | -4.57 | **-2.82** | -3.61 |
+| 10–90%, full 15-pitch window only | -5.06 | -3.81 | -4.60 |
+| 10–90%, without margin / park / pitch count / pre-usage | -4.57 / -4.95 / -4.61 / -4.73 | -4.52 / -4.73 / -4.69 / -4.58 | -4.59 / -4.89 / -4.69 / -4.74 |
+| 10–90%, fastball / breaking / off-speed | -5.30 / -3.96 / -8.82 | -4.76 / -5.60 / -4.04 | -4.95 / -4.53 / -5.69 |
+| P1 pre-trend (pitch-weighted, no covariates) | +0.39 | +0.15 | +0.31 |
+| P2 other team (pitch-weighted, no covariates) | +0.70 | +1.32 [+0.12, +2.60] | +0.94 |
+| S1 run value of group-g pitches, runs/100 | -0.10 | +0.22 | +0.07 |
+| S2 run value of the whole window, runs/100 | +0.25 | +0.05 | +0.12 |
+
+The spray version keeps the 2–98% spray cells. Its effective sample is small (188 and 245), but leaving out the 10 heaviest loud outs makes it more negative (-5.62 and -5.48), and the pitcher-cluster interval is about the same width.
+
+**Power after the fix:**
+
+- 0.99 at -4.78, with one season's SD 0.75;
+- 0.91 at -4.0;
+- 0.75 at -3.5.
+
+**The other fixes:**
+
+- The placebo rule is now one-sided: a placebo fails only at -2.0 or below, or with its interval entirely below 0. The 2024 P2 above is clean under this rule; it would have failed the old two-sided rule.
+- The judge voids a season whose thrown pitches are more than 2% outside the pitch groups. Development: 0.05%.
+- PREREG now names the placebos' exact weights, the cell denominator and the bootstrap call.
+
+`retreat.py` is unchanged and byte-identical to its frozen version, because R01's judge checks it. The fixes are in `judge_fixes.py` and `judge.py`.
+
+The sections below are the original development record, on the 2–98% cells.
+
 ## Sample
 
 | | 2023 | 2024 |
@@ -105,7 +150,7 @@ Weighted per *pitch*, which is the per-pitch question, it is about zero. So the 
 - Adaptivity (pitchers lean on what earns whiffs) shows no imbalance: group g's whiff rate earlier tonight is the same in both arms.
 - Without spray, home runs are pulled 50 points more often. Matching on spray makes the retreat slightly *larger*, so the 2026 version, which cannot match spray, is the conservative one.
 
-## Power and pass mark
+## Power and pass mark (original 2–98% cells; see the top section for the trimmed primary: 0.99)
 
 - **Pass mark:** a home-run coefficient of -3.0 usage points or lower, with the interval below zero.
 - **One season's SD:** 0.865 points.
@@ -139,4 +184,6 @@ All paths are under `poc/analytics-team/pocs/C04/`:
 - **`freeze.py`:** writes `frozen/cells_nospray.csv`, `frozen/cells_spray.csv` and `frozen/rv_table.csv`. These are our own derived league tables, small.
 - **`dev.py`:** every development table above, printed to `scratch/dev_out.txt`.
 - **`judge.py`:** the frozen test.
+- **`judge_fixes.py`:** the verification fixes: trimmed cells, weight diagnostics, the pitch-type check and the cluster bootstrap. `retreat.py` stays unchanged.
+- **`dev_fixes.py`:** the post-fix development table above.
 - **`emulate_statsapi.py`:** rebuilds a development season in the 2026 extract's format, for the dry run.

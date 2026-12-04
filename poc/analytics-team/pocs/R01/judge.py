@@ -7,8 +7,8 @@
                    --raw-dir <folder> (raw live feeds <game_pk>.json.gz with a DONE file, for hit coordinates)
 
 Everything below is frozen in PREREG.md. Reads the season, last season's Savant pitch types (for the usage norm,
-from 2023 on) and, for the home-run read on 2026, the raw feeds' hit coordinates. One core, under 1.5 GB, under
-two minutes.
+from 2023 on) and, for the home-run read on 2026, the raw feeds' hit coordinates. One core, under 1.5 GB, a few
+minutes (4,000 bootstrap draws).
 """
 import argparse, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -28,8 +28,14 @@ sha = R.file_sha256(os.path.join(R.C04_DIR, "retreat.py"))
 if sha != C04_SHA256:
     sys.exit(f"VOID: pocs/C04/retreat.py changed since R01 was frozen ({sha[:12]} != {C04_SHA256[:12]}). "
              "R01 reuses its loader and norm; the lead must re-run R01's development before judging.")
+LAB_SHA256 = {"poc/analytics/lib/pitches.py": "acfaccb84ead2aa352eed1ebff56adc4893fbfb394782ed84b46c77663eabd0c",
+              "poc/analytics/lib/harness.py": "3ad620c4eae2c8b91b04e28dde825edeba08a3251488bba9b8731a9d9a8d1a6a"}
+root = os.path.abspath(os.path.join(R.C04_DIR, "..", "..", "..", ".."))
+for p, h in LAB_SHA256.items():
+    if R.file_sha256(os.path.join(root, p)) != h:
+        sys.exit(f"VOID: {p} changed since R01 was frozen; C04 (and so R01) reads pitch groups / earlier-day sums from it")
 api = bool(a.statsapi_dir) or a.season > 2025
-print(f"R01 judge, season {a.season}, source {'Stats API' if api else 'Savant'}, C04 retreat.py {sha[:12]} (matches freeze)")
+print(f"R01 judge, season {a.season}, source {'Stats API' if api else 'Savant'}, C04 retreat.py {sha[:12]} and lab pitches.py/harness.py match the freeze")
 print(f"frozen: dose bins {R.DOSE_EDGES} mph, air {R.AIR_LA} deg, others {R.OTHERS}, loud >= {R.LOUD_EV} mph at {R.LOUD_LA} deg, "
       f"bootstrap {R.B_DRAWS} draws seed {R.SEED}")
 
@@ -67,7 +73,7 @@ if min(chk["rematches, air out <80"], chk["rematches, air out 100+"]) < R.MIN_DO
     sys.exit(f"VOID: fewer than {R.MIN_DOSE_N} rematches in a dose arm")
 
 print()
-r = R.frozen_tests(T, post, pre, verbose=True, parts=("dose", "gradient", "placebo", "paired"))
+r = R.frozen_tests(T, post, pre, verbose=True, parts=("dose", "gradient", "placebo", "paired", "newpitcher"), pa=pa)
 
 raw = a.raw_dir or (R.RAW.format(a.season) if api else None)
 if not api:

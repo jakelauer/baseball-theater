@@ -42,7 +42,7 @@ AIR_LA = (10.0, 45.0)                    # air outs for the dose test: 10 <= lau
 DOSE_EDGES = (80.0, 90.0, 100.0)         # exit-speed bins: <80, 80-90, 90-100, 100+ mph
 LOUD_EV, LOUD_LA = 100.0, (15.0, 45.0)   # loud contact for the gradient's home-run and loud-out arms (inclusive)
 WEAK_EV = 85.0                           # weak out (descriptive arm): exit speed below 85
-B_DRAWS, SEED = 300, 7                   # game bootstrap
+B_DRAWS, SEED = 4000, 7                  # game bootstrap (4000: the 97.5th percentile's Monte Carlo SD is ~0.06 point, not ~0.23)
 MARGIN_EDGES = [-2.5, -0.5, 0.5, 2.5]    # pitcher's lead at the rematch: <=-3, -2..-1, 0, 1..2, >=3
 
 
@@ -174,6 +174,12 @@ def rematch(T, pa, later=True):
                 on=["game_pk", "pitcher", "batter"])
     m = m[m.at_bat > m.ab0] if later else m[m.at_bat < m.ab0]
     m = m.sort_values(["tid", "at_bat"], ascending=[True, later]).drop_duplicates("tid", keep="first").reset_index(drop=True)
+    return _around(m, pa)
+
+
+def _around(m, pa):
+    """Score the PA in each row of m (tid, game_pk, pitcher, g, k, n, s0..s2, f0..f2): him, him1, and the batters
+    around it in that pitcher's game (positions OTHERS from its k; no batter is excluded by rule), oth, oth1, d, d1."""
     g = m.g.to_numpy(int)
     m["him"] = _pick(m, ["s0", "s1", "s2"], g) / m.n.to_numpy(float)
     m["him1"] = _pick(m, ["f0", "f1", "f2"], g)
@@ -191,6 +197,18 @@ def rematch(T, pa, later=True):
     m["oth1"] = np.where(m.c1 > 0, m.v1 / m.c1.where(m.c1 > 0, 1), np.nan)
     m["d"] = m.him - m.oth; m["d1"] = m.him1 - m.oth1
     return m[["tid", "game_pk", "pitcher", "g", "at_bat", "k", "n", "pc0", "margin0", "him", "him1", "oth", "oth1", "d", "d1"]]
+
+
+def next_new_pitcher(T, pa):
+    """Reported read, not gating (from the build adversary, verify/R01/ATTACK.md section 2): the batter's very next PA
+    in the same game, kept only when it is against a DIFFERENT pitcher, scored like the rematch (him minus that
+    pitcher's batters around it). Shows how much of the retreat follows the batter rather than the pitcher."""
+    t = T[["tid", "game_pk", "pitcher", "batter", "at_bat", "g"]].rename(columns={"at_bat": "ab0", "pitcher": "p0"})
+    m = t.merge(pa[["game_pk", "pitcher", "batter", "at_bat", "k", "n", "s0", "s1", "s2", "f0", "f1", "f2", "pc0", "margin0"]],
+                on=["game_pk", "batter"])
+    m = m[m.at_bat > m.ab0].sort_values(["tid", "at_bat"]).drop_duplicates("tid", keep="first")
+    m = m[m.pitcher != m.p0].drop(columns="p0").reset_index(drop=True)
+    return _around(m, pa)
 
 
 # ---------------------------------------------------------------- estimation
@@ -313,7 +331,7 @@ def _sel(x, T, mask):
     return x[x.tid.isin(T.tid.to_numpy()[mask])]
 
 
-def frozen_tests(T, post, pre, verbose=False, parts=("dose", "gradient", "placebo", "paired", "hr")):
+def frozen_tests(T, post, pre, verbose=False, parts=("dose", "gradient", "placebo", "paired", "newpitcher", "hr"), pa=None):
     """Every frozen number, in the parts asked for. Returns {name: contrast dict} plus 'verdict_*' booleans for
     the parts run. Points (x100 usage share), 95% game bootstrap with B_DRAWS draws, seed SEED."""
     M = arm_masks(T); R = {}
@@ -358,6 +376,14 @@ def frozen_tests(T, post, pre, verbose=False, parts=("dose", "gradient", "placeb
             P(f"PP {arm}", contrast(_sel(j, T, M[arm]), col="pp"))
         P("PP dose gap 100+ minus <80", contrast(_sel(j, T, M["air out 100+"]), _sel(j, T, M["air out <80"]), col="pp"))
         P("PP dose gap 100+ minus <80, first pitch", contrast(_sel(j, T, M["air out 100+"]), _sel(j, T, M["air out <80"]), col="pp1"))
+    if "newpitcher" in parts and pa is not None:
+        verbose and print("Reported, not gating: the batter's next PA when it is against a DIFFERENT pitcher (same metric)")
+        nw = next_new_pitcher(T, pa); nwalk = _sel(nw, T, M["walk"])
+        R["newpitcher_share"] = float(len(nw)) / max(len(T), 1)
+        P("NP dose gap 100+ minus <80, whole", contrast(_sel(nw, T, M["air out 100+"]), _sel(nw, T, M["air out <80"])))
+        P("NP dose gap 100+ minus <80, first pitch", contrast(_sel(nw, T, M["air out 100+"]), _sel(nw, T, M["air out <80"]), col="d1"))
+        for arm in GRAD_MARKS:
+            P(f"NP {arm} minus walk", contrast(_sel(nw, T, M[arm]), nwalk))
     if "hr" in parts:
         verbose and print("Descriptive (no pass mark): home run minus loud out, matched on speed, angle, spray, margin at the rematch")
         h, o = _sel(post, T, M["home run (loud)"]), _sel(post, T, M["loud out"])

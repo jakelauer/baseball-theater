@@ -19,7 +19,7 @@ if a.variant == "basesout0": R.C04.K_BASEOUT = 1e12          # norm = pitcher x 
 if a.variant == "others1": R.OTHERS = (-1, 1)                 # only the batter just before and just after
 
 T, pa, post, pre = R.season(a.season)
-res = R.frozen_tests(T, post, pre, verbose=True)
+res = R.frozen_tests(T, post, pre, verbose=True, pa=pa)
 masks = R.arm_masks(T)
 f = lambda r: "%+6.2f [%+6.2f, %+6.2f] n=%d" % (r["est"], r["lo"], r["hi"], r["na"])
 
@@ -37,6 +37,10 @@ for lab, m in masks.items():
     x = post[post.tid.isin(T.tid[m])]
     by = "  ".join(f"{g} {R.contrast(x[x.g == j])['est']:+6.2f}" for j, g in enumerate(R.GROUPS) if (x.g == j).any())
     print(f"  {lab:18s} {f(R.contrast(x))} | {f(R.contrast(x, col='d1'))} | {by}")
+k0 = T[["tid", "game_pk", "pitcher", "at_bat"]].merge(pa[["game_pk", "pitcher", "at_bat", "k"]], on=["game_pk", "pitcher", "at_bat"])
+kk = post[["tid", "k"]].merge(k0[["tid", "k"]], on="tid", suffixes=("", "0"))
+print(f" trigger PA inside the rematch's 'others' (rematch k minus trigger k <= {max(R.OTHERS)}): {int((kk.k - kk.k0 <= max(R.OTHERS)).sum())} of {len(kk)};"
+      f" median distance {int((kk.k - kk.k0).median())} PAs")
 print(" first-pitch dose gap, each group separately (100+ minus <80)")
 hi_, lo_ = post[post.tid.isin(T.tid[masks["air out 100+"]])], post[post.tid.isin(T.tid[masks["air out <80"]])]
 for j, g in enumerate(R.GROUPS):
