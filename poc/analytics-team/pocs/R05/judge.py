@@ -89,6 +89,10 @@ def main(season):
         print(f"R05 {season}: INVALID (data gate failed; no verdict)"); return 2
     if not loc_ok: print("location gates failed: models run without the current-pitch location controls (pre-registered fallback)")
     R = r05.analyze(d, loc=loc_ok, B=B, seed=SEED)
+    # Build adversary fix (verify/R05): a NaN in the primary or placebo bounds is INVALID, never FAIL or PASS.
+    bounds = [x for k in ("shr", "o_dif") for x in R["primary"][k]] + list(R["future"]["f_dif"]) + list(R["neighbour"]["nb_dif"])
+    if not np.all(np.isfinite(bounds)):
+        print(f"R05 {season}: INVALID (non-finite estimate or interval; no verdict)"); return 2
     V = r05.verdict(R)
     report(R, V, loc_ok)
     p = R["primary"]["shr"]
@@ -98,5 +102,14 @@ def main(season):
 
 
 if __name__ == "__main__":
+    # Build adversary fix (verify/R05): any crash exits 2 (error, no verdict), so a traceback is never read as FAIL (1).
     yr = int(sys.argv[1])
-    sys.exit(main(yr))
+    try:
+        sys.exit(main(yr))
+    except SystemExit:
+        raise
+    except Exception:
+        import traceback
+        traceback.print_exc()
+        print(f"R05 {yr}: INVALID (crash; no verdict)")
+        sys.exit(2)

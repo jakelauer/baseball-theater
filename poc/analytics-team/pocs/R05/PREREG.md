@@ -212,3 +212,5 @@ The measurement in MLB data looks new. The mechanism is a published lab idea.
 2. **Future-diet placebo.** A result with the opposite sign clears it. Only a negative result with its interval below zero fails.
 3. **Slot.** R05 keeps its own judging slot on 2026 and is not folded into C06, whose files are already frozen. Its power is low (about 0.35–0.39), and its frozen rule already narrowly failed the 2025 replication. Expect a Describe or FAIL result, and report either plainly.
 4. **Verification is lighter than the other POCs.** R05 gets a build adversary but no blind rebuild. Its expected value is low and its exposure code is C06's, which has already been rebuilt.
+
+5. **Build adversary fixes, applied by the lead before 2026 is opened** (verify/R05). Any crash exits 2 (INVALID). A non-finite primary or placebo estimate or interval exits 2. The statistics and gates are unchanged.
