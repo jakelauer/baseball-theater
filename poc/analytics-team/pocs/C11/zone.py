@@ -52,7 +52,7 @@ LOW = 0.3                             # low region: normalized height below 0.3 
 EDGE = (0.1, 0.9)                     # edge calls: league p between 0.1 and 0.9
 
 # Frozen constants (estimated on development seasons 2023-2025 by dev.py; see PREREG.md).
-FROZEN = {"tau_ump2": 0.0453, "tau_game2_cross": 0.065, "tau_tilt2_cross": 0.12, "half_life_games": 30}
+FROZEN = {"tau_ump2": 0.040, "tau_game2_cross": 0.077, "tau_tilt2_cross": 0.10, "half_life_games": 30}
 
 
 # ---------------------------------------------------------------- plumbing: umpires and ids
@@ -96,7 +96,7 @@ def mid_plate(d):
 
 # ---------------------------------------------------------------- loaders: one take table per season
 TK_COLS = ["season", "game_pk", "date", "park", "ump", "inning", "half", "stand", "balls", "strikes", "x", "z", "top", "bot",
-           "y", "y_final", "margin", "catcher"]
+           "y", "y_final", "known", "margin", "catcher", "pid"]
 
 
 def load_savant(season, plane="mid"):
@@ -126,6 +126,8 @@ def load_savant(season, plane="mid"):
     tk = tk.rename(columns={"sz_top": "top", "sz_bot": "bot", "fielder_2": "catcher"})
     tk["y"] = tk.description.map(TAKE_SAV).astype(np.int8)
     tk["y_final"] = tk.y
+    tk["known"] = True
+    tk["pid"] = (tk.at_bat_number - 1) * 100 + tk.pitch_number
     tk["margin"] = (tk.home_score - tk.away_score).abs()
     tk["season"] = season
     tk = tk.dropna(subset=["x", "z", "top", "bot"])[TK_COLS]
@@ -174,7 +176,7 @@ def original_calls(tk, chal):
     `review` in the extract is bool(reviewDetails), true for challenges and other replay reviews alike, and `call` is the
     final call. The overturn flag comes from the Savant challenge table (one row per challenge), joined on game, inning,
     batter, pitcher and pre-pitch count, nearest location first. Reviewed takes that find no challenge row keep their call
-    when the challenge table says the game had none; otherwise their original call is unknown and they are dropped."""
+    are marked unknown (`known` = False): the original-call read drops them, the final-call read keeps them."""
     rv = tk[tk.review].reset_index()
     ch = chal[chal.chal == 1][["game_pk", "event_inning", "player_at_bat", "pitcher", "pre_ball_count", "pre_strike_count", "plate_X",
                                  "plate_Z", "ot", "orig_strike", "play_id"]]
@@ -189,11 +191,12 @@ def original_calls(tk, chal):
     matched = tk.index.isin(m["index"])
     unknown = tk.review & ~matched
     diag = {"reviewed_takes": int(tk.review.sum()), "matched_challenges": int(matched.sum()), "overturned_flipped": int(tk.ot.sum()),
-            "unmatched_reviewed_dropped": int(unknown.sum()), "challenges_in_table": int(len(ch)),
+            "unmatched_reviewed_unknown": int(unknown.sum()), "challenges_in_table": int(len(ch)),
             "plane_check_median_abs_dz_ft": round(float(m.dd.median()), 4) if len(m) else None,
             "plane_check_median_signed_dz_ft": round(float((m.pz - m.plate_Z).median()), 4) if len(m) else None,
             "orig_matches_table": round(float((tk.loc[m["index"], "y"].to_numpy() == m.orig_strike.to_numpy()).mean()), 4) if len(m) else None}
-    return tk[~unknown], diag
+    tk["known"] = ~unknown
+    return tk, diag
 
 
 def load_statsapi(season, raw=None, chal=None, umps=None):
@@ -226,10 +229,11 @@ def load_statsapi(season, raw=None, chal=None, umps=None):
     else:
         rdiag = {"challenge_table": "MISSING: reviewed takes dropped from the original-call read"}
         tk["y"] = tk.y_final
-        tk = tk[~tk.review]
+        tk["known"] = ~tk.review
     tk = tk.rename(columns={"px": "x", "pz": "z", "sz_top": "top", "sz_bot": "bot"})
     tk["catcher"] = np.nan
     tk["season"] = season
+    tk["pid"] = tk.at_bat * 100 + tk.pitch_n
     tk = tk[TK_COLS].reset_index(drop=True)
     last = s[s["last"].astype(bool)]
     pas = last[last.event.isin(PA_EVENTS)][["game_pk", "inning", "half", "event"]]
@@ -334,6 +338,7 @@ def ump_prior(G, val, info, tau2, half_life):
 
     Follows the NOTES "own norm" rule (this season plus last, faded over ~30 games, shrunk to the league). Returns the prior and
     its effective info. Same-date games (doubleheaders) never see each other."""
+    G = G.reset_index(drop=True)
     out = np.zeros(len(G))
     ieff = np.zeros(len(G))
     lam = 0.5 ** (1 / half_life)
@@ -360,6 +365,7 @@ def ump_prior(G, val, info, tau2, half_life):
 
 def last_k(G, key, val, info, k=3, exclude_same_ump=False):
     """Info-weighted mean of `val` over the last k games of the same `key` (umpire or park) on earlier dates; 0 when none."""
+    G = G.reset_index(drop=True)
     out = np.zeros(len(G))
     for _, idx in G.groupby(key).groups.items():
         idx = np.asarray(sorted(idx, key=lambda i: (G.at[i, "date"], G.at[i, "game_pk"])))
@@ -394,6 +400,7 @@ def loo_season_means(G, val, info):
 
     Returns (mA, mB): means over his other games with even / odd within-season index. Subtracting mA from one deviation and
     mB from the other removes his season level without sharing estimation noise between the two (so it cannot fake covariance)."""
+    G = G.reset_index(drop=True)
     mA = np.full(len(G), np.nan)
     mB = np.full(len(G), np.nan)
     for _, idx in G.groupby(["ump", "season"]).groups.items():
@@ -416,6 +423,7 @@ def cov_pairs(G, kind="th", ref="loo", windows=("E", "L")):
 
     kind 'th' = overall surplus, 'tl' = low tilt. ref 'loo' = minus the umpire's season level from his other games (parity split);
     ref 'prior' = minus the live prior from earlier dates. Returns a frame with columns for both pairings of each design."""
+    G = G.reset_index(drop=True)
     E, L = windows
     val = "thG" if kind == "th" else "tlG"
     info = "IG" if kind == "th" else "IlG"

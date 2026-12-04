@@ -62,6 +62,17 @@ L = L.merge(sp12, on=["game_pk", "batter"], how="left")
 L["same_pitcher"] = [p in (q if isinstance(q, set) else set()) for p, q in zip(L.pitcher, L.p12)]
 L = L.drop(columns=["p12"])
 
+# c15.outcome_rows drops at_bat; rebuild the same rows keeping it (same logic) and check they match T exactly
+A = pa[pa.season == s].merge(pas, on=["game_pk", "batter", "at_bat"])
+LA = A[A.pa_idx >= 3][["game_pk", "batter", "at_bat", "pa_idx", "r"]].copy()
+Lc = c15.outcome_rows(pa, pas, s)
+assert len(Lc) == len(LA.merge(Lc[["game_pk", "batter"]].drop_duplicates(), on=["game_pk", "batter"]))
+LA = LA.merge(T[["game_pk", "batter"]].drop_duplicates(), on=["game_pk", "batter"])
+k = ["game_pk", "batter", "r"]
+TT = T.sort_values(k, kind="stable").reset_index(drop=True)
+LA = LA.sort_values(k, kind="stable").reset_index(drop=True)
+assert len(TT) == len(LA) and (TT.game_pk.values == LA.game_pk.values).all() and np.allclose(TT.r.values, LA.r.values)
+T = pd.concat([TT, LA[["at_bat", "pa_idx"]]], axis=1)
 T.to_parquet(f"{OUT}/T_{s}.parquet")
 g.to_parquet(f"{OUT}/g_{s}.parquet")
 comp.merge(allsw, on=["game_pk", "batter"], how="outer").merge(early, on=["game_pk", "batter"], how="outer").to_parquet(f"{OUT}/bg_{s}.parquet")

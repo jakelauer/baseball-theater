@@ -27,7 +27,7 @@ def integrity(d, R=None):
     loc = d[["px", "pz"]].dropna()
     print(f"location scale (information only): px q05/q50/q95 {np.round(loc.px.quantile([.05, .5, .95]).to_numpy(), 2)}, "
           f"pz {np.round(loc.pz.quantile([.05, .5, .95]).to_numpy(), 2)}, share in fixed box {float(c06.in_box(loc.px, loc.pz).mean()):.3f} "
-          f"(2023-25 Savant: about 0.45; a gap over 0.05 means S3 needs the lead's scrutiny)")
+          f"(2025 Savant: 0.466; a gap over 0.05 means S3 needs the lead's scrutiny)")
     for k, v in gates.items(): print(f"  gate {k}: {'ok' if v else 'FAILED'}")
     return all(gates.values())
 
@@ -46,16 +46,19 @@ def main(season):
           f"same-type in that model {v['p1_treat'] * 100:+.2f} -> {'ok' if v['p1_ok'] else 'FAILED'}")
     nb = R["p3_nb"]["nb_first"]
     print(f"P3 neighbour placebo (fails only if > 0 with lower bound > 0): {c06.fmt(R['p3_nb'], 'nb_first')} -> {'FLAG' if nb[1] > 0 else 'ok'}")
-    print(f"P2 other-type binary placebo (expect interval to include 0): {c06.fmt(R['p2'], 'oth_treat')}")
-    print(f"NC speed vs his own tonight (expect |diff| < 0.1 mph): {c06.fmt(R['nc_speed'], 'treat', 1.0, 'mph')}")
-    print(f"NC share in fixed box (expect interval to include 0): {c06.fmt(R['nc_box'], 'treat')}")
+    flag = lambda bad: "FLAG" if bad else "ok"
+    p2 = R["p2"]["oth_treat"]; spd = R["nc_speed"]["treat"]; nbx = R["nc_box"]["treat"]; p3b = R["p3b_box_nb"]["nb_first"]
+    print(f"P2 other-type binary placebo (expect interval to include 0): {c06.fmt(R['p2'], 'oth_treat')} -> {flag(not p2[1] <= 0 <= p2[2])}")
+    print(f"NC speed vs his own tonight (expect |diff| < 0.1 mph): {c06.fmt(R['nc_speed'], 'treat', 1.0, 'mph')} -> {flag(abs(spd[0]) >= 0.1)}")
+    print(f"NC share in fixed box (expect interval to include 0): {c06.fmt(R['nc_box'], 'treat')} -> {flag(not nbx[1] <= 0 <= nbx[2])}")
+    print(f"P3b neighbour placebo on S3 (fails only if < 0 with upper bound < 0): {c06.fmt(R['p3b_box_nb'], 'nb_first')} -> {flag(p3b[2] < 0)}")
     print("SECONDARY (not gating)")
     f = R["iv_first"]["z_plan"]
     print(f"  S1 plan-instrument 2SLS: {c06.fmt(R['iv'], 'first')}  (first stage t {f[0] / f[3]:.1f}; same-sample OLS {c06.fmt(R['iv_ols'], 'first')})")
     print(f"  S2 continuous: {c06.fmt(R['cont'], 'l_dose')} per log unit of earlier dose (expect < 0)")
     s3 = R["s3_box_swing"]["treat"]; s3ok = s3[0] <= S3_MARK and s3[2] < 0
     print(f"  S3 fixed-box swing rate, first look minus 3+ looks (n {R['box_n'][0]} vs {R['box_n'][1]}): {c06.fmt(R['s3_box_swing'], 'treat')} "
-          f"-> {'meets' if s3ok else 'misses'} its mark (<= -4.00, upper bound < 0); its neighbour placebo {c06.fmt(R['p3b_box_nb'], 'nb_first')}")
+          f"-> {'meets' if s3ok else 'misses'} its mark (<= -4.00, upper bound < 0)")
     print(f"  descriptive: screen's exact covariates {c06.fmt(R['screen'], 'treat')}")
     if "dre" in R: print(f"  descriptive: run value {c06.fmt(R['dre'], 'treat', 1000.0, 'milliruns/pitch')}")
     else: print("  descriptive: run value n/a (no dre in this season)")
