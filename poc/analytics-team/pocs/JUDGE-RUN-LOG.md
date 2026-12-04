@@ -1,0 +1,1 @@
+2026-12-04 15:03 UTC: the lead started the five pending judges with a 10-minute wrapper limit, then stopped them within seconds to restart with a longer limit. They had printed no output (each log held only 'exit=143'), so no result was seen. The stub logs were deleted and the judges were rerun once in full.
