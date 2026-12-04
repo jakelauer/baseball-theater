@@ -100,6 +100,9 @@ importers:
       '@bt/ports':
         specifier: workspace:*
         version: link:../packages/ports
+      '@bt/savant':
+        specifier: link:./.savant
+        version: link:.savant
       drizzle-orm:
         specifier: 0.44.2
         version: 0.44.2(@electric-sql/pglite@0.5.10)(@types/pg@8.15.6)(pg@8.23.1)(postgres@3.4.9)

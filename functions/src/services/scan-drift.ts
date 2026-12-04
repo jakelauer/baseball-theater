@@ -9,7 +9,9 @@
  * This is the *runnable* form: point it at a directory of raw `fixtures/raw/`
  * payloads (the committed set, or a freshly recorded game) and it reports every
  * unmodeled path per fixture, so a human can triage each into a typed field or
- * a backlog story. It never re-derives the leaf-path diff.
+ * a backlog story. It never re-derives the leaf-path diff. Baseball Savant's
+ * recordings are scanned by the private Savant package's own drift scan
+ * (`pnpm drift` there, ADR-031, S296), beside the parser that reads them.
  */
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -26,7 +28,6 @@ import {
 	parsePlayMetricsResponse,
 	parsePlayerOfTheGameResponse,
 	parseRecordedReplayWalk,
-	parseSavantGameFeedResponse,
 	parseScheduleResponse,
 	parseSeasonsResponse,
 	parseStandingsResponse,
@@ -70,8 +71,6 @@ const PARSERS: ReadonlyArray<readonly [RegExp, Parser]> = [
 	[/^uniforms-\d+\.json$/, parseGameUniformsResponse],
 	// The rules the game was played under (S100), the live feed filtered to its ruleSettings hydrate.
 	[/^rulesettings-\d+\.json$/, parseGameRuleSettingsResponse],
-	// Baseball Savant's per-pitch game feed (S103).
-	[/^savant-gf-\d+\.json$/, parseSavantGameFeedResponse],
 	[/^timestamps-.*\.json$/, parseGameTimestamps],
 	[/^standings-.*\.json$/, parseStandingsResponse],
 	[/^people-.*\.json$/, parsePeopleResponse],

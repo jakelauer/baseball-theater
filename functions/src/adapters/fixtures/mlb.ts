@@ -13,12 +13,11 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 /** The committed `fixtures/` folder. */
 export const FIXTURES_ROOT = path.resolve(HERE, "../../../../fixtures");
 
-/** Files under `root` as a fixture source. */
+/** Files under `root` as a fixture source, each read as JSON (no text recording is left since S296 moved Savant's drawings out). */
 export function nodeFixtureFiles(root: string): FixtureFiles
 {
 	return {
 		read: async (name) => JSON.parse(await readFile(path.join(root, name), "utf8")) as unknown,
-		readText: (name) => readFile(path.join(root, name), "utf8"),
 		list: () => readdir(root),
 	};
 }

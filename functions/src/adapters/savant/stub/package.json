@@ -1,0 +1,13 @@
+{
+	"name": "@bt/savant",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"description": "The public checkout's stand-in for the private Savant package (ADR-031): every read answers null.",
+	"exports": {
+		".": {
+			"types": "./index.ts",
+			"import": "./index.ts"
+		}
+	}
+}

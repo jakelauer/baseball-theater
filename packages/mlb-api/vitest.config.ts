@@ -14,10 +14,11 @@ export default defineConfig({
 			include: ["src/parse.ts", "src/coverage.ts", "src/replay.ts"],
 			thresholds: {
 				// Ratchet (S54, ADR-026; backlog rule 21): floors sit at the measured value
-				// rounded down and only ever go up. Measured 2026-10-20: lines 100, functions 100, branches 88.05, statements 100. Target: 85 lines / 80 branches (met).
+				// rounded down and only ever go up. Measured 2026-10-20: lines 100, functions 100, branches 88.05, statements 100; 2026-12-03 (S296, Savant's
+				// parser gone to the private package, ADR-031): branches 89.04, the rest unchanged. Target: 85 lines / 80 branches (met).
 				lines: 100,
 				functions: 100,
-				branches: 88,
+				branches: 89,
 				statements: 100,
 			},
 		},
