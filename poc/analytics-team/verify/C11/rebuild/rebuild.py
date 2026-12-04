@@ -226,7 +226,7 @@ def add_priors(gm, hist=None, sid=None):
 
 
 # ---------------------------------------------------------------- test (a)
-def cov_tables(c, gm, min_info=1.0):
+def cov_tables(c, gm, min_info=0.5):
     """Deviation per cell = cell surplus - the umpire's mean over his OTHER games, early from odd-indexed games, late from even-indexed."""
     gm = gm.sort_values(['date', 'game_pk']).copy()
     gm['idx'] = gm.groupby('ump').cumcount()
@@ -342,6 +342,11 @@ def run(year, within=False):
 
 if __name__ == '__main__':
     yr = int(sys.argv[1]); within = '--within' in sys.argv
+    tag = ''
+    if '--blur' not in sys.argv: EB = 3.0
+    else: tag = '_blur'
+    if within: tag += '_within'
     r = run(yr, within)
+    r['grid'] = 'binomial-5 kernel' if EB is None else 'EB=3 shrink to 1-2-1 neighbourhood'
     print(json.dumps(r, indent=1, default=float))
-    json.dump(r, open('scratch/res_%d%s.json' % (yr, '_within' if within else ''), 'w'), indent=1, default=float)
+    json.dump(r, open('scratch/res_%d%s.json' % (yr, tag), 'w'), indent=1, default=float)
