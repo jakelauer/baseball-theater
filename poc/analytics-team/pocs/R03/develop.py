@@ -17,6 +17,7 @@ SEASONS = [int(a) for a in args] or [2023, 2024]
 assert all(y in (2023, 2024) for y in SEASONS), "development seasons are 2023 and 2024 only"
 REBUILD = "--rebuild" in sys.argv
 VARIANTS = []   # every estimate printed here is a variant; counted at the end
+FROZEN = {}     # season -> frozen_tests output, for the pooled power section
 
 
 def units(y):
@@ -60,7 +61,7 @@ for y in SEASONS:
           f"{f.intercept_ball_minus_batter_pos_y_inches.notna().mean():.3f}; norm filled {np.isfinite(f.use).mean():.3f}")
 
     # ---------------- the frozen tests (judge.py runs exactly this)
-    o = R.frozen_tests(f)
+    o = R.frozen_tests(f); FROZEN[y] = o
     print("\nFROZEN TESTS (points of next-pitch same-class rate; 95% CI, game-clustered CR1)")
     row("gate 2: no exit speed minus soft (|est| <= 2)", o["noev"])
     row("PRIMARY: loud minus soft (<= -4, upper < 0)", o["primary"], o["n_primary"][2])
@@ -122,3 +123,21 @@ for y in SEASONS:
     print(f"  [{y} done in {time.time() - t0:.0f}s, peak memory {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.2f} GB]")
 
 print(f"\nvariants printed by this script (per season): {len(VARIANTS) // max(len(SEASONS), 1)}")
+
+# ---------------- pooled development estimates and the power quoted in PREREG.md
+if len(FROZEN) == 2:
+    keys = ["primary", "placebo2", "loud_med", "med_soft", "noev"]
+    pooled = {}
+    for k in keys:
+        w = np.array([1 / FROZEN[y][k][1] ** 2 for y in FROZEN]); e = np.array([FROZEN[y][k][0] for y in FROZEN])
+        pooled[k] = float((w * e).sum() / w.sum()); se = float(np.sqrt(1 / w.sum()))
+        print(f"pooled 2023-24 {k:9s} {pooled[k]:+6.2f} [{pooled[k] - 1.96 * se:+6.2f}, {pooled[k] + 1.96 * se:+6.2f}]")
+    for y in FROZEN:
+        o = FROZEN[y]
+        print(f"power with {y}'s one-season covariance: at the pooled estimates {R.joint_power(o, pooled)[0]:.3f} "
+              f"(parts {({k: round(v, 3) for k, v in R.joint_power(o, pooled)[1].items()})}); "
+              f"same with a true placebo of 0: {R.joint_power(o, {**pooled, 'placebo2': 0.0})[0]:.3f}")
+        for tv in (-5.0, -4.0):
+            sh = {**pooled, "primary": tv, "loud_med": pooled["loud_med"] + tv - pooled["primary"]}
+            print(f"    if the true primary were {tv:+.1f} (loud-med moved with it): {R.joint_power(o, sh)[0]:.3f}; "
+                  f"primary condition alone {R.joint_power(o, sh)[1]['primary']:.3f}")

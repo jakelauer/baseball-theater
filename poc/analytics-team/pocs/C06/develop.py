@@ -133,9 +133,11 @@ def stage_replicate():
     bB, nbA, nbB = pool("s3_box_swing", "treat")[0], pool("p3_nb", "nb_first")[0], pool("p3b_box_nb", "nb_first")[0]
     print(f"Pooled 2023-25: box swing {bB * 100:+.2f}, neighbour on whiff {nbA * 100:+.2f}, neighbour on box swing {nbB * 100:+.2f}")
     pw = {}
-    for thA, thB in ((pe, bB), (pe / 2, bB / 2), (0.04, bB), (0.03, bB), (0.02, bB), (pe, -0.06), (pe, -0.05)):
-        k = f"A={thA * 100:.1f},B={thB * 100:.1f}"; pw[k] = power(thA, thB, full[2025], nbA, nbB)
-        print(f"Power, frozen Holm rule, one season like 2025, true {k}: " + ", ".join(f"{a} {b:.3f}" for a, b in pw[k].items()))
+    # Two neighbour assumptions (build adversary F3): truly 0 (the headline), and the pooled development values.
+    for label, na, nbv in (("nb=0", 0.0, 0.0), ("nb=dev", nbA, nbB)):
+        for thA, thB in ((pe, bB), (pe / 2, bB / 2), (0.04, bB), (0.03, bB), (0.02, bB), (pe, -0.06), (pe, -0.05)):
+            k = f"{label},A={thA * 100:.1f},B={thB * 100:.1f}"; pw[k] = power(thA, thB, full[2025], na, nbv)
+            print(f"Power, frozen Holm rule, one season like 2025, {k}: " + ", ".join(f"{a} {b:.3f}" for a, b in pw[k].items()))
     json.dump({"choice": ch, "pooled": [pe, ps], "power": pw, "seasons": {s: summary(full[s]) for s in full},
                "not_chosen_2025": summary(Ro)}, open(os.path.join(OUT, "replicate.json"), "w"), indent=1, default=float)
 

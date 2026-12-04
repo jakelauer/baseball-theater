@@ -1,0 +1,38 @@
+R02 judge, season 2026, source /home/user/baseball-theater/.claude/worktrees/poc-analytics/poc/analytics/data/statsapi_1_2026
+  check: games in extract: 2,429
+  check: games kept (speed fill >= 0.90): 2,425
+  check: pitch rows: 714,483
+  check: share of pitch rows with a speed: 0.999
+  check: share of thrown pitches with a pitch type: 1.000
+  check: fastball (FF/SI/FC) share of thrown pitches: 0.553
+  check: mean four-seam speed (mph): 94.773
+  check: mean sit (thrown pitches per half inning): 16.536
+  check: share of halves with an RBI: 0.267
+  check: pitcher-innings after his own previous inning: 27,295
+  check: long sits: 1,838
+  check: short sits: 8,338
+
+Pre-registered marks (all five required for PASS); 95% game-bootstrap intervals, 300 draws, seed 7
+  1 pitch 1, long - short (in-game baseline)               -0.631 [-0.750, -0.530] mph (n long 1010, short 3936, long dropped 79)
+  2 dose slope, mph per 10 pitches of sitting              -0.247 [-0.273, -0.220] mph (n 13611)
+     pitch-1 means by sit bin: <=9 -0.93 (n 1480), 10-12 -1.06 (n 2456), 13-17 -1.13 (n 4355), 18-22 -1.30 (n 2813), 23-27 -1.39 (n 1418), 28-34 -1.57 (n 796), 35+ -1.65 (n 293)
+  3 placebo: future sit                                    -0.015 [-0.093, +0.075] mph (n long 852, short 4162, long dropped 59)
+  4 placebo: past sit                                      +0.120 [+0.001, +0.235] mph (n long 796, short 3521, long dropped 75)
+  5 pitches 11-20 of the inning                            -0.091 [-0.156, -0.025] mph (n long 1083, short 4924, long dropped 83)
+     mark 1 size band and interval: met
+     mark 2 dose slope negative: met
+     mark 3 future placebo null: met
+     mark 4 past placebo not negative: met
+     mark 5 gone by pitches 11-20: met
+
+Secondary reads (not judged)
+  S1 first five pitches, in-game baseline                  -0.498 [-0.558, -0.436] mph (n long 1451, short 6818, long dropped 94)
+  S2 pitch 1, H7's previous-inning baseline                -0.605 [-0.687, -0.518] mph (n long 1189, short 4713, long dropped 82)
+  S3 pitch 1, scoreless sits (RBI sum 0)                   -0.505 [-0.689, -0.344] mph (n long 138, short 3679, long dropped 5)
+
+Selection report (required; not a mark)
+  return rate after the sit, long - short                  -3.690 [-5.658, -2.052] pts (n long 2763, short 11601, long dropped 1)
+  returners' previous-inning speed anomaly, long - short   -0.002 [-0.042, +0.035] mph (n long 1633, short 7268, long dropped 0)
+  selection flag: clear (|gap| 0.002 vs 0.08)
+
+RESULT PASS: pitch 1 -0.63 mph [-0.75, -0.53] (band -0.80 to -0.30, upper < -0.15); dose -0.247/10 pitches [-0.273, -0.220]; future placebo -0.02; past placebo +0.12; pitches 11-20 -0.09. Marks met: 5/5. Marks 1-4 (the fact without the decay clause): all met.
