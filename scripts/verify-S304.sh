@@ -169,6 +169,8 @@ else
 	rat=$(section "$A" Ratification)
 	GO=$(grep -E '^Go-ahead: ".+"$' <<<"$rat" | head -1 | sed -E 's/^Go-ahead: "(.*)"$/\1/')
 	[ -n "$GO" ] || bad 4 "## Ratification has no 'Go-ahead: \"…\"' line with the owner's words"
+	# Pinned before the shipping commit (AC 3, rule 7): the owner's literal go-ahead of 2026-12-04, chosen through /pending.
+	[ -z "$GO" ] || [ "$GO" = "Ratify" ] || bad 4 "## Ratification's Go-ahead is not the owner's literal words \"Ratify\""
 	if [ -n "$GO" ]; then
 		hasre "$body" '\*\*Draft|[Tt]his amendment is a draft|[Nn]ot (yet )?ratified' && bad 4 "$A still calls itself a draft"
 	fi
