@@ -256,7 +256,7 @@ The information used here was obtained free of charge from and is copyrighted by
 - **Feasibility (1–5):** 4.
 - **Callout?:** Yes. "Low-slot right-handers are the one family that has owned him, and here comes one."
 
-## NET-23 (meta): The interaction atlas
+## NET-23: The interaction atlas (meta)
 - **Idea:** Let the machine list every pair of roles on the field and ask, for each pair, how much of the outcome belongs to the pair and not to the two people. Run it every winter and print the pairs where a real pair effect exists.
 - **Why it might be true:** Public numbers are almost all additive: a player has a value. Where the true world has a pair term, there is an undiscovered stat. NET-03, 05, 11, 12 and 14 are single entries in this atlas; the atlas finds the ones nobody thought of.
 - **Compute:** Roles from `$RETRO`: batter, pitcher, catcher, each fielder `f3`–`f9`, plate umpire, each base umpire, on-deck hitter (`l*` next slot), previous hitter, runner on first, previous pitcher. For each of about 100 role pairs and each of a few outcomes (`r_tough`, strikeout, walk, ball in play out, steal attempt), fit additive effects by alternating means, then the variance of pair residuals in odd games against even games. Pair signal = covariance of a pair's odd-game and even-game residuals.
@@ -267,7 +267,7 @@ The information used here was obtained free of charge from and is copyrighted by
 - **Feasibility (1–5):** 3. 5 million rows times 100 pairs is heavy for one core; run a few pairs per job, or sample seasons.
 - **Callout?:** No. It feeds them.
 
-## NET-24 (meta): The arrival-shock miner
+## NET-24: The arrival-shock miner (meta)
 - **Idea:** Every trade, call-up, injury and signing changes who a player stands next to. Each is a small experiment. Have the machine run every experiment: for every arrival, compare every measured trait of every neighbour before and after, against placebo dates.
 - **Why it might be true:** Season-level studies cannot separate "he made them better" from "they were good anyway". A dated arrival can. NET-07 and NET-08 are two hand-picked cases; the miner looks at all traits and all kinds of neighbour.
 - **Compute:** Stints from `$RETRO` (first and last date per player per club). Neighbours: lineup-adjacent hitters, battery mates, same-position-group teammates, adjacent fielders. Traits: the lab's per-player rolling measures from `$PITCH` (chase, zone swing, first-pitch swing, pitch mix shares, velocity, zone rate, pull-air rate). For each trait and neighbour type: mean shift toward the newcomer's level, 40 games after against 40 before, minus the same on 1,000 random placebo dates.
@@ -278,7 +278,7 @@ The information used here was obtained free of charge from and is copyrighted by
 - **Feasibility (1–5):** 3. Three Statcast seasons limit the number of arrivals; power statement first.
 - **Callout?:** No. It feeds them.
 
-## NET-25 (meta): Map coordinates from the matchup graph as new raw material
+## NET-25: Map coordinates from the matchup graph as new raw material (meta)
 - **Idea:** Each season, place every hitter and pitcher on a map built only from who did well against whom. Then hand the map coordinates to the metric tournament as new candidate numbers, and to writers as "who is this player's nearest neighbour".
 - **Why it might be true:** The tournament found nothing because it recombined columns everyone already has. Coordinates from the graph are a different kind of input: they describe style by its effects, not by its measurements.
 - **Compute:** From NET-01's factorisation, the 3 to 5 factor scores per player-season. Also the leading eigenvectors of the similarity graph from NET-15. Feed each as a candidate into `poc/analytics/poc-metric-tournament` with the same controls (wOBA, expected wOBA, strikeouts, walks, age).
