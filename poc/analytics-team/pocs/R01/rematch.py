@@ -34,7 +34,7 @@ GROUPS = C04.GROUPS                      # ("FB", "BR", "OS")
 OUTS = C04.OUTS                          # batted-ball outs, same codes in Savant `events` and Stats API `eventType`
 SAVANT = C04.SAVANT
 RAW = "/home/user/baseball-theater/.claude/worktrees/poc-analytics/poc/analytics/data/statsapi_raw_1_{}/"
-C04_RETREAT_SHA256 = None                # filled in PREREG.md; judge.py checks it (C04 is a live sibling)
+
 
 # ---- frozen constants (PREREG.md quotes these) ----
 OTHERS = (-2, -1, 1, 2)                  # the batters around the rematch: this pitcher's PAs 2 before .. 2 after it
