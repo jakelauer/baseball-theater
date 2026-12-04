@@ -167,8 +167,29 @@ jobs:
                   node-version-file: ".nvmrc"
                   cache: pnpm
 
+            # ADR-031 rule 7 (S296): the private Savant package, cloned at the pin before the install, so this
+            # gate checks the build staging and production deploy. Off a pull request it is required: without
+            # the SAVANT_DEPLOY_KEY secret, or when the clone fails, the job fails before anything deploys. A
+            # pull request composes it when the secret is given and runs the public path otherwise. The key
+            # reaches only this step, through env, and is never printed.
+            - name: Fetch the private Savant package (ADR-031)
+              env:
+                  SAVANT_DEPLOY_KEY: ${{ secrets.SAVANT_DEPLOY_KEY }}
+                  MODE: ${{ github.event_name == 'pull_request' && '--optional' || '--require' }}
+              run: node functions/src/scripts/savant-fetch.ts fetch "$MODE"
+
+            # The fetch removes the deploy key's file itself; this step, which runs whatever failed, removes it again.
+            - name: Remove the Savant deploy key's file
+              if: always()
+              run: rm -f "$RUNNER_TEMP/savant-deploy-key"
+
             - name: Install
               run: pnpm install --frozen-lockfile
+
+            - name: Which Savant package was composed (ADR-031)
+              env:
+                  MODE: ${{ github.event_name == 'pull_request' && '--optional' || '--require' }}
+              run: node functions/src/scripts/savant-fetch.ts check "$MODE"
 
             # Every task, fresh, reading no cache (ADR-030 rule 10): on a push to stage (staging's gate),
             # a published release (production's) and a manual run alike, since a narrowed run here would
@@ -299,7 +320,8 @@ jobs:
                   elif [ -z "$served" ]; then
                       echo "no record, or the preview serves no commit marker, so deploy"
                       build=true
-                  elif out="$(node functions/src/deploy/build-inputs.ts check "$record" --served "$served")"; then
+                  # A preview always composes the stub (ADR-031 rule 9), so its record is checked against that.
+                  elif out="$(node functions/src/deploy/build-inputs.ts check "$record" --served "$served" --savant stub)"; then
                       echo "$out: the preview's last deploy built from the same inputs"
                       build=false
                       echo "recorded=$(node functions/src/deploy/build-inputs.ts get "$record" commit)" >>"$GITHUB_OUTPUT"
@@ -325,6 +347,12 @@ jobs:
             - name: Install
               if: steps.open.outputs.open == 'false' || steps.inputs.outputs.build == 'true'
               run: pnpm install --frozen-lockfile
+
+            # ADR-031 rule 7: a preview always builds the public path (the stub), never the private Savant
+            # package, and says so in the job summary.
+            - name: Which Savant package was composed (ADR-031)
+              if: steps.open.outputs.open == 'true' && steps.inputs.outputs.build == 'true'
+              run: node functions/src/scripts/savant-fetch.ts check --optional
 
             - name: It closed, so delete its preview (Worker, Hyperdrive config, Neon branch)
               if: steps.open.outputs.open == 'false'
@@ -688,9 +716,30 @@ jobs:
                   node-version-file: ".nvmrc"
                   cache: pnpm
 
+            # ADR-031 rule 7 (S296): this deploy composes the pinned private Savant package or fails here,
+            # before anything is built, migrated or deployed (the owner, on a deploy that can't read it: "Fail
+            # the deploy (Recommended)"). The SAVANT_DEPLOY_KEY secret reaches only this step, through env, and
+            # is never printed; the check after the install names the composed commit in the job summary.
+            - name: Fetch the private Savant package (ADR-031)
+              if: steps.go.outputs.deploy == 'true'
+              env:
+                  SAVANT_DEPLOY_KEY: ${{ secrets.SAVANT_DEPLOY_KEY }}
+              run: node functions/src/scripts/savant-fetch.ts fetch --require
+
+            # The fetch removes the deploy key's file itself; this step, which runs whatever failed, removes it
+            # again. `!cancelled()`, as everywhere in this job (law P11's staging checks); a cancelled run's
+            # runner, a GitHub-hosted one, is discarded with its temp folder.
+            - name: Remove the Savant deploy key's file
+              if: ${{ !cancelled() }}
+              run: rm -f "$RUNNER_TEMP/savant-deploy-key"
+
             - name: Install
               if: steps.go.outputs.deploy == 'true'
               run: pnpm install --frozen-lockfile
+
+            - name: Which Savant package was composed (ADR-031)
+              if: steps.go.outputs.deploy == 'true'
+              run: node functions/src/scripts/savant-fetch.ts check --require
 
             # bt-commit.txt is how the next run learns what staging serves (see above).
             - name: Build the web app
@@ -1040,8 +1089,25 @@ jobs:
                   node-version-file: ".nvmrc"
                   cache: pnpm
 
+            # ADR-031 rule 7 (S296): this deploy composes the pinned private Savant package or fails here,
+            # before anything is built, migrated or deployed (the owner, on a deploy that can't read it: "Fail
+            # the deploy (Recommended)"). The SAVANT_DEPLOY_KEY secret reaches only this step, through env, and
+            # is never printed; the check after the install names the composed commit in the job summary.
+            - name: Fetch the private Savant package (ADR-031)
+              env:
+                  SAVANT_DEPLOY_KEY: ${{ secrets.SAVANT_DEPLOY_KEY }}
+              run: node functions/src/scripts/savant-fetch.ts fetch --require
+
+            # The fetch removes the deploy key's file itself; this step, which runs whatever failed, removes it again.
+            - name: Remove the Savant deploy key's file
+              if: always()
+              run: rm -f "$RUNNER_TEMP/savant-deploy-key"
+
             - name: Install
               run: pnpm install --frozen-lockfile
+
+            - name: Which Savant package was composed (ADR-031)
+              run: node functions/src/scripts/savant-fetch.ts check --require
 
             # S131: from v4.0.0 on, a release deploys only with fan-facing notes the owner approved,
             # in the tagged commit's releases/<tag>.json; a pre-launch tag (below v4.0.0) carries none

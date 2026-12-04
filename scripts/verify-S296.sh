@@ -174,7 +174,10 @@ fi
 
 # --- Check 3: AC 3: the package's tests ---
 if [ -n "$has_pkg" ]; then
-	(cd "$PKG" && pnpm test >"$TMP/pkg-test.log" 2>&1) || bad 3 "the package's test command failed in $PKG: $(tail -5 "$TMP/pkg-test.log" | tr '\n' ' ')"
+	# The package's tests read BT's code and files (its projection test, PERCENTILE_METRICS, the tolerance, the
+	# migrations) from the tree under test, this one, never the main checkout (ADR-031 rule 10). Read before the cd.
+	pub="$PWD"
+	(cd "$PKG" && BT_PUBLIC_DIR="$pub" pnpm test >"$TMP/pkg-test.log" 2>&1) || bad 3 "the package's test command failed in $PKG: $(tail -5 "$TMP/pkg-test.log" | tr '\n' ' ')"
 	g="$(grep -rnE '(^|[^.A-Za-z0-9_$])fetch\(' "$PKG/src" --include='*.ts' 2>/dev/null | grep -vE '\.test\.ts:')"
 	[ -z "$g" ] || bad 3 "the package's source calls a global fetch(: $(head -3 <<<"$g" | tr '\n' ' ')"
 	if [ -f "$PKG/README.md" ]; then
