@@ -170,7 +170,7 @@ else
 	GO=$(grep -E '^Go-ahead: ".+"$' <<<"$rat" | head -1 | sed -E 's/^Go-ahead: "(.*)"$/\1/')
 	[ -n "$GO" ] || bad 4 "## Ratification has no 'Go-ahead: \"…\"' line with the owner's words"
 	if [ -n "$GO" ]; then
-		hasre "$body" '\*\*Draft|[Tt]his amendment is a draft|not (yet )?ratified' && bad 4 "$A still calls itself a draft"
+		hasre "$body" '\*\*Draft|[Tt]his amendment is a draft|[Nn]ot (yet )?ratified' && bad 4 "$A still calls itself a draft"
 	fi
 	manifest=$(section "$A" Manifest | grep -E '^[0-9a-f]{64}  ')
 	want=$(own_frames "$D" "$A" | sort)
