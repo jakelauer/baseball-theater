@@ -40,6 +40,7 @@
 		"backlog:build": "node scripts/backlog-vault/cli.ts build",
 		"backlog:clone": "node scripts/backlog-vault/backlog-dir.ts clone",
 		"backlog:commit": "node scripts/backlog-vault/commit.ts",
+		"backlog:dashboard": "node scripts/backlog-vault/dashboard.ts",
 		"backlog:pull": "node scripts/backlog-vault/backlog-dir.ts pull",
 		"backlog:check": "node scripts/backlog-vault/cli.ts check",
 		"backlog:search": "node scripts/backlog-vault/search.ts",

@@ -4,7 +4,8 @@
 		"types": ["node"],
 		"lib": ["ES2022"],
 		"allowImportingTsExtensions": true,
-		"erasableSyntaxOnly": true
+		"erasableSyntaxOnly": true,
+		"allowJs": true
 	},
-	"include": ["*.ts"]
+	"include": ["*.ts", "dashboard-client.mjs"]
 }
