@@ -32,15 +32,15 @@ E["two_k"] = E.strikes >= 2
 E["inplay"] = E.cls == "inplay"
 E["kwhiff"] = (E.cls == "whiff") & E.two_k          # strikeout swing (PA-ending whiff)
 E["terminal"] = E.inplay | E.kwhiff
-comp = E.groupby(["game_pk", "batter"]).agg(
-    n_inplay=("inplay", "sum"), n_kwhiff=("kwhiff", "sum"), n_twok=("two_k", "sum"), n_term=("terminal", "sum"),
-    ev_inplay=("ls", "mean"),
-    dev_inplay=("dev", lambda v: v[E.loc[v.index, "inplay"]].mean()),
-    dev_nonterm=("dev", lambda v: v[~E.loc[v.index, "terminal"]].mean()),
-    dev_term=("dev", lambda v: v[E.loc[v.index, "terminal"]].mean()),
-    dev_twok=("dev", lambda v: v[E.loc[v.index, "two_k"]].mean()),
-    dev_lt2k=("dev", lambda v: v[~E.loc[v.index, "two_k"]].mean()),
-).reset_index()
+for nm, m in [("inplay", E.inplay), ("nonterm", ~E.terminal), ("term", E.terminal), ("twok", E.two_k), ("lt2k", ~E.two_k)]:
+    E["s_" + nm] = E.dev.where(m, 0.0); E["c_" + nm] = m.astype(float)
+E["ls_ip"] = E.ls.where(E.inplay)
+agg = {c: (c, "sum") for c in E.columns if c.startswith(("s_", "c_"))}
+comp = E.groupby(["game_pk", "batter"]).agg(n_inplay=("inplay", "sum"), n_kwhiff=("kwhiff", "sum"), n_twok=("two_k", "sum"),
+                                             n_term=("terminal", "sum"), ev_inplay=("ls_ip", "mean"), **agg).reset_index()
+for nm in ("inplay", "nonterm", "term", "twok", "lt2k"):
+    comp["dev_" + nm] = comp["s_" + nm] / comp["c_" + nm].where(comp["c_" + nm] > 0)
+comp = comp.drop(columns=[c for c in comp.columns if c.startswith(("s_", "c_"))])
 
 # all swings (not only competitive) in trips 1-2 and pitches seen: how short were his early trips?
 P2 = P[P.season == s].merge(pas, on=["game_pk", "batter", "at_bat"])
