@@ -6,7 +6,7 @@ Prints, per season: the frozen tests (exactly what judge.py runs), the model lad
 trap rows (night, adaptivity), the secondary reads, the describe-only extras, and the joint power of the frozen
 pass rule. Unit tables are cached in scratch/units_<season>.parquet. One core, under 2 GB, a few minutes a season.
 """
-import os, sys, time
+import os, sys, time, resource
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, pandas as pd
 import r03 as R
@@ -158,6 +158,6 @@ for y in SEASONS:
     sz = t["size"].fillna(0); ok = (sz >= 8).all(axis=1)
     a = (t["mean"][(0, "loud")] - t["mean"][(0, "soft")])[ok]; b = (t["mean"][(1, "loud")] - t["mean"][(1, "soft")])[ok]
     print(f"  pitcher split-half r of the loud-soft gap: {np.corrcoef(a, b)[0, 1]:+.3f} (pitchers {int(ok.sum())})")
-    print(f"  [{y} done in {time.time() - t0:.0f}s]")
+    print(f"  [{y} done in {time.time() - t0:.0f}s, peak memory {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.2f} GB]")
 
 print(f"\nvariants printed by this script (per season): {len(VARIANTS) // max(len(SEASONS), 1)}")
