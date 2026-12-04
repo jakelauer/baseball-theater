@@ -1,0 +1,36 @@
+C04 judge, season 2025, version spray, source Savant
+  check: grouped pitches: 709,841
+  check: games: 2,430
+  check: launch speed filled on in-play last pitches: 0.9967
+  check: pitch result class filled: 1.0000
+  check: outs at PA start in {0,1,2}: 1.0000
+  check: home_run events: 5,650
+  check: loud-out events: 82,443
+  check: spray filled on triggers: 0.9966
+  check: frozen run value found for pitches: 0.9995
+  check: non-automatic pitches with a type outside GROUP: 0.0003
+  check: commonest codes outside GROUP: {'(none)': 175, 'PO': 54, 'UN': 14}
+
+Primary test A: retreat, usage points (home run minus loud out), frozen 2-98% spray cells, 95% game-bootstrap interval
+  A: home-run coefficient                                     -3.04 [ -4.78,  -1.23]  HR  1964  out  2281
+
+Robustness and weight reads (reported, not judged)
+  A, pitcher-cluster bootstrap interval (non-gating)          -3.04 [ -4.75,  -1.24]  HR  1964  out  2281
+  loud-out arm effective sample (Kish), of n loud outs           160 of 2281
+  A, leaving out the 10 heaviest loud outs                    -2.63 [ -4.58,  -0.92]  HR  1964  out  2271
+  A, full 15-pitch window only                                -3.18 [ -5.32,  -0.95]  HR  1304  out  1434
+
+Secondary reads (not judged)
+  S1 (test B): run value of group-g pitches, runs/100         +0.12 [ -0.89,  +1.56]  HR  1853  out  2162
+  S2: run value of all window pitches, runs/100               -0.08 [ -0.88,  +0.71]  HR  1964  out  2281
+  S3: retreat, group FB only                                  -2.22 [ -5.27,  +0.19]  HR  1200  out  1405
+  S3: retreat, group BR only                                  -2.95 [ -6.32,  +0.28]  HR   556  out   600
+  S3: retreat, group OS only                                  -5.29 [-10.09,  -0.51]  HR   208  out   276
+
+Placebos: cell-weighted differences of means, no covariates, pitch-weighted
+  (not clean if the estimate is -2.0 or lower, or its interval lies entirely below 0)
+  P1: usage in the 15 pitches before                          +1.10 [ -1.33,  +3.20]  HR  1782  out  1966
+  P2: other team's next 15 pitches, group g                   +0.42 [ -2.06,  +2.46]  HR  1999  out  2213
+
+RESULT PASS: retreat -3.04 usage points [-4.78, -1.23]; pass needs <= -3.0 and upper < 0. Placebos clean.
+exit2025=0

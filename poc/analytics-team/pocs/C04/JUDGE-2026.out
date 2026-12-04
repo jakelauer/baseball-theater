@@ -1,0 +1,38 @@
+C04 judge, season 2026, version nospray, source Stats API
+  check: grouped pitches: 714,103
+  check: games: 2,429
+  check: launch speed filled on in-play last pitches: 0.9959
+  check: pitch result class filled: 1.0000
+  check: outs at PA start in {0,1,2}: 1.0000
+  check: home_run events: 5,570
+  check: loud-out events: 82,275
+  check: spray filled on triggers: 0.0000
+  check: frozen run value found for pitches: 0.9992
+  check: non-automatic pitches with a type outside GROUP: 0.0005
+  check: commonest codes outside GROUP: {'(none)': 366, 'UN': 14}
+
+Primary test A: retreat, usage points (home run minus loud out), no-spray cells with 10% < HR rate < 90%, 95% game-bootstrap interval
+  A: home-run coefficient                                     -4.24 [ -5.59,  -2.81]  HR  2136  out  1810
+
+Robustness and weight reads (reported, not judged)
+  A, pitcher-cluster bootstrap interval (non-gating)          -4.24 [ -5.59,  -2.73]  HR  2136  out  1810
+  loud-out arm effective sample (Kish), of n loud outs           649 of 1810
+  A, leaving out the 10 heaviest loud outs                    -4.03 [ -5.24,  -2.60]  HR  2136  out  1800
+  A, frozen 2-98% cells                                       -3.35 [ -4.85,  -2.01]  HR  2691  out  2338
+    2-98% loud-out effective sample (Kish)                       375 of 2338
+  A, full 15-pitch window only                                -4.32 [ -6.02,  -2.75]  HR  1414  out  1092
+
+Secondary reads (not judged)
+  S1 (test B): run value of group-g pitches, runs/100         +0.37 [ -0.34,  +1.05]  HR  2013  out  1714
+  S2: run value of all window pitches, runs/100               +0.01 [ -0.47,  +0.51]  HR  2136  out  1810
+  S3: retreat, group FB only                                  -3.36 [ -5.01,  -1.52]  HR  1282  out  1164
+  S3: retreat, group BR only                                  -6.62 [ -9.08,  -3.39]  HR   593  out   434
+  S3: retreat, group OS only                                  -3.21 [ -6.62,  -0.12]  HR   261  out   212
+
+Placebos: cell-weighted differences of means, no covariates, pitch-weighted
+  (not clean if the estimate is -2.0 or lower, or its interval lies entirely below 0)
+  P1: usage in the 15 pitches before                          -0.30 [ -1.82,  +1.44]  HR  1929  out  1580
+  P2: other team's next 15 pitches, group g                   -1.34 [ -2.63,  -0.08]  HR  2135  out  1748
+
+RESULT PASS: retreat -4.24 usage points [-5.59, -2.81]; pass needs <= -3.0 and upper < 0. Placebos NOT CLEAN (read the result as confounded).
+exit2026=0
