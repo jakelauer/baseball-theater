@@ -26,7 +26,7 @@ os.environ.setdefault("OMP_NUM_THREADS", "1"); os.environ.setdefault("OPENBLAS_N
 import numpy as np, pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "C06"))
+sys.path.append(os.path.join(HERE, "..", "C06"))       # appended: R05 has its own judge.py
 import c06  # noqa: E402
 
 VARIANT = "fine"
