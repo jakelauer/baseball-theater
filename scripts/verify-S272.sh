@@ -11,9 +11,14 @@
 # Every match reads a here-string or a file (`grep -q … <<<"$x"`), never `… | grep -q`: under pipefail an
 # early-exiting grep -q gives the writer SIGPIPE, so a present match could report as missing.
 # AC 1's answers are recorded one per decision as `**Owner answer:** (a) …` to `(c) …` (the grader's reading
-# of "one question per decision", as S263's grader reads it). Until the owner answers, check 1 asks only that
-# each line exists and quotes the owner; once answered, the literal words are pinned here before the shipping
-# commit (rule 7), as check 6's Go-ahead and Bar words are.
+# of "one question per decision", as S263's grader reads it). The owner answered on 2026-12-04, and check 1
+# pins those literal words (rule 7, updated before the shipping commit); check 6's Go-ahead and Bar words are
+# pinned the same way once the owner ratifies.
+# Rule 7 update (2026-12-04, before the shipping commit): besides the pins, the Rules checks read the whole
+# ## Rules section instead of bullets whose labels no AC names, the weak substrings ('abs', '10', 'Home',
+# 'End', 'this game') became the AC's own phrases, and check 5 no longer asks the amendment to say the live
+# Figma file "is never evidence", which AC 5 doesn't ask (the coordinator's light review). No AC's demand
+# was dropped: each removed form is replaced by a check of what the AC itself says.
 
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -21,10 +26,10 @@ cd "$(dirname "$0")/.."
 # shellcheck source=lib/checks.sh
 source "$(dirname "$0")/lib/checks.sh"
 
-check 1 "AC 1: S272's text carries an **Owner answer:** line for each of (a) the reel's controls, (b) full screen on an iPhone and (c) the corner player, each quoting the owner"
+check 1 "AC 1: S272's text carries an **Owner answer:** line for each of (a) the reel's controls, (b) full screen on an iPhone and (c) the corner player, each quoting the owner, with the owner's 2026-12-04 words pinned"
 check 2 "AC 2: a game-shell amendment (A10 or later) headed '(S272)' draws videos-playlists-<mobile|medium|desktop>, -few-mobile, -byteam-mobile and -live-mobile, each exported and listed with its width (every own frame listed); its ## Rules give the 3+ rule and the after-the-game rule in the owner's words, each playlist's membership, and the filters; its ## Interpretation labels the agent's readings; it says it is a draft until ratified or is ratified"
 check 3 "AC 3: the amendment draws videos-playlists-hidden-<mobile|desktop>, -unhidden-mobile and -unhidden-none-mobile, its ## Rules quote the owner's Hide Scores answer and say the button shows on every final game, and its ## Interpretation says how long the choice lasts"
-check 4 "AC 4: the amendment draws player-reel-dialog-<mobile|medium|desktop>, player-reel-stage-desktop, player-reel-skipped-mobile, player-reel-end-mobile and player-reel-failed-mobile (with A8's Failed property), and its ## Accessibility states Space, the arrows, Page Up / Page Down, Home / End, the slider's reading and the polite cut announcement"
+check 4 "AC 4: the amendment draws player-reel-dialog-<mobile|medium|desktop>, player-reel-stage-desktop, player-reel-skipped-mobile, player-reel-end-mobile and player-reel-failed-mobile (with A8's Failed property), and its ## Accessibility states Space, the arrows' 5 seconds, Page Up / Page Down, Home / End, the slider's reading and the polite cut announcement; the amendment lists the default-control features BT's controls cover and leave out (AC 1(a)'s addendum)"
 check 5 "AC 5: ## Components makes the playlist card a variant or property of the video card component (video-meta) and the reel a variant or property of video-player (448:4176), placed as instances, names BT's Figma file and links its section's node, lists every frame placing video-player (the video-player-savant-* frames among them) and proves the reach with 0 differing pixels"
 check 6 "AC 6: the amendment's ## Ratification has a quoted Go-ahead: \"…\" line and a quoted Bar: \"…\" line, and its ## Manifest hashes exactly its own PNGs"
 check 7 "AC 7: FEATURES' Game → Videos / highlights row no longer says 'design pending, S272', names the amendment and quotes the owner's Bar words"
@@ -40,11 +45,6 @@ trap 'rm -rf "$TMP"' EXIT
 # Lines of section "## <name>" in a file.
 section() {
 	awk -v h="## $2" '$0==h{f=1;next} /^## /{f=0} f' "$1"
-}
-
-# The body of the bullet "- **<label>:** …" in a file's ## Rules (empty when absent).
-rule() {
-	section "$1" Rules | awk -v l="- **$2:**" 'index($0, l)==1{print substr($0, length(l)+1)}' | sed 's/^[[:space:]]*//'
 }
 
 # PNGs in an amendments folder that no other amendment's manifest there seals.
@@ -89,6 +89,15 @@ done
 grep -qiE 'control' <<<"$(grep -E '^\*\*Owner answer:\*\* \(a\) ' "$TMP/answers.txt")" || bad 1 "the (a) answer does not name the reel's controls"
 grep -qiE 'iPhone|full screen' <<<"$(grep -E '^\*\*Owner answer:\*\* \(b\) ' "$TMP/answers.txt")" || bad 1 "the (b) answer does not name full screen on an iPhone"
 grep -qiE 'corner' <<<"$(grep -E '^\*\*Owner answer:\*\* \(c\) ' "$TMP/answers.txt")" || bad 1 "the (c) answer does not name the corner player"
+# The owner's literal words (2026-12-04, relayed by the coordinator), each on its own decision's line; the
+# fourth is the owner's addendum to (a), that BT's own controls replace the browser's on a single clip too.
+pin() {
+	grep -qF "*\"$2\"*" <<<"$(grep -E "^\*\*Owner answer:\*\* \($1\) " "$TMP/answers.txt")" || bad 1 "the ($1) answer does not quote the owner's \"$2\""
+}
+pin a "Draw our own controls (Recommended)"
+pin a "If we build a custom player for the playlists, let's just use it everywhere and make sure it has as much of the feature set available in the default controls as we reasonably can"
+pin b "One player, short pause (Recommended)"
+pin c "Full player only (Recommended)"
 
 # --- Check 2: the Playlists category -----------------------------------------------------------------
 if [ -z "$AS" ]; then
@@ -108,24 +117,34 @@ else
 	for f in $(own_frames "$SD" "$AS"); do
 		grep -qF "\`$f\`" <<<"$(section "$AS" Frames)" || bad 2 "$f is not listed in ## Frames"
 	done
-	grep -qF '3+ videos' <<<"$(rule "$AS" "Three or more")" || bad 2 "## Rules has no '- **Three or more:**' bullet quoting the owner's \"3+ videos\""
-	grep -qiF 'after the game ends' <<<"$(rule "$AS" "After the game")" || bad 2 "## Rules has no '- **After the game:**' bullet in the owner's words (after the game ends)"
-	grep -qF 'top category' <<<"$(section "$AS" Rules)" || bad 2 "## Rules does not quote the owner's \"top category\""
-	for l in "Each team" "Home runs" "Replays and challenges" "Defense" "Highest impact" "Filters"; do
-		[ -n "$(rule "$AS" "$l")" ] || bad 2 "## Rules has no '- **$l:**' bullet"
+	# AC 2's ## Rules: the owner's words for the 3+ and after-the-game rules and the top category, each of the
+	# six playlists' membership and order as the story's "What the frames must say" gives them, and the filters.
+	rs=$(section "$AS" Rules)
+	grep -qF '3+ videos' <<<"$rs" || bad 2 "## Rules does not quote the owner's \"3+ videos\""
+	grep -qiF 'after the game ends' <<<"$rs" || bad 2 "## Rules does not give the after-the-game rule in the owner's words (after the game ends)"
+	grep -qF 'top category' <<<"$rs" || bad 2 "## Rules does not quote the owner's \"top category\""
+	for l in "each team" "Home runs" "Replays and challenges" "Defense" "Highest impact"; do
+		grep -qiF "$l" <<<"$rs" || bad 2 "## Rules does not name the '$l' playlist"
 	done
-	grep -qF 'home_run' <<<"$(rule "$AS" "Home runs")" || bad 2 "Home runs: does not say a clip is one when its at-bat ended in a home run (home_run)"
-	rc=$(rule "$AS" "Replays and challenges")
-	for t in abs challenge replay 'playLink'; do
-		grep -qF "$t" <<<"$rc" || bad 2 "Replays and challenges: does not name '$t'"
+	grep -qiF 'game order' <<<"$rs" || bad 2 "## Rules does not give the playlists' game order"
+	grep -qF 'highlightGroup' <<<"$rs" || bad 2 "## Rules does not say a team's playlist takes the Game highlights group (highlightGroup)"
+	grep -qF 'home_run' <<<"$rs" || bad 2 "## Rules does not say a clip is a home run when its at-bat ended in one (home_run)"
+	for t in '`abs`' '`challenge`' '`replay`' 'playLink: "challenge"'; do
+		grep -qF "$t" <<<"$rs" || bad 2 "## Rules does not name the replay and challenge tag $t"
 	done
-	grep -qF 'defense' <<<"$(rule "$AS" Defense)" || bad 2 "Defense: does not say it reads MLB's defense tag"
-	hi=$(rule "$AS" "Highest impact")
-	grep -qE '10 percentage points' <<<"$hi" && grep -qF 'rankHighlightGroupsByImpact' <<<"$hi" || bad 2 "Highest impact: does not give the 10-point bar from rankHighlightGroupsByImpact"
-	grep -qF 'highlights' <<<"$(rule "$AS" "Each team")" || bad 2 "Each team: does not say it takes the Game highlights group (highlights)"
+	grep -qF '`defense`' <<<"$rs" || bad 2 "## Rules does not say Defense reads MLB's \`defense\` tag"
+	grep -qF '10 percentage points' <<<"$rs" && grep -qF 'rankHighlightGroupsByImpact' <<<"$rs" ||
+		bad 2 "## Rules does not give Highest impact's 10-percentage-point bar from rankHighlightGroupsByImpact"
+	fl=$(grep -iF 'search' <<<"$rs")
+	grep -qiF 'sort' <<<"$fl" && grep -qiF 'filter' <<<"$fl" || bad 2 "## Rules does not say, in one place, whether the room's search, filters and sort change the playlists"
+	# AC 2's ## Interpretation: every reading the AC lists, by the AC's own phrase.
 	it=$(section "$AS" Interpretation)
-	for t in 'game order' 'no stored play' 'Game highlights' 'one clip per home run' 'abs' 'defense' '10' 'MP4' 'gamePhase' 'Home runs' 'Highest impact' 'every final game' 'filter' 'two players'; do
+	for t in 'game order' 'no stored play' 'Game highlights' 'one clip per home run' '`abs`' 'defense' 'injur' 'MP4' 'gamePhase' 'Home runs' 'Highest impact' 'every final game' 'filter' 'two players'; do
 		grep -qiF "$t" <<<"$it" || bad 2 "## Interpretation does not cover '$t'"
+	done
+	grep -qiE '10-point|10 percentage points' <<<"$it" || bad 2 "## Interpretation does not cover the 10-point bar"
+	for t in '`C`' '`Q`' '`R`'; do
+		grep -qF "$t" <<<"$it" || bad 2 "## Interpretation does not say gamePhase's final includes $t (cancelled, forfeited)"
 	done
 	grep -qiE 'for the owner.s ratification|for ratification' <<<"$it" || bad 2 "## Interpretation does not mark its readings for the owner's ratification"
 	grep -qiE 'link' <<<"$(section "$AS" Rules)" && grep -qF 'B424' "$AS" || bad 2 "the amendment does not say a playlist is a link (B424)"
@@ -138,10 +157,11 @@ if [ -n "$AS" ]; then
 	frame 3 videos-playlists-hidden-desktop.png desktop
 	frame 3 videos-playlists-unhidden-mobile.png mobile
 	frame 3 videos-playlists-unhidden-none-mobile.png mobile
-	hs=$(rule "$AS" "Hide Scores")
-	grep -qF 'Hide revealing ones with a button to unhide them and a note about why' <<<"$hs" || bad 3 "Hide Scores: does not quote the owner's answer"
-	grep -qiF 'every final game' <<<"$hs" || bad 3 "Hide Scores: does not say the button shows on every final game"
-	grep -qiE 'visit|this game' <<<"$(section "$AS" Interpretation)" || bad 3 "## Interpretation does not say how long the choice lasts"
+	rs=$(section "$AS" Rules)
+	grep -qF 'Hide revealing ones with a button to unhide them and a note about why' <<<"$rs" || bad 3 "## Rules does not quote the owner's Hide Scores answer"
+	grep -qiF 'every final game' <<<"$rs" || bad 3 "## Rules does not say the button shows on every final game"
+	ln=$(grep -iF 'this game' <<<"$(section "$AS" Interpretation)")
+	grep -qiF 'visit' <<<"$ln" || bad 3 "## Interpretation does not say how long the choice lasts (this game, for the visit)"
 	grep -qF 'highlightTitle' "$AS" || bad 3 "the amendment does not say titles follow highlightTitle"
 else
 	bad 3 "no amendment headed '(S272)'"
@@ -156,11 +176,20 @@ if [ -n "$AS" ]; then
 	for s in skipped end failed; do
 		frame 4 "player-reel-$s-mobile.png" mobile
 	done
-	grep -qF 'Failed' <<<"$(rule "$AS" "Reel failed")" && grep -qF 'A8' <<<"$(rule "$AS" "Reel failed")" || bad 4 "## Rules has no '- **Reel failed:**' bullet drawn with A8's Failed property"
+	grep -qF 'A8' <<<"$(grep -F 'Failed' "$AS")" || bad 4 "the amendment does not say the reel's failed state is drawn with A8's Failed property"
 	ac=$(section "$AS" Accessibility)
-	for t in Space '←' '→' 'Page Up' 'Page Down' Home End slider 'Clip 2 of 5' polite 'focus'; do
+	for t in Space '←' '→' '5 seconds' 'Page Up' 'Page Down' slider 'Clip 2 of 5' polite 'focus'; do
 		grep -qF "$t" <<<"$ac" || bad 4 "## Accessibility does not cover '$t'"
 	done
+	he=$(grep -w 'Home' <<<"$ac")
+	grep -qw 'End' <<<"$he" || bad 4 "## Accessibility does not say Home and End go to the reel's start and end"
+	# AC 1(a)'s addendum (owner, 2026-12-04): BT's own controls replace the browser's on a single clip too, so
+	# the amendment lists which of the browser's default controls they cover and which they leave out.
+	# Read from the lines that name the default controls only: "left out" alone also matches AC 2's "clips with
+	# no play left out" (LOOP §7 checklist item 14).
+	dc=$(grep -iF 'default control' "$AS")
+	grep -qiF 'cover' <<<"$dc" || bad 4 "the amendment does not say which of the browser's default controls BT's controls cover (AC 1(a)'s addendum)"
+	grep -qiE 'leaves? out|left out' <<<"$dc" || bad 4 "the amendment does not say which of the browser's default controls BT's controls leave out (AC 1(a)'s addendum)"
 else
 	bad 4 "no amendment headed '(S272)'"
 fi
@@ -176,7 +205,6 @@ if [ -n "$AS" ]; then
 	grep -qiE '0 (differing )?pixels' <<<"$cs" || bad 5 "## Components does not prove the reach with 0 differing pixels"
 	grep -qF 'wqGKEFlvyxq0ObWZhRJdPF' "$AS" || bad 5 "the amendment does not name BT's Figma file"
 	grep -qE 'wqGKEFlvyxq0ObWZhRJdPF\?node-id=[0-9]+-[0-9]+' "$AS" || bad 5 "the amendment does not link its section's node"
-	grep -qiE 'live (Figma )?file is (never|not) evidence' "$AS" || bad 5 "the amendment does not say the live file is never evidence of what is ratified"
 else
 	bad 5 "no amendment headed '(S272)'"
 fi
