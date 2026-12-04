@@ -98,34 +98,11 @@ export async function writeSnapshot(path: string): Promise<void>
 }
 
 /**
- * Vitest's global setup: builds the snapshot when no run has yet, and hands its path to the workers. A leftover
- * `.partial` over an hour old (a run killed while writing) is removed first, and so is another key's snapshot unused
- * for a day (#951): each migration, upgrade or time-zone change keys a new ~40 MB one, and nothing else removes the
- * old. A run marks its own snapshot used (its modified time) as it starts, so one another worktree's run is still
- * loading is never a day old. `migratedPglite` names the file if one fails to load.
+ * Marks the snapshot at `path` used (its modified time, which another worktree's clean-up in {@link setup} reads), or
+ * builds it when it is missing, so a run about to load it never finds it gone or a day old.
  */
-export default async function setup(project: TestProject): Promise<void>
+export async function markSnapshotUsed(path: string): Promise<void>
 {
-	const name = `bt-pglite-${snapshotKey()}.tar`;
-	const path = join(tmpdir(), name);
-	for (const other of readdirSync(tmpdir()).filter((file) => file.startsWith("bt-pglite-") && file !== name))
-	{
-		// A `.partial` only once an hour old: a younger one may be another worktree's run still writing.
-		const maxAge = other.endsWith(".partial") ? 3_600_000 : other.endsWith(".tar") ? 86_400_000 : undefined;
-		if (maxAge === undefined) continue;
-		// Another worktree may delete it first, or it may be another user's: a failed clean-up never fails the run.
-		try
-		{
-			const file = join(tmpdir(), other);
-			if (Date.now() - statSync(file).mtimeMs > maxAge) rmSync(file, {
-				force: true,
-			});
-		}
-		catch
-		{
-			continue;
-		}
-	}
 	try
 	{
 		const now = new Date();
@@ -136,5 +113,45 @@ export default async function setup(project: TestProject): Promise<void>
 		// Missing (or not ours to mark): build it. writeSnapshot renames over it, so another run's copy is never half-read.
 		if (!existsSync(path)) await writeSnapshot(path);
 	}
+}
+
+/**
+ * Vitest's global setup: builds the snapshot when no run has yet, and hands its path to the workers. A leftover
+ * `.partial` over an hour old (a run killed while writing) is removed first, and so is another key's snapshot unused
+ * for a day (#951): each migration, upgrade or time-zone change keys a new ~40 MB one, and nothing else removes the
+ * old. A run marks its own snapshot used as it starts, and again before each rerun of the CLI's watch mode (global
+ * setup doesn't run again then, so a watch session left open over a day would otherwise lose it to another worktree's
+ * clean-up), so one a run is still loading is never a day old. The hook covers the CLI's watch reruns only: Vitest's
+ * programmatic `runTestSpecifications`, which some editor extensions call, fires no rerun event. `dir` is the temp
+ * folder unless a test passes its own (Vitest passes the project only). `migratedPglite` names the file if one fails
+ * to load.
+ */
+export default async function setup(project: TestProject, dir: string = tmpdir()): Promise<void>
+{
+	const name = `bt-pglite-${snapshotKey()}.tar`;
+	const path = join(dir, name);
+	for (const other of readdirSync(dir).filter((file) => file.startsWith("bt-pglite-") && file !== name))
+	{
+		// A `.partial` only once an hour old: a younger one may be another worktree's run still writing.
+		const maxAge = other.endsWith(".partial") ? 3_600_000 : other.endsWith(".tar") ? 86_400_000 : undefined;
+		if (maxAge === undefined) continue;
+		// Another worktree may delete it first, or it may be another user's: a failed clean-up never fails the run.
+		try
+		{
+			const file = join(dir, other);
+			// Not atomic: another run can mark this file in the microseconds between the stat and the removal, after it
+			// went a day unused. Its load then fails with ENOENT naming the file (`readFileSync` in `migratedPglite`), and
+			// its next run or watch rerun builds it again. Claiming the file by a rename first would open a longer window.
+			if (Date.now() - statSync(file).mtimeMs > maxAge) rmSync(file, {
+				force: true,
+			});
+		}
+		catch
+		{
+			continue;
+		}
+	}
+	await markSnapshotUsed(path);
+	project.onTestsRerun(() => markSnapshotUsed(path));
 	project.provide("pgliteSnapshot", path);
 }

@@ -443,29 +443,35 @@ describe("build-inputs check (S146 AC 2)", () =>
 		const path = await record("symlinked.json");
 		const real = mkdtempSync(join(tmpdir(), "build-inputs-real-"));
 		const linked = join(mkdtempSync(join(tmpdir(), "build-inputs-link-")), "linked");
-		symlinkSync(real, linked, "dir");
-		copyFileSync(BUILD_INPUTS_SCRIPT, join(real, "build-inputs.ts"));
-		const result = spawnSync(process.execPath, [join(linked, "build-inputs.ts"), "check", path], {
-			cwd: root,
-			encoding: "utf8",
-			env: {
-				PATH: process.env.PATH,
-				BT_RELEASE: "v3.1.0",
-			},
-		});
-		for (const dir of [real, dirname(linked)]) rmSync(dir, {
-			recursive: true,
-			force: true,
-		});
-		expect({
-			status: result.status,
-			stdout: result.stdout,
-			stderr: result.stderr,
-		}).toEqual({
-			status: 0,
-			stdout: "unchanged\n",
-			stderr: "",
-		});
+		try
+		{
+			symlinkSync(real, linked, "dir");
+			copyFileSync(BUILD_INPUTS_SCRIPT, join(real, "build-inputs.ts"));
+			const result = spawnSync(process.execPath, [join(linked, "build-inputs.ts"), "check", path], {
+				cwd: root,
+				encoding: "utf8",
+				env: {
+					PATH: process.env.PATH,
+					BT_RELEASE: "v3.1.0",
+				},
+			});
+			expect({
+				status: result.status,
+				stdout: result.stdout,
+				stderr: result.stderr,
+			}).toEqual({
+				status: 0,
+				stdout: "unchanged\n",
+				stderr: "",
+			});
+		}
+		finally
+		{
+			for (const dir of [real, dirname(linked)]) rmSync(dir, {
+				recursive: true,
+				force: true,
+			});
+		}
 	});
 
 	it("S146 AC 2: --served must be the record's commit; get prints a record's fields; bad usage exits 2", async () =>
