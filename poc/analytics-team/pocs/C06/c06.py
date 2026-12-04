@@ -540,7 +540,7 @@ def neighbour_ok(own, nb):
     return not (np.sign(nb) == np.sign(own) and abs(nb) >= 0.5 * abs(own))
 
 
-def verdict(R):
+def verdict(R, box_valid=True):
     """The frozen pass rule: two co-primaries under Holm at familywise ALPHA.
 
     A = whiff per swing (R["primary"]): estimate >= +0.020, Holm interval lower bound > 0, P1 ok, neighbour ok.
@@ -548,15 +548,18 @@ def verdict(R):
     Holm step-down: the co-primary with the larger |estimate / se| is tested on a 97.5% bootstrap
     interval; only if that interval excludes zero is the other tested on a 95% interval (else 97.5%,
     and it cannot be rejected). Each co-primary gets its own PASS or FAIL.
+    If B is INVALID (box_valid=False: its location gates failed), its numbers play no part: A is tested
+    alone on its 97.5% interval (the conservative level), and B's pass is None.
     """
     fits = {"A_whiff": R["primary"], "B_box": R["s3_box_swing"]}
     z = {k: abs(f["treat"][0] / f["treat"][3]) for k, f in fits.items()}
     first, second = sorted(z, key=z.get, reverse=True)
+    if not box_valid: first, second = "A_whiff", "B_box"
     out = {}
     lo, hi = _pct_interval(fits[first], "treat", 1 - ALPHA / 2)
     rej1 = lo > 0 or hi < 0
     out[first] = {"level": 1 - ALPHA / 2, "lo": lo, "hi": hi, "rejected": rej1, "order": 1}
-    lvl2 = 1 - ALPHA if rej1 else 1 - ALPHA / 2
+    lvl2 = 1 - ALPHA if (rej1 and box_valid) else 1 - ALPHA / 2
     lo2, hi2 = _pct_interval(fits[second], "treat", lvl2)
     out[second] = {"level": lvl2, "lo": lo2, "hi": hi2, "rejected": rej1 and (lo2 > 0 or hi2 < 0), "order": 2}
     oe, olo, ohi, _ = R["p1"]["l_other"]; te = R["p1"]["treat"][0]
@@ -568,5 +571,5 @@ def verdict(R):
     a["pass"] = bool(a["est"] >= PASS_MIN and a["rejected"] and a["lo"] > 0 and p1_ok and a["nb_ok"])
     b.update(est=fits["B_box"]["treat"][0], nb=R["p3b_box_nb"]["nb_first"][0], nb_own=R["p3b_box_nb"]["treat"][0])
     b["nb_ok"] = neighbour_ok(b["nb_own"], b["nb"])
-    b["pass"] = bool(b["est"] <= S3_MARK and b["rejected"] and b["hi"] < 0 and b["nb_ok"])
+    b["pass"] = bool(b["est"] <= S3_MARK and b["rejected"] and b["hi"] < 0 and b["nb_ok"]) if box_valid else None
     return out

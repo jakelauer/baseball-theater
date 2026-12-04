@@ -153,7 +153,8 @@ def rebuild_margin(s):
     """Score margin |home - away| before each pitch, rebuilt from base-out states (the extract has no score).
 
     Runs on a play = runners before + batter (if his PA ended) - runners after - outs added. Exact when all runner
-    movement is inside plays, which is how the Stats API files steals and pickoffs (as events inside the at-bat)."""
+    movement is inside plays, which is how the Stats API files steals and pickoffs (as events inside the at-bat). A play that
+    makes the third out scores no runs here."""
     p = s[s["last"].astype(bool)].sort_values(["game_pk", "at_bat"]).copy()
     p["n_post"] = p[["on1", "on2", "on3"]].notna().sum(axis=1)
     p["hk"] = p.game_pk.astype(str) + p.inning.astype(str) + p.top.astype(str)
@@ -161,6 +162,7 @@ def rebuild_margin(s):
     p["o_pre"] = p.groupby("hk").outs_end.shift(1).fillna(0)
     bat = p.event.isin(PA_EVENTS).astype(int)
     p["runs"] = (p.n_pre + bat - p.n_post - (p.outs_end.fillna(0) - p.o_pre)).clip(lower=0)
+    p.loc[p.outs_end >= 3, "runs"] = 0              # stranded runners leave the bases without scoring (time plays are ignored)
     p["home_r"] = np.where(p.top.astype(bool), 0, p.runs)
     p["away_r"] = np.where(p.top.astype(bool), p.runs, 0)
     cs = p.groupby("game_pk")[["home_r", "away_r"]].cumsum()
@@ -230,7 +232,7 @@ def load_statsapi(season, raw=None, chal=None, umps=None):
         rdiag = {"challenge_table": "MISSING: reviewed takes dropped from the original-call read"}
         tk["y"] = tk.y_final
         tk["known"] = ~tk.review
-    tk = tk.rename(columns={"px": "x", "pz": "z", "sz_top": "top", "sz_bot": "bot"})
+    tk = tk.drop(columns=["top"]).rename(columns={"px": "x", "pz": "z", "sz_top": "top", "sz_bot": "bot"})
     tk["catcher"] = np.nan
     tk["season"] = season
     tk["pid"] = tk.at_bat * 100 + tk.pitch_n
