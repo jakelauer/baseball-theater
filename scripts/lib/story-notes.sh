@@ -30,7 +30,9 @@ RECORDS_HEAD=HEAD
 # landed_ref <who> — the product's origin/stage commit: what has landed, which parity-debt.sh and review-debt.sh's
 # ceiling count instead of HEAD (S308 AC 2). In the coordinator's session branch, its unmerged `/backlog` commits
 # counted as if they had landed and tripped the ceiling. With no origin/stage ref it fails (status 1), saying so on
-# stderr under <who>'s name, rather than reading HEAD silently.
+# stderr under <who>'s name, rather than reading HEAD silently. It reads the local origin/stage as last fetched and
+# fetches nothing itself, since the review gate's hooks call it on every prompt: a caller that needs the latest
+# fetches first (`git fetch origin stage`).
 landed_ref() {
   git rev-parse --verify --quiet "origin/stage^{commit}" 2>/dev/null && return 0
   echo "$1: there is no origin/stage ref (git fetch origin stage): the debt counts what has landed on origin/stage, never this branch's HEAD" >&2

@@ -33,12 +33,13 @@
 # In today's layout both are the product repository and one commit, as before. `--since` takes `<product>+<records>`
 # (what `cli.ts review-base` prints in the separate layout) or a product commit alone, which moves only that side.
 #
-# Reads committed history up to what has landed, origin/stage's commit (S308 AC 2; scripts/lib/story-notes.sh
-# landed_ref), never this branch's HEAD: in the coordinator's session branch its unmerged `/backlog` commits counted
-# as if they had landed. Uncommitted edits and a branch's commits not on origin/stage are not counted, and with no
-# origin/stage ref it fails (exit 2) naming it. Records are read at the matching commit (records_head: origin/stage
-# in today's layout, the backlog checkout's HEAD when separate). For the `removed` event it reads the issue cache when
-# there is one (scripts/lib/story-notes.sh cache_removed).
+# Reads committed history up to what has landed, origin/stage's commit as last fetched (S308 AC 2; no fetch here, on
+# the hooks' path, so a caller wanting the latest fetches first; scripts/lib/story-notes.sh landed_ref), never this
+# branch's HEAD: in the coordinator's session branch its unmerged `/backlog` commits counted as if they had landed.
+# Uncommitted edits and a branch's commits not on origin/stage are not counted, and with no origin/stage ref it fails
+# (exit 2) naming it. Records are read at the matching commit (records_head: origin/stage in today's layout, the
+# backlog checkout's HEAD when separate). For the `removed` event it reads the issue cache when there is one
+# (scripts/lib/story-notes.sh cache_removed).
 #
 # Inside an open /run-backlog run (a run.json in the runs folder: the backlog checkout's runs/<run id>/ since S295,
 # found through the resolver, scripts/lib/backlog-dir.sh backlog_run_state) none of the above makes the review

@@ -63,4 +63,15 @@ describe("has_match: grep -q's answer without its SIGPIPE under pipefail (S308 A
 		}
 		expect(ok).toBeLessThan(RUNS);
 	}, 60_000);
+
+	it("answers as grep -q does on empty stdin, with or without -v (S308 fix round 1)", () =>
+	{
+		const answer = (args: string, tool: string) => spawnSync("bash", ["-c", `set -euo pipefail; source "${CHECKS}"; if : | ${tool} ${args}; then echo yes; else echo no; fi`], {
+			encoding: "utf8",
+		}).stdout.trim();
+		for (const args of ["-E '^$'", "-v x", "-F x"])
+		{
+			expect(answer(args, "has_match"), args).toBe(answer(args, "grep -q"));
+		}
+	});
 });

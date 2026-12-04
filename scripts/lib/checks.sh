@@ -116,14 +116,15 @@ story_changed_files() {
 
 # story_own_diff <ID> <base> [git diff options…] [-- <paths>…] — the diffs of the story's own
 # commits only (S156 AC 11): each first-parent, non-merge commit between <base> and the tip
-# (`git log --first-parent --no-merges`), oldest first, plus the working tree against HEAD (its untracked
-# files as new files, _own_worktree_diff) while the story is unshipped. A merge from `stage` is a merge commit, so the files it brings in are never the
-# story's; the merge carries only its conflict resolutions, which this leaves out too. Graders written
-# after S156 use it (and story_own_changed_files) instead of story_diff, whose two-tree diff counts
-# a merged-in story's files as this one's; story_diff stays as it was, since frozen graders' --reverify
-# sources today's checks.sh. Options go to `git log`, so a file two commits touch is listed once per
-# commit (`--numstat` gives a line each); assumes the branch's own commits are on its first-parent
-# line, so a worker's branch is folded in by fast-forward or cherry-pick, never by a merge commit.
+# (`git log --first-parent --no-merges`), oldest first, plus the working tree against HEAD (its
+# untracked files as new files, _own_worktree_diff) while the story is unshipped. A merge from
+# `stage` is a merge commit, so the files it brings in are never the story's; the merge carries
+# only its conflict resolutions, which this leaves out too. Graders written after S156 use it (and
+# story_own_changed_files) instead of story_diff, whose two-tree diff counts a merged-in story's
+# files as this one's; story_diff stays as it was, since frozen graders' --reverify sources today's
+# checks.sh. Options go to `git log`, so a file two commits touch is listed once per commit
+# (`--numstat` gives a line each); assumes the branch's own commits are on its first-parent line,
+# so a worker's branch is folded in by fast-forward or cherry-pick, never by a merge commit.
 story_own_diff() {
   local id="$1" base="$2" tip opts=() paths=()
   shift 2
@@ -175,9 +176,12 @@ _own_worktree_diff() {
 # pipefail reports the pipeline failed though the text matched (S108's grader failed this way 27 times in 300 runs).
 # This reads the whole of stdin first, so the writer always finishes, then matches the captured text through a
 # here-string, which bash writes in full before grep reads it. Use `… | has_match -F foo` or `has_match -E 'x' <file`.
+# Empty stdin is no match, as grep -q answers with or without -v: a here-string would hand grep one blank line, which
+# `-E '^$'` or `-v x` would match. `$(cat)` drops trailing newlines, so input of blank lines only counts as empty too.
 has_match() {
   local text
   text="$(cat)"
+  [ -n "$text" ] || return 1
   grep -q "$@" <<<"$text"
 }
 

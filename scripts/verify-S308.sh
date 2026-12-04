@@ -21,7 +21,7 @@ check 3 "AC 3: story_own_diff prints untracked files while the story has no tip 
 check 4 "AC 4: checks.sh defines has_match, commented with why, which passes 200 of 200 runs under set -euo pipefail (its 'S308 AC 4' tests are present and pass); this grader has no pipe into grep -q"
 check 5 "AC 5: one TypeScript and one shell list of git's hook variables, equal; pre-commit-tests.ts, backlog-dir.ts, claims.ts and _bt_git_out use them, every git -C \"\$BT_BACKLOG_GIT\" in scripts/lib/ and audit.sh goes through the shell form, and no other hand-written list is left; its 'S308 AC 5' tests are present and pass"
 check 6 "AC 6: text-records.ts exports newestSnapshots, which cli.ts (recordedTextProblems) and doc-index.ts (recordedTexts) call with no inline copy; its 'S308 AC 6' test (the same pick as story_snapshot_file) is present and passes"
-check 7 "AC 8 and the fence: no file outside scripts/backlog-vault/, scripts/lib/, scripts/parity-debt.sh, scripts/review-debt.sh, scripts/audit.sh, changelog.d/S308.md and the grader; no other grader changed; S308's snapshot records done"
+check 7 "AC 8 and the fence: no file outside scripts/backlog-vault/, scripts/lib/, scripts/parity-debt.sh, scripts/review-debt.sh, scripts/review-gate.sh, scripts/audit.sh, changelog.d/S308.md and the grader; no other grader changed; S308's snapshot records done"
 
 # The stage commit S308 is cut from.
 BASE=2c6fe304d68946e1025191ebd65623d96fd6618d
@@ -133,7 +133,10 @@ done
 want_passed 6 newest-snapshot.test.ts "S308 AC 6: newestSnapshots and story_snapshot_file pick the same snapshot for each story"
 
 # --- Check 7: AC 8 and the fence ---
-outside="$(grep -vE '^(scripts/backlog-vault/|scripts/lib/|scripts/parity-debt\.sh$|scripts/review-debt\.sh$|scripts/audit\.sh$|scripts/verify-S308\.sh$|changelog\.d/S308\.md$)' "$TMP/changed" | grep -v '^$' || true)"
+# scripts/review-gate.sh joined the fence before S308 shipped (coordinator, rule 7: fix round 1's real finding is a
+# regression S308 caused in review-gate.sh's reading of the debt scripts' new exit 2); its test,
+# scripts/backlog-vault/review-gate.test.ts, was already inside it.
+outside="$(grep -vE '^(scripts/backlog-vault/|scripts/lib/|scripts/parity-debt\.sh$|scripts/review-debt\.sh$|scripts/review-gate\.sh$|scripts/audit\.sh$|scripts/verify-S308\.sh$|changelog\.d/S308\.md$)' "$TMP/changed" | grep -v '^$' || true)"
 [ -z "$outside" ] || bad 7 "files outside the fence: $(tr '\n' ' ' <<<"$outside")"
 graders="$(grep -E '^scripts/verify-[A-Z][0-9]+\.sh$' "$TMP/changed" | grep -vxF scripts/verify-S308.sh || true)"
 [ -z "$graders" ] || bad 7 "other graders changed: $(tr '\n' ' ' <<<"$graders")"
