@@ -326,6 +326,17 @@ def m_placebo2(f):
     return fe_ols(L.pre2, X, [L.st, L.pitcher, L.batter], L.game_pk), L
 
 
+def m_placebo_trans(f):
+    """REGISTERED PLACEBO B2 (added on the build adversary's fix, verify/R03/ATTACK.md section 5): identical to
+    m_placebo2 (same rows: pre2 not missing; strata st; pitcher and batter FEs; pitch-number and prior-foul
+    dummies; game clusters) except the outcome is 'the pitch two back was the same class as the pitch one back'.
+    B is blind to at-bat-level mixing because st already fixes pre1; this transition tracks that confound."""
+    L = f[f.arm.isin(["loud", "soft"]) & f.pre2.notna()]
+    y = (L.pv1 == L.pv2).astype(float)
+    X = np.column_stack([(L.arm == "loud").to_numpy(float), dummies(L.pnum.clip(upper=9), L.prior_f2.clip(upper=3))])
+    return fe_ols(y, X, [L.st, L.pitcher, L.batter], L.game_pk), L
+
+
 def m_placebo1_h3(f):
     """REPORTED, labelled 'selection on the previous pitch, absorbed by the stratum': H3's pre-foul placebo, the
     pitch ONE before the foul same class, with the previous-pitch stratum removed."""
@@ -363,7 +374,8 @@ def fill_rate(f):
 
 def frozen_tests(f):
     """Run the gates and the registered tests in order. Returns a dict of results (points) and the verdict.
-    Order: gate 1 (fill; on failure STOP, verdict 'STOP'), gate 2, primary, two-back placebo, monotone dose."""
+    Order: gate 1 (fill; on failure STOP, verdict 'STOP'), gate 2, primary, two-back placebo B, transition
+    placebo B2, monotone dose."""
     out = {"n_unit": len(f), "fill": fill_rate(f), "arms": f.arm.value_counts().to_dict()}
     if out["fill"] < FILL_MIN:
         out["verdict"] = "STOP"; return out
@@ -372,6 +384,8 @@ def frozen_tests(f):
     out["n_primary"] = (int((L.arm == "loud").sum()), int((L.arm == "soft").sum()), r["n"], r["G"])
     r, L = m_placebo2(f); out["placebo2"] = coef(r); out["psi_placebo2"] = (r["psi"][:, 0] * 100, r["cid"])
     out["n_placebo2"] = r["n"]
+    r, L = m_placebo_trans(f); out["trans"] = coef(r); out["psi_trans"] = (r["psi"][:, 0] * 100, r["cid"])
+    out["n_trans"] = r["n"]
     r, L = m_dose3(f); out["med_soft"] = coef(r, 0); out["psi_med_soft"] = (r["psi"][:, 0] * 100, r["cid"])
     t, ps = contrast(r, np.r_[-1.0, 1.0, np.zeros(len(r["b"]) - 2)]); out["loud_med"] = t; out["psi_loud_med"] = (ps, r["cid"])
     out.update(judge_conditions(out))
@@ -380,10 +394,11 @@ def frozen_tests(f):
 
 def judge_conditions(o):
     """Each registered condition as a boolean, and the verdict."""
-    p, pl, lm, ms, ne = o["primary"], o["placebo2"], o["loud_med"], o["med_soft"], o["noev"]
+    p, pl, lm, ms, ne, tr = o["primary"], o["placebo2"], o["loud_med"], o["med_soft"], o["noev"], o["trans"]
     c = {"c_gate_noev": abs(ne[0]) <= NOEV_BAND,
          "c_primary": (p[0] <= PASS_MARK) and (p[3] < 0),
-         "c_placebo": (abs(pl[0]) <= PLACEBO_BAND) and (p[0] <= pl[0] - PLACEBO_GAP),
+         "c_placebo": (abs(pl[0]) <= PLACEBO_BAND) and (p[0] <= pl[0] - PLACEBO_GAP)
+                      and abs(tr[0]) <= PLACEBO_BAND and p[0] <= tr[0] - PLACEBO_GAP,   # B unchanged, plus B2
          "c_dose": (lm[3] < 0) and (ms[0] <= 0)}
     c["verdict"] = "PASS" if all(c.values()) else "FAIL"
     return c
@@ -391,9 +406,9 @@ def judge_conditions(o):
 
 def joint_power(o, shift=None, n_sim=20000, seed=11):
     """Chance that a season like this one passes every condition if the true values equal this season's
-    estimates (or `shift`: {name: true value} overrides). Uses the joint normal of the five statistics, whose
+    estimates (or `shift`: {name: true value} overrides). Uses the joint normal of the six statistics, whose
     covariance comes from their per-game influences (one season's sampling error, game-clustered)."""
-    keys = ["primary", "placebo2", "loud_med", "med_soft", "noev"]
+    keys = ["primary", "placebo2", "loud_med", "med_soft", "noev", "trans"]
     games = pd.Index(np.unique(np.concatenate([o["psi_" + k][1] for k in keys])))
     P = np.zeros((len(games), len(keys)))
     for j, k in enumerate(keys):
@@ -402,11 +417,13 @@ def joint_power(o, shift=None, n_sim=20000, seed=11):
     for k, v in (shift or {}).items(): mu[keys.index(k)] = v
     se = np.sqrt(np.diag(C))
     rng = np.random.default_rng(seed); Z = rng.multivariate_normal(mu, C, size=n_sim)
-    p, pl, lm, ms, ne = Z.T
-    ok = ((p <= PASS_MARK) & (p + 1.96 * se[0] < 0) & (np.abs(pl) <= PLACEBO_BAND) & (p <= pl - PLACEBO_GAP)
+    p, pl, lm, ms, ne, tr = Z.T
+    b_ok = (np.abs(pl) <= PLACEBO_BAND) & (p <= pl - PLACEBO_GAP)
+    b2_ok = (np.abs(tr) <= PLACEBO_BAND) & (p <= tr - PLACEBO_GAP)
+    ok = ((p <= PASS_MARK) & (p + 1.96 * se[0] < 0) & b_ok & b2_ok
           & (lm + 1.96 * se[2] < 0) & (ms <= 0) & (np.abs(ne) <= NOEV_BAND))
     parts = {"primary": float(((p <= PASS_MARK) & (p + 1.96 * se[0] < 0)).mean()),
-             "placebo": float(((np.abs(pl) <= PLACEBO_BAND) & (p <= pl - PLACEBO_GAP)).mean()),
+             "placebo": float((b_ok & b2_ok).mean()), "placebo_B": float(b_ok.mean()), "placebo_B2": float(b2_ok.mean()),
              "dose": float(((lm + 1.96 * se[2] < 0) & (ms <= 0)).mean()),
              "gate_noev": float((np.abs(ne) <= NOEV_BAND).mean())}
     corr = C / np.outer(se, se)
