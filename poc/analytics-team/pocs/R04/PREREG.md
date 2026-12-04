@@ -175,7 +175,7 @@ It reads 2023 through the Savant path and 2024 through the raw-feed path. The ra
 
 | File | SHA-256 |
 |---|---|
-| `r04.py` | SHA_R04 |
-| `raw_feed.py` | SHA_RAW |
-| `judge.py` | SHA_JUDGE |
+| `r04.py` | c312e187e1bd235756ce4b44ccebfd8f772b9289e57b10bd31171a2305e33306 |
+| `raw_feed.py` | ecf102feeb62ac3192ad0e05b2d986d916a99ff2f9574baacb59a2557caef9f2 |
+| `judge.py` | 8ce3f45adaacce307a9b7828607c22ff7ea051912472f9169fbc3b1a2d4334fb |
 | `../C04/retreat.py` (reused `spray_bin`) | f93dbf85e394d6ee0055dbf9dfaa05ec083065d452c2564018ff969d0afedaac |
