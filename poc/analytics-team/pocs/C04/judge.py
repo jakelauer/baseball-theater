@@ -42,6 +42,7 @@ chk = {"grouped pitches": len(d), "games": d.game_pk.nunique(),
        "frozen run value found for pitches": float(np.isfinite(R.pitch_rv(d, rv_table)).mean())}
 for k, v in chk.items(): print(f"  check: {k}: {v:.3f}" if isinstance(v, float) else f"  check: {k}: {v:,}")
 if SPRAY and chk["spray filled on triggers"] < 0.9: sys.exit("VOID: spray version needs hc_x/hc_y on triggers")
+if chk["launch speed filled on in-play last pitches"] < 0.9: sys.exit("VOID: launch speed filled on under 90% of in-play pitches")
 del d
 
 
