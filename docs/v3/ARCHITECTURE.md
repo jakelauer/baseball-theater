@@ -579,7 +579,7 @@ Use short ADRs in-place. Status: `Proposed` → `Accepted` → `Superseded`.
 
 ### ADR-004 — Identity & patronage (accepted)
 
-**Amended 2026-10-18 by [ADR-019](#adr-019--identity-logto-behind-identity-ports-accepted-2026-10-18):** **Logto** replaces Firebase Auth; **no passkeys at launch** (email sign-in only); BT owns the user ID and issues its own session; Patreon refresh tokens are stored encrypted in Postgres (not Secret Manager). Patreon-as-linked-account, payments, and entitlements below are unchanged. A [proposed amendment to ADR-019](#proposed-amendment-to-adr-019-2026-12-01-s256-supporters-payments-move-from-patreon-to-polar) (2026-12-01, S256), not accepted, would move payments to Polar and retire v2's tiers.
+**Amended 2026-10-18 by [ADR-019](#adr-019--identity-logto-behind-identity-ports-accepted-2026-10-18):** **Logto** replaces Firebase Auth; **no passkeys at launch** (email sign-in only); BT owns the user ID and issues its own session; Patreon refresh tokens are stored encrypted in Postgres (not Secret Manager). Patreon-as-linked-account, payments, and entitlements below are unchanged. A [proposed amendment to ADR-019](#proposed-amendment-to-adr-019-2026-12-01-s256-supporters-payments-move-from-patreon-to-polar) (2026-12-01, S256), not accepted, would move payments to Polar and retire v2's tiers, and [another](#proposed-amendment-to-adr-019-2026-12-04-s259-the-patreon-link-is-one-lookup) (2026-12-04, S259), not accepted, would make the Patreon link one lookup with no stored token and no webhook.
 
 **Decision:**
 
@@ -1178,6 +1178,20 @@ The full path is: TS route table → JSON Schema → OpenAPI → generated TS cl
 **What it leaves to S259:** former Patreon backers: whether a former backer links Patreon once so BT can read the level they had, what they get for it (membership for a time, under the model the owner chose), and what becomes of ADR-004's Patreon link, its stored refresh token and its webhooks once no tier is read from Patreon.
 
 **Not decided here:** prices; whether the superfan upgrade is a second plan, an add-on to the membership or a one-off purchase; and Polar's written answers to the questions in PAYMENTS-RESEARCH (Written questions for Polar's support). Polar's acceptable-use policy lists Discord server access as acceptable and Polar has a built-in Discord Invite benefit (both read by the coordinator on 2026-12-01), so the superfan Discord access is sellable; what remains is which product shape carries it, since the same policy bans "community access" without defining it.
+
+#### Proposed amendment to ADR-019 (2026-12-04, S259): the Patreon link is one lookup
+
+**Status:** proposed. Drafted by S259 (its AC 6a); accepting it is the owner's decision, and S259 builds nothing until the owner accepts it.
+
+**Why:** ADR-004, as amended by ADR-019 above (*"Patreon linking stays BT code (OAuth + webhooks, per ADR-004)"*; ADR-004's **Tiers without re-auth**: a refresh token stored server-side, access tokens refreshed without the user, campaign webhooks setting entitlements), describes a permanent link that keeps Patreon access. The owner asked for something narrower on 2026-11-28: *"I probably will want to just retire all Patreon tiers, but include the patreon connector to figure out what backer level the person was and give them a great deal or an automatic backer status on the new tiers"*; asked that day whether to add the full Patreon connector (OAuth, pledge webhooks setting tiers, Unlink), he answered *"Not yet"*. Standings-search-settings A11 (ratified 2026-12-03) draws that narrow link, with no Patreon action after the check (*"Both go (Recommended)"*).
+
+**What it changes in ADR-004, as amended by ADR-019:**
+
+- **The Patreon link is one lookup.** A signed-in fan starts it from Settings; BT sends them to Patreon's OAuth asking only the `identity` scope, with a `state` BT signs, binds to the fan's session and lets expire; on their return BT exchanges the code, reads the fan's identity and membership of BT's campaign once (and that one member with the creator's token, `/api/oauth2/v2/members/{id}`, when the fan's own token doesn't show their support), then discards the tokens.
+- **No Patreon token is stored and nothing stays linked.** ADR-004's stored refresh token and the note ADR-019 left in ADR-004, *"Patreon refresh tokens are stored encrypted in Postgres"*, no longer apply, and there is no Patreon webhook route and no scheduled read of a fan's Patreon, until a story builds the full connector. So when an account is deleted, BT holds no Patreon access to revoke.
+- **What BT keeps is the claim.** For a backer it finds, BT keeps the Patreon user id on the account, the lifetime support, the tier shown, when it was claimed and when the membership it gives ends, and a keyed hash of the Patreon user id that outlives the account (owner, 2026-12-03: *"Yes, kept for good (Recommended)"*), so one Patreon account is thanked once. Entitlements stay server-enforced, and who is a member is S299's rule.
+
+**Not decided here:** the full connector (pledge webhooks, a tier that follows Patreon month to month, Unlink, "Manage on Patreon"), which stays *"Not yet"*; and payments, which S256's proposed amendment above covers.
 
 ### ADR-020 — Live delivery & cadence: Durable Objects (accepted 2026-10-18)
 
