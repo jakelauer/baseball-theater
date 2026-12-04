@@ -17,6 +17,8 @@ a = ap.parse_args()
 if a.season == 2023: raise SystemExit("2023 has bat tracking only from July and no prior season for the baseline; use 2024 or 2025")
 
 R, T, g, meta = c15.run_season(a.season, allow_judge=True)
+print(f"bat_speed filled on {R['bat_speed_fill']:.1%} of {a.season} swings (needs >= {c15.MIN_FILL:.0%})")
+if R["NO_JUDGE"]: raise SystemExit(f"VERDICT {a.season}: NO-JUDGE (bat tracking missing; nothing was tested)")
 pr, sa = R["primary"], R["side_arm"]
 f = lambda d: f"{d['est']:+.2f} pts/SD (95% {d['lo']:+.2f}, {d['hi']:+.2f}; p={d['p']:.4f})"
 print(f"C15 bat speed tape, season {a.season}")

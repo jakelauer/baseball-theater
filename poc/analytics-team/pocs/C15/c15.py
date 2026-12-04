@@ -39,6 +39,7 @@ MIN_MATES = 4                                    # teammates with a reading, for
 DEC_HALF_LIFE, DEC_PRIOR = 30, 200               # side arm norm: half-life 30 batter-days, shrunk with 200 pitches of league
 ZONE_HALF_W, BALL_R = 0.83, 0.121                # plate half-width plus ball radius (ft); front-of-plate Savant coordinates
 PASS_PTS_PER_SD = 3.0
+MIN_FILL = 0.80                                  # bat_speed must be filled on >=80% of the season's swings, else no verdict
 BH_Q = 0.05
 N_BOOT = 2000
 SEED = 15
@@ -426,10 +427,14 @@ def run_season(season, allow_judge=False, meta_2024=None):
     """The frozen test on one season: returns (result dict, per-PA table, per-batter-game readings, baseline meta)."""
     frozen = load_frozen()
     P, pa, meta = season_inputs(season, allow_judge, meta_2024)
+    sw = P[(P.season == season) & P.cls.isin(SWING)]
+    fill = float(sw.bat_speed.notna().mean()); del sw
+    if fill < MIN_FILL:
+        return dict(season=season, bat_speed_fill=fill, NO_JUDGE=True), None, None, meta
     T, g, C, pas, surv = build_season(season, frozen, P, pa)
     del P, C
     R = primary_and_checks(T, surv)
-    R["season"] = season; R["baseline_meta"] = meta
+    R["season"] = season; R["baseline_meta"] = meta; R["bat_speed_fill"] = fill; R["NO_JUDGE"] = False
     return R, T, g, meta
 
 
