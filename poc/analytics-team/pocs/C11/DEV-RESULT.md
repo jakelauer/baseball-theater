@@ -23,7 +23,7 @@ The information used here was obtained free of charge from and is copyrighted by
 - **Location at mid-plate:** rebuilt from the 9-parameter path. A four-seamer sits 0.7 in lower there than at the front of the plate, a curveball 1.5 in lower. This cut the league model's log loss on all takes by about 37e-4 per take (0.16496 to 0.16127 in 2023), confirming C26.
 - **One model per season:** the league call model is fitted inside each season, out of fold by game, with week × height-band offsets. A league-wide change between seasons, including the 2026 shorter top, becomes part of the baseline, not a game effect.
 - **Cross-half design:** early calls for one team's battery are compared with late calls for the other team's battery. They share only the umpire, the night, the venue and the series.
-- **Code:** `zone.py` (one function per calculation), `dev.py`, `dev_extra.py`, `judge.py`, `dryrun_adapter.py` and `fetch_plate_umps.py`. Reused: `poc/analytics/lib/harness.py` `cluster_boot`, the screen probe's league model, C26's plane geometry and the ABS study's challenge join.
+- **Code:** `zone.py` (one function per calculation), `dev.py`, `dev_extra.py`, `judge.py`, `dryrun_adapter.py` and `test_feed_info.py` (`fetch_plate_umps.py` was deleted: umpires now come from the raw feeds). Reused: `poc/analytics/lib/harness.py` `cluster_boot`, the screen probe's league model, C26's plane geometry and the ABS study's challenge join.
 
 ## Results, by development season (mid-plate, original calls)
 

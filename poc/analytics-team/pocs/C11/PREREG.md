@@ -132,5 +132,5 @@ taskset -c 0 python3 poc/analytics-team/pocs/C11/judge.py 2026
 - **Before any outcome:** it prints where umpires and overturns came from (games with a feed, the fallback counts, games dropped with no umpire, review types, feed-against-table agreement) and the plane check.
 - **The verdict:** the last line is `PASS:` or `FAIL:` with (a) and (b), printed after the secondary reads and the placebos. The full output goes to `scratch/judge_2026.json`.
 - **Dry runs, after the amendment:**
-  - `judge.py 2025` (Statcast reader): DRYRUN_DIRECT.
-  - `judge.py 2025 --mock`: DRYRUN_MOCK. It is the 2026 reader on 2025 rewritten into the extract format: mock raw feeds for even games, which carry the umpire and overturns; the extract `ump` plus the challenge table for odd games.
+  - `judge.py 2025` (Statcast reader) printed PASS in 199 s at 0.80 GB: (a) cross-half 0.066, ratio 0.77; (b) gain 5.04e-4 [1.78, 8.26], gain/career 0.38 (description: not half).
+  - `judge.py 2025 --mock` printed PASS in 228 s at 0.95 GB, with 100% original-call accuracy (606 flips from feeds, 575 from the table, the 59 expected unknowns). It is the 2026 reader on 2025 rewritten into the extract format: mock raw feeds for even games, which carry the umpire and overturns; the extract `ump` plus the challenge table for odd games.
