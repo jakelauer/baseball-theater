@@ -306,6 +306,68 @@ def in_box(px, pz):
     return (np.abs(px) < 0.83) & (pz > 1.6) & (pz < 3.4)
 
 
+PLATE_FRONT_Y = 17.0 / 12.0     # Savant plate_x / plate_z plane: the front of home plate, 17 inches from the tip
+
+
+def plate_crossing(x0, y0, z0, vx0, vy0, vz0, ax, ay, az, y=PLATE_FRONT_Y):
+    """Where the 9-number constant-acceleration pitch path crosses the plane y (feet): (x, z).
+
+    Solves y0 + vy0 t + ay t^2 / 2 = y for the first crossing (vy0 < 0, the ball travels toward y = 0),
+    then evaluates x(t) and z(t). Used to put 2026 locations back on the development plane.
+    """
+    x0, y0, z0, vx0, vy0, vz0, ax, ay, az = (np.asarray(v, float) for v in (x0, y0, z0, vx0, vy0, vz0, ax, ay, az))
+    disc = vy0 ** 2 - 2.0 * ay * (y0 - y)
+    t = (-vy0 - np.sqrt(np.where(disc >= 0, disc, np.nan))) / ay
+    return x0 + vx0 * t + 0.5 * ax * t * t, z0 + vz0 * t + 0.5 * az * t * t
+
+
+def raw_feed_pitches(path):
+    """Pitch rows from one raw Stats API game feed (.json.gz): keys as the 2026 extract builds them
+    (game_pk, at_bat = atBatIndex, pitch_n = position among pitch events), the path rebuilt at the
+    front of the plate (px_front, pz_front), and the feed's own pX / pZ for comparison."""
+    import gzip, json
+    with (gzip.open(path, "rt") if str(path).endswith(".gz") else open(path)) as fh: g = json.load(fh)
+    pk = g.get("gamePk"); rows = []
+    for play in g.get("liveData", {}).get("plays", {}).get("allPlays", []):
+        ab = play.get("atBatIndex", play.get("about", {}).get("atBatIndex"))
+        for i, e in enumerate([e for e in play.get("playEvents", []) if e.get("isPitch")]):
+            c = e.get("pitchData", {}).get("coordinates", {})
+            rows.append((pk, ab, i + 1, *(c.get(k, np.nan) for k in ("x0", "y0", "z0", "vX0", "vY0", "vZ0", "aX", "aY", "aZ", "pX", "pZ"))))
+    r = pd.DataFrame(rows, columns=["game_pk", "at_bat", "pitch_n", "x0", "y0", "z0", "vx0", "vy0", "vz0", "ax", "ay", "az", "pX", "pZ"])
+    r = r.apply(pd.to_numeric, errors="coerce")
+    r["px_front"], r["pz_front"] = plate_crossing(*(r[k] for k in ("x0", "y0", "z0", "vx0", "vy0", "vz0", "ax", "ay", "az")))
+    return r[["game_pk", "at_bat", "pitch_n", "px_front", "pz_front", "pX", "pZ"]]
+
+
+def raw_dir(season):
+    return os.environ.get("C06_RAW_DIR", os.path.join(LAB, f"statsapi_raw_1_{season}"))
+
+
+def set_box(d):
+    """Fixed-box indicator and distance from the box middle, from d.px / d.pz."""
+    has_loc = d.px.notna() & d.pz.notna()
+    d["box"] = pd.Series(in_box(d.px, d.pz), index=d.index).astype("float32").where(has_loc)
+    d["edge"] = np.maximum(d.px.abs() / 0.83, (d.pz - 2.5).abs() / 0.9).astype("float32")
+    return d
+
+
+def use_raw_plate(d, season):
+    """Co-primary B's location source. If the raw feed folder for `season` is complete (a DONE file),
+    replace px / pz with each pitch's path rebuilt at the front of the plate (the 2023-25 Savant
+    plane) and recompute the box. Otherwise keep the extract's px / pz. Returns (d, source label)."""
+    import glob
+    folder = raw_dir(season)
+    if not os.path.exists(os.path.join(folder, "DONE")):
+        return d, f"extract px/pz (no complete raw folder at {folder})"
+    fs = sorted(glob.glob(os.path.join(folder, "*.json.gz")))
+    r = pd.concat([raw_feed_pitches(f) for f in fs], ignore_index=True).drop_duplicates(["game_pk", "at_bat", "pitch_n"])
+    keys = ["game_pk", "at_bat", "pitch_n"]
+    m = d[keys].merge(r[keys + ["px_front", "pz_front"]], on=keys, how="left")
+    d["px"], d["pz"] = m.px_front.to_numpy(np.float32), m.pz_front.to_numpy(np.float32)
+    set_box(d)
+    return d, f"rebuilt at the front of the plate from raw paths ({len(fs)} feeds; {int(m.px_front.notna().sum())} of {len(d)} pitches matched)"
+
+
 # ------------------------------------------------------------------------------------------- build
 def build(season, variant):
     """Every per-pitch feature C06 uses, for the target season's rows (with last season as history)."""
@@ -332,9 +394,7 @@ def build(season, variant):
     del P, A, U, Ucnt, tc
     # speed relative to this pitcher's mean for this exact pitch type tonight (negative-control outcome)
     d["speed_rel"] = d.speed - d.groupby(["pg", "ptype"], sort=False).speed.transform("mean")
-    has_loc = d.px.notna() & d.pz.notna()
-    d["box"] = pd.Series(in_box(d.px, d.pz), index=d.index).astype("float32").where(has_loc)
-    d["edge"] = np.maximum(d.px.abs() / 0.83, (d.pz - 2.5).abs() / 0.9).astype("float32")   # distance from the box middle
+    set_box(d)
     d["swing_f"] = d.swing.astype("float32")
     d = d[d.target].reset_index(drop=True)
     d["trip3"] = d.trip.eq(3).astype(np.float32)

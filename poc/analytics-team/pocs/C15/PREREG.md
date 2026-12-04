@@ -119,7 +119,18 @@ Without the side arm, the chance at +4.6 would be 0.64. The screen made the side
 - **FAIL, with a negative estimate: refuted.**
 - **NO-JUDGE: bat tracking is missing from the judge file.** Nothing was tested, and 2025 stays unspent.
 
-Whatever the verdict, secondary read 2 decides the callout. If the effect again lives only in readings with 3 or fewer swings, the screen's callout rule ("top fifth, 4 or more swings") must not speak.
+Whatever the verdict, secondary read 2 decides the callout. This rule replaces the earlier wording. It was made exact on the build adversary's advice (verify/C15/ATTACK.md) before 2025 was opened, and it changes no code:
+
+- **When a callout may speak.** The per-hitter callout speaks only if both hold:
+  - the verdict is PASS with all six checks;
+  - secondary read 2's coefficient for readings with 4 or more swings is at least +3.0 wOBA points per SD, with its 95% game-day interval above zero.
+
+  Otherwise there is no per-hitter callout, whatever the coefficient for readings with 3 or fewer swings.
+- **The physical-shape gap (descriptive only, not part of the verdict).** Report D = slope(4 or more) − 1.73 × slope(3 or fewer), computed from the judge output:
+  - each slope per mph is `est / x_sd`, and its SE is `se / x_sd`;
+  - treat the two groups as independent;
+  - a D below −1.96 SE means the 2025 pattern contradicts a physical bat-speed signal.
+- **Not independent support.** The "whiff and foul swings only, same sign" placebo shares about half its swings with the primary.
 
 ## Judge command
 
