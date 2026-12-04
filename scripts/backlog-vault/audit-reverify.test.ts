@@ -16,6 +16,7 @@ import {
 	afterEach, beforeEach, describe, expect, it,
 } from "vitest";
 import { reviewDebtLine } from "./assemble.ts";
+import { offDateZone } from "./backlog-layout-fixture.ts";
 import { fragmentFiles, parseLedger } from "./ledger.ts";
 
 const SCRIPTS = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -49,7 +50,7 @@ function write(path: string, text: string): void
 	writeFileSync(join(repo, path), text);
 }
 
-function audit(args: string[], input = ""): ReturnType<typeof spawnSync>
+function audit(args: string[], input = "", env: NodeJS.ProcessEnv = {}): ReturnType<typeof spawnSync>
 {
 	return spawnSync("bash", [join(repo, "scripts/audit.sh"), ...args], {
 		cwd: repo,
@@ -58,6 +59,7 @@ function audit(args: string[], input = ""): ReturnType<typeof spawnSync>
 		env: {
 			...process.env,
 			BT_REVERIFY_NO_INSTALL: "1",
+			...env,
 		},
 	});
 }
@@ -127,9 +129,8 @@ describe("audit.sh story --reverify (S84)", () =>
 		expect(run.status, String(run.stderr)).toBe(0);
 		expect(readFileSync(join(repo, "docs/v3/AUDIT.md"), "utf8")).toBe(before);
 		const ledger = written();
-		// audit.sh heads entries with the local date (`date +%Y-%m-%d`), as the whole ledger is;
-		// UTC would fail every evening west of Greenwich.
-		const today = new Date().toLocaleDateString("en-CA");
+		// audit.sh heads entries with the UTC date, as their folders and stamps are (#948).
+		const today = new Date().toISOString().slice(0, 10);
 		expect(ledger).toContain(`## ${today} — S900 re-verified at \`${ship}\``);
 		expect(ledger).toContain("1/1 checks passed");
 		expect(git("worktree", "list").split("\n")).toHaveLength(1);
@@ -164,6 +165,26 @@ describe("audit.sh design mode (S84)", () =>
 		// The ledger readers count completions only: the design entry adds none.
 		expect(reviewDebtLine(parseLedger(ledger))).toContain(": S900.");
 		expect(reviewDebtLine(parseLedger(ledger.replace(/^## \S+ — S900 completed$/m, "## x — note")))).toContain("0 of");
+	});
+
+	it("dates an entry once, by UTC, in its heading, its folder and its stamp, whatever the local zone (#948)", () =>
+	{
+		shippedThenBroken();
+		write("docs/v3/visual/surface/thing-mobile.png", "frame");
+		write("docs/v3/design-checks/S900/thing-mobile.png", "capture");
+		// A zone whose date differs from UTC's at any hour (B938's helper), so a local-date heading can't pass by luck.
+		const run = audit(["design", "S900", "--design-match", "-"], "Matches\n", {
+			TZ: offDateZone(),
+		});
+		expect(run.status, String(run.stderr)).toBe(0);
+		const dir = join(repo, "docs/v3/audit");
+		const [file] = fragmentFiles(dir);
+		const text = readFileSync(join(dir, file!), "utf8");
+		const stamp = /^\| Captured \(UTC\) \| `(\S+)` \|$/m.exec(text)?.[1];
+		expect(stamp).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+		const utcDate = stamp!.slice(0, 10);
+		expect(file!.split("/")[0]).toBe(utcDate);
+		expect(text).toMatch(new RegExp(`^## ${utcDate} — S900 design match$`, "m"));
 	});
 });
 

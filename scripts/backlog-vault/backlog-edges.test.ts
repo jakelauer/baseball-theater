@@ -684,11 +684,11 @@ describe("C6: answers and skip --commit name a commit the entry can stand on", {
 	it("refuses a product commit not in HEAD and one in neither checkout; names a records-only commit from the backlog", () =>
 	{
 		const l = one(separateLayout());
-		// Local and UTC dates disagree whatever the hour (#938), so the review's heading date is the local one.
+		// Local and UTC dates disagree whatever the hour (#938); the review's heading date is the UTC one (#948).
 		const zone = offDateZone();
 		l.env.TZ = zone;
 		expect(runIn(l, "bash", ["scripts/audit.sh", "review", "--verdict", "continue", "--trigger", "t", "--findings", "query: x"]).status).toBe(0);
-		const today = ledgerDate(zone);
+		const today = ledgerDate();
 		gitIn(l.product, "checkout", "-q", "-b", "side");
 		writeIn(l.product, "side.txt", "side\n");
 		const side = commitIn(l.product, "a change on a side branch");
