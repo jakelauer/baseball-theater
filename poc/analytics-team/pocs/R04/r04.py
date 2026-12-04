@@ -254,6 +254,21 @@ def fmt(r, k="pooled"):
     return f"{x['est']:+.2f} [{x['lo']:+.2f}, {x['hi']:+.2f}] se {x['se']:.2f}"
 
 
+# ---------------------------------------------------------------- secondary read (describe only)
+def class_split(d, e, pa):
+    """Next-trip residual before two strikes on the event pitch's class (same) and on the other classes (other)."""
+    m = (d.strikes < 2) & d.r.notna()
+    g = d[m].groupby(["game_pk", "at_bat_number", "grp"], observed=True).r.agg(["sum", "size"])
+    a = d[m].groupby(["game_pk", "at_bat_number"]).r.agg(["sum", "size"])
+    nx = e[["game_pk", "at_bat_number"]].merge(pa[["game_pk", "at_bat_number", "nx_ab"]], how="left").nx_ab.fillna(-1).astype(int).to_numpy()
+    ks = pd.MultiIndex.from_arrays([e.game_pk.to_numpy(), nx, e.grp.astype(object).to_numpy()])
+    ka = pd.MultiIndex.from_arrays([e.game_pk.to_numpy(), nx])
+    S = g.reindex(ks).to_numpy(float); A = a.reindex(ka).to_numpy(float)
+    S = np.nan_to_num(S); same = np.where(S[:, 1] > 0, S[:, 0] / np.maximum(S[:, 1], 1), np.nan)
+    on = A[:, 1] - S[:, 1]; other = np.where(on > 0, (A[:, 0] - S[:, 0]) / np.where(on > 0, on, 1), np.nan)
+    return same, other
+
+
 # ---------------------------------------------------------------- development-only controls (not in the judge)
 def fine_location_residual(d):
     """Swing minus the league rate by class, count and a location grid (0.25 ft across, a fifth of the zone height up

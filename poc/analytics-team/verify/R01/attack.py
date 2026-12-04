@@ -30,6 +30,7 @@ sel = lambda x, arm: x[x.tid.isin(T.tid.to_numpy()[M[arm]])]
 
 # attach rematch-PA covariates
 key = ["game_pk", "pitcher", "at_bat"]
+pa = pa.drop_duplicates(key).reset_index(drop=True)  # a batter on both teams in a resumed game duplicates his slot row
 cov = pa[key + ["batter", "stand", "p_throws", "hh_lgo", "bip_lgo", "slot", "tto", "starter", "inning"]]
 post = post.merge(cov, on=key, how="left"); pre = pre.merge(cov, on=key, how="left")
 trig = T[["tid", "at_bat", "pitcher", "game_pk"]].merge(pa[key + ["tto", "pc0", "k"]], on=key, how="left") \

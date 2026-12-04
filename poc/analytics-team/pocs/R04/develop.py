@@ -21,20 +21,6 @@ def show(tag, r):
     print(f"{tag:58s} n={r['n']:5d} (HR {r['n_hr']:4d})  pooled {R.fmt(r)}  | {seas}", flush=True)
 
 
-def class_split(d, e, pa):
-    """Next-trip residual before two strikes on the event pitch's class (same) and on the other classes (other)."""
-    m = (d.strikes < 2) & d.r.notna()
-    g = d[m].groupby(["game_pk", "at_bat_number", "grp"], observed=True).r.agg(["sum", "size"])
-    a = d[m].groupby(["game_pk", "at_bat_number"]).r.agg(["sum", "size"])
-    nx = e[["game_pk", "at_bat_number"]].merge(pa[["game_pk", "at_bat_number", "nx_ab"]], how="left").nx_ab.fillna(-1).astype(int).to_numpy()
-    ks = pd.MultiIndex.from_arrays([e.game_pk.to_numpy(), nx, e.grp.astype(object).to_numpy()])
-    ka = pd.MultiIndex.from_arrays([e.game_pk.to_numpy(), nx])
-    S = g.reindex(ks).to_numpy(float); A = a.reindex(ka).to_numpy(float)
-    S = np.nan_to_num(S); same = np.where(S[:, 1] > 0, S[:, 0] / np.maximum(S[:, 1], 1), np.nan)
-    on = A[:, 1] - S[:, 1]; other = np.where(on > 0, (A[:, 0] - S[:, 0]) / np.where(on > 0, on, 1), np.nan)
-    return same, other
-
-
 def next_state(d, e, pa):
     """Game state at the start of the next trip: score margin (batting minus fielding, clipped to +-5), inning, times
     through the order, and whether the pitcher is new."""
@@ -76,7 +62,7 @@ def season_frames(season):
     for col, nm, mask in (("r_fine", "nx_fine", None), ("r_adj", "nx_adj", None), ("r_adj", "pv_adj", None),
                           ("r_exp", "nx_exp", None), ("r", "nx_inz", d.inz), ("r", "nx_outz", ~d.inz)):
         eB = R.attach_trip(eB, pa, R.trip_means(d, col, mask), nm, "pv_ab" if nm.startswith("pv") else "nx_ab")
-    eB["nx_same"], eB["nx_other"] = class_split(d, eB, pa)
+    eB["nx_same"], eB["nx_other"] = R.class_split(d, eB, pa)
     eB = R.add_teammates(eB, d, pa)
     eB = pd.concat([eB, next_state(d, eB, pa)], axis=1)
     eB["has_next"] = eB.merge(pa[["game_pk", "at_bat_number", "nx_ab"]], how="left").nx_ab.notna().to_numpy().astype(float)

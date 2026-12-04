@@ -21,7 +21,7 @@ if a.season >= 2026:
     sys.exit("VOID: 2026 has exit speed only on balls in play (NOTES.md), so fouls have none. R03 is judged on 2025.")
 path = os.path.join(R.SAVANT, f"{a.season}.parquet")
 if not os.path.exists(path): sys.exit(f"VOID: no Statcast pitch file for {a.season}")
-missing = [c for c in R.COLS if c not in pq.read_schema(path).names]
+missing = [c for c in R.COLS + R.C04_COLS if c not in pq.read_schema(path).names]
 if missing: sys.exit(f"VOID: columns missing from {a.season}: {missing}")
 
 f = R.season_units(a.season)

@@ -55,6 +55,7 @@ COLS = ["game_type", "game_date", "game_pk", "at_bat_number", "pitch_number", "p
         "plate_x", "plate_z", "sz_top", "sz_bot", "bat_speed", "swing_length", "intercept_ball_minus_batter_pos_y_inches",
         "n_thruorder_pitcher", "bat_score", "fld_score", "outs_when_up", "on_1b", "on_2b", "on_3b", "inning",
         "delta_run_exp"]
+C04_COLS = ["inning_topbot", "home_team", "post_bat_score", "post_fld_score", "hc_x", "hc_y", "launch_angle"]  # also read by C04's loader
 
 
 # ---------------------------------------------------------------- loading

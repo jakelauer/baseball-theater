@@ -31,34 +31,42 @@ out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "scratch", f"raw_
 os.makedirs(out, exist_ok=True)
 
 
-def num(x):
-    return None if pd.isna(x) else float(x)
+def col(p, c):
+    """Column as a Python list with NaN -> None (per game, so no per-value pandas calls)."""
+    v = p[c].to_numpy(object)
+    return [None if (x is None or (isinstance(x, float) and np.isnan(x))) else x for x in v]
 
 
+NUMS = ("zone", "sz_top", "sz_bot", "plate_x", "plate_z", "launch_speed", "launch_angle", "hit_distance_sc", "hc_x", "hc_y")
+for c in NUMS: s[c] = s[c].astype("float64")
+for c in ("pitch_type", "description", "events", "stand", "p_throws", "inning_topbot"): s[c] = s[c].astype(object)
 for pk, g in s.groupby("game_pk", sort=True):
+    L = {c: col(g, c) for c in NUMS + ("pitch_type", "description", "events")}
+    ab_ = g.at_bat_number.to_numpy(); pn = g.pitch_number.to_numpy(); bb = g.balls.to_numpy(); kk = g.strikes.to_numpy()
+    inn = g.inning.to_numpy(); top = (g.inning_topbot == "Top").to_numpy(); bat = g.batter.to_numpy(); pit = g.pitcher.to_numpy()
+    st = g.stand.to_numpy(); pt = g.p_throws.to_numpy()
+    starts = np.flatnonzero(np.r_[True, ab_[1:] != ab_[:-1]]); ends = np.r_[starts[1:], len(g)]
     plays = []
-    for ab, p in g.groupby("at_bat_number", sort=True):
-        r0 = p.iloc[0]; rl = p.iloc[-1]
-        b, k = p.balls.to_numpy(), p.strikes.to_numpy()
+    for i0, i1 in zip(starts, ends):
         evs = []
-        for i, r in enumerate(p.itertuples()):
-            j = min(i + 1, len(p) - 1)
-            e = {"isPitch": True, "pitchNumber": int(r.pitch_number), "count": {"balls": int(b[j]), "strikes": int(k[j])},
-                 "details": {"call": {"code": CALL.get(r.description)}, "type": {"code": None if pd.isna(r.pitch_type) else r.pitch_type}},
-                 "pitchData": {"zone": num(r.zone), "strikeZoneTop": num(r.sz_top), "strikeZoneBottom": num(r.sz_bot),
-                               "coordinates": {"pX": num(r.plate_x), "pZ": num(r.plate_z)}}}
-            if i == len(p) - 1 and r.description == "hit_into_play":
-                e["hitData"] = {"launchSpeed": num(r.launch_speed), "launchAngle": num(r.launch_angle),
-                                "totalDistance": num(r.hit_distance_sc), "coordinates": {"coordX": num(r.hc_x), "coordY": num(r.hc_y)}}
+        for i in range(i0, i1):
+            j = min(i + 1, i1 - 1)
+            e = {"isPitch": True, "pitchNumber": int(pn[i]), "count": {"balls": int(bb[j]), "strikes": int(kk[j])},
+                 "details": {"call": {"code": CALL.get(L["description"][i])}, "type": {"code": L["pitch_type"][i]}},
+                 "pitchData": {"zone": L["zone"][i], "strikeZoneTop": L["sz_top"][i], "strikeZoneBottom": L["sz_bot"][i],
+                               "coordinates": {"pX": L["plate_x"][i], "pZ": L["plate_z"][i]}}}
+            if i == i1 - 1 and L["description"][i] == "hit_into_play":
+                e["hitData"] = {"launchSpeed": L["launch_speed"][i], "launchAngle": L["launch_angle"][i],
+                                "totalDistance": L["hit_distance_sc"][i], "coordinates": {"coordX": L["hc_x"][i], "coordY": L["hc_y"][i]}}
             evs.append(e)
-        ev = rl.events if isinstance(rl.events, str) and rl.events else None
-        plays.append({"about": {"atBatIndex": int(ab) - 1, "isComplete": True, "inning": int(r0.inning), "isTopInning": r0.inning_topbot == "Top"},
-                      "matchup": {"batter": {"id": int(r0.batter)}, "pitcher": {"id": int(r0.pitcher)}, "batSide": {"code": r0.stand},
-                                  "pitchHand": {"code": r0.p_throws}},
+        ev = L["events"][i1 - 1] or None
+        plays.append({"about": {"atBatIndex": int(ab_[i0]) - 1, "isComplete": True, "inning": int(inn[i0]), "isTopInning": bool(top[i0])},
+                      "matchup": {"batter": {"id": int(bat[i0])}, "pitcher": {"id": int(pit[i0])}, "batSide": {"code": st[i0]},
+                                  "pitchHand": {"code": pt[i0]}},
                       "result": {"eventType": ev}, "playEvents": evs})
     feed = {"gamePk": int(pk), "gameData": {"game": {"type": "R"}, "datetime": {"officialDate": str(g.game_date.iloc[0])[:10]},
                                           "venue": {"id": str(g.home_team.iloc[0])}},
             "liveData": {"plays": {"allPlays": plays}}}
-    with gzip.open(os.path.join(out, f"{pk}.json.gz"), "wt") as f: json.dump(feed, f)
+    with gzip.open(os.path.join(out, f"{pk}.json.gz"), "wt", compresslevel=1) as f: json.dump(feed, f)
 open(os.path.join(out, "DONE"), "w").close()
 print("wrote", s.game_pk.nunique(), "games to", out)
