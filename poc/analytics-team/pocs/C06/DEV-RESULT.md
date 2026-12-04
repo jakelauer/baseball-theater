@@ -13,8 +13,9 @@ Statcast 2023, 2024 and 2025 only. No 2026 data was opened. No Retrosheet data i
   - the more looks he has had, the fewer whiffs.
 - The pitcher's unveiled pitch is not faster and not located differently.
 - What remains unproven is the cause. The pitcher picks the moment to show a new pitch. An instrument built only from his pre-game habits could not tell the hitter's ignorance apart from the pitcher's timing: it is positive on average but very noisy.
-- A sister measure, suggested by the round-2 learning lens, is much bigger and steadier: hitters **swing about 11 points less at a first look inside a fixed box over the plate**.
-- "Repeated looks help hitters" is partly published (Lane and Riley, 2025). The method here, the controls and the pre-registered test are the new parts.
+- A sister measure, suggested by the round-2 learning lens, is much bigger and steadier: hitters **swing about 11 points less at a first look inside a fixed box over the plate**. The lead promoted it to **co-primary B**, beside the whiff measure (co-primary A), with Holm across the two (see PREREG.md).
+- **Related prior work.** Lane and Riley (Down on the Farm, 6 March 2025) say in the visible preview that batters do better the more looks they get at a pitch. Their method is paywalled.
+- **C06's novelty is the design**: exposure counted per pitch type from earlier plate appearances; a first look compared with 3+ looks inside the same pitcher-game, type, side and count; the other-type placebo, a neighbour placebo and adaptivity controls; and a pre-registered judge.
 
 ## Sample and split
 
@@ -58,8 +59,8 @@ The neighbour placebo is not cleanly null, so it gets its own entry below.
 | S1 same sample, plain least squares | +4.0 | +4.3 | +0.5 | |
 | S2 slope per log unit of same-type dose | −4.2 [−5.9, −2.4] | −4.6 [−6.3, −2.4] | −2.2 [−4.0, −0.5] | −3.7 (se 0.6) |
 | S2 other-type slope | +0.3 | +1.4 | −0.5 | null |
-| **S3 fixed-box swing rate, first look minus 3+** | −10.4 [−14.7, −6.0] | −9.0 [−13.2, −4.8] | **−13.0 [−17.3, −8.9]** | −10.8 (se 1.2) |
-| S3 neighbour placebo (P3b) | +6.5 [+1.7, +11.6] | +0.8 [−3.6, +5.9] | +4.1 [−0.4, +8.7] | +3.8 (se 1.4) |
+| **S3 = co-primary B: fixed-box swing rate, first look minus 3+** | −10.4 [−14.7, −6.0] | −9.0 [−13.2, −4.8] | **−13.0 [−17.3, −8.9]** | −10.8 (se 1.2) |
+| B's neighbour placebo (gating: not the same sign with ≥ half the size) | +6.5 [+1.7, +11.6] | +0.8 [−3.6, +5.9] | +4.1 [−0.4, +8.7] | +3.8 (se 1.4) |
 | Run value, milliruns per pitch (description only) | +0.3 [−9.5, +9.8] | −0.3 [−8.2, +7.8] | −3.7 [−12.5, +5.3] | cannot resolve |
 
 ## Dose-response (descriptive)
@@ -93,11 +94,17 @@ Every family is noisy. Only the pooled estimate is meant to be read.
 2. **The neighbour placebo is not null, but it has the opposite sign.**
    - When the previous hitter had not seen the type, this hitter whiffs slightly *less* (−3.6 pooled) and swings in the box slightly *more* (+3.8).
    - A pitcher-or-night confound would push the neighbour term the same way as the hitter's own term. It goes the other way, and the hitter's own effect survives it, so it cannot fake the result.
-   - It is unexplained. One candidate is that a pitcher hiding a type from a stretch of the lineup is in a particular game state.
+   - The frozen gate (the lead's decision) fails a co-primary only if its neighbour term has the same sign and at least half the size. The ±3 gate the learning lens proposed is dropped.
+   - The opposite sign is unexplained, and it is reported openly. One candidate is that a pitcher hiding a type from a stretch of the lineup is in a particular game state.
    - The learning lens's version of this placebo was null; theirs counts a neighbour who saw the type only in an earlier trip as zero.
    - There is also no sign of the dugout sharing information, which is C07's idea.
-3. **Power.** The binding pass mark gives about a 0.62 chance of passing if the true effect is +5.7, and 0.36 if it is +4.0. A FAIL with a positive estimate is likely even if the effect is real.
-4. **Prior art.** Lane and Riley (Down on the Farm, 6 March 2025, Statcast 2021–24, starters) say batters do better against a pitch the more they see it, beyond times through the order. Their method and numbers are paywalled. `[read: https://downonthefarm.substack.com/p/how-variety-and-repetition-impact (preview only)]`
+3. **Power** (frozen Holm rule; the lead accepted A's power):
+   - A (whiff) passes with chance 0.60 at the development estimate (+5.7), and 0.34 at +4.0.
+   - B (box swing) passes with chance about 1.00 at its development estimate (−10.9), and 0.64 at half of it.
+   - A FAIL on A with a positive estimate is likely even if the effect is real.
+4. **Related prior work.**
+   - Lane and Riley (Down on the Farm, 6 March 2025, Statcast 2021–24, starters) say batters do better against a pitch the more they see it, beyond times through the order. Their method and numbers are paywalled. `[read: https://downonthefarm.substack.com/p/how-variety-and-repetition-impact (preview only)]`
+   - So C06's novelty is the per-pitch-type, first-look, other-type-placebo design and its pre-registered test, not the idea that repeated looks help hitters.
 5. **Variant budget.** 14 primary-type specifications in all (listed in PREREG.md). The 2025 replication was run on the frozen one only.
 6. **A mechanical bias that was caught.**
    - The first version of the whiff-so-far control was built from the analysis swings' own outcomes. Under cell fixed effects that makes it anti-correlated with the outcome (coefficient about −4.5).
@@ -105,7 +112,7 @@ Every family is noisy. Only the pooled estimate is meant to be read.
    - The treatment estimate moved little: 2024 grp went from +5.1 to +6.0.
 7. **Cold start in 2023.** There is no Statcast 2022 here, so the earlier-days norms start empty, and early-2023 starts are excluded until a pitcher has 100 earlier pitches to a side.
 8. **2026 data.**
-   - Location may be at mid-plate. This touches S3 only; the judge prints a check.
+   - Location may be at mid-plate. This touches co-primary B only, which has its own location gates (box share within 0.466 ± 0.05); if they fail, B gets no verdict.
    - `dre` is empty, so run value is skipped.
    - Whiff is rebuilt from `call`/`desc`. This was dry-run on a synthetic extract, and 0 rows differed.
    - The count is stored before the pitch, the same as Savant (checked in the fetcher code).
@@ -116,7 +123,7 @@ Every family is noisy. Only the pooled estimate is meant to be read.
 
 "He has not shown this hitter the slider tonight. First looks at a pitch type this late in a game draw more swings and misses than pitches the hitter has already seen."
 
-If S3 is ever judged on its own: "Hitters tend to watch a new pitch go by, even over the plate."
+Co-primary B: "Hitters tend to watch a new pitch go by, even over the plate."
 
 ## Files
 
@@ -124,7 +131,7 @@ If S3 is ever judged on its own: "Hitters tend to watch a new pitch go by, even 
 - Logs (git-ignored) in `poc/analytics-team/pocs/C06/scratch/`:
   - `select_v0.log` (discarded run);
   - `select.log`;
-  - `replicate_v1.log` and `replicate.log`;
+  - `replicate_v1.log`, `replicate_v2.log` and `replicate.log` (the latest, with Holm power);
   - `diagnostics.log`;
   - `dryrun_2025.log`;
   - `choice.json` and `replicate.json`.
