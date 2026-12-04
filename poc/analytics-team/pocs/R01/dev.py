@@ -51,6 +51,6 @@ print(f"  r = {np.corrcoef(t[0], t[1])[0, 1]:+.3f} over {len(t)} pitchers with >
 
 out = os.path.join(R.HERE, "scratch", f"dev_{a.season}{'_' + a.variant if a.variant else ''}.json")
 os.makedirs(os.path.dirname(out), exist_ok=True)
-json.dump({k: {kk: vv for kk, vv in v.items() if kk != "draws"} for k, v in res.items()}, open(out, "w"), indent=1)
+json.dump({k: ({kk: vv for kk, vv in v.items() if kk != "draws"} if isinstance(v, dict) else v) for k, v in res.items()}, open(out, "w"), indent=1)
 print("wrote", out)
 import resource; print(f"peak memory {resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6:.2f} GB")

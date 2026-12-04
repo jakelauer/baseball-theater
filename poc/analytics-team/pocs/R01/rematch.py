@@ -220,7 +220,7 @@ def contrast(a, b=None, col="d", std=True, B=B_DRAWS, seed=SEED, k=100.0):
         if b is None: est = ma
         else:
             SB, NB = _game_group_sums(b, games, col); sb, nb = M @ SB, M @ NB
-            mb = (na / na.sum(1, keepdims=True) * (sb / nb)).sum(1) if std else sb.sum(1) / nb.sum(1)
+            mb = np.where(na > 0, na / na.sum(1, keepdims=True) * (sb / nb), 0.0).sum(1) if std else sb.sum(1) / nb.sum(1)
             if std:  # a group present in a but absent from b in a draw leaves that draw undefined
                 mb = np.where(((na > 0) & (nb == 0)).any(1), np.nan, mb)
             est = ma - mb

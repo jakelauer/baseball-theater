@@ -31,12 +31,12 @@ d["prev_pa_type"] = np.where(has & ok, Cv[np.arange(len(d)), np.clip(ti, 0, T - 
 d["prev_pa_any"] = (d.prev_pa_type > 0).astype(np.float32).where(d.prev_pa_type.notna())
 # pitcher stream: count of this type in his last 15 pitches before the first pitch of this PA
 cs = pd.DataFrame(I).groupby(d.pg.to_numpy(), sort=False).cumsum().to_numpy() - I       # exclusive cumsum within pitcher-game
-pc = d.pc.to_numpy().astype(int)
+pc = d.pc.to_numpy().astype(int); pgv = d.pg.to_numpy()
 first_pc = d.groupby("pa", sort=False).pc.transform("min").to_numpy().astype(int)
-row_at = d.index.to_numpy() - (pc - first_pc)                                             # row index of this PA's first pitch
-lag = np.maximum(row_at - 15, 0)
-lag_ok = (d.pg.to_numpy()[lag] == d.pg.to_numpy()) & (pc - (pc - first_pc) >= 15)
-A_ = cs[row_at, :]; B_ = np.where(lag_ok[:, None], cs[lag, :], 0)
+order = np.lexsort((pc, pgv)); css = cs[order]                                               # rows sorted by pitcher-game, then pitch count
+start = np.zeros(pgv.max() + 1, int); u, first_idx = np.unique(pgv[order], return_index=True); start[u] = first_idx
+assert (pc[order] == np.arange(len(d)) - start[pgv[order]]).all(), "pc is not a dense 0..n-1 per pitcher-game"
+A_ = css[start[pgv] + first_pc]; B_ = css[start[pgv] + np.maximum(first_pc - 15, 0)]
 d["recent15"] = np.where(ok, (A_ - B_)[np.arange(len(d)), np.clip(ti, 0, T - 1)], np.nan).astype(np.float32)
 # neighbour's PA length before this trip
 bpg, trip = d.bpg.to_numpy(), d.trip.to_numpy(int)
