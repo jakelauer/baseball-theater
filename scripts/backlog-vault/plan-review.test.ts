@@ -22,7 +22,7 @@ describe("plan-review.py's own tests (test_plan_review.py)", () =>
 			cwd: ROOT,
 			encoding: "utf8",
 		}).stdout;
-		const run = spawnSync("python3", ["-m", "unittest", "scripts/claude-review/test_plan_review.py"], {
+		const run = spawnSync("python3", ["-m", "unittest", "discover", "-s", "scripts/claude-review"], {
 			cwd: ROOT,
 			encoding: "utf8",
 			env: {
