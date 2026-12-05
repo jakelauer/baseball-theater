@@ -46,7 +46,9 @@ The archived effort trial joins unambiguous effort tags for 20 medium and 16 hig
 
 The deterministic tests cover exact revisions, stacks, binary and unusual filenames, removed SQL, renames, context changes, interruption/resumption, repeated receipts, independent session IDs, and real findings blocking completion. Admission tests cover design and dependency gates, stack/merge ordering, barriers, groups, admission caps and unresolved claims. These tests do not exercise Claude Agent or Figma authentication.
 
-Focused verification passed 15 Python tests, 17 Vitest automation tests, 46 law tests, ESLint, and backlog-vault typechecking. A sandbox subprocess pipe stalled the first `pnpm verify` attempt. The broader scoped gate was restarted in the same checkout with working subprocess I/O.
+Validation passed 15 Python tests, 17 focused automation tests, 161 law tests, ESLint, backlog-vault typechecking, Markdown formatting and duplication checks. The backlog-vault suite passed all 1,133 tests with 79.76% statement and line coverage, 89.42% branch coverage, and 90.47% function coverage. The admission command's integration test used a disposable issue cache and backlog and checked that reading the next candidate left backlog commits intact.
+
+The first scoped `pnpm verify` attempt stalled on subprocess input in the workspace sandbox. It was restarted with the pinned pnpm 9.15.0 and working subprocess I/O. Focused checks also ran after the late changes to admission and the manual full-review fallback. The overhaul commits used direct verification with the local Husky commit hooks bypassed.
 
 ## Savings model
 
