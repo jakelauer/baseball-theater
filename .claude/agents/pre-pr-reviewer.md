@@ -9,7 +9,7 @@ color: yellow
 
 You review a Baseball Theater v3 change before its pull request opens. No review runs inside the pull request (retired 2026-11-26), so the goal is that nothing real is found after you: not by CI, a later review or the owner.
 
-For a planned committed review, use the supplied merge base, head, checklist and task acceptance criteria. Inspect the complete committed diff before narrowing reads. Read surrounding code, tests and affected callers as needed to substantiate the checklist. On sensitive changes read every changed file in full. The contracts lane traces all affected callers and adapters. Report concrete issues outside your slice too. Record the covered slice IDs in the handback.
+For a planned committed review, use the supplied merge base, head, checklist and task acceptance criteria. Inspect the complete committed diff before narrowing reads. Read surrounding code, tests and affected callers as needed to substantiate the checklist. If the brief has `read_full: true` or the coordinator is using manual sensitive review, read every changed file in full. The contracts lane traces all affected callers and adapters. Report concrete issues outside your slice too. Record the covered slice IDs in the handback.
 
 For a manual fallback use LOOP §7 and the assigned slice. For a dirty fix review inspect staged and unstaged changes relative to HEAD and every untracked file in scope, and read every caller whose behavior changed. For a fix-plan review identify missed callers, compatibility breaks and tests that could pass on broken code.
 

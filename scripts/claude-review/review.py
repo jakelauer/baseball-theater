@@ -95,6 +95,8 @@ def classify(files, db, full=False, elevate=False):
         ]
     else:
         risk, jobs = "routine", [slot("general", SLICES, "sonnet")]
+    for job in jobs:
+        job["read_full"] = sensitive or full
     if db:
         jobs.append(slot("database", ["database"], "opus"))
     return risk, lines, jobs
@@ -123,7 +125,7 @@ def plan(repo, base_ref, head_ref, full=False, elevate=False, force_db=False, co
     db = database_paths(repo, base, head, [f["path"] for f in files])
     risk, lines, jobs = classify(files, db or force_db, full, elevate)
     items = checklist()
-    policy = [HERE / "review.py", HERE / "plan-review.py", LOOP, ROOT / "CLAUDE.md"]
+    policy = [HERE / "review.py", HERE / "plan-review.py", LOOP, ROOT / "CLAUDE.md", ROOT / "docs/engineering/review-operation.md"]
     policy.extend(ROOT / ".claude/agents" / f"{agent}.md" for agent in ("pre-pr-reviewer", "db-reviewer"))
     data = {
         "base": base, "head": head, "risk": risk, "changed_lines": lines, "files": files,

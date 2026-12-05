@@ -60,7 +60,9 @@ class ReviewTest(unittest.TestCase):
         data = self.plan()
         self.assertEqual(data["files"], [{"path": name, "lines": None}])
         self.assertEqual([j["id"] for j in data["jobs"]], ["behavior", "evidence"])
-        self.assertEqual(len(self.plan(full=True)["jobs"]), 4)
+        full_jobs = self.plan(full=True)["jobs"]
+        self.assertEqual(len(full_jobs), 4)
+        self.assertTrue(all(job["read_full"] for job in full_jobs))
 
     def test_receipts_resume_and_never_apply_to_a_new_head_or_context(self):
         self.file("README.md", "info")
