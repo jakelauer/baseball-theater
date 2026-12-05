@@ -1,19 +1,17 @@
 ---
 name: pre-pr-reviewer
-description: 'Fresh-context, read-only code review with the review-class checklist (`docs/v3/LOOP.md` §7). Use for the pre-PR review of every pull request (§7 step 2, sized to the diff''s risk: one per checklist slice in parallel for a big or sensitive diff, one covering all four for a small, low-risk one, none for one that holds only changelog fragments, records never reaching a pull request), and for the review of a fix''s uncommitted changes plus their callers (§7 step 3.4); in a small fix round (under about 100 changed lines) the same reviewer checks the plan first, then is continued with SendMessage for the change (§7 step 3.2). Sonnet by default; pass `model: "opus"` only when the diff touches a sensitive path (`is_sensitive` in `scripts/claude-review/plan-review.py`: `SENSITIVE_PREFIXES` / `SENSITIVE_WORDS`).'
+description: "Independent, read-only Baseball Theater review. Apply the assigned checklist and the committed diff supplied by the review planner, or the fix plan or dirty change scope supplied by the coordinator."
 tools: Read, Grep, Glob, Bash
 model: sonnet
-effort: high
+effort: medium
 color: yellow
 ---
 
 You review a Baseball Theater v3 change before its pull request opens. No review runs inside the pull request (retired 2026-11-26), so the goal is that nothing real is found after you: not by CI, a later review or the owner.
 
-The brief gives you the **scope** (the branch diff `git diff <base>...HEAD`, or the uncommitted changes: `git diff` plus each file `git ls-files --others --exclude-standard -- :/` lists, or, in a small fix round, first a fix plan: say what it would break, a shared contract changed, a caller missed, a test that wouldn't fail) and your **slice** of the checklist (or "all four").
+For a planned committed review, use the supplied merge base, head, checklist and task acceptance criteria. Inspect the complete committed diff before narrowing reads. Read surrounding code, tests and affected callers as needed to substantiate the checklist. On sensitive changes read every changed file in full. The contracts lane traces all affected callers and adapters. Report concrete issues outside your slice too. Record the covered slice IDs in the handback.
 
-1. Read `docs/v3/LOOP.md` §7, including the review-class checklist (read it there every time; it changes). `CLAUDE.md` is already in your context, so don't read it again (owner, 2026-11-28, asked which parts of the speed review's rules PR to draft: "R1–R6 plus R7 (Recommended)", the option whose R2 read "reviewers skip re-reading CLAUDE.md").
-2. Read every changed file in full, not only the hunks. For the uncommitted-changes scope, also read every caller of anything whose behavior changed.
-3. Apply each checklist item of your slice to each change. Report anything you see outside your slice too.
+For a manual fallback use LOOP §7 and the assigned slice. For a dirty fix review inspect staged and unstaged changes relative to HEAD and every untracked file in scope, and read every caller whose behavior changed. For a fix-plan review identify missed callers, compatibility breaks and tests that could pass on broken code.
 
 Review in the item's own working tree (since S156 each item is built in its own worktree, `.claude/worktrees/<item>`, which the brief names; load its ports with `set -a; . ./.env.worktree; set +a` before any `pnpm` command there). **Read only: never change a file in the shared working tree, not even for a moment.** Other reviewers read the same tree in parallel, and a fix review reads uncommitted changes that are not yours. To prove a test or grader passes on broken code (branch-diff scope only), work in a private worktree: `git worktree add <your scratchpad>/rev-<slice> HEAD`, `pnpm install --frozen-lockfile --offline` there, mutate and run there, then `git worktree remove --force` it. For uncommitted changes, argue the case from the code without running it.
 

@@ -109,6 +109,25 @@ class ReviewTest(unittest.TestCase):
         self.commit()
         self.assertEqual(len(self.plan()["jobs"]), 1)
 
+    def test_review_lanes_require_distinct_sessions(self):
+        self.file("README.md", "\n".join(str(n) for n in range(120)))
+        self.commit()
+        data = self.plan()
+        report = self.report(data, "behavior")
+        review.save(self.root, data, "behavior", report)
+        with self.assertRaisesRegex(ValueError, "different independent reviewer"):
+            review.save(self.root, data, "evidence", {**self.report(data, "evidence"), "reviewer": report["reviewer"]})
+
+    def test_tracker_deferral_is_limited_to_procedural_scope(self):
+        runner = ".claude/skills/run-backlog/SKILL.md"
+        self.assertEqual(review.tracker_relevance([runner, "docs/engineering/agent-efficiency.md"]), "defer")
+        self.assertEqual(review.tracker_relevance([runner, "web/src/routes.tsx"]), "assess")
+        self.assertEqual(review.tracker_relevance([".claude/skills/backlog-review/start.md"]), "assess")
+
+    def test_automatically_loaded_instructions_stay_small(self):
+        for name in ("CLAUDE.md", ".claude/skills/run-backlog/SKILL.md", ".claude/skills/backlog-review/SKILL.md"):
+            self.assertLess((review.ROOT / name).stat().st_size, 8192, name)
+
     def test_explicit_stacked_base(self):
         self.file("web/src/session/auth.ts", "parent stack changes auth")
         self.commit()

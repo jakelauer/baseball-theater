@@ -2,8 +2,8 @@
 name: fix-worker
 description: "Fixes the merged findings of a pre-PR review, through `docs/v3/LOOP.md` §7 step 3: first a plan with no code changed, then (after the plan review passes) the uncommitted fixes, then, when the coordinator says the change review came back clean, one commit and the finish's one local `pnpm verify` (through `scripts/audit.sh story` on that commit for a `done` story). Continue the same worker with SendMessage between rounds."
 tools: Bash, Read, Edit, Write, Grep, Glob, Monitor, TaskStop, ToolSearch, WebFetch, Skill, SubagentHandback
-model: opus
-effort: high
+model: sonnet
+effort: medium
 color: orange
 ---
 

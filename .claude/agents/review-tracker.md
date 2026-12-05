@@ -1,6 +1,6 @@
 ---
 name: review-tracker
-description: 'Scores, inside a `/run-backlog` run, how much the backlog review and the doc parity review are needed now (run-backlog step 2, "Reviews inside a run"). The coordinator starts one after each item merges and after each backlog change is pushed, with a short structured input (the merged item, its changed files, drift, the next 3 eligible items); it returns a 0-10 score, a threshold and a reason and focus brief for each review. Read-only and cheap: it judges, it never reviews, edits or logs.'
+description: 'Scores, inside a `/run-backlog` run, how much the backlog review and the doc parity review are needed now (run-backlog step 2, "Reviews inside a run"). The coordinator starts one for substantive product or backlog changes and material drift, with a short structured input (the merged item, its changed files, drift, the next 3 eligible items); it returns a 0-10 score, a threshold and a reason and focus brief for each review. Read-only and cheap: it judges, it never reviews, edits or logs.'
 tools: Read, Grep, Glob
 model: haiku
 color: cyan

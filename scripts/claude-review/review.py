@@ -2,6 +2,7 @@
 """Plan independent review from committed Git objects and resume from local receipts."""
 
 import argparse
+import fcntl
 import hashlib
 import json
 import os
@@ -82,7 +83,7 @@ def classify(files, db, full=False, elevate=False):
     sensitive = elevate or any(paths.is_sensitive(p) for p in names)
     wide = lines >= 100 or len(names) >= 10 or any(f["lines"] is None for f in files)
     wide |= any(paths.is_reviewer_path(p) or p.startswith(".claude/") for p in names)
-    if not names or (not sensitive and all(p.startswith("changelog.d/") and p != "changelog.d/README.md" for p in names)):
+    if not names or (not sensitive and all(re.fullmatch(r"changelog\.d/[SB][0-9]+\.md", p) for p in names)):
         risk, jobs = "none", []
     elif sensitive or (wide and full):
         risk = "sensitive" if sensitive else "wide"
@@ -197,15 +198,20 @@ def save(repo, data, name, report):
     validate_report(report, data, name)
     folder = receipts_dir(repo, data)
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile("w", dir=folder) as temp:
-        json.dump({"recorded_at": int(time.time()), "report": report}, temp)
-        temp.flush()
-        os.fsync(temp.fileno())
-        try:
+    with (folder / "write.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        existing = receipts(repo, data)
+        if name in existing:
+            if existing[name] != report:
+                raise ValueError("a different report already exists for this slot")
+            return
+        if any(receipt["reviewer"] == report["reviewer"] for receipt in existing.values()):
+            raise ValueError("each review slot requires a different independent reviewer")
+        with tempfile.NamedTemporaryFile("w", dir=folder) as temp:
+            json.dump({"recorded_at": int(time.time()), "report": report}, temp)
+            temp.flush()
+            os.fsync(temp.fileno())
             os.link(temp.name, folder / (name + ".json"))
-        except FileExistsError:
-            if receipts(repo, data).get(name) != report:
-                raise ValueError("a different report already exists for this slot") from None
 
 
 def review_state(repo, data):
@@ -243,6 +249,16 @@ def callers(repo, head_ref, path, limit):
     return {"hints": hints[:limit], "total": len(hints)}
 
 
+def tracker_relevance(files):
+    # Keep unknown paths and mixed changes in the assessment lane.
+    worker_roles = {
+        f".claude/agents/{role}.md" for role in
+        ("story-worker", "design-worker", "bug-worker", "fix-worker", "pre-pr-reviewer", "fix-plan-reviewer")
+    }
+    procedural = (".claude/skills/run-backlog/", "docs/engineering/", "scripts/claude-review/", "changelog.d/")
+    return "defer" if all(p in worker_roles or p.startswith(procedural) for p in files) else "assess"
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--repo", type=Path, default=Path.cwd(), help="item worktree or Git checkout")
@@ -261,6 +277,9 @@ def main():
     hints = commands.add_parser("callers")
     hints.add_argument("head")
     hints.add_argument("path")
+    tracker = commands.add_parser("tracker", help="classify a landed product diff for review-tracker relevance")
+    tracker.add_argument("base")
+    tracker.add_argument("head")
     record = commands.add_parser("record")
     record.add_argument("base")
     record.add_argument("slot")
@@ -269,6 +288,10 @@ def main():
     try:
         if args.command == "callers":
             print(json.dumps(callers(args.repo, args.head, args.path, 20), indent=2))
+            return
+        if args.command == "tracker":
+            files = changed_files(args.repo, revision(args.repo, args.base), revision(args.repo, args.head))
+            print(tracker_relevance([f["path"] for f in files]))
             return
         data = plan(args.repo, args.base, getattr(args, "head", "HEAD"), args.full, args.elevate, args.database, args.context)
         if args.command != "plan":

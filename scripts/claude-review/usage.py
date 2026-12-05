@@ -4,8 +4,10 @@
 import argparse
 from collections import defaultdict
 import json
+import sys
 from pathlib import Path
 
+sys.dont_write_bytecode = True
 from review import USAGE_FIELDS
 
 

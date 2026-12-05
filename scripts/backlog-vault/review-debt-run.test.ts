@@ -85,21 +85,27 @@ describe("review-debt.sh and parity-debt.sh inside an open /run-backlog run: the
 		expect(debt("parity-debt.sh").status).toBe(0);
 	});
 
-	it("the ceiling: a rule change since the review last logged forces both, whatever the score", () =>
+	it("defers generic runner changes and forces only the relevant review for review contract changes", () =>
 	{
+		const runner = ".claude/skills/run-backlog/SKILL.md";
+		const parityRole = ".claude/agents/doc-parity-reviewer.md";
 		reviewed({
 			".gitignore": "node_modules\n.run/\n",
-			".claude/agents/x.md": "one\n",
+			[runner]: "one\n",
+			[parityRole]: "one\n",
 		});
-		write(".claude/agents/x.md", "two\n");
-		commit("an agent definition changed");
+		write(runner, "two\n");
+		commit("a generic runner changed");
 		journal([score(1, "backlog", 0, 9), score(1, "parity", 0, 9)]);
-		for (const script of ["review-debt.sh", "parity-debt.sh"])
-		{
-			const r = debt(script);
-			expect(r.status, r.stdout).toBe(1);
-			expect(r.stdout).toContain("ceiling reached: .claude/agents/x.md changed");
-		}
+		expect(debt().status).toBe(0);
+		expect(debt("parity-debt.sh").status).toBe(0);
+
+		write(parityRole, "two\n");
+		commit("the parity review contract changed");
+		expect(debt().status).toBe(0);
+		const parity = debt("parity-debt.sh");
+		expect(parity.status, parity.stdout).toBe(1);
+		expect(parity.stdout).toContain(`ceiling reached: ${parityRole} changed`);
 	});
 
 	it("the ceiling: any edit to frame note 00 forces both reviews, since its review log left it for the backlog repository (S294)", () =>

@@ -203,32 +203,29 @@ turbo_gate_shape()
     });'
 }
 
-# The rule files whose change forces a review inside a /run-backlog run, whatever the review tracker scored
-# (owner, 2026-11-24, asked whether the tracker should have a hard ceiling for "any ADR or rule change, or ~10
-# items since the last review": "Yes, with a ceiling (Recommended)"): CLAUDE.md, LOOP, the laws, the backlog
-# rules (frame note 00), every skill and every agent definition. ARCHITECTURE.md (an ADR) and `pnpm verify`
-# are the ceiling's other two parts (ceiling_changes); the item count is runs.ts REVIEW_CEILING_ITEMS.
-CEILING_RULE_PATHS=(CLAUDE.md docs/v3/LOOP.md docs/v3/LAWS.md 'docs/v3/backlog/frame/00 *' .claude/skills .claude/agents)
+# Rules shared by the two product reviews. A skill or agent change forces the related review
+# only when it changes that review's own contract. Other automation goes through independent
+# code review and the normal tracker, item-count and end-of-run checks.
+CEILING_RULE_PATHS=(CLAUDE.md docs/v3/LOOP.md docs/v3/LAWS.md 'docs/v3/backlog/frame/00 *' docs/v3/ARCHITECTURE.md)
 
-# ceiling_changes <base> <landed> — one line per ceiling change from <base> (the commit that logged the review's newest
-# entry) to <landed> (origin/stage's commit, landed_ref: what has landed, never the session branch's HEAD, S308 AC 2):
-# each rule file changed, ARCHITECTURE.md (an ADR accepted or changed) and `pnpm verify` itself. Both debt
-# scripts pass each line to `runs.ts review-state --changed` inside a run. Every change to frame note 00 counts: its
-# review log, which every backlog review rewrote and which therefore once counted for neither review (owner,
-# 2026-11-26: "Skip this one, fix it in S221's rules PR (Recommended)"), moved to the backlog repository's
-# `frame/00 review log.md` at S294's cut (owner, 2026-12-02: "Rules stay, log moves (Recommended)"), so what stays
-# in the note is rules. Paths print unquoted (core.quotePath=false), so frame note 00's em dash reads as itself.
+# ceiling_changes <review> <base> <landed> — changed paths relevant to this review.
 ceiling_changes()
 {
-  git -c core.quotePath=false diff --name-only "$1" "$2" -- "${CEILING_RULE_PATHS[@]}" docs/v3/ARCHITECTURE.md
-  verify_changed "$1" "$2" | sed 's/$/ (pnpm verify itself)/'
+  local review="$1" base="$2" landed="$3" scoped=()
+  case "$review" in
+    backlog) scoped=(.claude/skills/backlog .claude/skills/backlog-review .claude/skills/design-intake-review .claude/skills/pending
+      .claude/agents/backlog-reviewer.md .claude/agents/design-intake-reviewer.md .claude/agents/design-intake-merger.md) ;;
+    parity) scoped=(.claude/skills/doc-parity-review .claude/agents/doc-parity-reviewer.md) ;;
+  esac
+  git -c core.quotePath=false diff --name-only --no-renames "$base" "$landed" -- "${CEILING_RULE_PATHS[@]}" "${scoped[@]}"
+  verify_changed "$base" "$landed" | sed 's/$/ (pnpm verify itself)/'
   return 0
 }
 
-# ceiling_changes_since_both <a> <b> <landed> — the ceiling changes since both commits (comm needs sorted input).
+# ceiling_changes_since_both <review> <a> <b> <landed> — shared changes since either baseline.
 ceiling_changes_since_both()
 {
-  comm -12 <(ceiling_changes "$1" "$3" | sort -u) <(ceiling_changes "$2" "$3" | sort -u)
+  comm -12 <(ceiling_changes "$1" "$2" "$4" | sort -u) <(ceiling_changes "$1" "$3" "$4" | sort -u)
 }
 
 # in_run_state <backlog|parity> <ledger base> <journal> — inside an open /run-backlog run (<journal>, the open run's
@@ -258,9 +255,9 @@ in_run_state()
       [ -n "$line" ] && changed+=(--changed "$line")
     done < <(
       if [ -n "$start" ] && [ "$logged" = "1" ]; then
-        ceiling_changes_since_both "$from" "$2" "$landed"
+        ceiling_changes_since_both "$1" "$from" "$2" "$landed"
       else
-        ceiling_changes "$from" "$landed"
+        ceiling_changes "$1" "$from" "$landed"
       fi
     )
   fi
