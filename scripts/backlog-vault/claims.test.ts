@@ -802,6 +802,68 @@ describe("CLI in a temp root", () =>
 		expect(runStarted(journal() as RunJournal)).toEqual(["S1", "S2"]);
 	});
 
+	it("S313 AC 4: run start records mode, target and limits (at most one per kind), and claim / item-start refuse a new item at a started-items limit writing nothing", () =>
+	{
+		// Refuses duplicate limits of the same kind, invalid modes, missing target, or --n on target run.
+		expect(cli(["run", "start", "--mode", "bogus", "--c", "2"]).status).toBe(1);
+		expect(cli(["run", "start", "--mode", "through", "--c", "2"]).status).toBe(1);
+		expect(cli(["run", "start", "--mode", "through", "--target", "S264", "--n", "5", "--c", "2"]).status).toBe(1);
+		expect(cli(["run", "start", "--mode", "count", "--n", "5", "--target", "S264", "--c", "2"]).status).toBe(1);
+		expect(cli(["run", "start", "--mode", "through", "--target", "S264", "--c", "2", "--for", "1h", "--for", "2h"]).status).toBe(1);
+		expect(cli(["run", "start", "--mode", "through", "--target", "S264", "--c", "2", "--started", "0"]).status).toBe(1);
+		expect(cli(["run", "start", "--mode", "through", "--target", "S264", "--c", "2", "--resolved", "bad"]).status).toBe(1);
+		expect(cli(["run", "start", "--mode", "through", "--target", "S264", "--c", "2", "--usage", "105%"]).status).toBe(1);
+		expect(cli(["run", "start", "--mode", "through", "--target", "S264", "--c", "2", "--until", "bad"]).status).toBe(1);
+		expect(existsSync(join(root, ".run", "run.json"))).toBe(false);
+
+		// Start a chain run with all five limits recorded in the journal.
+		const start = cli([
+			"run", "start", "--mode", "chain", "--target", "s264", "--c", "2",
+			"--started", "2", "--resolved", "2", "--for", "90m",
+			"--until", "2026-12-05T06:00:00Z", "--usage", "90%",
+		]);
+		expect(start.status, start.stderr).toBe(0);
+		expect(journal()).toMatchObject({
+			mode: "chain",
+			target: "S264",
+			c: 2,
+			limits: {
+				started: 2,
+				resolved: 2,
+				forMs: 5_400_000,
+				forRaw: "90m",
+				until: "2026-12-05T06:00:00.000Z",
+				usagePct: 90,
+			},
+		});
+
+		// Resume refuses any limit or mode flag.
+		expect(cli(["run", "start", "--resume", "--for", "1h"]).status).toBe(1);
+		expect(cli(["run", "start", "--resume"]).status).toBe(0);
+
+		// Start 2 items (up to --started 2), then a 3rd new item is refused by both claim and item-start writing nothing.
+		for (const [id, file] of [["S1", "a.ts"], ["S2", "b.ts"]] as const)
+		{
+			expect(cli(["claim", id, "--file", file]).status).toBe(0);
+			expect(cli(["run", "event", "item-start", id]).status).toBe(0);
+		}
+		const before = runFiles();
+		const claim3 = cli(["claim", "S3", "--file", "c.ts"]);
+		expect(claim3.status).toBe(1);
+		expect(claim3.stderr).toContain("has started 2 of 2 items");
+		const start3 = cli(["run", "event", "item-start", "S3"]);
+		expect(start3.status).toBe(1);
+		expect(start3.stderr).toContain("has started 2 of 2 items");
+		expect(runFiles()).toEqual(before);
+
+		// End the run and verify a target run with NO --started limit allows starting items freely.
+		const runId = journal().id;
+		expect(cli(["run", "end", runId, "--abandoned"]).status).toBe(0);
+		expect(cli(["run", "start", "--mode", "through", "--target", "B962", "--c", "2"]).status).toBe(0);
+		expect(cli(["claim", "S3", "--file", "c.ts"]).status).toBe(0);
+		expect(cli(["run", "event", "item-start", "S3"]).status).toBe(0);
+	});
+
 	it("run event refuses an unknown kind", () =>
 	{
 		started();
