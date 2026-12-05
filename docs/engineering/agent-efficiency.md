@@ -42,7 +42,11 @@ pnpm verify
 
 The routing replay evaluated 60 first-parent landed merge diffs. The old-policy approximation dispatched 193 general and specialist assignments and the proposed policy dispatched 131 (32.1% fewer). The new tiers were 15 routine, 37 wide and eight sensitive. The proposed route assigned 89 balanced review lanes and 42 premium lanes, including ten database specialists. The legacy approximation assigned 151 default lanes and the same 42 premium lanes. Landed diffs can differ from the original review snapshot, and this comparison holds database discovery constant. It excludes later fixes, repeats and backlog/parity reviews. No sampled merge was classified as tracker-deferrable. The controlled debt fixture shows the generic runner edit no longer starts both reviews. That is targeted evidence and supports zero assumed savings from tracker deferral in the conservative case.
 
+The archived effort trial joins unambiguous effort tags for 20 medium and 16 high items to first-review findings for only nine medium and eight high items. Their first-review medians were 1 and 1.5, respectively, and their median recorded extra rounds were zero in both groups. Missing outcomes, item mix and launches whose actual effort was unknown prevent a causal comparison. The smaller default is a pilot choice with an escalation path.
+
 The deterministic tests cover exact revisions, stacks, binary and unusual filenames, removed SQL, renames, context changes, interruption/resumption, repeated receipts, independent session IDs, and real findings blocking completion. Admission tests cover design and dependency gates, stack/merge ordering, barriers, groups, admission caps and unresolved claims. These tests do not exercise Claude Agent or Figma authentication.
+
+Focused verification passed 15 Python tests, 17 Vitest automation tests, 46 law tests, ESLint, and backlog-vault typechecking. A sandbox subprocess pipe stalled the first `pnpm verify` attempt. The broader scoped gate was restarted in the same checkout with working subprocess I/O.
 
 ## Savings model
 
@@ -70,6 +74,8 @@ Track the following buckets independently. A cached read can avoid much of the c
 | Output       | Lower if eliminated dispatches and handoffs outweigh longer paired reviews                                  | `output_tokens`                                                                                                                                          |
 | Reasoning    | Could fall with lower effort or rise with rework                                                            | Separate counter only if exposed. Avoid adding hidden reasoning to output again.                                                                         |
 | Model costs  | Balanced tier covers more calls. Relative consumption varies with the actual model and subscription.        | Group counts by actual model and effort. For authorized metered runs, multiply disjoint token buckets by the applicable model rates and cache-write TTL. |
+
+For a metered cost example, 50,000 fresh input tokens, 300,000 cache read tokens, 20,000 five-minute cache write tokens and 10,000 billed output tokens cost about $0.28 on Sonnet 5.5 and $0.56 on Opus 5.5 at the published Claude API rates. This holds volumes fixed to show the model-rate effect. Real workloads have different tokenization, caching, completion rates and retries. Use the actual model IDs and current team rates in a metered pilot. [Claude API pricing](https://platform.claude.com/docs/en/about-claude/pricing)
 
 ## Migration and continuation
 

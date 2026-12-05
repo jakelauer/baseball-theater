@@ -1,10 +1,13 @@
 import {
-	describe, expect, it,
+	describe, expect, it, vi,
 } from "vitest";
-import { admit } from "./admission.ts";
+import { admit, main } from "./admission.ts";
 import type { Gate } from "./admission.ts";
 import { makeClaim } from "./claims.ts";
 import type { Claim, RunJournal } from "./claims.ts";
+import {
+	freshLayout, localCount, start,
+} from "./run-state-fixture.ts";
 import type { BacklogItem } from "./search.ts";
 
 const at = "2026-12-04T05:00:00.000Z";
@@ -132,5 +135,33 @@ describe("run admission", () =>
 			}),
 		];
 		expect(snapshot(items).state).toBe("no-candidate");
+	});
+
+	it("reads a real issue cache and run without changing backlog commits", () =>
+	{
+		const layout = freshLayout();
+		try
+		{
+			vi.stubEnv("BT_BACKLOG_CACHE", layout.env.BT_BACKLOG_CACHE);
+			vi.stubEnv("BT_BACKLOG_DIR", layout.env.BT_BACKLOG_DIR);
+			const args = ["--root", layout.product, "--gate", "open"];
+			expect(() => main(["--root", layout.product])).toThrow("provide --gate");
+			expect(() => main(args)).toThrow("needs a synchronized issue cache, records and an active run");
+			const id = start(layout);
+			const before = localCount(layout);
+			expect(JSON.parse(main(args))).toMatchObject({
+				run: id,
+				state: "candidate",
+				candidate: {
+					id: "S1",
+				},
+			});
+			expect(localCount(layout)).toBe(before);
+		}
+		finally
+		{
+			vi.unstubAllEnvs();
+			layout.cleanup();
+		}
 	});
 });

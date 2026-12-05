@@ -153,48 +153,57 @@ export function admit(
 	};
 }
 
+/** Read one local admission snapshot. No issue, journal, claim or checkout writes. */
+export function main(argv: string[]): string
+{
+	const { values } = parseArgs({
+		args: argv,
+		options: {
+			root: {
+				type: "string",
+				default: process.cwd(),
+			},
+			gate: {
+				type: "string",
+			},
+		},
+	});
+	const gate = values.gate;
+	if (gate !== "open" && gate !== "bugs-only" && gate !== "closed")
+	{
+		throw new Error("provide --gate open|bugs-only|closed from the current review and owner state");
+	}
+	const root = resolve(values.root);
+	const cache = readCache(cacheDir(root));
+	const journal = readRunJournal(root);
+	const recordsDir = resolveForLedger(root).records;
+	if (!cache || !journal || !recordsDir)
+	{
+		throw new Error("admission needs a synchronized issue cache, records and an active run");
+	}
+	const records = readRecords(resolve(root, recordsDir));
+	const { items } = itemsFromCache(cache, records);
+	const result = admit(journal, items, readClaims(root), gate, (paths) =>
+	{
+		const files = normalizeEntries(root, paths);
+		return {
+			files,
+			flags: claimBarrierFlags(root, files),
+		};
+	}, (id) => claimable(cache, id, records).error);
+	return JSON.stringify({
+		run: journal.id,
+		...result,
+		skipped: result.skipped?.slice(0, 12),
+		skippedCount: result.skipped?.length,
+	}, null, 2);
+}
+
 if (import.meta.main)
 {
 	try
 	{
-		const { values } = parseArgs({
-			options: {
-				root: {
-					type: "string",
-					default: process.cwd(),
-				},
-				gate: {
-					type: "string",
-				},
-			},
-		});
-		const gate = values.gate;
-		if (gate !== "open" && gate !== "bugs-only" && gate !== "closed")
-		{
-			throw new Error("provide --gate open|bugs-only|closed from the current review and owner state");
-		}
-		const root = resolve(values.root);
-		const cache = readCache(cacheDir(root));
-		const journal = readRunJournal(root);
-		const recordsDir = resolveForLedger(root).records;
-		if (!cache || !journal || !recordsDir)
-		{
-			throw new Error("admission needs a synchronized issue cache, records and an active run");
-		}
-		const records = readRecords(resolve(root, recordsDir));
-		const { items } = itemsFromCache(cache, records);
-		const result = admit(journal, items, readClaims(root), gate, (paths) =>
-		{
-			const files = normalizeEntries(root, paths);
-			return {
-				files,
-				flags: claimBarrierFlags(root, files),
-			};
-		}, (id) => claimable(cache, id, records).error);
-		console.log(JSON.stringify({
-			run: journal.id,
-			...result,
-		}, null, 2));
+		console.log(main(process.argv.slice(2)));
 	}
 	catch (error)
 	{
