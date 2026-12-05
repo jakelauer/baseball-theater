@@ -632,9 +632,9 @@ const repoRoot = resolve(fileURLToPath(import.meta.url), "../../..");
  * The fragments folder audit.sh writes to (`BT_AUDIT_LEDGER`'s lower-case sibling): the resolver's ledger
  * (backlog-dir.ts ledgerPathFor, S293), so docs/v3/audit in today's layout and the backlog checkout's audit/ when separate.
  */
-export function fragmentsDir(env: Record<string, string | undefined> = process.env): string
+export function fragmentsDir(env: Record<string, string | undefined> = process.env, root = repoRoot): string
 {
-	const ledger = resolve(repoRoot, ledgerPathFor(repoRoot, env));
+	const ledger = resolve(root, ledgerPathFor(root, env));
 	return join(ledger, "..", basename(ledger, ".md").toLowerCase());
 }
 

@@ -72,8 +72,9 @@
  *   node scripts/backlog-vault/runs.ts review-base --review backlog|parity --journal <run.json> [--audit <ledger>]
  *       `<base>\t<logged>` for the review's newest `review-start` that recorded a base ({@link reviewBase}), or nothing
  *       before its first start in the run (the debt scripts then count rule changes from its newest ledger entry)
- *   node scripts/backlog-vault/runs.ts progress --journal <run.json>
- *       the run's progress bar (S221), as plain text for a fenced code block ({@link renderProgress}). Planned is every item
+ *   node scripts/backlog-vault/runs.ts progress --journal <run.json> [--now <iso>] [--usage <pct>]
+ *       the run's progress bar (S221, S313), as plain text for a fenced code block ({@link renderProgress}), including
+ *       mode, target, and each configured limit with how much of it is used. Planned is every item
  *       a `plan` event names plus every item with an item event, less those whose newest item event is `held` (set aside,
  *       never to be finished); finished is an item whose newest item event is `merged`, so the bar shows the share of what
  *       the run means to finish that has merged ({@link runProgress}); a `review-score` or `claim` after a merge never moves it back
@@ -102,6 +103,10 @@ import {
 	ledgerPathFor, openJournalIn, runState,
 } from "./backlog-dir.ts";
 import { shadowRow, type ShadowResult } from "./shadow-result.ts";
+import type { LimitStatus, RunMode } from "./run-limits.ts";
+import {
+	limitStatuses, parseUsageReading, runItemStates, runModeOf,
+} from "./run-limits.ts";
 
 /** S156's Phase 2 exit criteria: a counted run started at least this many items. (Its drain under 3 hours went with the fixed bar, S224: evidence now.) */
 export const MIN_ITEMS = 4;
@@ -220,7 +225,7 @@ export interface RunRecord
 export interface RunSummary extends RunRecord
 {
 	id: string;
-	n: number;
+	n?: number;
 	startedAt: string;
 	abandoned: boolean;
 	itemsStarted: number;
@@ -614,7 +619,9 @@ export function summarizeRun(journal: RunJournal, findingsByPr: Record<number, n
 	const clean = counted && tripwires.length === 0 && verdict?.verdict === "clean" && (stageCi === null || stageCi.result === "read");
 	return {
 		id: journal.id,
-		n: journal.n,
+		...(journal.n !== undefined ? {
+			n: journal.n,
+		} : {}),
 		c: journal.c,
 		startedAt: journal.startedAt,
 		abandoned: opts.abandoned,
@@ -1209,7 +1216,7 @@ export function renderRunEntry(s: RunSummary, meta: { date: string;
 		`| Captured (UTC) | \`${meta.stamp}\` |`,
 		`| HEAD at capture | ${meta.head} |`,
 		`| Started | \`${s.startedAt}\` |`,
-		`| N | ${s.n} |`,
+		`| N | ${s.n ?? "—"} |`,
 		`| C | ${s.c} |`,
 		`| Items started | ${s.itemsStarted} |`,
 		`| Peak in flight (non-barrier) | ${s.peak} |`,
@@ -1342,20 +1349,24 @@ export interface RunProgress
 	total: number;
 	/** finished ÷ total, rounded down to a whole number; 0 when the total is 0. */
 	percent: number;
-	/** The items this run started (claims.ts runStarted, S308 AC 1): what the run's `n` caps. */
+	/** The items this run started (claims.ts runStarted, S308 AC 1): what the run's `n` or `--started` caps. */
 	started: string[];
-	/** How many items the run was started for (`run start --n`). */
-	n: number;
+	/** How many items a count run was started for (`run start --n`), omitted on target runs. */
+	n?: number;
+	/** Run mode (S313): `count` (default for pre-S313 journals), `through`, or `chain`. */
+	mode: RunMode;
+	/** Target item ID for `through` and `chain` runs (S313). */
+	target?: string;
+	/** Configured limits with how much of each is used (S313 AC 4, run-limits.ts limitStatuses). */
+	limits: LimitStatus[];
 }
-
-/** The item events that end a park in {@link runProgress}: the owner answered, a worker started it again, it merged, or it was set aside. */
-const UNPARK = ["resume", "item-start", "merged", "held"];
 
 /**
  * The run's progress from its journal (S221 AC 1; ADR-025: the one computation, which `runs.ts progress` only prints).
- * **Planned** is every ID a `plan` event names (logged at `run start` and whenever the plan grows) plus every ID with an
- * item event (a kind in claims.ts `RUN_ITEM_KINDS`), so a `merged` for an item never planned (a pull request carried over
- * from an earlier run) still counts once on both sides of the fraction, and finished can never exceed planned.
+ * Delegates item-state grouping to `run-limits.ts runItemStates` so progress display and `--resolved` enforcement never
+ * diverge. **Planned** is every ID a `plan` event names (logged at `run start` and whenever the plan grows) plus every
+ * ID with an item event (a kind in `RUN_ITEM_KINDS`), so a `merged` for an item never planned (a pull request carried
+ * over from an earlier run) still counts once on both sides of the fraction, and finished can never exceed planned.
  * **Finished** is an item whose newest item event is `merged`. Only item events set an item's state: `claim`,
  * `claim-refused` and the review tracker's `review-score` and `review-start` also carry an item's ID, but the journal logs a
  * `review-score` for an item right after its `merged` (and a `claim` can follow a `resume`), so reading them as the item's
@@ -1367,39 +1378,12 @@ const UNPARK = ["resume", "item-start", "merged", "held"];
  * `duplicate` can follow one too, none of which means work has restarted. A `resume` moves the item back to in flight; a `held` item
  * leaves the total, so a run whose other items all merge reaches 100%.
  */
-export function runProgress(journal: RunJournal): RunProgress
+export function runProgress(journal: RunJournal, opts: { now?: string | Date;
+	usagePct?: number } = {}): RunProgress
 {
-	const planned: string[] = [];
-	const plan = (id: string) =>
-	{
-		if (!planned.includes(id))
-		{
-			planned.push(id);
-		}
-	};
-	// Each item's state: its newest item event, except that only UNPARK kinds replace a `park`.
-	const state = new Map<string, string>();
-	for (const e of journal.events)
-	{
-		if (e.kind === "plan")
-		{
-			(e.items ?? []).forEach(plan);
-		}
-		else if (e.id && RUN_ITEM_KINDS.includes(e.kind) && e.kind !== "shadow")
-		{
-			plan(e.id);
-			if (state.get(e.id) !== "park" || UNPARK.includes(e.kind))
-			{
-				state.set(e.id, e.kind);
-			}
-		}
-	}
-	const inState = (...kinds: (string | undefined)[]) => planned.filter((id) => kinds.includes(state.get(id)));
-	const finished = inState("merged");
-	const parked = inState("park");
-	const setAside = inState("held");
-	const next = inState(undefined);
-	const inFlight = planned.filter((id) => state.has(id) && !["merged", "park", "held"].includes(state.get(id)!));
+	const {
+		planned, finished, inFlight, parked, setAside, next,
+	} = runItemStates(journal);
 	const total = planned.length - setAside.length;
 	return {
 		planned,
@@ -1411,7 +1395,14 @@ export function runProgress(journal: RunJournal): RunProgress
 		total,
 		percent: total === 0 ? 0 : Math.floor((finished.length * 100) / total),
 		started: runStarted(journal),
-		n: journal.n,
+		...(journal.n !== undefined ? {
+			n: journal.n,
+		} : {}),
+		mode: runModeOf(journal),
+		...(journal.target !== undefined ? {
+			target: journal.target,
+		} : {}),
+		limits: limitStatuses(journal, opts.now ?? new Date(), opts.usagePct),
 	};
 }
 
@@ -1419,22 +1410,24 @@ export function runProgress(journal: RunJournal): RunProgress
 const BAR_CELLS = 20;
 
 /**
- * {@link runProgress} as `runs.ts progress` prints it (S221 AC 2): plain text the coordinator puts in a fenced code block,
- * so it reads the same in a terminal and in the Claude app. The look is the owner's for this run (2026-11-25: "Use ▶, a █/░
- * bar, merged/total and %, then ✅ done, 🔨 now, ⏸ parked and ⏳ next"): a ▶ marker line, the 20-cell bar with finished /
- * total and the percentage, `started X of N` (S308 AC 1: how many of the `n` the run may start it has started), a line
- * each for done, in flight, parked and set aside only when it has items, the next items (`none` when nothing is left to
- * start), and a closing rule line that sets it apart while scrolling. No ANSI colour codes,
- * which the Claude app shows as text.
+ * {@link runProgress} as `runs.ts progress` prints it (S221 AC 2, S313 AC 4): plain text the coordinator puts in a
+ * fenced code block, so it reads the same in a terminal and in the Claude app. The look is the owner's for this run
+ * (2026-11-25: "Use ▶, a █/░ bar, merged/total and %, then ✅ done, 🔨 now, ⏸ parked and ⏳ next"): a ▶ marker line
+ * naming the mode and target when present, the 20-cell bar with finished / total and the percentage, each configured
+ * limit with how much of it is used (`started X of N`, `resolved X of N`, `elapsed …`, `until …`, `usage …`, or
+ * `started X` when a target run has no limits), a line each for done, in flight, parked and set aside only when it
+ * has items, the next items (`none` when nothing is left to start), and a closing rule line that sets it apart while
+ * scrolling. No ANSI colour codes, which the Claude app shows as text.
  */
 export function renderProgress(runId: string, p: RunProgress): string
 {
 	const full = Math.floor(p.percent / (100 / BAR_CELLS));
 	const list = (label: string, ids: string[]) => (ids.length > 0 ? [`${label}: ${ids.join(", ")}`] : []);
+	const limitLines = p.limits.length > 0 ? p.limits.map((l) => l.text) : [`started ${p.started.length}`];
 	return [
-		`▶ run ${runId}`,
+		`▶ run ${runId} (${p.mode}${p.target ? ` → ${p.target}` : ""})`,
 		`${"█".repeat(full)}${"░".repeat(BAR_CELLS - full)}  ${p.finished.length} / ${p.total} merged  ${p.percent}%`,
-		`started ${p.started.length} of ${p.n}`,
+		...limitLines,
 		...list("✅ done", p.finished),
 		...list("🔨 now", p.inFlight),
 		...list("⏸ parked", p.parked),
@@ -1553,6 +1546,12 @@ export function main(argv: string[], io: RunsIo = realIo): number
 			"changed": {
 				type: "string",
 				multiple: true,
+			},
+			"now": {
+				type: "string",
+			},
+			"usage": {
+				type: "string",
 			},
 		},
 	});
@@ -1738,7 +1737,15 @@ export function main(argv: string[], io: RunsIo = realIo): number
 		case "progress":
 		{
 			const journal = readJournal();
-			process.stdout.write(renderProgress(journal.id, runProgress(journal)));
+			const usagePct = values.usage === undefined ? undefined : parseUsageReading(values.usage);
+			process.stdout.write(renderProgress(journal.id, runProgress(journal, {
+				...(values.now !== undefined ? {
+					now: values.now,
+				} : {}),
+				...(usagePct !== undefined ? {
+					usagePct,
+				} : {}),
+			})));
 			return 0;
 		}
 		case "review-state":

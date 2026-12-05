@@ -72,7 +72,8 @@
  *       then `no question: <ID> is blocked` for each story or bug note in a `blocked/` folder that no
  *       question's `Blocks:` line names, with the local branches whose name holds its ID
  *
- *   node scripts/backlog-vault/claims.ts run start --n <N> --c <2|3> | run start --resume
+ *   node scripts/backlog-vault/claims.ts run start [--mode count --n <N> | --mode through|chain --target <ID>] --c <2|3>
+ *       [--started N] [--resolved N] [--for <dur>] [--until <time>] [--usage <pct>] [--tz <IANA>] | run start --resume
  *   node scripts/backlog-vault/claims.ts run event <kind> [<ID>] [--pr <n>] [--path <p>] [--barrier] [--count <n>]
  *   node scripts/backlog-vault/claims.ts run event plan --items <ID>,<ID>…
  *   node scripts/backlog-vault/claims.ts run event review-score [<ID>] --review backlog|parity --score <0-10> --threshold <0-10> --reason "<text>"
@@ -143,6 +144,13 @@ import { withoutHookGit } from "./git-env.ts";
 import { ITEM_ID } from "./in-flight.ts";
 import { isTriage, TRIAGE_LABEL } from "./triage.ts";
 import { parseShadowResult, type ShadowResult } from "./shadow-result.ts";
+import type { RunLimits, RunMode } from "./run-limits.ts";
+import {
+	parseDuration, parseUntil, parseUsage, RUN_ITEM_KINDS, RUN_MODES, runModeOf, runStarted, startedLimitOf,
+} from "./run-limits.ts";
+export {
+	RUN_ITEM_KINDS, runStarted,
+};
 
 /** One in-flight item's claim, as stored in `claims/<ID>.json` in the current run folder (backlog-dir.ts runState). */
 export interface Claim
@@ -236,12 +244,19 @@ const PLAN_REVIEW = join(dirname(fileURLToPath(import.meta.url)), "../claude-rev
 export interface RunJournal
 {
 	id: string;
-	n: number;
+	/** Count run's N; omitted on target runs (`through`, `chain`), always present on count runs and pre-S313 journals. */
+	n?: number;
 	c: number;
 	startedAt: string;
 	events: RunEvent[];
 	/** Set by `run end --abandoned` in the ended journal, so a re-recorded run stays abandoned (runs.ts). */
 	abandoned?: boolean;
+	/** Run mode (S313): `count` (default for pre-S313 journals), `through`, or `chain`. */
+	mode?: RunMode;
+	/** Target item ID for `through` and `chain` runs (S313), e.g. `"S264"` or `"B962"`. */
+	target?: string;
+	/** Optional run limits (S313 AC 4): at most one each of `started`, `resolved`, `for`, `until`, `usage`. */
+	limits?: RunLimits;
 }
 
 /**
@@ -294,12 +309,7 @@ export interface RunEvent
 	at: string;
 }
 
-/**
- * The item events `run event` takes, each needing an item ID (run-backlog steps 2–5 say where each is logged). `shadow`
- * (S226) is the one no agent logs by hand: scripts/verify.sh's shadow run logs it after each finishing gate of an item
- * under `/run-backlog` (verify-shadow.ts), with the gate's result as `--result <json>` (shadow-result.ts).
- */
-export const RUN_ITEM_KINDS = ["item-start", "needs-lead", "park", "resume", "held", "pr-open", "ready", "merged", "conflict", "duplicate", "turn-cap", "findings", "shadow"];
+// RUN_ITEM_KINDS is defined in run-limits.ts and re-exported above (ADR-025).
 /**
  * The run events `run event` takes, which name no item. `run-resume`, `claim` and `claim-refused` are written only by `run start --resume` and `claim`.
  * `plan` (S221) carries `items` instead of an ID: it names several, and naming one is no item event, so it never sets an item's state.
@@ -690,37 +700,24 @@ export function isInterrupted(journal: RunJournal): boolean
 }
 
 /**
- * The items this run has started (S308 AC 1): each ID with an `item-start` in its journal, once, in the order of its
- * first. An item an earlier run started and this one carries on (a stacked pull request joining the merge order, a
- * parked item resumed: run-backlog step 0) has its `resume`, `pr-open` or `merged` here but no `item-start`, so it is
- * never one of them, as runs.ts summarizeRun counts its `itemsStarted`. runs.ts runProgress prints the count against `n`.
- */
-export function runStarted(journal: RunJournal): string[]
-{
-	const started: string[] = [];
-	for (const e of journal.events)
-	{
-		if (e.kind === "item-start" && e.id !== undefined && !started.includes(e.id))
-		{
-			started.push(e.id);
-		}
-	}
-	return started;
-}
-
-/**
- * Why `id` may not start in this run, or undefined when it may (S308 AC 1): a run started for `n` items stops at `n`
- * (run-backlog step 3, "Stop at N"; R20261128T131047Z, started with N 30, started 41 before the owner caught it). Once
- * {@link runStarted} holds `n` items, a new one is refused; an item with any item event in this run already (started,
+ * Why `id` may not start in this run, or undefined when it may (S308 AC 1, S313 AC 4): a count run stops at `n`
+ * (or `--started`, whichever is smaller), and a target run (`through` or `chain`) stops when `--started` is set
+ * and reached (run-backlog step 3, "Stop at target or limits"). Once {@link runStarted} reaches the effective started-items
+ * limit ({@link startedLimitOf}), a new item is refused; an item with any item event in this run already (started,
  * parked, resumed, carried over from an earlier run) is still accepted, and so is one holding a claim in the run's
  * folder when `claimed` says so (`claim` passes it: a carried-over item's claim moved in at `run start`; `run event
- * item-start` doesn't, since a claim made before the run reached `n` doesn't make its item started). `claim` and `run
- * event item-start` ask it before anything is written, so a refusal changes no file.
+ * item-start` doesn't, since a claim made before the run reached the cap doesn't make its item started). `claim` and
+ * `run event item-start` ask it before anything is written, so a refusal changes no file.
  */
 export function runCapRefusal(journal: RunJournal, id: string, claimed = false): string | undefined
 {
+	const limit = startedLimitOf(journal);
+	if (limit === undefined)
+	{
+		return undefined;
+	}
 	const started = runStarted(journal);
-	if (started.length < journal.n)
+	if (started.length < limit)
 	{
 		return undefined;
 	}
@@ -729,8 +726,11 @@ export function runCapRefusal(journal: RunJournal, id: string, claimed = false):
 	{
 		return undefined;
 	}
-	return `run ${journal.id} has started ${started.length} of ${journal.n} items (run start --n ${journal.n}), so ${id} is not started: `
-		+ "nothing was written. The in-flight items finish and merge, then the run ends (run-backlog step 3, \"Stop at N\")";
+	const source = journal.limits?.started !== undefined && journal.limits.started === limit
+		? `run start --started ${limit}`
+		: `run start --n ${limit}`;
+	return `run ${journal.id} has started ${started.length} of ${limit} items (${source}), so ${id} is not started: `
+		+ "nothing was written. The in-flight items finish and merge, then the run ends (run-backlog step 3)";
 }
 
 /**
@@ -1836,9 +1836,98 @@ function fetchedStage(root: string): string
 	return sha;
 }
 
+/** Extract at most one value for a limit flag, refusing duplicates (S313 AC 4). */
+function singleLimit(vals: string[] | undefined, flag: string): string | undefined
+{
+	if (!vals || vals.length === 0)
+	{
+		return undefined;
+	}
+	if (vals.length > 1)
+	{
+		throw new RunError(`at most one ${flag} limit may be given`);
+	}
+	return vals[0];
+}
+
+/** Parse optional limit flags for `run start` (S313 AC 4), returning `undefined` when no limits are given. */
+function parseRunLimits(values: { started?: string[];
+	resolved?: string[];
+	for?: string[];
+	until?: string[];
+	usage?: string[];
+	tz?: string }, at: string): RunLimits | undefined
+{
+	const limits: RunLimits = {};
+	const started = singleLimit(values.started, "--started");
+	if (started !== undefined)
+	{
+		if (!/^[1-9][0-9]*$/.test(started))
+		{
+			throw new RunError(`--started needs a positive whole number, not '${started}'`);
+		}
+		limits.started = Number(started);
+	}
+	const resolved = singleLimit(values.resolved, "--resolved");
+	if (resolved !== undefined)
+	{
+		if (!/^[1-9][0-9]*$/.test(resolved))
+		{
+			throw new RunError(`--resolved needs a positive whole number, not '${resolved}'`);
+		}
+		limits.resolved = Number(resolved);
+	}
+	const forRaw = singleLimit(values.for, "--for");
+	if (forRaw !== undefined)
+	{
+		try
+		{
+			limits.forMs = parseDuration(forRaw);
+			limits.forRaw = forRaw.trim();
+		}
+		catch (e)
+		{
+			throw new RunError((e as Error).message);
+		}
+	}
+	const untilRaw = singleLimit(values.until, "--until");
+	if (untilRaw !== undefined)
+	{
+		try
+		{
+			limits.until = parseUntil(untilRaw, at, values.tz);
+		}
+		catch (e)
+		{
+			throw new RunError((e as Error).message);
+		}
+	}
+	const usageRaw = singleLimit(values.usage, "--usage");
+	if (usageRaw !== undefined)
+	{
+		try
+		{
+			limits.usagePct = parseUsage(usageRaw);
+		}
+		catch (e)
+		{
+			throw new RunError((e as Error).message);
+		}
+	}
+	return Object.keys(limits).length > 0 ? limits : undefined;
+}
+
 /** `run start`, `run event` and `run end`, under the claims lock; throws {@link RunError} on refused input. */
 function runCommand(root: string, sub: string, rest: string[], staged: StagedCommit[], values: { n?: string;
 	c?: string;
+	mode?: string;
+	target?: string;
+	started?: string[];
+	resolved?: string[];
+	for?: string[];
+	until?: string[];
+	usage?: string[];
+	tz?: string;
 	resume?: boolean;
 	pr?: string;
 	path?: string;
@@ -1870,9 +1959,12 @@ function runCommand(root: string, sub: string, rest: string[], staged: StagedCom
 	});
 	if (sub === "start" && values.resume)
 	{
-		if (values.n !== undefined || values.c !== undefined)
+		const hasStartFlags = values.n !== undefined || values.c !== undefined || values.mode !== undefined || values.target !== undefined
+			|| values.tz !== undefined || (values.started?.length ?? 0) > 0 || (values.resolved?.length ?? 0) > 0
+			|| (values.for?.length ?? 0) > 0 || (values.until?.length ?? 0) > 0 || (values.usage?.length ?? 0) > 0;
+		if (hasStartFlags)
 		{
-			throw new RunError("run start --resume takes no --n or --c: the journal's stand");
+			throw new RunError("run start --resume takes no --n, --c, --mode, --target or limit flags: the journal's stand");
 		}
 		if (!open)
 		{
@@ -1884,7 +1976,9 @@ function runCommand(root: string, sub: string, rest: string[], staged: StagedCom
 		});
 		const state = runState(root);
 		commit(state, `${open.id}: resume`, [state.folder, state.pending]);
-		console.log(`run ${open.id} resumed (n ${open.n}, c ${open.c})`);
+		const mode = runModeOf(open);
+		const detail = mode === "count" ? `mode ${mode}, n ${open.n}, c ${open.c}` : `mode ${mode}, target ${open.target}, c ${open.c}`;
+		console.log(`run ${open.id} resumed (${detail})`);
 		return {
 			code: 0,
 			push: true,
@@ -1896,17 +1990,58 @@ function runCommand(root: string, sub: string, rest: string[], staged: StagedCom
 		{
 			throw new RunError(`run ${open.id} is already open (started ${open.startedAt}): resume it (run start --resume) or record it (scripts/audit.sh run [--abandoned])`);
 		}
-		const n = Number(values.n);
-		const c = Number(values.c);
-		// C is 2 or 3 (run-backlog step 3, **Concurrency**; runs.ts concurrency prints one of them).
-		if (!/^[1-9][0-9]*$/.test(values.n ?? "") || !/^[23]$/.test(values.c ?? ""))
+		const modeRaw = values.mode ?? "count";
+		if (!(RUN_MODES as readonly string[]).includes(modeRaw))
 		{
-			throw new RunError("run start needs --n <N>, a positive whole number, and --c <C>, 2 or 3");
+			throw new RunError(`unknown --mode '${modeRaw}' (expected ${RUN_MODES.join("|")})`);
 		}
+		const mode = modeRaw as RunMode;
+		// C is 2 or 3 (run-backlog step 3, **Concurrency**; runs.ts concurrency prints one of them).
+		if (!/^[23]$/.test(values.c ?? ""))
+		{
+			throw new RunError("run start needs --c <C>, 2 or 3");
+		}
+		const c = Number(values.c);
+		let n: number | undefined;
+		let target: string | undefined;
+		if (mode === "count")
+		{
+			if (values.target !== undefined)
+			{
+				throw new RunError("count run takes no --target (use --mode through or --mode chain)");
+			}
+			if (!/^[1-9][0-9]*$/.test(values.n ?? ""))
+			{
+				throw new RunError("run start needs --n <N>, a positive whole number, and --c <C>, 2 or 3");
+			}
+			n = Number(values.n);
+		}
+		else
+		{
+			if (values.n !== undefined)
+			{
+				throw new RunError(`${mode} run takes no --n (use --started <N> for a started-items limit)`);
+			}
+			if (!/^[SB][1-9][0-9]*$/i.test(values.target ?? ""))
+			{
+				throw new RunError(`${mode} run needs --target <ID>, a story or bug ID (e.g. S264 or B962)`);
+			}
+			target = values.target!.toUpperCase();
+		}
+		const limits = parseRunLimits(values, at);
 		const journal: RunJournal = {
 			id: runIdFor(at),
-			n,
+			mode,
+			...(n !== undefined ? {
+				n,
+			} : {}),
+			...(target !== undefined ? {
+				target,
+			} : {}),
 			c,
+			...(limits !== undefined ? {
+				limits,
+			} : {}),
 			startedAt: at,
 			events: [],
 		};
@@ -1924,7 +2059,8 @@ function runCommand(root: string, sub: string, rest: string[], staged: StagedCom
 			moveRulesPending(join(between, RULES_PENDING), join(dirname(path), RULES_PENDING));
 		}
 		commit(before, `${journal.id}: start`, [dirname(path), between, before.pending]);
-		console.log(`run ${journal.id} started (n ${n}, c ${c})`);
+		const detail = mode === "count" ? `mode ${mode}, n ${n}, c ${c}` : `mode ${mode}, target ${target}, c ${c}`;
+		console.log(`run ${journal.id} started (${detail})`);
 		return {
 			code: 0,
 			push: true,
@@ -1964,7 +2100,7 @@ function runCommand(root: string, sub: string, rest: string[], staged: StagedCom
 		{
 			throw new RunError(`run ${open.id} is interrupted: run start --resume first`);
 		}
-		// A run stops at N (S308 AC 1): a new item's start is refused once N have started, before anything is written.
+		// A run stops at its started-items limit (S308 AC 1, S313 AC 4: n or --started): a new item's start is refused once reached, before anything is written.
 		const capped = kind === "item-start" ? runCapRefusal(open, id!) : undefined;
 		if (capped !== undefined)
 		{
@@ -2053,7 +2189,7 @@ function runCommand(root: string, sub: string, rest: string[], staged: StagedCom
 			push: true,
 		};
 	}
-	throw new RunError("usage: claims.ts run start --n <N> --c <C> | run start --resume | run event <kind> [<ID>] [--pr <n>] [--path <p>] [--barrier] [--count <n>] "
+	throw new RunError("usage: claims.ts run start [--mode count --n <N> | --mode through|chain --target <ID>] --c <C> [--started N] [--resolved N] [--for <dur>] [--until <time>] [--tz <IANA>] [--usage <pct>] | run start --resume | run event <kind> [<ID>] [--pr <n>] [--path <p>] [--barrier] [--count <n>] "
 		+ "| run event shadow <ID> --result <json> | run event plan --items <ID>,<ID>… | run event tripwire --kind red-stage|revert|escape --ref <ref> [--run <run id>] | run event clean-verdict --verdict clean|not-clean --reason <text> | run event review-score [<ID>] --review backlog|parity --score <0-10> --threshold <0-10> --reason <text> | run event review-start --review backlog|parity [--reason <focus>] [--base <sha>] | run end <run id> [--abandoned] [--no-commit]");
 }
 
@@ -2098,6 +2234,35 @@ function main(argv: string[]): number
 				type: "string",
 			},
 			"c": {
+				type: "string",
+			},
+			"mode": {
+				type: "string",
+			},
+			"target": {
+				type: "string",
+			},
+			"started": {
+				type: "string",
+				multiple: true,
+			},
+			"resolved": {
+				type: "string",
+				multiple: true,
+			},
+			"for": {
+				type: "string",
+				multiple: true,
+			},
+			"until": {
+				type: "string",
+				multiple: true,
+			},
+			"usage": {
+				type: "string",
+				multiple: true,
+			},
+			"tz": {
 				type: "string",
 			},
 			"resume": {
@@ -2171,7 +2336,7 @@ function main(argv: string[]): number
 	{
 		case "claim":
 		{
-			// A run stops at N (S308 AC 1): checked first, so a refused claim logs no event and writes no file.
+			// A run stops at its started-items limit (S308 AC 1, S313 AC 4: n or --started): checked first, so a refused claim logs no event and writes no file.
 			try
 			{
 				const open = readRunJournal(root);

@@ -769,6 +769,12 @@ describe("runProgress (S221 AC 1): how far a run has got through its plan", () =
 			percent: 0,
 			started: [],
 			n: 10,
+			mode: "count",
+			limits: [{
+				kind: "started",
+				reached: false,
+				text: "started 0 of 10",
+			}],
 		});
 	});
 
@@ -1019,7 +1025,7 @@ describe("renderProgress and runs.ts progress (S221 AC 2): one bar for the termi
 			expect(r.status).toBe(0);
 			// 7 planned less B9 set aside = 6; S1 and S2 merged: 2 / 6 is 33%, 6 of 20 cells.
 			expect(r.stdout).toBe([
-				"▶ run R20261121T000000Z",
+				"▶ run R20261121T000000Z (count)",
 				"██████░░░░░░░░░░░░░░  2 / 6 merged  33%",
 				"started 5 of 10",
 				"✅ done: S1, S2",
@@ -1043,9 +1049,9 @@ describe("renderProgress and runs.ts progress (S221 AC 2): one bar for the termi
 
 	it("S221 AC 2: a line for done, in flight, parked or set aside appears only when it has items; next says none when nothing is left", () =>
 	{
-		expect(renderProgress("R1", progress([plan(0, "S1", "S2")]))).toBe(["▶ run R1", `${"░".repeat(20)}  0 / 2 merged  0%`, "started 0 of 10", "⏳ next: S1, S2", "─".repeat(40), ""].join("\n"));
-		expect(renderProgress("R1", progress([item("merged", "S1", 1)]))).toBe(["▶ run R1", `${"█".repeat(20)}  1 / 1 merged  100%`, "started 0 of 10", "✅ done: S1", "⏳ next: none", "─".repeat(40), ""].join("\n"));
-		expect(renderProgress("R1", progress([]))).toBe(["▶ run R1", `${"░".repeat(20)}  0 / 0 merged  0%`, "started 0 of 10", "⏳ next: none", "─".repeat(40), ""].join("\n"));
+		expect(renderProgress("R1", progress([plan(0, "S1", "S2")]))).toBe(["▶ run R1 (count)", `${"░".repeat(20)}  0 / 2 merged  0%`, "started 0 of 10", "⏳ next: S1, S2", "─".repeat(40), ""].join("\n"));
+		expect(renderProgress("R1", progress([item("merged", "S1", 1)]))).toBe(["▶ run R1 (count)", `${"█".repeat(20)}  1 / 1 merged  100%`, "started 0 of 10", "✅ done: S1", "⏳ next: none", "─".repeat(40), ""].join("\n"));
+		expect(renderProgress("R1", progress([]))).toBe(["▶ run R1 (count)", `${"░".repeat(20)}  0 / 0 merged  0%`, "started 0 of 10", "⏳ next: none", "─".repeat(40), ""].join("\n"));
 	});
 
 	it("S221 AC 2: 2 of 3 merged rounds down to 66% and fills 13 of the 20 cells", () =>
@@ -1081,6 +1087,124 @@ describe("renderProgress and runs.ts progress (S221 AC 2): one bar for the termi
 				force: true,
 			});
 		}
+	});
+
+	it("S313 AC 4: runs.ts progress prints the mode, target and each limit with how much of it is used", () =>
+	{
+		const dir = mkdtempSync(join(tmpdir(), "s313-progress-"));
+		try
+		{
+			const path = join(dir, "run.json");
+			writeFileSync(path, JSON.stringify({
+				id: "R20261204T180000Z",
+				mode: "chain",
+				target: "S264",
+				c: 2,
+				startedAt: "2026-12-04T18:00:00.000Z",
+				limits: {
+					started: 6,
+					resolved: 4,
+					forMs: 7_200_000,
+					forRaw: "2h",
+					until: "2026-12-04T21:00:00.000Z",
+					usagePct: 90,
+				},
+				events: [
+					{
+						kind: "plan",
+						items: ["S1", "S2", "S264"],
+						at: "2026-12-04T18:00:00.000Z",
+					},
+					{
+						kind: "item-start",
+						id: "S1",
+						at: "2026-12-04T18:01:00.000Z",
+					},
+					{
+						kind: "merged",
+						id: "S1",
+						at: "2026-12-04T18:30:00.000Z",
+					},
+					{
+						kind: "item-start",
+						id: "S2",
+						at: "2026-12-04T18:31:00.000Z",
+					},
+				],
+			}));
+			const r = spawnSync(process.execPath, [CLI, "progress", "--journal", path, "--now", "2026-12-04T18:45:00.000Z", "--usage", "62%"], {
+				encoding: "utf8",
+			});
+			expect(r.status, r.stderr).toBe(0);
+			const lines = r.stdout.split("\n");
+			expect(lines[0]).toBe("▶ run R20261204T180000Z (chain → S264)");
+			expect(lines).toContain("started 2 of 6");
+			expect(lines).toContain("resolved 1 of 4");
+			expect(lines).toContain("elapsed 45m of 2h");
+			expect(lines).toContain("until 2026-12-04T21:00:00.000Z (2h15m left)");
+			expect(lines).toContain("usage 62% of 90%");
+
+			// Target run with no limits prints mode, target, and started count.
+			const noLim = join(dir, "nolim.json");
+			writeFileSync(noLim, JSON.stringify({
+				id: "R20261204T180000Z",
+				mode: "through",
+				target: "B962",
+				c: 2,
+				startedAt: "2026-12-04T18:00:00.000Z",
+				events: [{
+					kind: "item-start",
+					id: "S1",
+					at: "2026-12-04T18:01:00.000Z",
+				}],
+			}));
+			const r2 = spawnSync(process.execPath, [CLI, "progress", "--journal", noLim], {
+				encoding: "utf8",
+			});
+			expect(r2.status, r2.stderr).toBe(0);
+			expect(r2.stdout.split("\n")).toContain("▶ run R20261204T180000Z (through → B962)");
+			expect(r2.stdout.split("\n")).toContain("started 1");
+		}
+		finally
+		{
+			rmSync(dir, {
+				recursive: true,
+				force: true,
+			});
+		}
+	});
+
+	it("runProgress and limitStatuses agree when a non-shadow item event follows merged", () =>
+	{
+		const p = runProgress({
+			id: "R20261204T180000Z",
+			mode: "chain",
+			target: "S1",
+			c: 2,
+			startedAt: "2026-12-04T18:00:00.000Z",
+			limits: {
+				resolved: 1,
+			},
+			events: [
+				plan(0, "S1"),
+				item("item-start", "S1", 1),
+				item("merged", "S1", 2),
+				{
+					kind: "pr-open",
+					id: "S1",
+					pr: 2,
+					at: "2026-12-04T18:03:00.000Z",
+				},
+			],
+		}, {
+			now: "2026-12-04T18:04:00.000Z",
+		});
+		expect(p.finished).toEqual([]);
+		expect(p.inFlight).toEqual(["S1"]);
+		expect(p.limits.find((l) => l.kind === "resolved")).toMatchObject({
+			reached: false,
+			text: "resolved 0 of 1",
+		});
 	});
 
 	it("S221 AC 2: runs.ts progress with no readable journal exits 2", () =>
