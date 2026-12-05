@@ -78,7 +78,7 @@ describe("run admission", () =>
 		const tooling = story("S2", {
 			scopeFiles: ["scripts/runner.sh"],
 		});
-		expect(snapshot([tooling], events, [claimed]).state).toBe("no-candidate");
+		expect(snapshot([tooling, story("S3")], events, [claimed]).state).toBe("waiting-for-barrier");
 	});
 
 	it("holds when journal and claims disagree, no slots remain, or the review gate is closed", () =>
@@ -116,5 +116,21 @@ describe("run admission", () =>
 			id: "B10",
 			members: ["B10", "B20"],
 		});
+	});
+
+	it("does not split a group with a blocked member", () =>
+	{
+		const items = [
+			story("B10", {
+				kind: "bug",
+				group: "same",
+				status: "blocked",
+			}),
+			story("B20", {
+				kind: "bug",
+				group: "same",
+			}),
+		];
+		expect(snapshot(items).state).toBe("no-candidate");
 	});
 });

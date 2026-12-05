@@ -65,7 +65,7 @@ def database_paths(repo, base, head, names):
     found.update(p for p in names if p in {
         "functions/src/services/data-classification.ts", "functions/src/services/personal-data.ts",
     })
-    candidates = [p for p in names if p.startswith("functions/src/") and p.endswith((".ts", ".tsx", ".js", ".mjs"))]
+    candidates = [p for p in names if p.startswith("functions/src/")]
     pattern = r"drizzle-orm|sql`|\.execute\("
     for tree in (base, head) if candidates else ():
         matches = git(repo, "grep", "-I", "-l", "-z", "-E", pattern, tree, "--", *candidates, ok=(0, 1))

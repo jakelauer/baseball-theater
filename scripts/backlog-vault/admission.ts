@@ -64,6 +64,13 @@ export function admit(
 		};
 	}
 
+	if (claims.some((claim) => claim.barrier))
+	{
+		return {
+			state: "waiting-for-barrier",
+		};
+	}
+
 	const known = new Map(items.map((item) => [item.id, item]));
 	const seen = new Set([...progress.started, ...progress.finished, ...progress.parked, ...progress.setAside, ...active]);
 	const done = (id: string) => known.get(id)?.kind === "story" && known.get(id)?.status === "done";
@@ -88,7 +95,8 @@ export function admit(
 		const members = group ? items.filter((i) => i.kind === "bug" && i.group === group && i.status === "todo")
 			.sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1))) : [item];
 		const id = members[0]!.id;
-		const unavailable = members.find((i) => seen.has(i.id) || i.design.some((design) => !done(design)));
+		const unavailable = members.some((i) => seen.has(i.id) || i.design.some((design) => !done(design)))
+			|| (group !== undefined && items.some((i) => i.kind === "bug" && i.group === group && (i.status === "doing" || i.status === "blocked")));
 		const waiting = [...new Set(members.flatMap((i) => i.dependsOn.filter((dependency) => !done(dependency))))];
 		const parent = waiting.length === 1 && progress.inFlight.includes(waiting[0]!) ? waiting[0] : undefined;
 		if (unavailable || (waiting.length > 0 && !parent))
@@ -104,10 +112,20 @@ export function admit(
 			files,
 		}, flags);
 		const comparison = compareClaim(claim, claims);
+		if (comparison.barrier.length > 0)
+		{
+			return {
+				state: "waiting-for-barrier",
+				skipped: [...skipped, {
+					id,
+					reason: comparison.barrier[0]!,
+				}],
+			};
+		}
 		// A broad directory that merely contains a hot file does not prove the overlap is limited to it.
 		const overlaps = (a: string, b: string) => pathsOverlap(a, b) && (a !== b || hotKeys(a).length === 0);
 		const shared = claims.find((other) => other.id !== parent && files.some((a) => other.files.some((b) => overlaps(a, b))));
-		const reason = comparison.barrier[0] ?? (shared ? `scope overlaps ${shared.id}` : members.map((i) => check(i.id)).find(Boolean));
+		const reason = shared ? `scope overlaps ${shared.id}` : members.map((i) => check(i.id)).find(Boolean);
 		if (reason)
 		{
 			skipped.push({
