@@ -13,6 +13,7 @@ import {
 	main as targetMain, resolveTarget, targetChain,
 } from "./run-target.ts";
 import type { TextRecord } from "./text-records.ts";
+import { renderRecord } from "./text-records.ts";
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), "run-target.ts");
 
@@ -310,6 +311,43 @@ describe("resolveTarget (S313 AC 2)", () =>
 				expect(amb.candidates.map((c) => c.id)).toEqual(["S264", "S270"]);
 			}
 		}
+
+		// Mixed open + done/superseded/triage items sharing the same words resolve uniquely to the open item (Finding 14)
+		const mixedCache = makeCache([
+			storyIssue(100, "S264", "Widget refresh", {
+				priority: 1000,
+			}),
+			storyIssue(200, "S10", "Widget refresh legacy", {
+				state: "closed",
+				state_reason: "completed",
+				labels: ["story", "status:done"],
+			}),
+			storyIssue(201, "S11", "Widget refresh old", {
+				state: "closed",
+				state_reason: "not_planned",
+				labels: ["story", "status:superseded"],
+			}),
+			{
+				number: 300,
+				title: "Widget refresh request",
+				state: "open",
+				state_reason: null,
+				labels: [{
+					name: "triage",
+				}],
+				user: {
+					login: "stranger",
+				},
+				body: "Please add",
+			},
+		]);
+		expect(resolveTarget(mixedCache, "widget refresh")).toMatchObject({
+			ok: true,
+			item: {
+				id: "S264",
+				issue: 100,
+			},
+		});
 	});
 
 	it("S313 AC 2: refuses targets that are done, superseded, triage, or not a story or bug, with the reason", () =>
@@ -400,6 +438,10 @@ describe("resolveTarget (S313 AC 2)", () =>
 			ok: false,
 			kind: "refused",
 		});
+		if (!doneWords.ok)
+		{
+			expect(doneWords.reason).toContain("done");
+		}
 
 		// Empty / nonexistent targets return not-found
 		expect(resolveTarget(baseCache, "   ")).toMatchObject({
@@ -453,10 +495,194 @@ describe("resolveTarget (S313 AC 2)", () =>
 			storyIssue(501, "S50", "First copy"),
 			storyIssue(502, "S50", "Second copy"),
 		]);
-		expect(resolveTarget(dupCache, "S50")).toMatchObject({
+		for (const query of ["S50", "#501", "501", "https://github.com/jakelauer/baseball-theater/issues/501", "First copy"])
+		{
+			const res = resolveTarget(dupCache, query);
+			expect(res, `duplicate query ${query}`).toMatchObject({
+				ok: false,
+				kind: "refused",
+			});
+			if (!res.ok)
+			{
+				expect(res.reason).toContain("more than one trusted issue");
+			}
+		}
+
+		// Story with missing or malformed Backlog fields block is refused for all forms (Finding 1)
+		const brokenStory: CachedIssue = {
+			number: 600,
+			title: "S60: Broken fields story",
+			state: "open",
+			state_reason: null,
+			labels: [{
+				name: "story",
+			}, {
+				name: "status:todo",
+			}],
+			user: {
+				login: "jakelauer",
+			},
+			body: "No backlog fields block here",
+		};
+		const brokenCache = makeCache([brokenStory]);
+		for (const query of ["S60", "#600", "600", "https://github.com/jakelauer/baseball-theater/issues/600", "Broken fields"])
+		{
+			const res = resolveTarget(brokenCache, query);
+			expect(res, `broken fields query ${query}`).toMatchObject({
+				ok: false,
+				kind: "refused",
+			});
+			if (!res.ok)
+			{
+				expect(res.reason).toContain("Backlog fields");
+			}
+		}
+	});
+
+	it("rejects zero and leading-zero ID/number/URL forms before word search and matches words against stripped titles only", () =>
+	{
+		const cache = makeCache([
+			storyIssue(100, "S260", "Dark theme", {
+				priority: 1000,
+			}),
+		]);
+		for (const malformed of [
+			"0",
+			"#0",
+			"0100",
+			"#0100",
+			"S0",
+			"s0",
+			"S0260",
+			"B0",
+			"b0",
+			"B0100",
+			"https://github.com/jakelauer/baseball-theater/issues/0",
+			"https://github.com/jakelauer/baseball-theater/issues/0100",
+		])
+		{
+			expect(resolveTarget(cache, malformed), `malformed target ${malformed}`).toMatchObject({
+				ok: false,
+				kind: "refused",
+			});
+		}
+		// Word search matches stripped title only, never the "S260: " prefix
+		expect(resolveTarget(cache, "S260:")).toMatchObject({
+			ok: false,
+			kind: "not-found",
+		});
+	});
+
+	it("skips pull requests in S<N> untrusted fallback so PRs never hide triage issues or fake refusals", () =>
+	{
+		const prOnlyCache = makeCache([{
+			number: 400,
+			title: "S997: PR only",
+			state: "open",
+			state_reason: null,
+			labels: [],
+			user: {
+				login: "jakelauer",
+			},
+			body: "",
+			pull_request: {
+				url: "https://example.com/pr/400",
+			},
+		}]);
+		expect(resolveTarget(prOnlyCache, "S997")).toMatchObject({
+			ok: false,
+			kind: "not-found",
+		});
+
+		const prBeforeTriageCache = makeCache([
+			{
+				number: 400,
+				title: "S998: PR title",
+				state: "open",
+				state_reason: null,
+				labels: [],
+				user: {
+					login: "jakelauer",
+				},
+				body: "",
+				pull_request: {
+					url: "https://example.com/pr/400",
+				},
+			},
+			{
+				number: 401,
+				title: "S998: Untrusted triage issue",
+				state: "open",
+				state_reason: null,
+				labels: [{
+					name: "story",
+				}],
+				user: {
+					login: "stranger",
+				},
+				body: "untrusted",
+			},
+		]);
+		const res = resolveTarget(prBeforeTriageCache, "S998");
+		expect(res).toMatchObject({
 			ok: false,
 			kind: "refused",
 		});
+		if (!res.ok)
+		{
+			expect(res.reason).toContain("#401");
+			expect(res.reason).toContain("triage");
+		}
+	});
+
+	it("computes itemsFromCache at most once per resolveTarget call on broad multi-match word queries", () =>
+	{
+		const issues: CachedIssue[] = [];
+		for (let i = 1; i <= 30; i++)
+		{
+			issues.push(storyIssue(i, `S${i}`, `Shared word item ${i}`, {
+				priority: 1000 + i,
+			}));
+		}
+		// Include one broken story sharing the word so problems lookup is exercised too.
+		issues.push({
+			number: 99,
+			title: "S99: Shared word broken story",
+			state: "open",
+			state_reason: null,
+			labels: [{
+				name: "story",
+			}, {
+				name: "status:todo",
+			}],
+			user: {
+				login: "jakelauer",
+			},
+			body: "No backlog fields block here",
+		});
+		let issuesReads = 0;
+		const cache: IssueCache = {
+			...makeCache(issues),
+			get issues()
+			{
+				issuesReads++;
+				return issues;
+			},
+		};
+		const res = resolveTarget(cache, "shared word");
+		expect(res).toMatchObject({
+			ok: false,
+			kind: "ambiguous",
+		});
+		if (!res.ok && res.kind === "ambiguous")
+		{
+			expect(res.candidates).toHaveLength(30);
+			expect(res.candidates.map((c) => c.id)).toEqual(Array.from({
+				length: 30,
+			}, (_, idx) => `S${idx + 1}`));
+		}
+		// 1 read for step 5's loop + 2 reads inside a single itemsFromCache pass = 3 reads total (not O(matches)).
+		expect(issuesReads).toBeLessThanOrEqual(3);
 	});
 });
 
@@ -627,6 +853,55 @@ describe("run-target.ts CLI", () =>
 		finally
 		{
 			rmSync(dir, {
+				recursive: true,
+				force: true,
+			});
+		}
+	});
+
+	it("derives fragmentsDir from --root when BT_BACKLOG_DIR and BT_AUDIT_LEDGER are unset", () =>
+	{
+		const tmpDir = mkdtempSync(join(tmpdir(), "s313-target-root-"));
+		const otherDir = mkdtempSync(join(tmpdir(), "s313-target-other-"));
+		try
+		{
+			mkdirSync(join(tmpDir, ".backlog-cache"), {
+				recursive: true,
+			});
+			mkdirSync(join(tmpDir, "docs/v3/audit/2026-12-04"), {
+				recursive: true,
+			});
+			writeFileSync(join(tmpDir, "docs/v3/AUDIT.md"), "# Ledger\n");
+			writeFileSync(
+				join(tmpDir, "docs/v3/audit/2026-12-04/20261204T000000Z-B450-create.md"),
+				renderRecord({
+					kind: "create",
+					id: "B450",
+					date: "2026-12-04",
+					stamp: "2026-12-04T00:00:00Z",
+					head: "abc1234",
+					issue: 450,
+					body: "### Backlog fields\n\n```yaml\npriority: 500\ndepends_on: []\n```\n",
+				}),
+			);
+			const cache = makeCache([
+				bugIssue(450, "Outside bug accepted in place", {
+					labels: ["bug", "triage", "status:todo"],
+					user: "stranger",
+				}),
+			]);
+			writeFileSync(join(tmpDir, ".backlog-cache/issues.json"), JSON.stringify(cache));
+
+			// Pass distinct otherDir as root param so ignoring --root would also fail
+			expect(targetMain(["resolve", "B450", "--root", tmpDir], otherDir, {})).toBe(0);
+		}
+		finally
+		{
+			rmSync(tmpDir, {
+				recursive: true,
+				force: true,
+			});
+			rmSync(otherDir, {
 				recursive: true,
 				force: true,
 			});

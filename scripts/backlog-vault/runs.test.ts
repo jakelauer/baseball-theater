@@ -1174,6 +1174,39 @@ describe("renderProgress and runs.ts progress (S221 AC 2): one bar for the termi
 		}
 	});
 
+	it("runProgress and limitStatuses agree when a non-shadow item event follows merged", () =>
+	{
+		const p = runProgress({
+			id: "R20261204T180000Z",
+			mode: "chain",
+			target: "S1",
+			c: 2,
+			startedAt: "2026-12-04T18:00:00.000Z",
+			limits: {
+				resolved: 1,
+			},
+			events: [
+				plan(0, "S1"),
+				item("item-start", "S1", 1),
+				item("merged", "S1", 2),
+				{
+					kind: "pr-open",
+					id: "S1",
+					pr: 2,
+					at: "2026-12-04T18:03:00.000Z",
+				},
+			],
+		}, {
+			now: "2026-12-04T18:04:00.000Z",
+		});
+		expect(p.finished).toEqual([]);
+		expect(p.inFlight).toEqual(["S1"]);
+		expect(p.limits.find((l) => l.kind === "resolved")).toMatchObject({
+			reached: false,
+			text: "resolved 0 of 1",
+		});
+	});
+
 	it("S221 AC 2: runs.ts progress with no readable journal exits 2", () =>
 	{
 		const r = spawnSync(process.execPath, [CLI, "progress", "--journal", join(tmpdir(), "s221-no-such-journal.json")], {

@@ -363,6 +363,95 @@ describe("run-limits (S313 ACs 4–5)", () =>
 		]);
 	});
 
+	it("keeps runResolved aligned with RUN_ITEM_KINDS when a non-shadow item event follows merged", () =>
+	{
+		const j = makeJournal({
+			limits: {
+				resolved: 1,
+			},
+			events: [
+				{
+					kind: "plan",
+					at: "2026-12-04T18:00:00.000Z",
+				},
+				{
+					kind: "item-start",
+					id: "S1",
+					at: "2026-12-04T18:01:00.000Z",
+				},
+				{
+					kind: "merged",
+					id: "S1",
+					at: "2026-12-04T18:02:00.000Z",
+				},
+				{
+					kind: "pr-open",
+					id: "S1",
+					at: "2026-12-04T18:03:00.000Z",
+				},
+			],
+		});
+		expect(runResolved(j)).toEqual([]);
+		expect(reachedLimit(j, "2026-12-04T18:04:00.000Z")).toBeUndefined();
+	});
+
+	it("validates stored startedAt/until timestamps and treats negative or non-finite usagePct as missing", () =>
+	{
+		expect(() => limitStatuses(makeJournal({
+			startedAt: "not-a-date",
+			limits: {
+				forMs: 60_000,
+			},
+		}), "2026-12-04T18:10:00.000Z")).toThrow();
+
+		expect(() => limitStatuses(makeJournal({
+			limits: {
+				until: "not-a-date",
+			},
+		}), "2026-12-04T18:10:00.000Z")).toThrow();
+
+		const jUsage = makeJournal({
+			limits: {
+				usagePct: 90,
+			},
+		});
+		for (const bad of [-5, Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY])
+		{
+			const hit = reachedLimit(jUsage, "2026-12-04T18:10:00.000Z", bad);
+			expect(hit, `usagePct=${bad}`).toMatchObject({
+				kind: "usage",
+			});
+			expect(hit?.reason).toContain("no seven-day plan usage reading");
+		}
+	});
+
+	it("formats sub-minute durations in seconds and preserves offsetless ISO ms and DST spring-forward times", () =>
+	{
+		expect(formatDuration(45_000)).toBe("45s");
+		expect(formatDuration(500)).toBe("1s");
+		const subMin = limitStatuses(makeJournal({
+			startedAt: "2026-12-04T18:00:00.000Z",
+			limits: {
+				forMs: parseDuration("45s"),
+				forRaw: "45s",
+				until: "2026-12-04T18:01:15.000Z",
+			},
+		}), "2026-12-04T18:00:45.000Z");
+		expect(subMin.map((s) => s.text)).toEqual([
+			"elapsed 45s of 45s",
+			"until 2026-12-04T18:01:15.000Z (30s left)",
+		]);
+
+		// Offsetless local ISO preserves fractional seconds (.500, .5, .05)
+		expect(parseUntil("2026-12-04T22:00:00.500", "2026-12-04T20:00:00.000Z", "America/Los_Angeles")).toBe("2026-12-05T06:00:00.500Z");
+		expect(parseUntil("2026-12-04T22:00:00.5", "2026-12-04T20:00:00.000Z", "America/Los_Angeles")).toBe("2026-12-05T06:00:00.500Z");
+		expect(parseUntil("2026-12-04T22:00:00.05", "2026-12-04T20:00:00.000Z", "America/Los_Angeles")).toBe("2026-12-05T06:00:00.050Z");
+
+		// Nonexistent DST spring-forward wall time (02:30 on 2026-03-08 in America/Los_Angeles at 01:45 PST)
+		// clamps forward to 03:30 PDT (10:30Z) instead of resolving backwards to 01:30 PST and rolling 24h to next day.
+		expect(parseUntil("02:30", "2026-03-08T09:45:00.000Z", "America/Los_Angeles")).toBe("2026-03-08T10:30:00.000Z");
+	});
+
 	it("CLI check exits 0 below limit, 1 at limit, and 2 on usage error", () =>
 	{
 		const dir = mkdtempSync(join(tmpdir(), "s313-limits-cli-"));

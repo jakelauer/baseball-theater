@@ -84,7 +84,12 @@ function isIssueTriage(issue: CachedIssue, cache: IssueCache, records: TextRecor
 }
 
 /** Validate one matched `CachedIssue`: returns an accepted candidate or a refusal naming the exact reason. */
-function validateIssue(issue: CachedIssue, cache: IssueCache, records: TextRecord[]): TargetResolution
+function validateIssue(
+	issue: CachedIssue,
+	cache: IssueCache,
+	records: TextRecord[],
+	getProblemsFor: (id: string) => string[],
+): TargetResolution
 {
 	if (issue.pull_request !== undefined)
 	{
@@ -128,6 +133,15 @@ function validateIssue(issue: CachedIssue, cache: IssueCache, records: TextRecor
 			reason: `${id} (#${issue.number}) is superseded`,
 		};
 	}
+	const problems = getProblemsFor(id);
+	if (problems.length > 0)
+	{
+		return {
+			ok: false,
+			kind: "refused",
+			reason: `${id} (#${issue.number}) is skipped by the backlog: ${problems.join("; ")}`,
+		};
+	}
 	return {
 		ok: true,
 		item: toCandidate(issue, id),
@@ -156,6 +170,40 @@ export function resolveTarget(cache: IssueCache, input: string, records: TextRec
 		};
 	}
 
+	// Parse the cache at most once lazily per resolveTarget call so broad word queries never trigger O(matches) full scans.
+	let parsed: ReturnType<typeof itemsFromCache> | undefined;
+	let problemsById: Map<string, string[]> | undefined;
+	const getParsed = () =>
+	{
+		if (!parsed)
+		{
+			parsed = itemsFromCache(cache, records);
+		}
+		return parsed;
+	};
+	const getProblemsFor = (id: string): string[] =>
+	{
+		if (!problemsById)
+		{
+			problemsById = new Map();
+			for (const p of getParsed().problems)
+			{
+				if (p.id === undefined)
+				{
+					continue;
+				}
+				const key = p.id.toLowerCase();
+				const list = problemsById.get(key) ?? [];
+				if (!list.includes(p.message))
+				{
+					list.push(p.message);
+				}
+				problemsById.set(key, list);
+			}
+		}
+		return problemsById.get(id.toLowerCase()) ?? [];
+	};
+
 	// 1. Exact story ID: S<N> / s<N> (no leading zero, matching github.ts trustedId).
 	const storyMatch = /^[Ss]([1-9][0-9]*)$/.exec(trimmed);
 	if (storyMatch)
@@ -172,13 +220,13 @@ export function resolveTarget(cache: IssueCache, input: string, records: TextRec
 		}
 		if (trustedMatches.length === 1)
 		{
-			return validateIssue(trustedMatches[0]!, cache, records);
+			return validateIssue(trustedMatches[0]!, cache, records, getProblemsFor);
 		}
 		// Check whether an untrusted or triage issue carries this title prefix, so we report triage rather than not-found.
-		const untrusted = cache.issues.find((i) => new RegExp(`^${id}: `).test(i.title));
+		const untrusted = cache.issues.find((i) => i.pull_request === undefined && i.title.startsWith(`${id}: `));
 		if (untrusted)
 		{
-			return validateIssue(untrusted, cache, records);
+			return validateIssue(untrusted, cache, records, getProblemsFor);
 		}
 		return {
 			ok: false,
@@ -201,7 +249,7 @@ export function resolveTarget(cache: IssueCache, input: string, records: TextRec
 				reason: `no issue #${num} found in the issue cache for B${num}`,
 			};
 		}
-		const validated = validateIssue(issue, cache, records);
+		const validated = validateIssue(issue, cache, records, getProblemsFor);
 		if (validated.ok && validated.item.id !== `B${num}`)
 		{
 			return {
@@ -236,7 +284,7 @@ export function resolveTarget(cache: IssueCache, input: string, records: TextRec
 				reason: `no issue #${num} found in the issue cache`,
 			};
 		}
-		return validateIssue(issue, cache, records);
+		return validateIssue(issue, cache, records, getProblemsFor);
 	}
 
 	// 4. Exact issue number: #962 or 962.
@@ -253,7 +301,41 @@ export function resolveTarget(cache: IssueCache, input: string, records: TextRec
 				reason: `no issue #${num} found in the issue cache`,
 			};
 		}
-		return validateIssue(issue, cache, records);
+		return validateIssue(issue, cache, records, getProblemsFor);
+	}
+
+	// Reject malformed zero or leading-zero ID, issue number, and GitHub issue URL forms before word search.
+	if (/^[Ss]0[0-9]*$/.test(trimmed))
+	{
+		return {
+			ok: false,
+			kind: "refused",
+			reason: `"${trimmed}" is not a valid story ID (IDs start at 1 with no leading zeros)`,
+		};
+	}
+	if (/^[Bb]0[0-9]*$/.test(trimmed))
+	{
+		return {
+			ok: false,
+			kind: "refused",
+			reason: `"${trimmed}" is not a valid bug ID (IDs start at 1 with no leading zeros)`,
+		};
+	}
+	if (/^#?0[0-9]*$/.test(trimmed))
+	{
+		return {
+			ok: false,
+			kind: "refused",
+			reason: `"${trimmed}" is not a valid issue number (issue numbers start at 1 with no leading zeros)`,
+		};
+	}
+	if (/^https?:\/\/github\.com\/[^/]+\/[^/]+\/issues\/0[0-9]*(?:\/)?(?:[?#].*)?$/i.test(trimmed))
+	{
+		return {
+			ok: false,
+			kind: "refused",
+			reason: `"${trimmed}" is not a valid GitHub issue link (issue numbers start at 1 with no leading zeros)`,
+		};
 	}
 
 	// 5. Words matched against issue titles (case-insensitive; every query word must appear in the title).
@@ -276,11 +358,11 @@ export function resolveTarget(cache: IssueCache, input: string, records: TextRec
 		}
 		const id = trustedId(issue, cache.trusted);
 		const stripped = id?.startsWith("S") ? issue.title.replace(/^S[0-9]+: /, "") : issue.title;
-		if (!titleMatches(stripped) && !titleMatches(issue.title))
+		if (!titleMatches(stripped))
 		{
 			continue;
 		}
-		const checked = validateIssue(issue, cache, records);
+		const checked = validateIssue(issue, cache, records, getProblemsFor);
 		if (checked.ok && OPEN.includes(checked.item.status))
 		{
 			openCandidates.push(checked.item);
@@ -305,7 +387,7 @@ export function resolveTarget(cache: IssueCache, input: string, records: TextRec
 	if (openCandidates.length > 1)
 	{
 		// Order candidates by backlog openOrder when available, falling back to issue number.
-		const ordered = openOrder(itemsFromCache(cache, records).items).map((i) => i.id);
+		const ordered = openOrder(getParsed().items).map((i) => i.id);
 		const rank = new Map(ordered.map((id, idx) => [id, idx]));
 		openCandidates.sort((a, b) => (rank.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (rank.get(b.id) ?? Number.MAX_SAFE_INTEGER) || a.issue - b.issue);
 		return {
@@ -403,13 +485,14 @@ export function main(argv: string[], root = process.cwd(), env: Record<string, s
 			},
 		},
 	});
-	const dir = cacheDir(values.root ?? root, env);
+	const targetRoot = values.root ?? root;
+	const dir = cacheDir(targetRoot, env);
 	const cache = readCache(dir);
 	if (!cache)
 	{
 		throw new NoCacheError(dir);
 	}
-	const records = readRecords(fragmentsDir(env));
+	const records = readRecords(fragmentsDir(env, targetRoot));
 	const [command, ...rest] = positionals;
 	if (command === "resolve")
 	{

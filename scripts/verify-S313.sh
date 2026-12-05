@@ -71,23 +71,31 @@ for name in backlog-run-count backlog-run-through backlog-run-chain; do
 		bad 1 "missing $skill"
 		continue
 	fi
-	fm_err="$(node -e '
-		const fs = require("node:fs");
+	if ! fm_err="$(node --input-type=module -e '
+		import fs from "node:fs";
+		import { parse } from "yaml";
 		const text = fs.readFileSync(process.argv[1], "utf8");
 		const name = process.argv[2];
 		const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(text);
 		if (!m) { console.log("no frontmatter"); process.exit(0); }
-		const lines = m[1].split(/\r?\n/);
-		const nLine = lines.find((l) => /^name:\s*/.test(l));
-		const dLine = lines.find((l) => /^description:\s*/.test(l));
-		if (!nLine || nLine.replace(/^name:\s*/, "").trim().replace(/^["'\'']|["'\'']$/g, "") !== name) {
+		let fm;
+		try { fm = parse(m[1]); }
+		catch (e) { console.log(e instanceof Error ? e.message : String(e)); process.exit(0); }
+		if (!fm || typeof fm !== "object" || Array.isArray(fm)) {
+			console.log("frontmatter is not a YAML mapping");
+			process.exit(0);
+		}
+		if (fm.name !== name) {
 			console.log(`name is not ${name}`);
 		}
-		if (!dLine || !dLine.includes(`/${name}`)) {
+		if (typeof fm.description !== "string" || !fm.description.includes(`/${name}`)) {
 			console.log(`description does not name /${name}`);
 		}
-	' "$skill" "$name")"
-	[ -z "$fm_err" ] || bad 1 "$skill frontmatter: $(tr '\n' '; ' <<<"$fm_err")"
+	' "$skill" "$name")"; then
+		bad 1 "$skill frontmatter: yaml parser failed"
+	elif [ -n "$fm_err" ]; then
+		bad 1 "$skill frontmatter: $(tr '\n' '; ' <<<"$fm_err")"
+	fi
 	has_match -F '.claude/skills/run-backlog/SKILL.md' <"$skill" || bad 1 "$skill does not point to .claude/skills/run-backlog/SKILL.md"
 	if has_match -E '^## [0-6]\.' <"$skill"; then
 		bad 1 "$skill copies run-backlog procedure steps"
@@ -125,8 +133,9 @@ if ! { [ -f "$VAULT/run-target.ts" ] && has_match -E '^export function targetCha
 	bad 3 "$VAULT/run-target.ts does not export targetChain"
 fi
 if [ -f "$VAULT/run-target.ts" ]; then
-	has_match -F 'openOrder' <"$VAULT/run-target.ts" || bad 3 "$VAULT/run-target.ts does not reuse openOrder from search.ts"
-	has_match -F 'deps' <"$VAULT/run-target.ts" || bad 3 "$VAULT/run-target.ts does not reuse deps from search.ts"
+	has_match -F '"./search.ts"' <"$VAULT/run-target.ts" || bad 3 "$VAULT/run-target.ts does not import from ./search.ts"
+	has_match -F 'openOrder(' <"$VAULT/run-target.ts" || bad 3 "$VAULT/run-target.ts does not call openOrder from search.ts"
+	has_match -F 'deps(' <"$VAULT/run-target.ts" || bad 3 "$VAULT/run-target.ts does not call deps from search.ts"
 fi
 want_passed 3 run-target.test.ts "S313 AC 3: targetChain follows depends_on and design links three links deep, leaves done items out, and uses openOrder"
 want_passed 3 run-target.test.ts "S313 AC 3: targetChain shrinks when a dependency is dropped and grows when one is added"
@@ -142,7 +151,9 @@ if ! { [ -f "$VAULT/run-limits.ts" ] && has_match -E '^export function reachedLi
 fi
 want_passed 4 run-limits.test.ts "S313 AC 4: reachedLimit checks started, resolved, duration (--for), end time (--until in owner time zone and ISO), and usage on both sides of each edge"
 want_passed 4 run-limits.test.ts "S313 AC 4: old journals without mode, target or limits read as a count run with N"
-want_passed 4 claims.test.ts "S313 AC 4: run start records mode, target and limits (at most one per kind), and claim / item-start refuse a new item at a started-items limit writing nothing"
+want_passed 4 claims.test.ts "S313 AC 4: run start rejects invalid mode, target and limit flags without writing a journal"
+want_passed 4 claims.test.ts "S313 AC 4: run start records mode, target and limits, and claim / item-start refuse a new item at a started-items limit writing nothing"
+want_passed 4 claims.test.ts "S313 AC 4: count run keeps its N with limits and enforces min(N, --started)"
 want_passed 4 runs.test.ts "S313 AC 4: runs.ts progress prints the mode, target and each limit with how much of it is used"
 
 # --- Check 5: AC 5: Plan usage ---
@@ -150,15 +161,20 @@ if [ -f .claude/skills/run-backlog/SKILL.md ]; then
 	has_match -F 'list_events' <.claude/skills/run-backlog/SKILL.md || bad 5 "run-backlog/SKILL.md does not name list_events"
 	has_match -F 'rate_limit_event' <.claude/skills/run-backlog/SKILL.md || bad 5 "run-backlog/SKILL.md does not name rate_limit_event"
 	has_match -F 'utilization' <.claude/skills/run-backlog/SKILL.md || bad 5 "run-backlog/SKILL.md does not name utilization"
-	has_match -F -- '--usage' <.claude/skills/run-backlog/SKILL.md || bad 5 "run-backlog/SKILL.md does not describe --usage refusal when no reading can be had"
+	has_match -iE -- '--usage.*refuses to start|refuses to start.*--usage' <.claude/skills/run-backlog/SKILL.md || bad 5 "run-backlog/SKILL.md does not describe --usage refusal when no reading can be had"
 fi
 want_passed 5 run-limits.test.ts "S313 AC 5: reachedLimit checks plan usage below, at, and above the limit, refuses when no reading is available, and extracts seven_day utilization from rate_limit_event"
 
 # --- Check 6: AC 6: When nothing can move ---
 if [ -f .claude/skills/run-backlog/SKILL.md ]; then
-	has_match -iE 're-check|recheck' <.claude/skills/run-backlog/SKILL.md || bad 6 "run-backlog/SKILL.md does not name re-checking parked items against the rules"
-	has_match -F 'overturning' <.claude/skills/run-backlog/SKILL.md || bad 6 "run-backlog/SKILL.md does not say to list resumed rule-settled calls for overturning"
-	has_match -iE 'still parked.*end|only when.*still parked' <.claude/skills/run-backlog/SKILL.md || bad 6 "run-backlog/SKILL.md does not say the run ends only when every remaining item is still parked"
+	ac6_para="$(grep -F '**When nothing can move' .claude/skills/run-backlog/SKILL.md || true)"
+	if [ -z "$ac6_para" ]; then
+		bad 6 "run-backlog/SKILL.md is missing the 'When nothing can move' paragraph"
+	else
+		has_match -iE 're-check|recheck' <<<"$ac6_para" || bad 6 "run-backlog/SKILL.md AC 6 paragraph does not name re-checking parked items against the rules"
+		has_match -F 'overturning' <<<"$ac6_para" || bad 6 "run-backlog/SKILL.md AC 6 paragraph does not say to list resumed rule-settled calls for overturning"
+		has_match -iE 'still parked.*end|only when.*still parked' <<<"$ac6_para" || bad 6 "run-backlog/SKILL.md AC 6 paragraph does not say the run ends only when every remaining item is still parked"
+	fi
 fi
 
 # --- Check 7: AC 7: The rules name the new commands ---

@@ -146,8 +146,11 @@ import { isTriage, TRIAGE_LABEL } from "./triage.ts";
 import { parseShadowResult, type ShadowResult } from "./shadow-result.ts";
 import type { RunLimits, RunMode } from "./run-limits.ts";
 import {
-	parseDuration, parseUntil, parseUsage, RUN_MODES, runModeOf, startedLimitOf,
+	parseDuration, parseUntil, parseUsage, RUN_ITEM_KINDS, RUN_MODES, runModeOf, runStarted, startedLimitOf,
 } from "./run-limits.ts";
+export {
+	RUN_ITEM_KINDS, runStarted,
+};
 
 /** One in-flight item's claim, as stored in `claims/<ID>.json` in the current run folder (backlog-dir.ts runState). */
 export interface Claim
@@ -306,12 +309,7 @@ export interface RunEvent
 	at: string;
 }
 
-/**
- * The item events `run event` takes, each needing an item ID (run-backlog steps 2–5 say where each is logged). `shadow`
- * (S226) is the one no agent logs by hand: scripts/verify.sh's shadow run logs it after each finishing gate of an item
- * under `/run-backlog` (verify-shadow.ts), with the gate's result as `--result <json>` (shadow-result.ts).
- */
-export const RUN_ITEM_KINDS = ["item-start", "needs-lead", "park", "resume", "held", "pr-open", "ready", "merged", "conflict", "duplicate", "turn-cap", "findings", "shadow"];
+// RUN_ITEM_KINDS is defined in run-limits.ts and re-exported above (ADR-025).
 /**
  * The run events `run event` takes, which name no item. `run-resume`, `claim` and `claim-refused` are written only by `run start --resume` and `claim`.
  * `plan` (S221) carries `items` instead of an ID: it names several, and naming one is no item event, so it never sets an item's state.
@@ -702,28 +700,9 @@ export function isInterrupted(journal: RunJournal): boolean
 }
 
 /**
- * The items this run has started (S308 AC 1): each ID with an `item-start` in its journal, once, in the order of its
- * first. An item an earlier run started and this one carries on (a stacked pull request joining the merge order, a
- * parked item resumed: run-backlog step 0) has its `resume`, `pr-open` or `merged` here but no `item-start`, so it is
- * never one of them, as runs.ts summarizeRun counts its `itemsStarted`. runs.ts runProgress prints the count against `n`.
- */
-export function runStarted(journal: RunJournal): string[]
-{
-	const started: string[] = [];
-	for (const e of journal.events)
-	{
-		if (e.kind === "item-start" && e.id !== undefined && !started.includes(e.id))
-		{
-			started.push(e.id);
-		}
-	}
-	return started;
-}
-
-/**
  * Why `id` may not start in this run, or undefined when it may (S308 AC 1, S313 AC 4): a count run stops at `n`
  * (or `--started`, whichever is smaller), and a target run (`through` or `chain`) stops when `--started` is set
- * and reached (run-backlog step 3, "Stop at N / limits"). Once {@link runStarted} reaches the effective started-items
+ * and reached (run-backlog step 3, "Stop at target or limits"). Once {@link runStarted} reaches the effective started-items
  * limit ({@link startedLimitOf}), a new item is refused; an item with any item event in this run already (started,
  * parked, resumed, carried over from an earlier run) is still accepted, and so is one holding a claim in the run's
  * folder when `claimed` says so (`claim` passes it: a carried-over item's claim moved in at `run start`; `run event
@@ -2121,7 +2100,7 @@ function runCommand(root: string, sub: string, rest: string[], staged: StagedCom
 		{
 			throw new RunError(`run ${open.id} is interrupted: run start --resume first`);
 		}
-		// A run stops at N (S308 AC 1): a new item's start is refused once N have started, before anything is written.
+		// A run stops at its started-items limit (S308 AC 1, S313 AC 4: n or --started): a new item's start is refused once reached, before anything is written.
 		const capped = kind === "item-start" ? runCapRefusal(open, id!) : undefined;
 		if (capped !== undefined)
 		{
@@ -2210,7 +2189,7 @@ function runCommand(root: string, sub: string, rest: string[], staged: StagedCom
 			push: true,
 		};
 	}
-	throw new RunError("usage: claims.ts run start [--mode count --n <N> | --mode through|chain --target <ID>] --c <C> [--started N] [--resolved N] [--for <dur>] [--until <time>] [--usage <pct>] | run start --resume | run event <kind> [<ID>] [--pr <n>] [--path <p>] [--barrier] [--count <n>] "
+	throw new RunError("usage: claims.ts run start [--mode count --n <N> | --mode through|chain --target <ID>] --c <C> [--started N] [--resolved N] [--for <dur>] [--until <time>] [--tz <IANA>] [--usage <pct>] | run start --resume | run event <kind> [<ID>] [--pr <n>] [--path <p>] [--barrier] [--count <n>] "
 		+ "| run event shadow <ID> --result <json> | run event plan --items <ID>,<ID>… | run event tripwire --kind red-stage|revert|escape --ref <ref> [--run <run id>] | run event clean-verdict --verdict clean|not-clean --reason <text> | run event review-score [<ID>] --review backlog|parity --score <0-10> --threshold <0-10> --reason <text> | run event review-start --review backlog|parity [--reason <focus>] [--base <sha>] | run end <run id> [--abandoned] [--no-commit]");
 }
 
@@ -2357,7 +2336,7 @@ function main(argv: string[]): number
 	{
 		case "claim":
 		{
-			// A run stops at N (S308 AC 1): checked first, so a refused claim logs no event and writes no file.
+			// A run stops at its started-items limit (S308 AC 1, S313 AC 4: n or --started): checked first, so a refused claim logs no event and writes no file.
 			try
 			{
 				const open = readRunJournal(root);

@@ -105,7 +105,7 @@ import {
 import { shadowRow, type ShadowResult } from "./shadow-result.ts";
 import type { LimitStatus, RunMode } from "./run-limits.ts";
 import {
-	limitStatuses, parseUsageReading, runModeOf,
+	limitStatuses, parseUsageReading, runItemStates, runModeOf,
 } from "./run-limits.ts";
 
 /** S156's Phase 2 exit criteria: a counted run started at least this many items. (Its drain under 3 hours went with the fixed bar, S224: evidence now.) */
@@ -1361,14 +1361,12 @@ export interface RunProgress
 	limits: LimitStatus[];
 }
 
-/** The item events that end a park in {@link runProgress}: the owner answered, a worker started it again, it merged, or it was set aside. */
-const UNPARK = ["resume", "item-start", "merged", "held"];
-
 /**
  * The run's progress from its journal (S221 AC 1; ADR-025: the one computation, which `runs.ts progress` only prints).
- * **Planned** is every ID a `plan` event names (logged at `run start` and whenever the plan grows) plus every ID with an
- * item event (a kind in claims.ts `RUN_ITEM_KINDS`), so a `merged` for an item never planned (a pull request carried over
- * from an earlier run) still counts once on both sides of the fraction, and finished can never exceed planned.
+ * Delegates item-state grouping to `run-limits.ts runItemStates` so progress display and `--resolved` enforcement never
+ * diverge. **Planned** is every ID a `plan` event names (logged at `run start` and whenever the plan grows) plus every
+ * ID with an item event (a kind in `RUN_ITEM_KINDS`), so a `merged` for an item never planned (a pull request carried
+ * over from an earlier run) still counts once on both sides of the fraction, and finished can never exceed planned.
  * **Finished** is an item whose newest item event is `merged`. Only item events set an item's state: `claim`,
  * `claim-refused` and the review tracker's `review-score` and `review-start` also carry an item's ID, but the journal logs a
  * `review-score` for an item right after its `merged` (and a `claim` can follow a `resume`), so reading them as the item's
@@ -1383,37 +1381,9 @@ const UNPARK = ["resume", "item-start", "merged", "held"];
 export function runProgress(journal: RunJournal, opts: { now?: string | Date;
 	usagePct?: number } = {}): RunProgress
 {
-	const planned: string[] = [];
-	const plan = (id: string) =>
-	{
-		if (!planned.includes(id))
-		{
-			planned.push(id);
-		}
-	};
-	// Each item's state: its newest item event, except that only UNPARK kinds replace a `park`.
-	const state = new Map<string, string>();
-	for (const e of journal.events)
-	{
-		if (e.kind === "plan")
-		{
-			(e.items ?? []).forEach(plan);
-		}
-		else if (e.id && RUN_ITEM_KINDS.includes(e.kind) && e.kind !== "shadow")
-		{
-			plan(e.id);
-			if (state.get(e.id) !== "park" || UNPARK.includes(e.kind))
-			{
-				state.set(e.id, e.kind);
-			}
-		}
-	}
-	const inState = (...kinds: (string | undefined)[]) => planned.filter((id) => kinds.includes(state.get(id)));
-	const finished = inState("merged");
-	const parked = inState("park");
-	const setAside = inState("held");
-	const next = inState(undefined);
-	const inFlight = planned.filter((id) => state.has(id) && !["merged", "park", "held"].includes(state.get(id)!));
+	const {
+		planned, finished, inFlight, parked, setAside, next,
+	} = runItemStates(journal);
 	const total = planned.length - setAside.length;
 	return {
 		planned,

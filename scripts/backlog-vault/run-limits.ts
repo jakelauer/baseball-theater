@@ -43,6 +43,20 @@ export interface RunLimits
 	usagePct?: number;
 }
 
+/**
+ * The item events `run event` takes, each needing an item ID (run-backlog steps 2–5 say where each is logged). `shadow`
+ * (S226) is the one no agent logs by hand: scripts/verify.sh's shadow run logs it after each finishing gate of an item
+ * under `/run-backlog` (verify-shadow.ts), with the gate's result as `--result <json>` (shadow-result.ts).
+ * Defined here so `run-limits.ts`, `claims.ts` (which re-exports it) and `runs.ts` share one list (ADR-025).
+ */
+export const RUN_ITEM_KINDS: string[] = [
+	"item-start", "needs-lead", "park", "resume", "held", "pr-open", "ready", "merged",
+	"conflict", "duplicate", "turn-cap", "findings", "shadow",
+];
+
+/** The item events that end a park: the owner answered, a worker started it again, it merged, or it was set aside. */
+const UNPARK = ["resume", "item-start", "merged", "held"];
+
 /** Minimal journal shape needed to read mode, target, starts, resolutions, and limits (avoids a runtime cycle with claims.ts). */
 export interface LimitJournalLike
 {
@@ -54,7 +68,19 @@ export interface LimitJournalLike
 	startedAt: string;
 	events: { kind: string;
 		id?: string;
+		items?: string[];
 		at: string }[];
+}
+
+/** Per-item progress buckets derived from a run journal's `plan` and `RUN_ITEM_KINDS` events (ADR-025). */
+export interface RunItemStates
+{
+	planned: string[];
+	finished: string[];
+	inFlight: string[];
+	parked: string[];
+	setAside: string[];
+	next: string[];
 }
 
 /** Status of one configured limit, for both limit enforcement ({@link reachedLimit}) and progress display (`runs.ts progress`). */
@@ -121,10 +147,13 @@ export function startedLimitOf(journal: Pick<LimitJournalLike, "mode" | "n" | "l
 }
 
 /**
- * Distinct items started in this run (each ID with an `item-start` event, once, in first-seen order).
- * Mirrors `claims.ts runStarted` so `run-limits.ts` stays free of a runtime import cycle.
+ * The items this run has started (S308 AC 1): each ID with an `item-start` in its journal, once, in the order of its
+ * first. An item an earlier run started and this one carries on (a stacked pull request joining the merge order, a
+ * parked item resumed: run-backlog step 0) has its `resume`, `pr-open` or `merged` here but no `item-start`, so it is
+ * never one of them, as runs.ts summarizeRun counts its `itemsStarted`. runs.ts runProgress prints the count against
+ * the run's started-items limit (`n` or `--started`). Re-exported by `claims.ts` (ADR-025).
  */
-export function startedIdsOf(journal: Pick<LimitJournalLike, "events">): string[]
+export function runStarted(journal: Pick<LimitJournalLike, "events">): string[]
 {
 	const out: string[] = [];
 	for (const e of journal.events)
@@ -138,35 +167,60 @@ export function startedIdsOf(journal: Pick<LimitJournalLike, "events">): string[
 }
 
 /**
- * Distinct items resolved (merged or set `done`) in this run, in first-seen order (S313 AC 4).
- * Matches `runs.ts runProgress`'s `finished` definition: every item whose newest non-shadow item
- * event is `merged` (for simplicity and safety without importing `RUN_ITEM_KINDS`, a `merged` event
- * marks the item resolved unless a later `item-start`, `resume`, `park`, or `held` supersedes it).
+ * Single source of truth for per-item journal state (S221 AC 1, S313 AC 4, ADR-025), shared by
+ * `runs.ts runProgress` and {@link runResolved}. Planned is every ID named by `plan` plus every ID
+ * with a non-shadow `RUN_ITEM_KINDS` event; each item's state is its newest non-shadow `RUN_ITEM_KINDS`
+ * event, except that only `UNPARK` kinds replace a `park`.
+ */
+export function runItemStates(journal: Pick<LimitJournalLike, "events">): RunItemStates
+{
+	const planned: string[] = [];
+	const plan = (id: string) =>
+	{
+		if (!planned.includes(id))
+		{
+			planned.push(id);
+		}
+	};
+	const state = new Map<string, string>();
+	for (const e of journal.events)
+	{
+		if (e.kind === "plan")
+		{
+			(e.items ?? []).forEach(plan);
+		}
+		else if (e.id && RUN_ITEM_KINDS.includes(e.kind) && e.kind !== "shadow")
+		{
+			plan(e.id);
+			if (state.get(e.id) !== "park" || UNPARK.includes(e.kind))
+			{
+				state.set(e.id, e.kind);
+			}
+		}
+	}
+	const inState = (...kinds: (string | undefined)[]) => planned.filter((id) => kinds.includes(state.get(id)));
+	const finished = inState("merged");
+	const parked = inState("park");
+	const setAside = inState("held");
+	const next = inState(undefined);
+	const inFlight = planned.filter((id) => state.has(id) && !["merged", "park", "held"].includes(state.get(id)!));
+	return {
+		planned,
+		finished,
+		inFlight,
+		parked,
+		setAside,
+		next,
+	};
+}
+
+/**
+ * Distinct items resolved (merged or set `done`) in this run (S313 AC 4).
+ * Delegates directly to {@link runItemStates} so `--resolved` enforcement and `runs.ts progress` never diverge (ADR-025).
  */
 export function runResolved(journal: Pick<LimitJournalLike, "events">): string[]
 {
-	const state = new Map<string, string>();
-	const order: string[] = [];
-	for (const e of journal.events)
-	{
-		if (!e.id)
-		{
-			continue;
-		}
-		if (e.kind === "merged")
-		{
-			if (!order.includes(e.id))
-			{
-				order.push(e.id);
-			}
-			state.set(e.id, "merged");
-		}
-		else if (["item-start", "resume", "park", "held"].includes(e.kind))
-		{
-			state.set(e.id, e.kind);
-		}
-	}
-	return order.filter((id) => state.get(id) === "merged");
+	return runItemStates(journal).finished;
 }
 
 /**
@@ -192,10 +246,18 @@ export function parseDuration(raw: string): number
 	return ms;
 }
 
-/** Format a non-negative duration in milliseconds into compact human form (`2h`, `1h30m`, `45m`, `0m`). */
+/** Format a non-negative duration in milliseconds into compact human form (`2h`, `1h30m`, `45m`, `45s`, `0m`). */
 export function formatDuration(ms: number): string
 {
-	const clamped = Math.max(0, Math.floor(ms / 60_000));
+	if (ms <= 0)
+	{
+		return "0m";
+	}
+	if (ms < 60_000)
+	{
+		return `${Math.max(1, Math.floor(ms / 1000))}s`;
+	}
+	const clamped = Math.floor(ms / 60_000);
 	const hours = Math.floor(clamped / 60);
 	const mins = clamped % 60;
 	if (hours > 0 && mins > 0)
@@ -272,6 +334,14 @@ function zonedWallToUtcMs(year: number, month: number, day: number, hour: number
 			break;
 		}
 		guess -= diff;
+	}
+	// If the requested wall time fell into a nonexistent DST spring-forward gap and settled before the transition,
+	// shift forward across the gap (matching Temporal compatible / Java ZonedDateTime disambiguation).
+	const finalParts = zonedParts(guess, timeZone);
+	const finalWallAsUtc = Date.UTC(finalParts.year, finalParts.month - 1, finalParts.day, finalParts.hour, finalParts.minute, finalParts.second);
+	if (finalWallAsUtc < targetWallAsUtc)
+	{
+		guess += targetWallAsUtc - finalWallAsUtc;
 	}
 	return guess;
 }
@@ -368,8 +438,9 @@ export function parseUntil(raw: string, now: string | Date, timeZone = defaultTi
 		}
 		return new Date(parsed).toISOString();
 	}
-	// ISO date-time with no offset: read in the owner's time zone.
-	const utcMs = zonedWallToUtcMs(year, month, day, hour, minute, second, timeZone);
+	// ISO date-time with no offset: read in the owner's time zone, preserving fractional seconds.
+	const ms = iso[7] ? Number(iso[7].padEnd(3, "0")) : 0;
+	const utcMs = zonedWallToUtcMs(year, month, day, hour, minute, second, timeZone) + ms;
 	return new Date(utcMs).toISOString();
 }
 
@@ -463,7 +534,7 @@ export function limitStatuses(journal: LimitJournalLike, now: string | Date, usa
 	const startedLimit = startedLimitOf(journal);
 	if (startedLimit !== undefined)
 	{
-		const used = startedIdsOf(journal).length;
+		const used = runStarted(journal).length;
 		const reached = used >= startedLimit;
 		statuses.push({
 			kind: "started",
@@ -492,7 +563,12 @@ export function limitStatuses(journal: LimitJournalLike, now: string | Date, usa
 
 	if (limits?.forMs !== undefined)
 	{
-		const elapsedMs = Math.max(0, nowMs - Date.parse(journal.startedAt));
+		const startedMs = Date.parse(journal.startedAt);
+		if (Number.isNaN(startedMs))
+		{
+			throw new Error(`invalid journal startedAt '${String(journal.startedAt)}'`);
+		}
+		const elapsedMs = Math.max(0, nowMs - startedMs);
 		const reached = elapsedMs >= limits.forMs;
 		const label = limits.forRaw ?? formatDuration(limits.forMs);
 		statuses.push({
@@ -508,6 +584,10 @@ export function limitStatuses(journal: LimitJournalLike, now: string | Date, usa
 	if (limits?.until !== undefined)
 	{
 		const untilMs = Date.parse(limits.until);
+		if (Number.isNaN(untilMs))
+		{
+			throw new Error(`invalid journal limits.until '${String(limits.until)}'`);
+		}
 		const reached = nowMs >= untilMs;
 		const remaining = formatDuration(Math.max(0, untilMs - nowMs));
 		statuses.push({
@@ -522,7 +602,7 @@ export function limitStatuses(journal: LimitJournalLike, now: string | Date, usa
 
 	if (limits?.usagePct !== undefined)
 	{
-		if (usagePct === undefined || Number.isNaN(usagePct))
+		if (usagePct === undefined || !Number.isFinite(usagePct) || usagePct < 0)
 		{
 			statuses.push({
 				kind: "usage",
