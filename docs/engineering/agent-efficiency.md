@@ -8,12 +8,12 @@ Existing optimizations include risk-sized small reviews, retirement of in-PR AI 
 
 ## Implementation order
 
-| Increment | Expected effect and uncertainty | Quality check and rollback |
-| --- | --- | --- |
-| 1. Resolve Git diff risk and generate review assignments. Resume review from revision-bound local receipts. | Medium effort, low upkeep. Large ordinary reviews drop from four calls to two. Size and path routing will overclassify some changes. | Keep all checklist responsibilities and database review. Validate against rename, deleted SQL, binary, stacked and resumed diffs. Use full fanout or the existing manual review. |
-| 2. Cut always-loaded conventions and split the runbook by phase. Use scoped diffs, checklist extracts and bounded caller hints. | Medium effort, low upkeep. Removing roughly 45 KB from the root saves context bytes whenever it would be loaded. Cache hits and deferred reads can reduce savings. | Keep the prior wording and owner decisions reachable by revision, and retain the full operating procedures behind phase links. Restore root and skill entrypoints to revert. |
-| 3. Route routine implementation to a balanced tier and stop framework-only edits from making both product reviews immediately due. | Low to medium effort. Outcome depends on rework and on the share of independent review debt caused solely by process edits. | Keep substantive ADR, backlog rules, verification and item-count ceilings. Retain product review when changed behavior warrants it. Revert defaults and ceiling classifications independently. |
-| 4. Record local review counts, durations and optional provider usage, then replay routing on landed diffs. | Medium effort. Replay measures dispatch changes, not review accuracy or elapsed production time. | Compare historical events and later escaped findings in a controlled pilot. Roll the pilot back if defects or rework rise. |
+| Increment                                                                                                                          | Expected effect and uncertainty                                                                                                                                    | Quality check and rollback                                                                                                                                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Resolve Git diff risk and generate review assignments. Resume review from revision-bound local receipts.                        | Medium effort, low upkeep. Large ordinary reviews drop from four calls to two. Size and path routing will overclassify some changes.                               | Keep all checklist responsibilities and database review. Validate against rename, deleted SQL, binary, stacked and resumed diffs. Use full fanout or the existing manual review.               |
+| 2. Cut always-loaded conventions and split the runbook by phase. Use scoped diffs, checklist extracts and bounded caller hints.    | Medium effort, low upkeep. Removing roughly 45 KB from the root saves context bytes whenever it would be loaded. Cache hits and deferred reads can reduce savings. | Keep the prior wording and owner decisions reachable by revision, and retain the full operating procedures behind phase links. Restore root and skill entrypoints to revert.                   |
+| 3. Route routine implementation to a balanced tier and stop framework-only edits from making both product reviews immediately due. | Low to medium effort. Outcome depends on rework and on the share of independent review debt caused solely by process edits.                                        | Keep substantive ADR, backlog rules, verification and item-count ceilings. Retain product review when changed behavior warrants it. Revert defaults and ceiling classifications independently. |
+| 4. Record local review counts, durations and optional provider usage, then replay routing on landed diffs.                         | Medium effort. Replay measures dispatch changes, not review accuracy or elapsed production time.                                                                   | Compare historical events and later escaped findings in a controlled pilot. Roll the pilot back if defects or rework rise.                                                                     |
 
 The existing deterministic claims, worktree, verification, journal, readiness and merge helpers remain the authority for their current operations. Review dispatch is the initial control-plane boundary. A full scheduler rewrite would duplicate those helpers and needs a verified worker, isolation and interruption contract first. Python uses the existing review tooling and standard library. Git and explicit reviewer handbacks are sufficient for the first integration. An SDK launcher could add authentication or billing changes before its effectiveness is known.
 
@@ -26,3 +26,58 @@ Deterministic tools handle inventory, file operations, comparisons, tests and re
 ## Progress
 
 - Branch and both repository snapshots verified. Design reviewed independently. Implementation and replay results follow below as commits land.
+
+- Added revision-bound review dispatch and receipts. Integrated phased prompts, default model routing, a read-only next-item advisory, and review relevance. The adviser reuses the issue cache, journal, claim overlap rules, and barriers. The existing claim command still owns admission.
+- Root conventions, run-skill entry and backlog-review entry together fell from 167,723 to 8,354 bytes (95.0%). This is the entry text only. Relevant phase files and references still consume context when read. The root alone dropped from 51,801 to 5,137 bytes (90.1%). Historical text stays available in Git at the baseline above.
+
+## Validation evidence
+
+Four archived journals contain 998 events, including 83 merges, 95 PR opens, 83 recorded findings rounds, 92 tracker scores, and 55 backlog or parity review starts. Twenty-two score events indicated due. Starts also reflect ceilings and end-of-run checks, so these totals cannot attribute the difference to unnecessary reviews. Historical reports lack a complete token-bucket denominator.
+
+```sh
+python3 -B scripts/claude-review/replay.py 0a9fd349b3625f6087571b1e2fdd3b4401e3ca63 --limit 60
+python3 -B -m unittest discover -s scripts/claude-review
+pnpm verify
+```
+
+The routing replay evaluated 60 first-parent landed merge diffs. The old-policy approximation dispatched 193 general and specialist assignments and the proposed policy dispatched 131 (32.1% fewer). The new tiers were 15 routine, 37 wide and eight sensitive. Both retained ten specialist assignments. Landed diffs can differ from the original review snapshot, and this comparison holds database discovery constant. It excludes later fixes, repeats and backlog/parity reviews. No sampled merge was classified as tracker-deferrable. The controlled debt fixture shows the generic runner edit no longer starts both reviews. That is targeted evidence and supports zero assumed savings from tracker deferral in the conservative case.
+
+The deterministic tests cover exact revisions, stacks, binary and unusual filenames, removed SQL, renames, context changes, interruption/resumption, repeated receipts, independent session IDs, and real findings blocking completion. Admission tests cover design and dependency gates, stack/merge ordering, barriers, groups, admission caps and unresolved claims. These tests do not exercise Claude Agent or Figma authentication.
+
+## Savings model
+
+Normalize previous allowance use per completed, acceptable item to 100. These are scenario inputs, not measured subscription weights. Assign baseline shares of 50 to implementation and fixes, 27 to independent pre-PR review, 13 to backlog, parity and trackers, and 10 to coordinator work. Apply reductions once to each share. For example, the implementation reduction includes its smaller prompts and model tier together. The review reduction includes routing, scoped reads and lower effort together. A separate rework reserve covers extra review or correction under the new policy.
+
+| Allowance component                               | Baseline share | Conservative reduction | Expected reduction | Optimistic reduction |
+| ------------------------------------------------- | -------------: | ---------------------: | -----------------: | -------------------: |
+| Implementation and fixes                          |             50 |                     5% |                22% |                  35% |
+| Independent pre-PR review                         |             27 |                    15% |                32% |                  48% |
+| Recurring reviews and trackers                    |             13 |                     0% |                 7% |                  18% |
+| Coordinator                                       |             10 |                    10% |                30% |                  50% |
+| Extra rework, percentage points of baseline       |                |                    3.0 |                3.0 |                  2.0 |
+| **Net allowance reduction**                       |                |               **4.6%** |          **20.6%** |            **35.8%** |
+| **Equivalent accepted items per fixed allowance** |                |              **1.05×** |          **1.26×** |            **1.56×** |
+
+For example, the expected row computes `0.50 × 0.22 + 0.27 × 0.32 + 0.13 × 0.07 + 0.10 × 0.30 - 0.03`. The work multiplier is `1 / (1 - reduction)`, conditional on usage tracking the assumed allowance reductions and other bottlenecks staying similar. The subscription's weekly limit, rate weights, reset patterns, and effective model cost per item are unknown. A fixed $200 subscription has the same bill in these scenarios. If rework or escaped defects exceed the reserve, gains can narrow or disappear.
+
+Track the following buckets independently. A cached read can avoid much of the cost of fresh input. Review and coordinator invocations also create new outputs and tool results. These effects overlap with the role estimates already above.
+
+| Bucket       | Modeled directional change                                                                                  | What can be measured                                                                                                                                     |
+| ------------ | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fresh input  | Lower from shorter entrypoints and less repeated context                                                    | `input_tokens` per successfully completed item                                                                                                           |
+| Cache reads  | Lower if fewer sessions repeatedly read common files. Provider reuse can offset changes in entrypoint size. | `cache_read_input_tokens`                                                                                                                                |
+| Cache writes | Lower when fewer initial sessions create prefixes. Different prompt reuse can move this either way.         | `cache_creation_input_tokens` and provider TTL data where available                                                                                      |
+| Output       | Lower if eliminated dispatches and handoffs outweigh longer paired reviews                                  | `output_tokens`                                                                                                                                          |
+| Reasoning    | Could fall with lower effort or rise with rework                                                            | Separate counter only if exposed. Avoid adding hidden reasoning to output again.                                                                         |
+| Model costs  | Balanced tier covers more calls. Relative consumption varies with the actual model and subscription.        | Group counts by actual model and effort. For authorized metered runs, multiply disjoint token buckets by the applicable model rates and cache-write TTL. |
+
+## Migration and continuation
+
+1. Start a fresh Claude Code session on the overhaul branch so Claude loads the current agent definitions. Open the run skill for phase navigation and use the [review operation](review-operation.md) to plan a frozen existing item before exposing the flow to live writes.
+2. Run a matched pilot against the manual full-review fallback on items with comparable size, risk, provider and phase. Keep CI, the full finishing gate, design ratification, acceptance evidence, and the existing claim and merge gates. Track original and final snapshots, rejected findings, escapes, review and correction rounds, wall time, coordinator tool calls, and cumulative usage per completed item. Retain timeouts and failures in the denominator. Compare defects and rework before expanding. Use full review on uncertain items during the pilot.
+3. Apply the intended model and effort through the signed-in Agent workflow. Confirm the actual settings and account before adding any external execution adapter. Compare usage summaries and item outcomes. Store numeric aggregates with the pilot's private run evidence. Gather the coordinator, worker, and reviewer logs together when available.
+4. Roll back review dispatch with `--full` or the manual fallback, model routing by overriding the per-role model and effort, and scheduling by returning to the existing phased procedures. Revert the changed debt rules if relevance misses surface. Preserve existing records and keep the full verification gate during rollback.
+
+Git planning, citations, context budgets, cached test selection, claim safety, and the admission adviser are provider-independent. The Claude Agent role definitions, effort controls, Figma capability and local JSONL importer depend on Claude Code. Broad source indexing remains optional. The package boundaries, generated documentation index, test import graph and bounded caller hints provide usable coverage without a new service.
+
+Further work is a pilot-gated launcher and a scheduler that can reconcile claims, worker results, PR state and CI automatically. Move each mutation behind the existing idempotent helpers after testing its credential boundary and interruption behavior. Cross-machine recovery and exact late-fix snapshot carry-forward need their own protocols. This branch puts policy and recoverable committed review state in code while leaving worker launches and lifecycle writes with the existing coordinator and tooling.

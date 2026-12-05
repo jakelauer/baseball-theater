@@ -14,6 +14,7 @@ from review import USAGE_FIELDS
 def summarize(files):
     # A Claude assistant message may appear on multiple JSONL lines for its content blocks.
     usage = {}
+    reads = {}
     malformed = 0
     unidentified = 0
     for file in files:
@@ -27,11 +28,25 @@ def summarize(files):
                 if not isinstance(row, dict) or row.get("type") != "assistant":
                     continue
                 message = row.get("message")
-                if not isinstance(message, dict) or not isinstance(message.get("usage"), dict):
+                if not isinstance(message, dict):
                     continue
                 message_id = message.get("id")
                 model = message.get("model")
-                if not isinstance(message_id, str) or not message_id or not isinstance(model, str) or not model:
+                if not isinstance(model, str) or not model:
+                    unidentified += int(isinstance(message.get("usage"), dict))
+                    continue
+                blocks = message.get("content")
+                for block in blocks if isinstance(blocks, list) else ():
+                    if not isinstance(block, dict) or block.get("type") != "tool_use" or block.get("name") != "Read":
+                        continue
+                    payload = block.get("input")
+                    path = payload.get("file_path") if isinstance(payload, dict) else None
+                    tool_id = block.get("id")
+                    if isinstance(path, str) and path and isinstance(tool_id, str) and tool_id:
+                        reads[(model, tool_id)] = path
+                if not isinstance(message.get("usage"), dict):
+                    continue
+                if not isinstance(message_id, str) or not message_id:
                     unidentified += 1
                     continue
                 counts = usage.setdefault((model, message_id), {})
@@ -42,7 +57,11 @@ def summarize(files):
     models = defaultdict(list)
     for (model, _), counts in usage.items():
         models[model].append(counts)
+    total_reads = len(reads)
+    distinct_files = len(set(reads.values()))
     return {
+        "read_calls": total_reads, "distinct_read_files": distinct_files,
+        "repeated_read_calls": total_reads - distinct_files,
         "invalid_json_lines": malformed, "unidentified_usage_rows": unidentified,
         "models": {
             model: {

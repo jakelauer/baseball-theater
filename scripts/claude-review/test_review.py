@@ -148,9 +148,17 @@ class UsageTest(unittest.TestCase):
                 {"type": "assistant", "message": {"id": "a", "model": "sonnet", "usage": {"output_tokens": 7}}},
                 {"type": "assistant", "message": {"id": "b", "model": "sonnet", "usage": {"output_tokens": 4, "input_tokens": 0}}},
             ]
+            rows[0]["message"]["content"] = [
+                {"type": "tool_use", "name": "Read", "id": "tool_a", "input": {"file_path": "/private/first.md"}},
+                {"type": "tool_use", "name": "Read", "id": "tool_b", "input": {"file_path": "/private/first.md"}},
+            ]
             file.write_text("\n".join(map(json.dumps, rows)) + "\n{")
             result = usage.summarize([file, file])
             self.assertEqual(result["invalid_json_lines"], 2)
+            self.assertEqual(result["read_calls"], 2)
+            self.assertEqual(result["distinct_read_files"], 1)
+            self.assertEqual(result["repeated_read_calls"], 1)
+            self.assertNotIn("/private/first.md", json.dumps(result))
             model = result["models"]["sonnet"]
             self.assertEqual(model["messages"], 2)
             self.assertEqual(model["counters"]["output_tokens"]["value"], 11)
