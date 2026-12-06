@@ -93,3 +93,7 @@ Further work is a pilot-gated launcher and a scheduler that can reconcile claims
 ## Symphony and Claude Code pilot
 
 The [pilot runbook](symphony-claude-pilot.md) documents the pinned Symphony handoff, saved Claude review workflow, and terminal controls. The fixture path exercises the actual Symphony runtime and resumes only unfinished review lanes. The first subscription-backed workflow run uses the operator's logged-in Claude session and imports handbacks into the existing revision-bound review receipts.
+
+## Disposable backlog controller
+
+The [controller runbook](orchestrator.md) describes the one-command fixture run, crash recovery, batching, and a subscription-gated Claude review profile. The offline controller exercises the current admission and review tools and lands in a local Git fixture. A live provider comparison will measure actual usage and review quality before rollout.

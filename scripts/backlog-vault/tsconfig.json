@@ -6,5 +6,5 @@
 		"allowImportingTsExtensions": true,
 		"erasableSyntaxOnly": true
 	},
-	"include": ["*.ts"]
+	"include": ["*.ts", "orchestrator/*.ts"]
 }
