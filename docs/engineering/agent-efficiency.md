@@ -89,3 +89,7 @@ For a metered cost example, 50,000 fresh input tokens, 300,000 cache read tokens
 Git planning, citations, context budgets, cached test selection, claim safety, and the admission adviser are provider-independent. The Claude Agent role definitions, effort controls, Figma capability and local JSONL importer depend on Claude Code. Broad source indexing remains optional. The package boundaries, generated documentation index, test import graph and bounded caller hints provide usable coverage without a new service.
 
 Further work is a pilot-gated launcher and a scheduler that can reconcile claims, worker results, PR state and CI automatically. Move each mutation behind the existing idempotent helpers after testing its credential boundary and interruption behavior. Cross-machine recovery and exact late-fix snapshot carry-forward need their own protocols. This branch puts policy and recoverable committed review state in code while leaving worker launches and lifecycle writes with the existing coordinator and tooling.
+
+## Symphony and Claude Code pilot
+
+The [pilot runbook](symphony-claude-pilot.md) documents the pinned Symphony handoff, saved Claude review workflow, and terminal controls. The fixture path exercises the actual Symphony runtime and resumes only unfinished review lanes. The first subscription-backed workflow run uses the operator's logged-in Claude session and imports handbacks into the existing revision-bound review receipts.

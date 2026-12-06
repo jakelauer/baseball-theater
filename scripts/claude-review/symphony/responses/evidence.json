@@ -1,0 +1,4 @@
+{
+	"reviewer": "fixture-evidence",
+	"review": { "complete": true, "covered": ["tests", "docs"], "findings": [] }
+}

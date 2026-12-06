@@ -127,6 +127,9 @@ def plan(repo, base_ref, head_ref, full=False, elevate=False, force_db=False, co
     items = checklist()
     policy = [HERE / "review.py", HERE / "plan-review.py", LOOP, ROOT / "CLAUDE.md", ROOT / "docs/engineering/review-operation.md"]
     policy.extend(ROOT / ".claude/agents" / f"{agent}.md" for agent in ("pre-pr-reviewer", "db-reviewer"))
+    workflow = ROOT / ".claude/workflows/bt-review-lane.js"
+    if workflow.exists():
+        policy.append(workflow)
     data = {
         "base": base, "head": head, "risk": risk, "changed_lines": lines, "files": files,
         "task_context": hashlib.sha256(context.read_bytes()).hexdigest() if context else None,

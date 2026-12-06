@@ -1,0 +1,4 @@
+{
+	"reviewer": "fixture-behavior",
+	"review": { "complete": true, "covered": ["correctness", "contracts"], "findings": [] }
+}
