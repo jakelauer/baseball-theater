@@ -56,11 +56,14 @@
  *       findings per pull request from the journal's `findings` events alone (no GitHub read), over the pull requests
  *       of items this run started: any with none leaves the run unmeasured, its figure unknown; carried-over ones are
  *       left out; check-end names both, and warns when no run judge's verdict is logged (the run is then recorded not clean)
- *   node scripts/backlog-vault/runs.ts evidence --journal <run.json>
+ *   node scripts/backlog-vault/runs.ts evidence --journal <run.json> [--run-dir <runs folder>]
  *       the run judge's input, as JSON ({@link runEvidence}): the coordinator gives it to a fresh run-judge before
  *       `audit.sh run` and logs its answer as claims.ts `run event clean-verdict`. Its `stageCi` is one read of `stage`'s
  *       CI runs since the run started (S281, `gh api`, REST, no waiting; owner, 2026-11-30: "Yes, check CI (Recommended)"):
- *       the red runs, those in progress and the number read, or, offline or refused, that stage CI was not read and why
+ *       the red runs, those in progress and the number read, or, offline or refused, that stage CI was not read and why.
+ *       Includes `modelHistory` (S314 AC 4, built from `--run-dir` or `runsFolder()`) whenever any journal holds picks.
+ *   node scripts/backlog-vault/runs.ts model-history [--run-dir <runs folder>]
+ *       the model picker's cross-run history as JSON ({@link modelHistory}), from the open journal and `runs/ended/*.json`
  *   node scripts/backlog-vault/runs.ts turn-caps [--audit <ledger>] [--run-dir <runs folder>]
  *       one line per item with a turn-cap hit no backlog review lists: `<ID>\t<turn-cap event JSON>`, from the run
  *       entries, the open run's journal and those in `runs/ended/` (backlog-dir.ts openJournalIn reads either shape)
@@ -107,6 +110,12 @@ import type { LimitStatus, RunMode } from "./run-limits.ts";
 import {
 	limitStatuses, parseUsageReading, runItemStates, runModeOf,
 } from "./run-limits.ts";
+import type {
+	BuildTaskKind, PickModel, PickTaskKind,
+} from "./model-picker.ts";
+import {
+	BUILD_TASK_KINDS, PICK_MODELS, PICK_TASK_KINDS,
+} from "./model-picker.ts";
 
 /** S156's Phase 2 exit criteria: a counted run started at least this many items. (Its drain under 3 hours went with the fixed bar, S224: evidence now.) */
 export const MIN_ITEMS = 4;
@@ -122,6 +131,19 @@ export const roundFindings = (x: number) => Math.round(x * 1000) / 1000;
  * skill and the debt scripts quote it from here.
  */
 export const REVIEW_CEILING_ITEMS = 10;
+
+/**
+ * Matched-trial frequency for the model picker (S314 AC 6; coordinator's starting value, listed for overturning):
+ * once in every 10 picks of a task kind with a floor below Opus, the coordinator runs that task on another model
+ * at or above its floor (`--trial`) so the history compares models on like tasks.
+ */
+export const MODEL_TRIAL_INTERVAL = 10;
+
+/**
+ * Escalation failure threshold for the model picker (S314 AC 3; coordinator's starting value, listed for overturning):
+ * a worker or fix round moves up one tier after failing its grader or the full gate this many times.
+ */
+export const MODEL_ESCALATE_FAILURES = 2;
 
 /**
  * Whether a merged item counts toward the ceiling and the end-of-run reviews: a story only. Bugs never need a
@@ -321,6 +343,47 @@ export interface RunEvidence
 	 * progress and the number read, or `notRead` saying why they couldn't be read. Absent when the caller read none.
 	 */
 	stageCi?: StageCiEvidence;
+	/**
+	 * Cross-run model-picker history (S314 AC 4, {@link modelHistory}): picks, escalations, matched trials, and
+	 * item-scoped build outcomes. Absent when no journal holds `model-pick` events (pre-S314 journals add nothing).
+	 */
+	modelHistory?: ModelHistory;
+}
+
+/** Per-(task, model) counters in {@link ModelHistory} (S314 ACs 4 & 6). */
+export interface ModelStats
+{
+	/** How many tasks ran under this `(task, model)` bucket. */
+	tasks: number;
+	/** How many picks in this bucket were escalations (`--escalated`). */
+	escalations: number;
+	/** How many picks in this bucket were clamped to a floor (`--clamped`). */
+	clamps: number;
+	/** For build tasks (`story`, `bug`, `design-story`): measured pull requests attributed to this bucket. */
+	prs: number;
+	/** For build tasks: total real pre-PR findings across those measured pull requests. */
+	findings: number;
+	/** For build tasks: real findings per measured pull request (`roundFindings`), or `null` when `prs === 0`. */
+	findingsPerPr: number | null;
+	/** For build tasks: total fix rounds (`max(0, findingsEvents - 1)` per item) attributed to this bucket. */
+	fixRounds: number;
+	/** For build tasks: total `turn-cap` hits attributed to this bucket. */
+	turnCaps: number;
+}
+
+/**
+ * Cross-run model-picker history built from the open run journal and `runs/ended/*.json` (S314 ACs 4 & 6).
+ * Regular picks and matched trials (`--trial`) are reported apart so the picker and summary compare models
+ * on like tasks rather than only on what the picker chose.
+ */
+export interface ModelHistory
+{
+	/** Total `model-pick` events counted across all deduplicated journals (regular + trial). */
+	picks: number;
+	/** Non-trial picks grouped by task kind, then by model. */
+	picked: Partial<Record<PickTaskKind, Partial<Record<PickModel, ModelStats>>>>;
+	/** Matched-trial (`--trial`) picks reported apart, grouped by task kind, then by model. */
+	trials: Partial<Record<PickTaskKind, Partial<Record<PickModel, ModelStats>>>>;
 }
 
 /** {@link RunEvidence.stageCi}: one read of `stage`'s CI runs, or why there is none. */
@@ -713,7 +776,7 @@ export function stageCiText(ci: StageCiRecord | null): string
  * "Can the judgment of what is clean actually be a judgment rather than be deterministic and based on outcomes? … maybe
  * it should just be something where an agent is asked the question".
  */
-export function runEvidence(journal: RunJournal, findingsByPr: Record<number, number | null>, stageCi?: StageCiEvidence): RunEvidence
+export function runEvidence(journal: RunJournal, findingsByPr: Record<number, number | null>, stageCi?: StageCiEvidence, history?: ModelHistory): RunEvidence
 {
 	const s = summarizeRun(journal, findingsByPr, {
 		abandoned: false,
@@ -750,7 +813,222 @@ export function runEvidence(journal: RunJournal, findingsByPr: Record<number, nu
 		...(stageCi ? {
 			stageCi,
 		} : {}),
+		...(history && history.picks > 0 ? {
+			modelHistory: history,
+		} : {}),
 	};
+}
+
+/**
+ * Pure core of {@link modelHistory} (S314 ACs 4 & 6): deduplicates `journals` by `journal.id` (first seen wins),
+ * then aggregates regular and `--trial` picks apart by task kind and model.
+ *
+ * For item-scoped build tasks (`story`, `bug`, `design-story`), real findings per pull request (same rule as
+ * {@link prePrFindingsByPr}), fix rounds (`max(0, findingsEvents - 1)`), and `turn-cap` hits are attributed only
+ * to the newest build pick on that item at or before the event, so a reviewer or fix-round pick on the same item
+ * is never charged with the worker's defects. A journal written before S314 has no `model-pick` events and adds nothing.
+ */
+export function modelHistoryFromJournals(journals: readonly RunJournal[]): ModelHistory
+{
+	const picked: ModelHistory["picked"] = {};
+	const trials: ModelHistory["trials"] = {};
+	let picks = 0;
+
+	const getBucket = (trial: boolean, task: PickTaskKind, model: PickModel): ModelStats =>
+	{
+		const root = trial ? trials : picked;
+		let byModel = root[task];
+		if (!byModel)
+		{
+			byModel = {};
+			root[task] = byModel;
+		}
+		let stats = byModel[model];
+		if (!stats)
+		{
+			stats = {
+				tasks: 0,
+				escalations: 0,
+				clamps: 0,
+				prs: 0,
+				findings: 0,
+				findingsPerPr: null,
+				fixRounds: 0,
+				turnCaps: 0,
+			};
+			byModel[model] = stats;
+		}
+		return stats;
+	};
+
+	const seenRuns = new Set<string>();
+	for (const j of journals)
+	{
+		if (!j || typeof j.id !== "string" || seenRuns.has(j.id) || !Array.isArray(j.events))
+		{
+			continue;
+		}
+		seenRuns.add(j.id);
+
+		const findingsByPr = prePrFindingsByPr(j);
+		interface BuildPickRef
+		{
+			task: BuildTaskKind;
+			model: PickModel;
+			trial: boolean;
+		}
+		const latestBuildPick = new Map<string, BuildPickRef>();
+		const findingsCount = new Map<string, number>();
+		const findingsBuildPick = new Map<string, BuildPickRef>();
+		const seenPrs = new Set<number>();
+		const creditedPrIds = new Set<string>();
+
+		for (const e of j.events)
+		{
+			if (e.kind === "model-pick"
+				&& e.task !== undefined && (PICK_TASK_KINDS as readonly string[]).includes(e.task)
+				&& e.model !== undefined && (PICK_MODELS as readonly string[]).includes(e.model))
+			{
+				const trial = e.trial === true;
+				const bucket = getBucket(trial, e.task, e.model);
+				picks++;
+				bucket.tasks++;
+				if (e.escalated === true)
+				{
+					bucket.escalations++;
+				}
+				if (e.clamped === true)
+				{
+					bucket.clamps++;
+				}
+				if (e.id !== undefined && (BUILD_TASK_KINDS as readonly string[]).includes(e.task))
+				{
+					latestBuildPick.set(e.id, {
+						task: e.task as BuildTaskKind,
+						model: e.model,
+						trial,
+					});
+				}
+			}
+			else if (e.kind === "turn-cap" && e.id !== undefined)
+			{
+				const bp = latestBuildPick.get(e.id);
+				if (bp)
+				{
+					getBucket(bp.trial, bp.task, bp.model).turnCaps++;
+				}
+			}
+			else if (e.kind === "findings" && e.id !== undefined)
+			{
+				findingsCount.set(e.id, (findingsCount.get(e.id) ?? 0) + 1);
+				const bp = latestBuildPick.get(e.id);
+				if (bp)
+				{
+					findingsBuildPick.set(e.id, bp);
+				}
+			}
+			else if (e.kind === "pr-open" && e.pr !== undefined && !seenPrs.has(e.pr))
+			{
+				seenPrs.add(e.pr);
+				const id = e.id ?? "";
+				if (!creditedPrIds.has(id))
+				{
+					creditedPrIds.add(id);
+					const count = findingsByPr[e.pr];
+					const bp = latestBuildPick.get(id);
+					if (typeof count === "number" && bp)
+					{
+						const bucket = getBucket(bp.trial, bp.task, bp.model);
+						bucket.prs++;
+						bucket.findings += count;
+					}
+				}
+			}
+		}
+
+		for (const [id, count] of findingsCount)
+		{
+			const bp = findingsBuildPick.get(id);
+			if (bp && count > 1)
+			{
+				getBucket(bp.trial, bp.task, bp.model).fixRounds += count - 1;
+			}
+		}
+	}
+
+	for (const root of [picked, trials])
+	{
+		for (const byModel of Object.values(root))
+		{
+			if (!byModel)
+			{
+				continue;
+			}
+			for (const stats of Object.values(byModel))
+			{
+				if (stats)
+				{
+					stats.findingsPerPr = stats.prs > 0 ? roundFindings(stats.findings / stats.prs) : null;
+				}
+			}
+		}
+	}
+
+	return {
+		picks,
+		picked,
+		trials,
+	};
+}
+
+/** Read a single run journal file, returning undefined if missing or unreadable. */
+function readJournalSafe(path: string): RunJournal | undefined
+{
+	try
+	{
+		return JSON.parse(readFileSync(path, "utf8")) as RunJournal;
+	}
+	catch
+	{
+		return undefined;
+	}
+}
+
+/**
+ * Build the cross-run model-picker history from `runsDir` (S314 ACs 4 & 6): reads every ended journal in
+ * `<runsDir>/ended/*.json` and the open run journal via {@link openJournalIn} (skipping `runs/between/`),
+ * plus any `extraJournals` (such as a journal passed explicitly to `runs.ts evidence`), deduplicating by
+ * `journal.id` so no run is ever double-counted.
+ */
+export function modelHistory(runsDir: string, extraJournals: readonly RunJournal[] = []): ModelHistory
+{
+	const journals: RunJournal[] = [];
+	const ended = join(runsDir, "ended");
+	if (existsSync(ended))
+	{
+		for (const f of readdirSync(ended).filter((name) => name.endsWith(".json")).sort())
+		{
+			const j = readJournalSafe(join(ended, f));
+			if (j)
+			{
+				journals.push(j);
+			}
+		}
+	}
+	const open = openJournalIn(runsDir);
+	if (open !== undefined)
+	{
+		const j = readJournalSafe(open);
+		if (j)
+		{
+			journals.push(j);
+		}
+	}
+	for (const j of extraJournals)
+	{
+		journals.push(j);
+	}
+	return modelHistoryFromJournals(journals);
 }
 
 /**
@@ -1675,7 +1953,13 @@ export function main(argv: string[], io: RunsIo = realIo): number
 			const ci = stageCiEvidence(readStageCi(io, journal.startedAt, {
 				settle: false,
 			}));
-			console.log(JSON.stringify(runEvidence(journal, prePrFindingsByPr(journal), ci), null, "\t"));
+			const history = modelHistory(values["run-dir"] ?? runsFolder(), [journal]);
+			console.log(JSON.stringify(runEvidence(journal, prePrFindingsByPr(journal), ci, history), null, "\t"));
+			return 0;
+		}
+		case "model-history":
+		{
+			console.log(JSON.stringify(modelHistory(values["run-dir"] ?? runsFolder()), null, "\t"));
 			return 0;
 		}
 		case "fragment":
@@ -1760,7 +2044,7 @@ export function main(argv: string[], io: RunsIo = realIo): number
 			return state.due ? 1 : 0;
 		}
 		default:
-			console.error("usage: runs.ts concurrency|id|check-end|evidence|fragment|turn-caps|debt-hits|review-state|review-base|progress … (see the file's header)");
+			console.error("usage: runs.ts concurrency|id|check-end|evidence|model-history|fragment|turn-caps|debt-hits|review-state|review-base|progress … (see the file's header)");
 			return 2;
 	}
 }

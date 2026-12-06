@@ -20,9 +20,9 @@ import type {
 	RestWorkflowRun, RunRecord, RunsIo,
 } from "./runs.ts";
 import {
-	ciRunId, concurrencyFromRuns, endReviewProblems, formatReviewState, main, prePrFindingsByPr, readStageCi, renderProgress, renderRunEntry, repoFromRemote,
-	REVIEW_CEILING_ITEMS, reviewBase, reviewState, runEvidence, runProgress, runRecordOf, STAGE_CI_POLL_MS, STAGE_CI_WAIT_MS, stageCiOf, stageCiRuns, summarizeRun,
-	unlistedTurnCaps,
+	ciRunId, concurrencyFromRuns, endReviewProblems, formatReviewState, main, MODEL_ESCALATE_FAILURES, MODEL_TRIAL_INTERVAL, modelHistory,
+	modelHistoryFromJournals, prePrFindingsByPr, readStageCi, renderProgress, renderRunEntry, repoFromRemote, REVIEW_CEILING_ITEMS, reviewBase,
+	reviewState, runEvidence, runProgress, runRecordOf, STAGE_CI_POLL_MS, STAGE_CI_WAIT_MS, stageCiOf, stageCiRuns, summarizeRun, unlistedTurnCaps,
 } from "./runs.ts";
 import { FakeGithub } from "./github-fake.ts";
 
@@ -2186,3 +2186,376 @@ describe("runs.ts evidence reads stage's CI (S281 AC 5)", () =>
 		});
 	});
 });
+
+describe("model-picker history and evidence (S314 ACs 4 and 6)", () =>
+{
+	it("S314 AC 4: modelHistory builds across open and ended journals deduplicated by id, ignores runs/between and pre-S314 journals, and attributes defects to newest build pick only", () =>
+	{
+		expect(MODEL_TRIAL_INTERVAL).toBe(10);
+		expect(MODEL_ESCALATE_FAILURES).toBe(2);
+
+		const dir = mkdtempSync(join(tmpdir(), "s314-history-"));
+		try
+		{
+			const endedDir = join(dir, "ended");
+			const openDir = join(dir, "R20261206T020000Z");
+			const betweenDir = join(dir, "between");
+			mkdirSync(endedDir, {
+				recursive: true,
+			});
+			mkdirSync(openDir, {
+				recursive: true,
+			});
+			mkdirSync(betweenDir, {
+				recursive: true,
+			});
+
+			// Pre-S314 ended journal: no model-pick events, adds nothing.
+			const preS314: RunJournal = {
+				id: "R20261201T000000Z",
+				n: 2,
+				c: 2,
+				startedAt: new Date(T0).toISOString(),
+				events: [
+					item("item-start", "S1", 1),
+					item("findings", "S1", 5, {
+						count: 4,
+					}),
+					item("pr-open", "S1", 6, {
+						pr: 100,
+					}),
+					item("turn-cap", "S1", 7),
+				],
+			};
+			writeFileSync(join(endedDir, "R20261201T000000Z.json"), JSON.stringify(preS314));
+
+			// Ended journal 1: S10 starts on haiku, hits turn-cap on haiku, escalates to sonnet, gets pre-pr-reviewer
+			// on haiku (must NOT inherit S10's findings/fixRounds!), has 2 findings events (3 + 0) -> 1 fix round, pr #10.
+			const ended1: RunJournal = {
+				id: "R20261206T010000Z",
+				n: 5,
+				c: 2,
+				startedAt: new Date(T0).toISOString(),
+				events: [
+					item("model-pick", "S10", 1, {
+						task: "story",
+						model: "haiku",
+						effort: "medium",
+						reason: "try haiku first",
+					}),
+					item("item-start", "S10", 2),
+					item("turn-cap", "S10", 10),
+					item("model-pick", "S10", 11, {
+						task: "story",
+						model: "sonnet",
+						effort: "medium",
+						reason: "escalate after turn-cap",
+						escalated: true,
+					}),
+					item("model-pick", "S10", 15, {
+						task: "pre-pr-reviewer",
+						model: "haiku",
+						effort: "medium",
+						reason: "small non-sensitive diff",
+					}),
+					item("findings", "S10", 16, {
+						count: 3,
+					}),
+					item("model-pick", "S10", 17, {
+						task: "fix-round",
+						model: "sonnet",
+						effort: "medium",
+						reason: "fix round",
+					}),
+					item("findings", "S10", 20, {
+						count: 0,
+					}),
+					item("pr-open", "S10", 21, {
+						pr: 10,
+					}),
+					ev("model-pick", 25, {
+						task: "backlog-reviewer",
+						model: "opus",
+						effort: "high",
+						reason: "end-of-run review clamped",
+						clamped: true,
+					}),
+				],
+			};
+			writeFileSync(join(endedDir, "R20261206T010000Z.json"), JSON.stringify(ended1));
+
+			// Open journal 2: B20 bug on sonnet (1 findings event = 0 fix rounds, 1 finding on pr #20) + S30 story on sonnet (0 findings, pr #30).
+			const open2: RunJournal = {
+				id: "R20261206T020000Z",
+				n: 5,
+				c: 2,
+				startedAt: new Date(T0 + 60 * MIN).toISOString(),
+				events: [
+					item("model-pick", "B20", 61, {
+						task: "bug",
+						model: "sonnet",
+						effort: "medium",
+						reason: "bug fix",
+					}),
+					item("item-start", "B20", 62),
+					item("findings", "B20", 65, {
+						count: 1,
+					}),
+					item("pr-open", "B20", 66, {
+						pr: 20,
+					}),
+					item("model-pick", "S30", 70, {
+						task: "story",
+						model: "sonnet",
+						effort: "high",
+						reason: "bigger story",
+					}),
+					item("item-start", "S30", 71),
+					item("findings", "S30", 75, {
+						count: 0,
+					}),
+					item("pr-open", "S30", 76, {
+						pr: 30,
+					}),
+				],
+			};
+			writeFileSync(join(openDir, "run.json"), JSON.stringify(open2));
+
+			// runs/between/run.json must be skipped by openJournalIn / modelHistory.
+			writeFileSync(join(betweenDir, "run.json"), JSON.stringify({
+				id: "R20261206T030000Z",
+				n: 1,
+				c: 2,
+				startedAt: new Date(T0 + 120 * MIN).toISOString(),
+				events: [
+					item("model-pick", "S99", 121, {
+						task: "story",
+						model: "opus",
+						effort: "high",
+						reason: "should never be read from between/",
+					}),
+				],
+			}));
+
+			// Pass open2 as an extraJournal too to verify deduplication by journal.id.
+			const h = modelHistory(dir, [open2]);
+			expect(h.picks).toBe(7);
+			expect(h.trials).toEqual({});
+			expect(h.picked.story?.haiku).toEqual({
+				tasks: 1,
+				escalations: 0,
+				clamps: 0,
+				prs: 0,
+				findings: 0,
+				findingsPerPr: null,
+				fixRounds: 0,
+				turnCaps: 1,
+			});
+			// S10 (3 findings, 1 fix round, pr #10) + S30 (0 findings, 0 fix rounds, pr #30) => 1.5 findings/PR.
+			expect(h.picked.story?.sonnet).toEqual({
+				tasks: 2,
+				escalations: 1,
+				clamps: 0,
+				prs: 2,
+				findings: 3,
+				findingsPerPr: 1.5,
+				fixRounds: 1,
+				turnCaps: 0,
+			});
+			// Reviewer and fix-round picks on S10 must NOT be charged with S10's findings, fixRounds, or turnCaps.
+			expect(h.picked["pre-pr-reviewer"]?.haiku).toEqual({
+				tasks: 1,
+				escalations: 0,
+				clamps: 0,
+				prs: 0,
+				findings: 0,
+				findingsPerPr: null,
+				fixRounds: 0,
+				turnCaps: 0,
+			});
+			expect(h.picked["fix-round"]?.sonnet).toEqual({
+				tasks: 1,
+				escalations: 0,
+				clamps: 0,
+				prs: 0,
+				findings: 0,
+				findingsPerPr: null,
+				fixRounds: 0,
+				turnCaps: 0,
+			});
+			expect(h.picked["backlog-reviewer"]?.opus).toEqual({
+				tasks: 1,
+				escalations: 0,
+				clamps: 1,
+				prs: 0,
+				findings: 0,
+				findingsPerPr: null,
+				fixRounds: 0,
+				turnCaps: 0,
+			});
+			expect(h.picked.bug?.sonnet).toEqual({
+				tasks: 1,
+				escalations: 0,
+				clamps: 0,
+				prs: 1,
+				findings: 1,
+				findingsPerPr: 1,
+				fixRounds: 0,
+				turnCaps: 0,
+			});
+			expect(h.picked.story?.opus).toBeUndefined();
+		}
+		finally
+		{
+			rmSync(dir, {
+				recursive: true,
+				force: true,
+			});
+		}
+	});
+
+	it("S314 AC 4: model-pick does not affect summarizeRun setAside or runProgress, and runs.ts evidence accepts --run-dir and includes modelHistory", () =>
+	{
+		const events: RunEvent[] = [
+			ev("plan", 0, {
+				items: ["S1", "S2"],
+			}),
+			item("model-pick", "S99", 1, {
+				task: "story",
+				model: "haiku",
+				effort: "low",
+				reason: "picked before start",
+			}),
+			item("model-pick", "S1", 2, {
+				task: "story",
+				model: "sonnet",
+				effort: "medium",
+				reason: "build S1",
+			}),
+			item("item-start", "S1", 3),
+			item("findings", "S1", 10, {
+				count: 2,
+			}),
+			item("pr-open", "S1", 11, {
+				pr: 11,
+			}),
+			item("ready", "S1", 12),
+			item("merged", "S1", 13),
+			item("model-pick", "S1", 14, {
+				task: "pre-pr-reviewer",
+				model: "haiku",
+				effort: "low",
+				reason: "post-merge note",
+			}),
+			item("item-start", "S2", 15),
+			item("held", "S2", 16),
+			item("model-pick", "S2", 17, {
+				task: "story",
+				model: "opus",
+				effort: "high",
+				reason: "post-held pick must not clear setAside",
+			}),
+		];
+		const j = journal(events);
+		const sum = summarizeRun(j, prePrFindingsByPr(j), {
+			abandoned: false,
+		});
+		expect(sum.setAside).toEqual(["S2"]);
+		const prog = runProgress(j);
+		expect(prog.planned).toEqual(["S1", "S2"]);
+		expect(prog.finished).toEqual(["S1"]);
+		expect(prog.setAside).toEqual(["S2"]);
+		expect(prog.inFlight).toEqual([]);
+
+		// runs.ts evidence accepts --run-dir and includes modelHistory, and runs.ts model-history prints it directly.
+		const r = cli("evidence", events, fakeIo(fakeWith(greenHistory())).io);
+		expect(r.status, r.stderr).toBe(0);
+		const printed = JSON.parse(r.stdout) as ReturnType<typeof runEvidence>;
+		expect(printed.modelHistory?.picks).toBe(4);
+		expect(printed.modelHistory?.picked.story?.sonnet).toMatchObject({
+			tasks: 1,
+			prs: 1,
+			findings: 2,
+			findingsPerPr: 2,
+		});
+
+		const dir = mkdtempSync(join(tmpdir(), "s314-cli-mh-"));
+		const out: string[] = [];
+		vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => out.push(a.join(" ")));
+		try
+		{
+			writeFileSync(join(dir, "run.json"), JSON.stringify(j));
+			expect(main(["model-history", "--run-dir", dir])).toBe(0);
+			const mh = JSON.parse(out.join("\n")) as ReturnType<typeof modelHistory>;
+			expect(mh.picks).toBe(4);
+		}
+		finally
+		{
+			rmSync(dir, {
+				recursive: true,
+				force: true,
+			});
+		}
+	});
+
+	it("S314 AC 6: modelHistory reports --trial picks apart from regular picks with their outcomes", () =>
+	{
+		const j = journal([
+			item("model-pick", "S1", 1, {
+				task: "story",
+				model: "sonnet",
+				effort: "medium",
+				reason: "regular pick",
+			}),
+			item("item-start", "S1", 2),
+			item("findings", "S1", 5, {
+				count: 1,
+			}),
+			item("pr-open", "S1", 6, {
+				pr: 1,
+			}),
+			item("model-pick", "S2", 10, {
+				task: "story",
+				model: "haiku",
+				effort: "medium",
+				reason: "1-in-10 matched trial instead of sonnet",
+				trial: true,
+			}),
+			item("item-start", "S2", 11),
+			item("findings", "S2", 15, {
+				count: 2,
+			}),
+			item("findings", "S2", 18, {
+				count: 0,
+			}),
+			item("pr-open", "S2", 19, {
+				pr: 2,
+			}),
+			item("turn-cap", "S2", 20),
+		]);
+		const h = modelHistoryFromJournals([j]);
+		expect(h.picks).toBe(2);
+		expect(h.picked.story?.sonnet).toEqual({
+			tasks: 1,
+			escalations: 0,
+			clamps: 0,
+			prs: 1,
+			findings: 1,
+			findingsPerPr: 1,
+			fixRounds: 0,
+			turnCaps: 0,
+		});
+		expect(h.picked.story?.haiku).toBeUndefined();
+		expect(h.trials.story?.haiku).toEqual({
+			tasks: 1,
+			escalations: 0,
+			clamps: 0,
+			prs: 1,
+			findings: 2,
+			findingsPerPr: 2,
+			fixRounds: 1,
+			turnCaps: 1,
+		});
+	});
+});
+
