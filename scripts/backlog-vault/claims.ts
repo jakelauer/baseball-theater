@@ -525,7 +525,7 @@ export function makeRunEvent(kind: string, input: { id?: string;
  */
 function modelPickEvent(input: Parameters<typeof makeRunEvent>[1], at: string): RunEvent
 {
-	if (input.id && !ITEM_ID.test(input.id))
+	if (input.id !== undefined && !ITEM_ID.test(input.id))
 	{
 		throw new RunError(`not an item ID: '${input.id}' (S<N>, B<N>, F<N> or V<N>)`);
 	}
@@ -553,7 +553,7 @@ function modelPickEvent(input: Parameters<typeof makeRunEvent>[1], at: string): 
 	}
 	return {
 		kind: "model-pick",
-		...(input.id ? {
+		...(input.id !== undefined ? {
 			id: input.id,
 		} : {}),
 		task: input.task as PickTaskKind,

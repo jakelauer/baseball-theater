@@ -1428,7 +1428,7 @@ function fakeIo(fake: FakeGithub, opts: { git?: RunsIo["git"];
  * Run `runs.ts <cmd>` in process (S281: `main` with an injected world, so no test reaches GitHub or git's remote) on the
  * journal `j`, beside an empty ledger and run dir. Returns the exit code, what it printed and the journal afterwards.
  */
-function cliJournal(cmd: string, j: RunJournal, io: RunsIo, args: string[] = [])
+function cliJournal(cmd: string, j: RunJournal, io: RunsIo, args: string[] = [], ended: RunJournal[] = [])
 {
 	const dir = mkdtempSync(join(tmpdir(), "s281-runs-"));
 	const out: string[] = [];
@@ -1446,6 +1446,10 @@ function cliJournal(cmd: string, j: RunJournal, io: RunsIo, args: string[] = [])
 		mkdirSync(join(dir, ".run", "ended"), {
 			recursive: true,
 		});
+		for (const ej of ended)
+		{
+			writeFileSync(join(dir, ".run", "ended", `${ej.id}.json`), JSON.stringify(ej));
+		}
 		writeFileSync(join(dir, "AUDIT.md"), "# Ledger\n\n<!-- entries below; newest last; appended by scripts/audit.sh -->\n");
 		writeFileSync(join(dir, "run.json"), JSON.stringify(j));
 		const status = main([cmd, "--journal", join(dir, "run.json"), "--audit", join(dir, "AUDIT.md"), "--run-dir", join(dir, ".run"), ...args], io);
@@ -1466,7 +1470,7 @@ function cliJournal(cmd: string, j: RunJournal, io: RunsIo, args: string[] = [])
 		});
 	}
 }
-const cli = (cmd: string, events: RunEvent[], io: RunsIo, args: string[] = []) => cliJournal(cmd, journal(events), io, args);
+const cli = (cmd: string, events: RunEvent[], io: RunsIo, args: string[] = [], ended: RunJournal[] = []) => cliJournal(cmd, journal(events), io, args, ended);
 /** The run's summary from a journal, every pull request at 0 findings. */
 const summary = (j: RunJournal) => summarizeRun(j, Object.fromEntries(j.events.filter((e) => e.kind === "pr-open").map((e) => [e.pr!, 0])), {
 	abandoned: false,
@@ -2317,6 +2321,31 @@ describe("model-picker history and evidence (S314 ACs 4 and 6)", () =>
 					item("pr-open", "S30", 76, {
 						pr: 30,
 					}),
+					// Design story build pick with findings + PR (S314 AC 4 / design-story coverage).
+					item("model-pick", "S40", 80, {
+						task: "design-story",
+						model: "sonnet",
+						effort: "medium",
+						reason: "design story first pick",
+					}),
+					item("item-start", "S40", 81),
+					item("findings", "S40", 85, {
+						count: 2,
+					}),
+					item("pr-open", "S40", 86, {
+						pr: 40,
+					}),
+					// Picked story with pr-open and NO findings event: stays unknown (prs: 0, findingsPerPr: null), never 0.
+					item("model-pick", "S50", 90, {
+						task: "story",
+						model: "opus",
+						effort: "high",
+						reason: "unmeasured PR must stay unknown",
+					}),
+					item("item-start", "S50", 91),
+					item("pr-open", "S50", 95, {
+						pr: 50,
+					}),
 				],
 			};
 			writeFileSync(join(openDir, "run.json"), JSON.stringify(open2));
@@ -2339,7 +2368,7 @@ describe("model-picker history and evidence (S314 ACs 4 and 6)", () =>
 
 			// Pass open2 as an extraJournal too to verify deduplication by journal.id.
 			const h = modelHistory(dir, [open2]);
-			expect(h.picks).toBe(7);
+			expect(h.picks).toBe(9);
 			expect(h.trials).toEqual({});
 			expect(h.picked.story?.haiku).toEqual({
 				tasks: 1,
@@ -2403,7 +2432,27 @@ describe("model-picker history and evidence (S314 ACs 4 and 6)", () =>
 				fixRounds: 0,
 				turnCaps: 0,
 			});
-			expect(h.picked.story?.opus).toBeUndefined();
+			expect(h.picked["design-story"]?.sonnet).toEqual({
+				tasks: 1,
+				escalations: 0,
+				clamps: 0,
+				prs: 1,
+				findings: 2,
+				findingsPerPr: 2,
+				fixRounds: 0,
+				turnCaps: 0,
+			});
+			// S50 had pr-open without any findings event: never credited as 0 findings.
+			expect(h.picked.story?.opus).toEqual({
+				tasks: 1,
+				escalations: 0,
+				clamps: 0,
+				prs: 0,
+				findings: 0,
+				findingsPerPr: null,
+				fixRounds: 0,
+				turnCaps: 0,
+			});
 		}
 		finally
 		{
@@ -2467,16 +2516,36 @@ describe("model-picker history and evidence (S314 ACs 4 and 6)", () =>
 		expect(prog.setAside).toEqual(["S2"]);
 		expect(prog.inFlight).toEqual([]);
 
-		// runs.ts evidence accepts --run-dir and includes modelHistory, and runs.ts model-history prints it directly.
-		const r = cli("evidence", events, fakeIo(fakeWith(greenHistory())).io);
+		// runs.ts evidence accepts --run-dir and merges ended journals with --journal into modelHistory.
+		const earlierEnded: RunJournal = {
+			id: "R20261205T000000Z",
+			n: 1,
+			c: 2,
+			startedAt: new Date(T0 - 60 * MIN).toISOString(),
+			events: [
+				item("model-pick", "B9", 1, {
+					task: "bug",
+					model: "haiku",
+					effort: "low",
+					reason: "ended run pick",
+				}),
+			],
+		};
+		const r = cli("evidence", events, fakeIo(fakeWith(greenHistory())).io, [], [earlierEnded]);
 		expect(r.status, r.stderr).toBe(0);
 		const printed = JSON.parse(r.stdout) as ReturnType<typeof runEvidence>;
-		expect(printed.modelHistory?.picks).toBe(4);
+		expect(printed.modelHistory?.picks).toBe(5);
 		expect(printed.modelHistory?.picked.story?.sonnet).toMatchObject({
 			tasks: 1,
 			prs: 1,
 			findings: 2,
 			findingsPerPr: 2,
+		});
+		expect(printed.modelHistory?.picked.bug?.haiku).toMatchObject({
+			tasks: 1,
+			prs: 0,
+			findings: 0,
+			findingsPerPr: null,
 		});
 
 		const dir = mkdtempSync(join(tmpdir(), "s314-cli-mh-"));
@@ -2556,6 +2625,187 @@ describe("model-picker history and evidence (S314 ACs 4 and 6)", () =>
 			fixRounds: 1,
 			turnCaps: 1,
 		});
+	});
+
+	it("S314 AC 4: modelHistoryFromJournals ignores pre-pick findings, separates multi-build-pick attributions, and guards empty IDs", () =>
+	{
+		// Pre-pick findings with no active build pick at or before it must not charge sonnet.
+		const prePick = journal([
+			item("findings", "S10", 1, {
+				count: 2,
+			}),
+			item("model-pick", "S10", 2, {
+				task: "story",
+				model: "sonnet",
+				effort: "medium",
+				reason: "picked after stray findings",
+			}),
+			item("findings", "S10", 3, {
+				count: 0,
+			}),
+			item("pr-open", "S10", 4, {
+				pr: 10,
+			}),
+		]);
+		const hPre = modelHistoryFromJournals([prePick]);
+		expect(hPre.picked.story?.sonnet).toEqual({
+			tasks: 1,
+			escalations: 0,
+			clamps: 0,
+			prs: 1,
+			findings: 0,
+			findingsPerPr: 0,
+			fixRounds: 0,
+			turnCaps: 0,
+		});
+
+		// Two build picks on the same item: haiku's PR must not inherit sonnet's findings,
+		// and sonnet's fixRounds must not count haiku's earlier findings event.
+		const multiPick = journal([
+			item("model-pick", "S10", 1, {
+				task: "story",
+				model: "haiku",
+				effort: "low",
+				reason: "first attempt",
+			}),
+			item("findings", "S10", 2, {
+				count: 0,
+			}),
+			item("pr-open", "S10", 3, {
+				pr: 10,
+			}),
+			item("model-pick", "S10", 4, {
+				task: "story",
+				model: "sonnet",
+				effort: "medium",
+				reason: "second build pick",
+			}),
+			item("findings", "S10", 5, {
+				count: 4,
+			}),
+			item("findings", "S10", 6, {
+				count: 0,
+			}),
+		]);
+		const hMulti = modelHistoryFromJournals([multiPick]);
+		expect(hMulti.picked.story?.haiku).toEqual({
+			tasks: 1,
+			escalations: 0,
+			clamps: 0,
+			prs: 1,
+			findings: 0,
+			findingsPerPr: 0,
+			fixRounds: 0,
+			turnCaps: 0,
+		});
+		expect(hMulti.picked.story?.sonnet).toEqual({
+			tasks: 1,
+			escalations: 0,
+			clamps: 0,
+			prs: 0,
+			findings: 0,
+			findingsPerPr: null,
+			fixRounds: 1,
+			turnCaps: 0,
+		});
+
+		// Empty-string e.id must never collide with an ID-less pr-open, findings, or turn-cap.
+		const emptyId = journal([
+			ev("model-pick", 1, {
+				id: "",
+				task: "story",
+				model: "haiku",
+				effort: "low",
+				reason: "corrupted empty id",
+			}),
+			ev("findings", 2, {
+				id: "",
+				count: 3,
+			}),
+			ev("findings", 3, {
+				id: "",
+				count: 1,
+			}),
+			ev("turn-cap", 4, {
+				id: "",
+			}),
+			ev("pr-open", 5, {
+				pr: 99,
+			}),
+		]);
+		const hEmpty = modelHistoryFromJournals([emptyId]);
+		expect(hEmpty.picked.story?.haiku).toEqual({
+			tasks: 1,
+			escalations: 0,
+			clamps: 0,
+			prs: 0,
+			findings: 0,
+			findingsPerPr: null,
+			fixRounds: 0,
+			turnCaps: 0,
+		});
+	});
+
+	it("S314 AC 4: modelHistoryFromJournals and prePrFindingsByPr skip non-object entries in j.events without throwing", () =>
+	{
+		// Corrupted stored journal with non-object event entries must not throw TypeError.
+		const corrupted: RunJournal = {
+			id: "R20261206T090000Z",
+			n: 1,
+			c: 1,
+			startedAt: new Date(T0).toISOString(),
+			events: [null as unknown as RunEvent, "bad" as unknown as RunEvent],
+		};
+		expect(modelHistoryFromJournals([corrupted])).toEqual({
+			picks: 0,
+			picked: {},
+			trials: {},
+		});
+		expect(prePrFindingsByPr(corrupted)).toEqual({});
+	});
+
+	it("S314 AC 4: modelHistory prefers extraJournals over open journal over stale ended copy for the same run id", () =>
+	{
+		const dir = mkdtempSync(join(tmpdir(), "s314-precedence-"));
+		try
+		{
+			const runId = "R20261206T050000Z";
+			const endedDir = join(dir, "ended");
+			const openDir = join(dir, runId);
+			mkdirSync(endedDir, {
+				recursive: true,
+			});
+			mkdirSync(openDir, {
+				recursive: true,
+			});
+			const makeCopy = (count: number): RunJournal => ({
+				id: runId,
+				n: 5,
+				c: 2,
+				startedAt: new Date(T0).toISOString(),
+				events: Array.from({
+					length: count,
+				}, (_, i) => item("model-pick", `S${i + 1}`, i + 1, {
+					task: "story",
+					model: "sonnet",
+					effort: "medium",
+					reason: `pick ${i + 1}`,
+				})),
+			});
+			// Stale ended copy has 1 pick; fresher open copy has 2 picks; caller's extraJournal has 3 picks.
+			writeFileSync(join(endedDir, `${runId}.json`), JSON.stringify(makeCopy(1)));
+			writeFileSync(join(openDir, "run.json"), JSON.stringify(makeCopy(2)));
+
+			expect(modelHistory(dir).picks).toBe(2);
+			expect(modelHistory(dir, [makeCopy(3)]).picks).toBe(3);
+		}
+		finally
+		{
+			rmSync(dir, {
+				recursive: true,
+				force: true,
+			});
+		}
 	});
 });
 

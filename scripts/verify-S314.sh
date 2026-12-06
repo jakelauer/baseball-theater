@@ -90,31 +90,39 @@ else
 				? fm.tools.split(",").map((t) => t.trim()).filter(Boolean)
 				: [];
 		if (rawTools.length === 0) console.log("missing tools list");
-		const forbidden = new Set(["Write", "Edit", "MultiEdit", "Bash", "NotebookEdit", "Task"]);
-		const badTools = rawTools.filter((t) => forbidden.has(t));
-		if (badTools.length > 0) console.log(`write/exec tools present: ${badTools.join(", ")}`);
+		const allowed = new Set(["Read", "Grep", "Glob"]);
+		const badTools = rawTools.filter((t) => !allowed.has(t));
+		if (badTools.length > 0) console.log(`non-read-only tools present: ${badTools.join(", ")}`);
 	' "$PICKER")"; then
 		bad 1 "$PICKER frontmatter: yaml parser failed"
 	elif [ -n "$fm_err" ]; then
 		bad 1 "$PICKER frontmatter: $(tr '\n' '; ' <<<"$fm_err")"
 	fi
 
+	# Strip YAML frontmatter before body checks so frontmatter keys never satisfy body assertions.
+	node --input-type=module -e '
+		import fs from "node:fs";
+		const text = fs.readFileSync(process.argv[1], "utf8");
+		const body = text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "");
+		fs.writeFileSync(process.argv[2], body, "utf8");
+	' "$PICKER" "$TMP/picker-body.md"
+
 	# Body brief fields and reply parts
-	has_match -iF 'scope files' <"$PICKER" || bad 1 "$PICKER does not name scope files in the brief"
-	has_match -F 'is_sensitive' <"$PICKER" || bad 1 "$PICKER does not name is_sensitive in the brief"
-	has_match -F 'plan-review.py' <"$PICKER" || bad 1 "$PICKER does not name plan-review.py in the brief"
-	has_match -iE 'diff.*size|story.*size|size' <"$PICKER" || bad 1 "$PICKER does not name diff or story size in the brief"
-	has_match -iF 'barrier' <"$PICKER" || bad 1 "$PICKER does not name barrier in the brief"
-	has_match -iF 'design' <"$PICKER" || bad 1 "$PICKER does not name design work in the brief"
-	has_match -iF 'floor' <"$PICKER" || bad 1 "$PICKER does not name the floor in the brief"
-	has_match -iF 'history' <"$PICKER" || bad 1 "$PICKER does not name history in the brief"
+	has_match -iF 'scope files' <"$TMP/picker-body.md" || bad 1 "$PICKER body does not name scope files in the brief"
+	has_match -F 'is_sensitive' <"$TMP/picker-body.md" || bad 1 "$PICKER body does not name is_sensitive in the brief"
+	has_match -F 'plan-review.py' <"$TMP/picker-body.md" || bad 1 "$PICKER body does not name plan-review.py in the brief"
+	has_match -iE 'diff.*size|story.*size|size.*(diff|story)' <"$TMP/picker-body.md" || bad 1 "$PICKER body does not name diff or story size in the brief"
+	has_match -iF 'barrier' <"$TMP/picker-body.md" || bad 1 "$PICKER body does not name barrier in the brief"
+	has_match -iF 'design' <"$TMP/picker-body.md" || bad 1 "$PICKER body does not name design work in the brief"
+	has_match -iF 'floor' <"$TMP/picker-body.md" || bad 1 "$PICKER body does not name the floor in the brief"
+	has_match -iF 'history' <"$TMP/picker-body.md" || bad 1 "$PICKER body does not name history in the brief"
 	for kind in story bug "fix round" "pre-PR" "design story" review merger; do
-		has_match -iF "$kind" <"$PICKER" || bad 1 "$PICKER does not name task kind '$kind'"
+		has_match -iF "$kind" <"$TMP/picker-body.md" || bad 1 "$PICKER body does not name task kind '$kind'"
 	done
 	for m in haiku sonnet opus low medium high; do
-		has_match -F "$m" <"$PICKER" || bad 1 "$PICKER does not name reply value '$m'"
+		has_match -F "$m" <"$TMP/picker-body.md" || bad 1 "$PICKER body does not name reply value '$m'"
 	done
-	has_match -iE 'one[- ]sentence reason' <"$PICKER" || bad 1 "$PICKER does not ask for a one-sentence reason"
+	has_match -iE 'one[- ]sentence reason' <"$TMP/picker-body.md" || bad 1 "$PICKER body does not ask for a one-sentence reason"
 fi
 
 # --- Check 2: AC 2: Floors, clamping, and rule/doc updates ---
@@ -131,15 +139,45 @@ else
 	fi
 fi
 want_passed 2 model-picker.test.ts "S314 AC 2: modelFloor assigns Opus floor for sensitive paths (via plan-review.py is_sensitive), backlog-reviewer, and db-reviewer, and Haiku floor for all other picked tasks"
+want_passed 2 model-picker.test.ts "S314 AC 2: planReviewFlags memoizes per (fn, path) in-process, sends only deduplicated uncached paths, and isolates predicates"
 want_passed 2 model-picker.test.ts "S314 AC 2: modelFloor clamps picks below the floor and leaves picks at or above the floor unchanged, and rejects unpicked agents"
+
+# Every .claude/agents/*.md on disk is accounted for in TASK_AGENT_MAP or UNPICKED_AGENTS (checked here rather
+# than in @bt/backlog-vault#test so Vitest does not read undeclared files outside turbo.json).
+if [ -f "$MP" ]; then
+	if ! agent_err="$(node --input-type=module -e '
+		import fs from "node:fs";
+		import { TASK_AGENT_MAP, UNPICKED_AGENTS } from "./scripts/backlog-vault/model-picker.ts";
+		const disk = fs.readdirSync(".claude/agents").filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3)).sort();
+		const covered = new Set([...Object.values(TASK_AGENT_MAP), ...UNPICKED_AGENTS]);
+		const missing = disk.filter((a) => !covered.has(a));
+		if (missing.length > 0) console.log(`uncovered .claude/agents/*.md: ${missing.join(", ")}`);
+	')"; then
+		bad 2 "failed to check .claude/agents/*.md coverage against $MP"
+	elif [ -n "$agent_err" ]; then
+		bad 2 "$agent_err"
+	fi
+fi
 
 SKILL=.claude/skills/run-backlog/SKILL.md
 if [ -f "$SKILL" ]; then
-	has_match -F 'model-picker' <"$SKILL" || bad 2 "$SKILL does not name model-picker"
-	has_match -iE 'Agent tool.*model.*effort|model.*and.*effort.*Agent tool' <"$SKILL" || bad 2 "$SKILL does not instruct passing model and effort to the Agent tool"
-	for agent in story-worker bug-worker fix-worker fix-plan-reviewer pre-pr-reviewer backlog-reviewer db-reviewer doc-parity-reviewer design-intake-reviewer design-intake-merger review-tracker run-judge arbiter; do
-		has_match -F "$agent" <"$SKILL" || bad 2 "$SKILL does not name $agent"
-	done
+	# Extract the **Model picker section (structural end: next bold header or ## heading) for scoped checks.
+	awk '/^\*\*Model picker/ { in_sec=1; print; next } in_sec && /^(\*\*|##)/ { exit } in_sec { print }' "$SKILL" >"$TMP/skill-picker.md"
+	if [ ! -s "$TMP/skill-picker.md" ]; then
+		bad 2 "$SKILL is missing the **Model picker** section"
+	else
+		has_match -F 'model-picker' <"$TMP/skill-picker.md" || bad 2 "$SKILL **Model picker** section does not name model-picker"
+		has_match -iE 'Agent tool.*model.*effort|model.*and.*effort.*Agent tool' <"$TMP/skill-picker.md" || bad 2 "$SKILL **Model picker** section does not instruct passing model and effort to the Agent tool"
+		has_match -F -- '--model' <"$TMP/skill-picker.md" || bad 2 "$SKILL **Model picker** section omits --model for clamping"
+		for task in story bug design-story fix-round; do
+			has_match -F "\`$task\`" <"$TMP/skill-picker.md" || bad 2 "$SKILL **Model picker** section does not name --task kind '$task'"
+		done
+		for agent in story-worker bug-worker fix-worker fix-plan-reviewer pre-pr-reviewer backlog-reviewer db-reviewer doc-parity-reviewer design-intake-reviewer design-intake-merger review-tracker run-judge arbiter; do
+			has_match -F "$agent" <"$TMP/skill-picker.md" || bad 2 "$SKILL **Model picker** section does not name $agent"
+		done
+		has_match -iE 'review-tracker.*run-judge.*arbiter.*model-picker.*never picked' <"$TMP/skill-picker.md" || bad 2 "$SKILL **Model picker** section does not state unpicked agents keep their models and are never picked"
+	fi
+	# Retired-text negative checks stay on the full SKILL.md so superseded sizing cannot hide anywhere.
 	if has_match -F 'Effort trial, the next run only' <"$SKILL"; then
 		bad 2 "$SKILL still contains the retired 'Effort trial, the next run only' paragraph"
 	fi
@@ -189,6 +227,9 @@ if [ -f "$PRR" ]; then
 		if (fm.name !== "pre-pr-reviewer") console.log(`name is ${fm.name}`);
 		if (typeof fm.description !== "string" || !fm.description.includes("model-picker")) console.log("description does not point to model-picker");
 		if (typeof fm.description === "string" && fm.description.includes("pass `model: \"opus\"` only when")) console.log("description still has superseded fixed Sonnet/Opus rule");
+		if (typeof fm.description === "string" && !(/non-sensitive.*when no picker runs/i.test(fm.description) && /sensitive.*require Opus/i.test(fm.description))) {
+			console.log("description must scope model: sonnet fallback to non-sensitive diffs and keep Opus for sensitive diffs");
+		}
 	' "$PRR")"; then
 		bad 2 "$PRR frontmatter: yaml parser failed"
 	elif [ -n "$prr_err" ]; then
@@ -210,6 +251,7 @@ if [ -f "$SKILL" ]; then
 	has_match -F 'nextTier' <"$SKILL" || bad 3 "$SKILL does not name nextTier"
 	has_match -iE 'never moves? down' <"$SKILL" || bad 3 "$SKILL does not state a task never moves down within an item"
 	has_match -F 'MODEL_ESCALATE_FAILURES' <"$SKILL" || bad 3 "$SKILL does not name MODEL_ESCALATE_FAILURES"
+	has_match -iE '\(opus, high\).*arbiter|arbiter.*\(opus, high\)' <"$SKILL" || bad 3 "$SKILL does not state (opus, high) precedence between nextTier escalation and arbiter exit"
 fi
 
 # --- Check 4: AC 4: Logging, non-interference, history, evidence ---
@@ -221,15 +263,24 @@ want_passed 4 claims.test.ts "S314 AC 4: model-pick does not bypass runCapRefusa
 want_passed 4 run-limits.test.ts "S314 AC 4: model-pick is ignored by runItemStates and runResolved so planned and terminal states stay true"
 want_passed 4 runs.test.ts "S314 AC 4: modelHistory builds across open and ended journals deduplicated by id, ignores runs/between and pre-S314 journals, and attributes defects to newest build pick only"
 want_passed 4 runs.test.ts "S314 AC 4: model-pick does not affect summarizeRun setAside or runProgress, and runs.ts evidence accepts --run-dir and includes modelHistory"
+want_passed 4 runs.test.ts "S314 AC 4: modelHistoryFromJournals ignores pre-pick findings, separates multi-build-pick attributions, and guards empty IDs"
+want_passed 4 runs.test.ts "S314 AC 4: modelHistoryFromJournals and prePrFindingsByPr skip non-object entries in j.events without throwing"
+want_passed 4 runs.test.ts "S314 AC 4: modelHistory prefers extraJournals over open journal over stale ended copy for the same run id"
 
 # --- Check 5: AC 5: Design worker starting choice or plain claude agent ---
+if [ -f "$SKILL" ]; then
+	awk '/^\*\*A design story/ { in_sec=1; print; next } in_sec && /^$/ { exit } in_sec { print }' "$SKILL" >"$TMP/skill-design.md"
+fi
 if [ -f .claude/agents/design-worker.md ]; then
-	[ -f "$PICKER" ] && has_match -F 'design-worker' <"$PICKER" || bad 5 "$PICKER does not name design-worker"
-	[ -f "$PICKER" ] && has_match -iF 'sonnet' <"$PICKER" || bad 5 "$PICKER does not name Sonnet as usual first pick for a design story"
+	[ -s "$TMP/skill-design.md" ] && has_match -F 'design-worker' <"$TMP/skill-design.md" && has_match -F 'model-picker' <"$TMP/skill-design.md" || bad 5 "$SKILL **A design story** paragraph does not pair design-worker with model-picker"
+	[ -s "$TMP/picker-body.md" ] && has_match -iE 'design-worker.*(sonnet|usual (first|starting) pick)|(sonnet|usual (first|starting) pick).*design-worker' <"$TMP/picker-body.md" || bad 5 "$PICKER body does not pair design-worker with Sonnet / usual first pick"
+	if [ -s "$TMP/picker-body.md" ] && has_match -iE 'no `?design-worker`?|plain `?claude`? agent' <"$TMP/picker-body.md"; then
+		bad 5 "$PICKER body still carries fallback wording (no design-worker / plain claude agent) after design-worker.md exists"
+	fi
 else
-	[ -f "$SKILL" ] && has_match -F 'subagent_type: "claude"' <"$SKILL" || bad 5 "$SKILL does not name plain claude agent for design stories"
-	[ -f "$PICKER" ] && has_match -iE 'plain.*claude|claude.*agent' <"$PICKER" || bad 5 "$PICKER does not name plain claude agent for design stories"
-	[ -f "$PICKER" ] && has_match -iE 'design story.*sonnet|sonnet.*design story' <"$PICKER" || bad 5 "$PICKER does not name Sonnet as usual first pick for a design story"
+	[ -s "$TMP/skill-design.md" ] && has_match -F 'subagent_type: "claude"' <"$TMP/skill-design.md" && has_match -F 'model-picker' <"$TMP/skill-design.md" || bad 5 "$SKILL **A design story** paragraph does not pair subagent_type: \"claude\" with model-picker"
+	[ -s "$TMP/picker-body.md" ] && has_match -iE 'plain.*claude|claude.*agent' <"$TMP/picker-body.md" || bad 5 "$PICKER body does not name plain claude agent for design stories"
+	[ -s "$TMP/picker-body.md" ] && has_match -iE 'design story.*sonnet|sonnet.*design story' <"$TMP/picker-body.md" || bad 5 "$PICKER body does not name Sonnet as usual first pick for a design story"
 fi
 
 # --- Check 6: AC 6: Matched trials ---

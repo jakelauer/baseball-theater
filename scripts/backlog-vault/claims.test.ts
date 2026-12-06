@@ -2107,9 +2107,16 @@ describe("model-pick run event (S314 AC 4)", () =>
 			at: AT,
 		});
 
-		// Rejects bad IDs, missing/invalid fields, stray flags, and model-pick flags on other events.
+		// Rejects bad IDs (including explicit empty string), missing/invalid fields, stray flags, and model-pick flags on other events.
 		expect(() => makeRunEvent("model-pick", {
 			id: "bad-id",
+			task: "story",
+			model: "sonnet",
+			effort: "medium",
+			reason: "x",
+		}, AT)).toThrow(RunError);
+		expect(() => makeRunEvent("model-pick", {
+			id: "",
 			task: "story",
 			model: "sonnet",
 			effort: "medium",
@@ -2166,6 +2173,12 @@ describe("model-pick run event (S314 AC 4)", () =>
 			expect(p1.status, p1.stderr).toBe(0);
 			const p2 = run(["run", "event", "model-pick", "--task", "design-intake-merger", "--model", "haiku", "--effort", "low", "--reason", "merge step", "--clamped"]);
 			expect(p2.status, p2.stderr).toBe(0);
+			const p3 = run(["run", "event", "model-pick", "S314", "--task", "fix-round", "--model", "opus", "--effort", "high", "--reason", "escalated after repeat", "--escalated"]);
+			expect(p3.status, p3.stderr).toBe(0);
+			// Explicit empty string ID (e.g. unset "$ID" in bash) must be rejected rather than logged with id: undefined.
+			const badEmpty = run(["run", "event", "model-pick", "", "--task", "story", "--model", "sonnet", "--effort", "medium", "--reason", "empty id"]);
+			expect(badEmpty.status).toBe(1);
+			expect(badEmpty.stderr).toMatch(/not an item ID/);
 			const journal = JSON.parse(readFileSync(join(root, ".run/run.json"), "utf8")) as RunJournal;
 			expect(journal.events.map((e) => ({
 				kind: e.kind,
@@ -2173,8 +2186,10 @@ describe("model-pick run event (S314 AC 4)", () =>
 				task: e.task,
 				model: e.model,
 				effort: e.effort,
+				reason: e.reason,
 				trial: e.trial,
 				clamped: e.clamped,
+				escalated: e.escalated,
 			}))).toEqual([
 				{
 					kind: "model-pick",
@@ -2182,8 +2197,10 @@ describe("model-pick run event (S314 AC 4)", () =>
 					task: "story",
 					model: "sonnet",
 					effort: "medium",
+					reason: "good fit",
 					trial: true,
 					clamped: undefined,
+					escalated: undefined,
 				},
 				{
 					kind: "model-pick",
@@ -2191,8 +2208,21 @@ describe("model-pick run event (S314 AC 4)", () =>
 					task: "design-intake-merger",
 					model: "haiku",
 					effort: "low",
+					reason: "merge step",
 					trial: undefined,
 					clamped: true,
+					escalated: undefined,
+				},
+				{
+					kind: "model-pick",
+					id: "S314",
+					task: "fix-round",
+					model: "opus",
+					effort: "high",
+					reason: "escalated after repeat",
+					trial: undefined,
+					clamped: undefined,
+					escalated: true,
 				},
 			]);
 		}

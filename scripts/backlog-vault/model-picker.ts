@@ -119,18 +119,12 @@ export interface FloorResult
 
 const PLAN_REVIEW = join(dirname(fileURLToPath(import.meta.url)), "../claude-review/plan-review.py");
 
-/**
- * Call one boolean predicate (`is_reviewer_path` or `is_sensitive`) in `scripts/claude-review/plan-review.py`
- * for each path in order, in a single `python3` invocation over stdin JSON (ADR-025: its path lists are never
- * copied into TypeScript). Uses a clean environment with `PYTHONDONTWRITEBYTECODE=1` so importing the module
- * never rewrites `__pycache__`, and passes paths on stdin rather than argv to avoid `MAX_ARG_STRLEN` (E2BIG, #886).
- */
-export function planReviewFlags(fn: "is_reviewer_path" | "is_sensitive", paths: readonly string[]): boolean[]
+/** In-process cache for {@link planReviewFlags}, keyed by `<fn>\0<path>`. */
+const planReviewFlagCache = new Map<string, boolean>();
+
+/** Run one Python stdin-JSON batch against `scripts/claude-review/plan-review.py` for uncached paths. */
+function runPlanReviewPython(fn: "is_reviewer_path" | "is_sensitive", paths: readonly string[]): boolean[]
 {
-	if (paths.length === 0)
-	{
-		return [];
-	}
 	const code = [
 		"import importlib.util, json, sys",
 		"spec = importlib.util.spec_from_file_location('plan_review', sys.argv[1])",
@@ -152,6 +146,49 @@ export function planReviewFlags(fn: "is_reviewer_path" | "is_sensitive", paths: 
 		throw new Error(`${fn} failed: ${run.stderr || run.error?.message}`);
 	}
 	return JSON.parse(run.stdout) as boolean[];
+}
+
+/**
+ * Spyable wrapper around the Python stdin-JSON bridge (`scripts/claude-review/plan-review.py`),
+ * invoked by {@link planReviewFlags} only for deduplicated uncached paths.
+ */
+export const planReviewBridge = {
+	run: runPlanReviewPython,
+};
+
+/**
+ * Call one boolean predicate (`is_reviewer_path` or `is_sensitive`) in `scripts/claude-review/plan-review.py`
+ * for each path in order, memoized per `(fn, path)` in-process and querying only deduplicated uncached paths
+ * in a single `python3` invocation over stdin JSON (ADR-025: its path lists are never copied into TypeScript).
+ * Uses a clean environment with `PYTHONDONTWRITEBYTECODE=1` so importing the module never rewrites `__pycache__`,
+ * and passes paths on stdin rather than argv to avoid `MAX_ARG_STRLEN` (E2BIG, #886).
+ */
+export function planReviewFlags(fn: "is_reviewer_path" | "is_sensitive", paths: readonly string[]): boolean[]
+{
+	if (paths.length === 0)
+	{
+		return [];
+	}
+	const missing: string[] = [];
+	const seenMissing = new Set<string>();
+	for (const p of paths)
+	{
+		const key = `${fn}\0${p}`;
+		if (!planReviewFlagCache.has(key) && !seenMissing.has(p))
+		{
+			seenMissing.add(p);
+			missing.push(p);
+		}
+	}
+	if (missing.length > 0)
+	{
+		const flags = planReviewBridge.run(fn, missing);
+		for (let i = 0; i < missing.length; i++)
+		{
+			planReviewFlagCache.set(`${fn}\0${missing[i]!}`, flags[i] === true);
+		}
+	}
+	return paths.map((p) => planReviewFlagCache.get(`${fn}\0${p}`) === true);
 }
 
 /**
@@ -298,10 +335,13 @@ export function nextTier(current: ModelTier): ModelTier | null
 
 /**
  * Choose the matched-trial alternative model for a pick on a task whose floor is below Opus (S314 AC 6):
+ * - Validates both `picked` and `floor` first (LOOP §7 item 31), then clamps `picked` to `floor` before
+ *   selecting an alternative so an unclamped pick below floor (e.g. `("haiku", "sonnet")`) never returns the
+ *   clamped model itself.
  * - Floor `opus`: `null` (trials run only on items with a floor below Opus).
- * - Picked `opus` → `sonnet`.
- * - Picked `haiku` → `sonnet`.
- * - Picked `sonnet` → `opus` or `haiku` at random (via `rng`), never below `floor` (so `opus` when `floor === "sonnet"`).
+ * - Effective `opus` → `sonnet`.
+ * - Effective `haiku` → `sonnet`.
+ * - Effective `sonnet` → `opus` or `haiku` at random (via `rng`), never below `floor` (so `opus` when `floor === "sonnet"`).
  */
 export function trialAlternative(picked: string, floor: string, rng: () => number = Math.random): PickModel | null
 {
@@ -311,7 +351,8 @@ export function trialAlternative(picked: string, floor: string, rng: () => numbe
 	{
 		return null;
 	}
-	const candidates: PickModel[] = validPicked === "sonnet"
+	const effectivePicked: PickModel = MODEL_RANK[validPicked] < MODEL_RANK[validFloor] ? validFloor : validPicked;
+	const candidates: PickModel[] = effectivePicked === "sonnet"
 		? (["opus", "haiku"] as PickModel[]).filter((m) => MODEL_RANK[m] >= MODEL_RANK[validFloor])
 		: ["sonnet"];
 	if (candidates.length === 1)

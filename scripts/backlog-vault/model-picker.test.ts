@@ -4,23 +4,21 @@
  * (`trialAlternative`), agent coverage, and CLI entry point.
  */
 
-import { readdirSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
 	afterEach, describe, expect, it, vi,
 } from "vitest";
 import {
-	main, modelFloor, nextTier, PICK_TASK_KINDS, sensitiveFlags, TASK_AGENT_MAP, trialAlternative, UNPICKED_AGENTS,
+	main, modelFloor, nextTier, PICK_TASK_KINDS, planReviewBridge, planReviewFlags, sensitiveFlags, TASK_AGENT_MAP, trialAlternative, UNPICKED_AGENTS,
 } from "./model-picker.ts";
-
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 
 afterEach(() =>
 {
 	vi.restoreAllMocks();
 });
 
+// Timing (LOOP §7 checklist item 42, measured 2026-12-06 after per-(fn, path) memoization in planReviewFlags):
+// full file 2.41 s alone (max test 1.21 s; modelFloor test 0.60 s), 2.83 s under parallel 4-file load
+// (max test 1.34 s; modelFloor test 0.72 s), well inside vitest.config.ts's 30 s testTimeout.
 describe("model-picker (S314 ACs 2, 3, 6)", () =>
 {
 	it("S314 AC 2: modelFloor assigns Opus floor for sensitive paths (via plan-review.py is_sensitive), backlog-reviewer, and db-reviewer, and Haiku floor for all other picked tasks", () =>
@@ -77,16 +75,67 @@ describe("model-picker (S314 ACs 2, 3, 6)", () =>
 			expect(sens.sensitivePaths, `${kind} sensitive`).toEqual(["functions/src/auth/oauth.ts"]);
 		}
 
-		// Every agent definition in .claude/agents/*.md is accounted for in either TASK_AGENT_MAP or UNPICKED_AGENTS.
-		const diskAgents = readdirSync(join(REPO_ROOT, ".claude/agents"))
-			.filter((f) => f.endsWith(".md"))
-			.map((f) => f.slice(0, -".md".length))
-			.sort();
-		const covered = new Set<string>([...Object.values(TASK_AGENT_MAP), ...UNPICKED_AGENTS]);
-		for (const agent of diskAgents)
+		// TASK_AGENT_MAP and UNPICKED_AGENTS are disjoint and cover the explicit set of known agents
+		// (the live .claude/agents/*.md disk check lives in scripts/verify-S314.sh so @bt/backlog-vault#test
+		// never reads undeclared files outside turbo.json).
+		const pickedAgents = Object.values(TASK_AGENT_MAP);
+		const unpickedSet = new Set<string>(UNPICKED_AGENTS);
+		for (const agent of pickedAgents)
 		{
-			expect(covered.has(agent), `agent '${agent}' must be covered by TASK_AGENT_MAP or UNPICKED_AGENTS`).toBe(true);
+			expect(unpickedSet.has(agent), `agent '${agent}' must not be in both TASK_AGENT_MAP and UNPICKED_AGENTS`).toBe(false);
 		}
+		expect([...new Set([...pickedAgents, ...UNPICKED_AGENTS])].sort()).toEqual([
+			"arbiter",
+			"backlog-reviewer",
+			"bug-worker",
+			"claude",
+			"db-reviewer",
+			"design-intake-merger",
+			"design-intake-reviewer",
+			"doc-parity-reviewer",
+			"fix-plan-reviewer",
+			"fix-worker",
+			"model-picker",
+			"pre-pr-reviewer",
+			"review-tracker",
+			"run-judge",
+			"story-worker",
+		]);
+	});
+
+	it("S314 AC 2: planReviewFlags memoizes per (fn, path) in-process, sends only deduplicated uncached paths, and isolates predicates", () =>
+	{
+		const spy = vi.spyOn(planReviewBridge, "run");
+
+		// 1. First query on fresh uncached paths triggers exactly 1 Python invocation.
+		expect(sensitiveFlags(["memo-a.ts", "functions/src/auth/memo-b.ts"])).toEqual([false, true]);
+		expect(spy).toHaveBeenCalledTimes(1);
+		expect(spy).toHaveBeenNthCalledWith(1, "is_sensitive", ["memo-a.ts", "functions/src/auth/memo-b.ts"]);
+
+		// 2. 20 repeated calls on those cached paths trigger 0 additional Python invocations.
+		for (let i = 0; i < 20; i++)
+		{
+			const r = modelFloor("story", ["memo-a.ts", "functions/src/auth/memo-b.ts"]);
+			expect(r.floor).toBe("opus");
+			expect(r.sensitivePaths).toEqual(["functions/src/auth/memo-b.ts"]);
+		}
+		expect(spy).toHaveBeenCalledTimes(1);
+
+		// 3. Partial miss with duplicate uncached path triggers 1 invocation for only the deduplicated uncached path.
+		expect(sensitiveFlags(["memo-a.ts", "memo-c.ts", "memo-c.ts"])).toEqual([false, false, false]);
+		expect(spy).toHaveBeenCalledTimes(2);
+		expect(spy).toHaveBeenNthCalledWith(2, "is_sensitive", ["memo-c.ts"]);
+
+		// 4. Predicate isolation: web/package.json is not sensitive, but IS a reviewer path.
+		expect(sensitiveFlags(["web/package.json"])).toEqual([false]);
+		expect(spy).toHaveBeenCalledTimes(3);
+		expect(planReviewFlags("is_reviewer_path", ["web/package.json"])).toEqual([true]);
+		expect(spy).toHaveBeenCalledTimes(4);
+		expect(spy).toHaveBeenNthCalledWith(4, "is_reviewer_path", ["web/package.json"]);
+		// Both predicates remain cached independently.
+		expect(sensitiveFlags(["web/package.json"])).toEqual([false]);
+		expect(planReviewFlags("is_reviewer_path", ["web/package.json"])).toEqual([true]);
+		expect(spy).toHaveBeenCalledTimes(4);
 	});
 
 	it("S314 AC 2: modelFloor clamps picks below the floor and leaves picks at or above the floor unchanged, and rejects unpicked agents", () =>
@@ -215,6 +264,7 @@ describe("model-picker (S314 ACs 2, 3, 6)", () =>
 		// Opus floor: never eligible for a trial.
 		expect(trialAlternative("opus", "opus")).toBeNull();
 		expect(trialAlternative("sonnet", "opus")).toBeNull();
+		expect(trialAlternative("haiku", "opus")).toBeNull();
 
 		// Haiku floor: opus -> sonnet, haiku -> sonnet, sonnet -> opus|haiku at random.
 		expect(trialAlternative("opus", "haiku")).toBe("sonnet");
@@ -222,9 +272,16 @@ describe("model-picker (S314 ACs 2, 3, 6)", () =>
 		expect(trialAlternative("sonnet", "haiku", () => 0.1)).toBe("opus");
 		expect(trialAlternative("sonnet", "haiku", () => 0.9)).toBe("haiku");
 
-		// Sonnet floor: sonnet can only move up to opus, never below floor to haiku.
+		// Sonnet floor: sonnet (or unclamped haiku clamped to sonnet) can only move up to opus, never below floor to haiku.
 		expect(trialAlternative("sonnet", "sonnet", () => 0.9)).toBe("opus");
+		expect(trialAlternative("haiku", "sonnet")).toBe("opus");
 		expect(trialAlternative("opus", "sonnet")).toBe("sonnet");
+
+		// Malformed picked or floor is rejected before the Opus-floor exemption and fallback branches (LOOP §7 item 31).
+		expect(() => trialAlternative("gpt4", "opus")).toThrow(/unknown model/);
+		expect(() => trialAlternative("gpt4", "haiku")).toThrow(/unknown model/);
+		expect(() => trialAlternative("haiku", "bad")).toThrow(/unknown model/);
+		expect(() => trialAlternative("opus", "")).toThrow(/unknown model/);
 	});
 
 	it("CLI floor, next-tier, and trial subcommands print JSON and reject bad usage", () =>
@@ -249,6 +306,9 @@ describe("model-picker (S314 ACs 2, 3, 6)", () =>
 
 		expect(main(["trial", "--model", "haiku", "--floor", "haiku"])).toBe(0);
 		expect(JSON.parse(out.pop()!)).toBe("sonnet");
+
+		expect(main(["trial", "--model", "haiku", "--floor", "sonnet"])).toBe(0);
+		expect(JSON.parse(out.pop()!)).toBe("opus");
 
 		expect(main(["floor"])).toBe(2);
 		expect(main(["next-tier", "--model", "opus"])).toBe(2);
