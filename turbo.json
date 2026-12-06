@@ -235,7 +235,8 @@
 		// scripts, the entry point verify.sh and the lock), the Python plan-review.test.ts
 		// runs, the root package.json, whose one-script change claims.test.ts replays (S224 AC 5), the root
 		// .gitignore, whose .backlog lines every layout fixture copies (S293), and the checkout and merge hooks
-		// hooks-backlog.test.ts runs (S294 AC 6).
+		// hooks-backlog.test.ts runs (S294 AC 6). The disposable orchestrator drives the worktree helper
+		// and reads the reviewer definitions when it builds its independent review briefs.
 		"@bt/backlog-vault#test": {
 			"dependsOn": ["^typecheck"],
 			"inputs": [
@@ -244,6 +245,8 @@
 				"$TURBO_ROOT$/.gitignore",
 				"$TURBO_ROOT$/.husky/post-checkout",
 				"$TURBO_ROOT$/.husky/post-merge",
+				"$TURBO_ROOT$/.claude/agents/pre-pr-reviewer.md",
+				"$TURBO_ROOT$/.claude/agents/db-reviewer.md",
 				"$TURBO_ROOT$/scripts/audit.sh",
 				"$TURBO_ROOT$/scripts/lib/**",
 				"$TURBO_ROOT$/scripts/claude-review/**",
@@ -254,7 +257,8 @@
 				"$TURBO_ROOT$/scripts/review-debt.sh",
 				"$TURBO_ROOT$/scripts/review-gate.sh",
 				"$TURBO_ROOT$/scripts/verify.sh",
-				"$TURBO_ROOT$/scripts/with-verify-lock.sh"
+				"$TURBO_ROOT$/scripts/with-verify-lock.sh",
+				"$TURBO_ROOT$/scripts/worktree-for.sh"
 			],
 			"outputs": ["coverage/**"]
 		},

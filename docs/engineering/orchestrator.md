@@ -28,6 +28,8 @@ Use `--limit 5 --parallel 2` on a new directory to see concurrent item preparati
 
 For a manual interruption demo, start a new run with `--delay 5000`. Stop it during the fixture worker from another terminal, then resume. The integration tests also kill the controller after a review receipt, after simulated PR creation, and just after the Git ref update that lands the item. Those tests inspect the persisted evidence after restart.
 
+In the five-item, two-slot fixture run, three items landed after one fix each. One item parked and its dependent remained unclaimed. The controller collected 14 independent fixture receipts, including two additional receipts when another landing advanced the target. The run made zero model calls. Production throughput and token savings need a separate measured trial.
+
 ## Single Claude trial
 
 Both Claude profiles are limited to one disposable item and one active slot. The `claude` profile runs implementation and independent review. Use `claude-review` to keep the fixture implementer and exercise only the provider-backed reviews. Use the official Claude CLI and confirm that external metered usage is disabled for your account. The controller checks recognizable subscription authentication before each inference call and refuses common API and provider overrides. [Claude Code authentication](https://code.claude.com/docs/en/authentication)
@@ -45,5 +47,7 @@ Each invocation uses the read-only tool set and a structured response. The worke
 ## Scope and rollout
 
 Milestones 1 and 2 of the controller plan run without model credentials. The Claude adapter has a verified invocation and receipt contract against a local stub. Its first authenticated call, runtime output, quota behavior, and real review results need a subscription-backed trial. The product verification gate and real GitHub CI and merge queue are separate integration steps before live backlog adoption. Implementation against the actual product tree, cross-machine recovery, provider usage comparisons, and live repository mutations require their own acceptance checks.
+
+For the first signed-in trial, retain the event log and compare reported usage with the session transcript. Count implementation and review launches, fixes, elapsed time, and interventions even if the item parks. Missing token fields and interrupted calls are unknown consumption. Subscription allowance and separately reported API prices are different measures. After a successful fixture trial, use fixed product diffs to compare decisions under both review routes before giving a worker or controller any product write authority. [Usage collection](review-operation.md)
 
 To roll back, stop the disposable runner and use the manual review commands. The existing product workflow continues to own live claims, verification, and merging. [Review operations](review-operation.md)
