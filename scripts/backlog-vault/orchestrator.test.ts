@@ -11,6 +11,7 @@ import {
 	afterEach, describe, expect, it, vi,
 } from "vitest";
 import { claudeAuth, claudeReviewer } from "./orchestrator/claude.ts";
+import { main } from "./orchestrator/cli.ts";
 import { drive } from "./orchestrator/controller.ts";
 import {
 	Fixture, git, initialize, ref, target,
@@ -70,6 +71,40 @@ afterEach(() =>
 
 describe("disposable backlog controller", () =>
 {
+	it("exposes status and control commands and rejects unusable run options", async () =>
+	{
+		const root = mkdtempSync(join(tmpdir(), "bt-orchestrator-"));
+		roots.push(root);
+		const log = vi.spyOn(console, "log").mockImplementation(() => {});
+		const command = (name: string, ...options: string[]) => main([name, "--dir", root, ...options]);
+		try
+		{
+			await expect(main([])).rejects.toThrow("usage:");
+			await command("init");
+			await expect(command("init")).rejects.toThrow("empty disposable directory");
+			await command("status");
+			expect(JSON.parse(String(log.mock.lastCall?.[0]))).toEqual({
+				run: null,
+			});
+			await expect(command("pause")).rejects.toThrow("no run to control");
+			await expect(command("start", "--profile", "unknown")).rejects.toThrow("unsupported review profile");
+			await expect(command("start", "--limit", "0")).rejects.toThrow("expected an integer");
+			await expect(command("unknown")).rejects.toThrow("unknown controller command");
+			await command("start");
+			await expect(command("start")).rejects.toThrow("run exists");
+			await command("pause");
+			await command("stop");
+			await command("resume", "--events");
+			const result = JSON.parse(String(log.mock.lastCall?.[0]));
+			expect(result.run.mode).toBe("idle");
+			expect(result.events.filter((event: { kind: string }) => event.kind === "merged")).toHaveLength(1);
+		}
+		finally
+		{
+			log.mockRestore();
+		}
+	});
+
 	it("runs one item from admission through an independent fix round and protected local landing", async () =>
 	{
 		const { fixture, store } = session();
@@ -260,7 +295,7 @@ printf '{"is_error":false,"session_id":"%s","structured_output":{"complete":true
 		}
 	});
 
-	it("runs one Claude-profile item and a fix from one start through the CLI contract", () =>
+	it("runs one Claude-profile item and a fix from one start through the CLI contract", async () =>
 	{
 		const { root, store } = session();
 		try
@@ -288,8 +323,21 @@ console.log(JSON.stringify({is_error:false, session_id:randomUUID(), structured_
 `, {
 				mode: 0o700,
 			});
-			expect(() => run(root, "start", "--profile", "claude", "--claude", binary)).toThrow("confirm the subscription");
-			run(root, "start", "--profile", "claude", "--claude", binary, "--confirm-subscription");
+			const args = ["start", "--dir", root, "--profile", "claude", "--claude", binary];
+			await expect(main(args)).rejects.toThrow("confirm the subscription");
+			const log = vi.spyOn(console, "log").mockImplementation(() => {});
+			try
+			{
+				await main(["doctor", "--claude", binary]);
+				expect(JSON.parse(String(log.mock.lastCall?.[0]))).toMatchObject({
+					subscription: true,
+				});
+				await main([...args, "--confirm-subscription"]);
+			}
+			finally
+			{
+				log.mockRestore();
+			}
 			expect(store.read()).toMatchObject({
 				profile: "claude",
 				jobs: [{
