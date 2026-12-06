@@ -298,6 +298,7 @@ console.log(JSON.stringify({is_error:false, session_id:randomUUID(), structured_
 				}],
 			});
 			expect(store.events().filter((event) => event.kind === "worker-usage")).toHaveLength(2);
+			expect(store.events().filter((event) => event.kind === "review-usage")).toHaveLength(4);
 			expect(store.events().filter((event) => event.kind === "review-recorded")).toHaveLength(4);
 		}
 		finally
@@ -314,6 +315,9 @@ console.log(JSON.stringify({is_error:false, session_id:randomUUID(), structured_
 			const worker = vi.fn(async () => ({
 				content: "export const values = globalThis.run();",
 				session: "fixture-worker",
+				usage: {
+					output_tokens: 17,
+				},
 			}));
 			const review = vi.fn();
 			await drive(fixture, store, {
@@ -327,6 +331,14 @@ console.log(JSON.stringify({is_error:false, session_id:randomUUID(), structured_
 				reason: expect.stringContaining("module grammar"),
 			});
 			expect(readFileSync(join(fixture.path(job), "features/S1.mjs"), "utf8")).toBe("export const values = [];\n");
+			const usage = store.events().find((event) => event.kind === "worker-usage");
+			expect(JSON.parse(String(usage?.detail))).toMatchObject({
+				requested_model: "sonnet",
+				requested_effort: "medium",
+				usage: {
+					output_tokens: 17,
+				},
+			});
 			expect(review).not.toHaveBeenCalled();
 		}
 		finally

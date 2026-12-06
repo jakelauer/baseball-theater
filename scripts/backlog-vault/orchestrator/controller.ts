@@ -197,19 +197,19 @@ async function step(fixture: Fixture, store: Store, job: Job, signal: AbortSigna
 						throw new Error("live worker outcome is uncertain; inspect the saved Claude session");
 					}
 					store.note("live-worker-started", job.id, key);
-					proposed = await worker(fixture.workRequest(job), signal);
+					const request = fixture.workRequest(job);
+					proposed = await worker(request, signal);
+					store.note("worker-usage", job.id, JSON.stringify({
+						session: proposed.session,
+						model: proposed.model,
+						requested_model: request.model,
+						requested_effort: request.effort,
+						duration_ms: proposed.duration_ms,
+						usage: proposed.usage,
+					}));
 				}
 			}
 			const head = complete ?? await fixture.implement(job, signal, proposed?.content);
-			if (proposed)
-			{
-				store.note("worker-usage", job.id, JSON.stringify({
-					session: proposed.session,
-					model: proposed.model,
-					duration_ms: proposed.duration_ms,
-					usage: proposed.usage,
-				}));
-			}
 			store.save({
 				...job,
 				phase: "verify",
@@ -243,6 +243,16 @@ async function step(fixture: Fixture, store: Store, job: Job, signal: AbortSigna
 					const request = fixture.request(job, review, next);
 					store.note("live-review-started", job.id, key);
 					report = await executor(request, signal);
+					store.note("review-usage", job.id, JSON.stringify({
+						plan: review.id,
+						slot: next,
+						session: report.reviewer,
+						model: report.model,
+						requested_model: request.model,
+						requested_effort: request.effort,
+						duration_ms: report.duration_ms,
+						usage: report.usage,
+					}));
 				}
 				else
 				{
@@ -254,9 +264,6 @@ async function step(fixture: Fixture, store: Store, job: Job, signal: AbortSigna
 					slot: next,
 					plan: review.id,
 					provider: executor ? "claude" : "fixture",
-					model: report.model,
-					duration_ms: report.duration_ms,
-					usage: report.usage,
 				}));
 				break;
 			}
