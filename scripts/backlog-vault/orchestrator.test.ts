@@ -160,10 +160,10 @@ describe("disposable backlog controller", () =>
 		}
 	});
 
-	it.each(["stop", "pause", "crash"])("handles %s while a worker runs and resumes the unfinished item", async (mode) =>
+	it.each(["stop", "crash"])("handles %s while a worker runs and resumes the unfinished item", async (mode) =>
 	{
 		const { root, store } = session();
-		const child = spawn(process.execPath, [cli, "start", "--dir", root, "--delay", mode === "pause" ? "1000" : "15000"], {
+		const child = spawn(process.execPath, [cli, "start", "--dir", root, "--delay", "15000"], {
 			stdio: "ignore",
 		});
 		const exited = new Promise<void>((resolve) => child.once("exit", () => resolve()));
@@ -184,8 +184,8 @@ describe("disposable backlog controller", () =>
 				run(root, mode);
 			}
 			await exited;
-			expect(store.read()!.jobs[0]?.phase).toBe(mode === "pause" ? "verify" : "implement");
-			expect(store.read()!.mode).toBe(mode === "pause" ? "paused" : mode === "stop" ? "stopped" : "running");
+			expect(store.read()!.jobs[0]?.phase).toBe("implement");
+			expect(store.read()!.mode).toBe(mode === "stop" ? "stopped" : "running");
 			run(root, "resume");
 			expect(store.read()!.jobs[0]?.phase).toBe("merged");
 		}
@@ -193,6 +193,49 @@ describe("disposable backlog controller", () =>
 		{
 			child.kill("SIGKILL");
 			await exited;
+			store.close();
+		}
+	});
+
+	it("drains the active worker on pause and waits for resume before starting verification", async () =>
+	{
+		const { fixture, store } = session();
+		let markWorkerStarted!: () => void;
+		let finishWorker!: () => void;
+		const workerStarted = new Promise<void>((resolve) => { markWorkerStarted = resolve; });
+		const workerRelease = new Promise<void>((resolve) => { finishWorker = resolve; });
+		const implement = fixture.implement.bind(fixture);
+		const gated = vi.spyOn(fixture, "implement").mockImplementation(async (...args) =>
+		{
+			markWorkerStarted();
+			await workerRelease;
+			return implement(...args);
+		});
+		const run = drive(fixture, store, {
+			limit: 1,
+			parallel: 1,
+		});
+		try
+		{
+			await Promise.race([workerStarted, run.then(() => { throw new Error("worker did not start"); })]);
+			store.control("paused");
+			finishWorker();
+			await run;
+			expect(store.read()).toMatchObject({
+				mode: "paused",
+				jobs: [{
+					phase: "verify",
+				}],
+			});
+			expect(store.events().filter((event) => event.kind === "verified")).toHaveLength(0);
+			gated.mockRestore();
+			await drive(fixture, store);
+			expect(store.read()!.jobs[0]?.phase).toBe("merged");
+		}
+		finally
+		{
+			finishWorker();
+			await run.catch(() => {});
 			store.close();
 		}
 	});
