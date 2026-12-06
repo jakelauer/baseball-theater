@@ -11,7 +11,7 @@ import {
 import type { LimitJournalLike } from "./run-limits.ts";
 import {
 	defaultTimeZone, formatDuration, limitStatuses, main as limitsMain, parseDuration, parseUntil,
-	parseUsage, parseUsageReading, reachedLimit, runModeOf, runResolved, sevenDayUsagePct, startedLimitOf,
+	parseUsage, parseUsageReading, reachedLimit, runItemStates, runModeOf, runResolved, sevenDayUsagePct, startedLimitOf,
 } from "./run-limits.ts";
 
 const CLI = join(dirname(fileURLToPath(import.meta.url)), "run-limits.ts");
@@ -488,4 +488,85 @@ describe("run-limits (S313 ACs 4–5)", () =>
 			});
 		}
 	});
+
+	it("S314 AC 4: model-pick is ignored by runItemStates and runResolved so planned and terminal states stay true", () =>
+	{
+		const j = makeJournal({
+			limits: {
+				resolved: 1,
+			},
+			events: [
+				{
+					kind: "plan",
+					items: ["S1", "S2", "S3"],
+					at: "2026-12-04T18:00:00.000Z",
+				},
+				// Unstarted item picked before start: must NOT enter planned or inFlight.
+				{
+					kind: "model-pick",
+					id: "S99",
+					at: "2026-12-04T18:00:30.000Z",
+				},
+				{
+					kind: "item-start",
+					id: "S1",
+					at: "2026-12-04T18:01:00.000Z",
+				},
+				{
+					kind: "merged",
+					id: "S1",
+					at: "2026-12-04T18:02:00.000Z",
+				},
+				// Post-merge model-pick (e.g. a follow-up review naming S1) must NOT move S1 back to inFlight.
+				{
+					kind: "model-pick",
+					id: "S1",
+					at: "2026-12-04T18:02:30.000Z",
+				},
+				{
+					kind: "item-start",
+					id: "S2",
+					at: "2026-12-04T18:03:00.000Z",
+				},
+				{
+					kind: "park",
+					id: "S2",
+					at: "2026-12-04T18:04:00.000Z",
+				},
+				{
+					kind: "model-pick",
+					id: "S2",
+					at: "2026-12-04T18:04:30.000Z",
+				},
+				{
+					kind: "item-start",
+					id: "S3",
+					at: "2026-12-04T18:05:00.000Z",
+				},
+				{
+					kind: "held",
+					id: "S3",
+					at: "2026-12-04T18:06:00.000Z",
+				},
+				{
+					kind: "model-pick",
+					id: "S3",
+					at: "2026-12-04T18:06:30.000Z",
+				},
+			],
+		});
+		expect(runItemStates(j)).toEqual({
+			planned: ["S1", "S2", "S3"],
+			finished: ["S1"],
+			inFlight: [],
+			parked: ["S2"],
+			setAside: ["S3"],
+			next: [],
+		});
+		expect(runResolved(j)).toEqual(["S1"]);
+		expect(reachedLimit(j, "2026-12-04T18:07:00.000Z")).toMatchObject({
+			kind: "resolved",
+		});
+	});
 });
+

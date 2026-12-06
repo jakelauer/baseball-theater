@@ -81,6 +81,7 @@
  *   node scripts/backlog-vault/claims.ts run event tripwire --kind red-stage|revert|escape --ref <run, pull request or issue> [--run <earlier run id>]
  *   node scripts/backlog-vault/claims.ts run event clean-verdict --verdict clean|not-clean --reason "<text>"
  *   node scripts/backlog-vault/claims.ts run event shadow <ID> --result <json>   (S226: scripts/verify.sh's shadow run logs it, verify-shadow.ts)
+ *   node scripts/backlog-vault/claims.ts run event model-pick [<ID>] --task <kind> --model <m> --effort <e> --reason "<r>" [--clamped] [--escalated] [--trial]
  *   node scripts/backlog-vault/claims.ts run end <run id> [--abandoned] [--no-commit]
  *       the run journal, `runs/<run id>/run.json` (S158 AC 1; see {@link RunJournal}): `start` opens one (exit 1 naming
  *       the run when one is open), `--resume` keeps it and logs `run-resume`; `event` appends one event
@@ -127,7 +128,6 @@ import {
 import {
 	basename, dirname, join, resolve,
 } from "node:path";
-import { fileURLToPath } from "node:url";
 import { isRunDirectly } from "./run-directly.ts";
 import { parseArgs } from "node:util";
 import type { RunState } from "./backlog-dir.ts";
@@ -148,6 +148,12 @@ import type { RunLimits, RunMode } from "./run-limits.ts";
 import {
 	parseDuration, parseUntil, parseUsage, RUN_ITEM_KINDS, RUN_MODES, runModeOf, runStarted, startedLimitOf,
 } from "./run-limits.ts";
+import type {
+	PickEffort, PickModel, PickTaskKind,
+} from "./model-picker.ts";
+import {
+	PICK_EFFORTS, PICK_MODELS, PICK_TASK_KINDS, planReviewFlags,
+} from "./model-picker.ts";
 export {
 	RUN_ITEM_KINDS, runStarted,
 };
@@ -233,8 +239,6 @@ const PACKAGE_OWN_CONFIG = /^(packages\/[^/]+|functions|web)\/(package\.json|tsc
 /** The {@link PACKAGE_OWN_CONFIG} files that are hot, each keyed by its own path: all but package.json (pnpm-lock.yaml orders those). */
 const PACKAGE_BUILD_CONFIG = /^(packages\/[^/]+|functions|web)\/(tsconfig[a-z.]*\.json|[a-z.-]+\.config\.[a-z]+)$/;
 
-const PLAN_REVIEW = join(dirname(fileURLToPath(import.meta.url)), "../claude-review/plan-review.py");
-
 /**
  * A `/run-backlog` run's journal, `runs/<run id>/run.json` (S158 AC 1; owner, 2026-11-20, asked whether to write up
  * a definition of a run: "Yes"): the run's ID (`R<stamp>`, no `-`, so a ledger fragment's name can carry
@@ -306,6 +310,18 @@ export interface RunEvent
 	runsRead?: number;
 	/** A `shadow` event's result (S226): one finishing gate's precise and full runs, and whether they disagreed. */
 	shadow?: ShadowResult;
+	/** A `model-pick` event's task kind (S314 AC 4). */
+	task?: PickTaskKind;
+	/** A `model-pick` event's effective model (after clamping or matched trial, S314 ACs 2, 4, 6). */
+	model?: PickModel;
+	/** A `model-pick` event's effort level (S314 AC 4). */
+	effort?: PickEffort;
+	/** True when `model-pick` was raised to its floor by `modelFloor` (S314 AC 2). */
+	clamped?: boolean;
+	/** True when `model-pick` escalated to the next tier via `nextTier` (S314 AC 3). */
+	escalated?: boolean;
+	/** True when `model-pick` ran a matched trial on an alternative model (S314 AC 6). */
+	trial?: boolean;
 	at: string;
 }
 
@@ -337,6 +353,12 @@ export const RUN_REVIEW_KINDS = ["review-score", "review-start"];
 /** The two reviews the tracker scores; a design intake is not one (it stays due as review-debt.sh says, in a run or not). */
 export const TRACKED_REVIEWS = ["backlog", "parity"] as const;
 export type TrackedReview = typeof TRACKED_REVIEWS[number];
+/**
+ * Model picker events (S314 AC 4): optional item ID (mid-run or end-of-run reviews/mergers have none),
+ * and deliberately NOT in `RUN_ITEM_KINDS`, so logging one never adds an item to `planned`, never changes
+ * item states in `runItemStates` / `summarizeRun` `setAside`, and never bypasses `runCapRefusal`.
+ */
+export const RUN_MODEL_KINDS = ["model-pick"];
 
 /** A refused journal command: the CLI prints it and exits 1. */
 export class RunError extends Error
@@ -372,21 +394,37 @@ export function makeRunEvent(kind: string, input: { id?: string;
 	ref?: string;
 	run?: string;
 	verdict?: string;
-	result?: string; }, at: string): RunEvent
+	result?: string;
+	task?: string;
+	model?: string;
+	effort?: string;
+	clamped?: boolean;
+	escalated?: boolean;
+	trial?: boolean; }, at: string): RunEvent
 {
 	const item = RUN_ITEM_KINDS.includes(kind);
 	const tracker = RUN_REVIEW_KINDS.includes(kind);
-	if (!item && !tracker && !RUN_KINDS.includes(kind))
+	const modelPick = RUN_MODEL_KINDS.includes(kind);
+	if (!item && !tracker && !modelPick && !RUN_KINDS.includes(kind))
 	{
-		throw new RunError(`unknown event kind '${kind}' (item: ${RUN_ITEM_KINDS.join(", ")}; run: ${RUN_KINDS.join(", ")}; review tracker: ${RUN_REVIEW_KINDS.join(", ")})`);
+		throw new RunError(`unknown event kind '${kind}' (item: ${RUN_ITEM_KINDS.join(", ")}; run: ${RUN_KINDS.join(", ")}; review tracker: ${RUN_REVIEW_KINDS.join(", ")}; model picker: ${RUN_MODEL_KINDS.join(", ")})`);
 	}
 	if (item && !input.id)
 	{
 		throw new RunError(`${kind} needs an item ID`);
 	}
-	if (!item && !tracker && input.id)
+	if (!item && !tracker && !modelPick && input.id)
 	{
 		throw new RunError(`${kind} is a run event and takes no ID`);
+	}
+	// A model-pick's flags belong to model-pick alone (S314 AC 4).
+	if (!modelPick && ([input.task, input.model, input.effort].some((v) => v !== undefined) || input.clamped || input.escalated || input.trial))
+	{
+		throw new RunError(`${kind} takes no --task, --model, --effort, --clamped, --escalated or --trial (only model-pick does)`);
+	}
+	if (modelPick)
+	{
+		return modelPickEvent(input, at);
 	}
 	// Only a shadow event carries a gate's result (S226), and it needs one, a record shadow-result.ts reads, for its own item.
 	if (kind !== "shadow" && input.result !== undefined)
@@ -475,6 +513,61 @@ export function makeRunEvent(kind: string, input: { id?: string;
 		} : {}),
 		...(kind === "findings" ? {
 			count: Number(input.count),
+		} : {}),
+		at,
+	};
+}
+
+/**
+ * A `model-pick` event (S314 AC 4): logs the picker's chosen (or clamped/escalated/trial) model and effort for a task,
+ * with an optional item ID (mid-run or end-of-run reviews/mergers have no single item ID). Rejects stray flags from
+ * other event kinds so nothing is silently dropped.
+ */
+function modelPickEvent(input: Parameters<typeof makeRunEvent>[1], at: string): RunEvent
+{
+	if (input.id !== undefined && !ITEM_ID.test(input.id))
+	{
+		throw new RunError(`not an item ID: '${input.id}' (S<N>, B<N>, F<N> or V<N>)`);
+	}
+	const allowed = new Set(["id", "task", "model", "effort", "reason", "clamped", "escalated", "trial"]);
+	const stray = Object.entries(input).filter(([k, v]) => !allowed.has(k) && v !== undefined && v !== false);
+	if (stray.length > 0)
+	{
+		throw new RunError(`model-pick takes no --${stray.map(([k]) => (k === "tripwire" ? "kind" : k)).join(", --")}`);
+	}
+	if (!(PICK_TASK_KINDS as readonly string[]).includes(input.task ?? ""))
+	{
+		throw new RunError(`model-pick needs --task <kind> (${PICK_TASK_KINDS.join("|")})`);
+	}
+	if (!(PICK_MODELS as readonly string[]).includes(input.model ?? ""))
+	{
+		throw new RunError(`model-pick needs --model ${PICK_MODELS.join("|")}`);
+	}
+	if (!(PICK_EFFORTS as readonly string[]).includes(input.effort ?? ""))
+	{
+		throw new RunError(`model-pick needs --effort ${PICK_EFFORTS.join("|")}`);
+	}
+	if (!input.reason?.trim())
+	{
+		throw new RunError("model-pick needs --reason, the picker's one-sentence reason");
+	}
+	return {
+		kind: "model-pick",
+		...(input.id !== undefined ? {
+			id: input.id,
+		} : {}),
+		task: input.task as PickTaskKind,
+		model: input.model as PickModel,
+		effort: input.effort as PickEffort,
+		reason: input.reason.trim(),
+		...(input.clamped ? {
+			clamped: true,
+		} : {}),
+		...(input.escalated ? {
+			escalated: true,
+		} : {}),
+		...(input.trial ? {
+			trial: true,
 		} : {}),
 		at,
 	};
@@ -954,30 +1047,7 @@ export function rootScriptChange(before: string | undefined, after: string | und
  */
 export function reviewerFlags(paths: string[]): boolean[]
 {
-	if (paths.length === 0)
-	{
-		return [];
-	}
-	const code = [
-		"import importlib.util, json, sys",
-		"spec = importlib.util.spec_from_file_location('plan_review', sys.argv[1])",
-		"mod = importlib.util.module_from_spec(spec)",
-		"spec.loader.exec_module(mod)",
-		"print(json.dumps([mod.is_reviewer_path(p) for p in json.load(sys.stdin)]))",
-	].join("\n");
-	const run = spawnSync("python3", ["-c", code, PLAN_REVIEW], {
-		encoding: "utf8",
-		input: JSON.stringify(paths),
-		env: {
-			PATH: process.env["PATH"] ?? "/usr/bin:/bin",
-			PYTHONDONTWRITEBYTECODE: "1",
-		},
-	});
-	if (run.status !== 0)
-	{
-		throw new Error(`is_reviewer_path failed: ${run.stderr || run.error?.message}`);
-	}
-	return JSON.parse(run.stdout) as boolean[];
+	return planReviewFlags("is_reviewer_path", paths);
 }
 
 /** A doc line's comparison key: whitespace collapsed, so a re-wrapped claim still matches. */
@@ -1945,7 +2015,13 @@ function runCommand(root: string, sub: string, rest: string[], staged: StagedCom
 	run?: string;
 	verdict?: string;
 	result?: string;
-	"no-commit"?: boolean; }): RunOutcome
+	"no-commit"?: boolean;
+	task?: string;
+	model?: string;
+	effort?: string;
+	clamped?: boolean;
+	escalated?: boolean;
+	trial?: boolean; }): RunOutcome
 {
 	const at = new Date().toISOString();
 	const open = readRunJournal(root);
@@ -2086,6 +2162,12 @@ function runCommand(root: string, sub: string, rest: string[], staged: StagedCom
 			run: values.run,
 			verdict: values.verdict,
 			result: values.result,
+			task: values.task,
+			model: values.model,
+			effort: values.effort,
+			clamped: values.clamped,
+			escalated: values.escalated,
+			trial: values.trial,
 		}, at);
 		if (!open)
 		{
@@ -2190,7 +2272,7 @@ function runCommand(root: string, sub: string, rest: string[], staged: StagedCom
 		};
 	}
 	throw new RunError("usage: claims.ts run start [--mode count --n <N> | --mode through|chain --target <ID>] --c <C> [--started N] [--resolved N] [--for <dur>] [--until <time>] [--tz <IANA>] [--usage <pct>] | run start --resume | run event <kind> [<ID>] [--pr <n>] [--path <p>] [--barrier] [--count <n>] "
-		+ "| run event shadow <ID> --result <json> | run event plan --items <ID>,<ID>… | run event tripwire --kind red-stage|revert|escape --ref <ref> [--run <run id>] | run event clean-verdict --verdict clean|not-clean --reason <text> | run event review-score [<ID>] --review backlog|parity --score <0-10> --threshold <0-10> --reason <text> | run event review-start --review backlog|parity [--reason <focus>] [--base <sha>] | run end <run id> [--abandoned] [--no-commit]");
+		+ "| run event shadow <ID> --result <json> | run event plan --items <ID>,<ID>… | run event tripwire --kind red-stage|revert|escape --ref <ref> [--run <run id>] | run event clean-verdict --verdict clean|not-clean --reason <text> | run event review-score [<ID>] --review backlog|parity --score <0-10> --threshold <0-10> --reason <text> | run event review-start --review backlog|parity [--reason <focus>] [--base <sha>] | run event model-pick [<ID>] --task <kind> --model <m> --effort <e> --reason <text> [--clamped] [--escalated] [--trial] | run end <run id> [--abandoned] [--no-commit]");
 }
 
 /** What a `run` command did: its exit code, and whether it is a checkpoint, which pushes once the claims lock is released. */
@@ -2317,6 +2399,24 @@ function main(argv: string[]): number
 				type: "string",
 			},
 			"no-commit": {
+				type: "boolean",
+			},
+			"task": {
+				type: "string",
+			},
+			"model": {
+				type: "string",
+			},
+			"effort": {
+				type: "string",
+			},
+			"clamped": {
+				type: "boolean",
+			},
+			"escalated": {
+				type: "boolean",
+			},
+			"trial": {
 				type: "boolean",
 			},
 		},

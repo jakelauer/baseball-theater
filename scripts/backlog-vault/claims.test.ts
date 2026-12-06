@@ -18,9 +18,9 @@ import type {
 	Claim, RunEvent, RunJournal,
 } from "./claims.ts";
 import {
-	branchesNaming, ClaimsError, compareClaim, hotKeys, isBarrierPath, lockDir, makeClaim, mergeFindings, orderQuestions, outsideClaim,
-	isOwnRecord, parseFindings, parseQuestions, readClaims, reviewEditsToInFlight, reviewerFlags, rootScriptChange, runStarted, uncoveredBlocked, withClaimsLock, writeClaim,
-	HOT_FILES, INSTALL_HOOKS,
+	branchesNaming, ClaimsError, compareClaim, hotKeys, isBarrierPath, lockDir, makeClaim, makeRunEvent, mergeFindings, orderQuestions, outsideClaim,
+	isOwnRecord, parseFindings, parseQuestions, readClaims, reviewEditsToInFlight, reviewerFlags, rootScriptChange, runCapRefusal, RunError, runStarted,
+	uncoveredBlocked, withClaimsLock, writeClaim, HOT_FILES, INSTALL_HOOKS,
 } from "./claims.ts";
 import type { CachedIssue } from "./github.ts";
 import { writeCache } from "./github.ts";
@@ -2062,3 +2062,221 @@ describe("one item ID pattern (in-flight.ts ITEM_ID)", () =>
 		expect(check("S9, B2").stderr).toContain("' B2'");
 	});
 });
+
+describe("model-pick run event (S314 AC 4)", () =>
+{
+	const AT = "2026-12-06T04:00:00.000Z";
+
+	it("S314 AC 4: model-pick logs with optional ID and --task/--model/--effort/--reason/--clamped/--escalated/--trial and rejects bad input", () =>
+	{
+		// With item ID and optional boolean flags.
+		expect(makeRunEvent("model-pick", {
+			id: "S314",
+			task: "story",
+			model: "sonnet",
+			effort: "medium",
+			reason: "small bounded module with clear tests",
+			clamped: true,
+			escalated: true,
+			trial: true,
+		}, AT)).toEqual({
+			kind: "model-pick",
+			id: "S314",
+			task: "story",
+			model: "sonnet",
+			effort: "medium",
+			reason: "small bounded module with clear tests",
+			clamped: true,
+			escalated: true,
+			trial: true,
+			at: AT,
+		});
+
+		// Without item ID (e.g. mid-run or end-of-run review/merger).
+		expect(makeRunEvent("model-pick", {
+			task: "backlog-reviewer",
+			model: "opus",
+			effort: "high",
+			reason: "backlog review has an Opus floor",
+		}, AT)).toEqual({
+			kind: "model-pick",
+			task: "backlog-reviewer",
+			model: "opus",
+			effort: "high",
+			reason: "backlog review has an Opus floor",
+			at: AT,
+		});
+
+		// Rejects bad IDs (including explicit empty string), missing/invalid fields, stray flags, and model-pick flags on other events.
+		expect(() => makeRunEvent("model-pick", {
+			id: "bad-id",
+			task: "story",
+			model: "sonnet",
+			effort: "medium",
+			reason: "x",
+		}, AT)).toThrow(RunError);
+		expect(() => makeRunEvent("model-pick", {
+			id: "",
+			task: "story",
+			model: "sonnet",
+			effort: "medium",
+			reason: "x",
+		}, AT)).toThrow(RunError);
+		expect(() => makeRunEvent("model-pick", {
+			task: "review-tracker",
+			model: "haiku",
+			effort: "low",
+			reason: "x",
+		}, AT)).toThrow(RunError);
+		expect(() => makeRunEvent("model-pick", {
+			task: "story",
+			model: "gpt4",
+			effort: "medium",
+			reason: "x",
+		}, AT)).toThrow(RunError);
+		expect(() => makeRunEvent("model-pick", {
+			task: "story",
+			model: "sonnet",
+			effort: "ultra",
+			reason: "x",
+		}, AT)).toThrow(RunError);
+		expect(() => makeRunEvent("model-pick", {
+			task: "story",
+			model: "sonnet",
+			effort: "medium",
+			reason: "   ",
+		}, AT)).toThrow(RunError);
+		expect(() => makeRunEvent("model-pick", {
+			task: "story",
+			model: "sonnet",
+			effort: "medium",
+			reason: "x",
+			tripwire: "revert",
+		}, AT)).toThrow(/--kind/);
+		expect(() => makeRunEvent("item-start", {
+			id: "S314",
+			task: "story",
+		}, AT)).toThrow(/only model-pick/);
+
+		// End-to-end CLI round trip in an isolated temp root.
+		const root = mkdtempSync(join(tmpdir(), "s314-claims-"));
+		try
+		{
+			const run = (args: string[]) => spawnSync(process.execPath, [CLI, ...args, "--root", root], {
+				encoding: "utf8",
+				env: {
+					PATH: process.env["PATH"] ?? "/usr/bin:/bin",
+				},
+			});
+			expect(run(["run", "start", "--n", "5", "--c", "2"]).status).toBe(0);
+			const p1 = run(["run", "event", "model-pick", "S314", "--task", "story", "--model", "sonnet", "--effort", "medium", "--reason", "good fit", "--trial"]);
+			expect(p1.status, p1.stderr).toBe(0);
+			const p2 = run(["run", "event", "model-pick", "--task", "design-intake-merger", "--model", "haiku", "--effort", "low", "--reason", "merge step", "--clamped"]);
+			expect(p2.status, p2.stderr).toBe(0);
+			const p3 = run(["run", "event", "model-pick", "S314", "--task", "fix-round", "--model", "opus", "--effort", "high", "--reason", "escalated after repeat", "--escalated"]);
+			expect(p3.status, p3.stderr).toBe(0);
+			// Explicit empty string ID (e.g. unset "$ID" in bash) must be rejected rather than logged with id: undefined.
+			const badEmpty = run(["run", "event", "model-pick", "", "--task", "story", "--model", "sonnet", "--effort", "medium", "--reason", "empty id"]);
+			expect(badEmpty.status).toBe(1);
+			expect(badEmpty.stderr).toMatch(/not an item ID/);
+			const journal = JSON.parse(readFileSync(join(root, ".run/run.json"), "utf8")) as RunJournal;
+			expect(journal.events.map((e) => ({
+				kind: e.kind,
+				id: e.id,
+				task: e.task,
+				model: e.model,
+				effort: e.effort,
+				reason: e.reason,
+				trial: e.trial,
+				clamped: e.clamped,
+				escalated: e.escalated,
+			}))).toEqual([
+				{
+					kind: "model-pick",
+					id: "S314",
+					task: "story",
+					model: "sonnet",
+					effort: "medium",
+					reason: "good fit",
+					trial: true,
+					clamped: undefined,
+					escalated: undefined,
+				},
+				{
+					kind: "model-pick",
+					id: undefined,
+					task: "design-intake-merger",
+					model: "haiku",
+					effort: "low",
+					reason: "merge step",
+					trial: undefined,
+					clamped: true,
+					escalated: undefined,
+				},
+				{
+					kind: "model-pick",
+					id: "S314",
+					task: "fix-round",
+					model: "opus",
+					effort: "high",
+					reason: "escalated after repeat",
+					trial: undefined,
+					clamped: undefined,
+					escalated: true,
+				},
+			]);
+		}
+		finally
+		{
+			rmSync(root, {
+				recursive: true,
+				force: true,
+			});
+		}
+	});
+
+	it("S314 AC 4: model-pick does not bypass runCapRefusal when logged before item-start", () =>
+	{
+		const j: RunJournal = {
+			id: "R20261206T040000Z",
+			mode: "count",
+			n: 1,
+			c: 2,
+			startedAt: AT,
+			events: [
+				{
+					kind: "item-start",
+					id: "S1",
+					at: AT,
+				},
+				{
+					kind: "model-pick",
+					id: "S2",
+					task: "story",
+					model: "haiku",
+					effort: "medium",
+					reason: "logged before dispatch",
+					at: AT,
+				},
+			],
+		};
+		// S2 was picked before item-start, but cap n=1 is already reached by S1: S2 must still be refused.
+		expect(runCapRefusal(j, "S2")).toContain("has started 1 of 1 items");
+		// Same with explicit --started cap on a through run.
+		const throughJournal: RunJournal = {
+			id: "R20261206T040100Z",
+			mode: "through",
+			target: "S10",
+			c: 2,
+			limits: {
+				started: 1,
+			},
+			startedAt: AT,
+			events: j.events,
+		};
+		expect(runCapRefusal(throughJournal, "S2")).toContain("run start --started 1");
+		// S1 (already started) is still allowed.
+		expect(runCapRefusal(j, "S1")).toBeUndefined();
+	});
+});
+
